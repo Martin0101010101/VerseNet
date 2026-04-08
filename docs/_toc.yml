@@ -1,0 +1,6 @@
+format: jb-book
+root: intro
+chapters:
+  - file: features/cross_reference/overview
+  - file: features/cross_reference/database
+  - file: features/cross_reference/visualization

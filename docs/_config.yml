@@ -1,0 +1,18 @@
+title: VerseNet
+author: Your Name
+
+execute:
+  execute_notebooks: auto
+
+repository:
+  url: https://github.com/yourusername/versenet
+
+html:
+  use_issues_button: true
+  use_repository_button: true
+
+parse:
+  myst_enable_extensions:
+    - colon_fence
+    - deflist
+    - dollarmath

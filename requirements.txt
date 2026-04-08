@@ -1,0 +1,5 @@
+# Python dependencies for VerseNet notebooks
+jupyter-book
+neo4j
+pandas
+matplotlib

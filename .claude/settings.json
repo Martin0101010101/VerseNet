@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m jupyter_book build docs/)",
+      "Bash(pip show:*)",
+      "Bash(python -c \"import sys; print\\(sys.executable\\)\")",
+      "Bash(python -c \"import sysconfig; print\\(sysconfig.get_path\\('scripts'\\)\\)\")",
+      "Read(//c/Users/luckylaptop/AppData/Roaming/Python/Python313/Scripts/**)",
+      "Bash(\"C:/Users/luckylaptop/AppData/Roaming/Python/Python313/Scripts/jb.exe\" build:*)",
+      "Bash(pip install:*)"
+    ]
+  }
+}

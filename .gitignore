@@ -1,0 +1,13 @@
+# Ignored files
+.jupyter_cache/
+_build/
+docs/_build/
+__pycache__/
+.env
+.venv/
+.venv312/
+node_modules/
+*.pyc
+
+# Do NOT commit sensitive config
+claude_desktop_config.json
