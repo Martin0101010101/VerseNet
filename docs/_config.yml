@@ -1,15 +1,27 @@
 title: VerseNet
-author: Your Name
+author: CS Senior Project
+logo: ""
+
+description: >
+  A Biblical knowledge graph and interactive arc diagram visualization.
+  Built with Neo4j, FastAPI, and vanilla JavaScript.
 
 execute:
   execute_notebooks: auto
 
 repository:
   url: https://github.com/yourusername/versenet
+  branch: main
+  path_to_book: docs
 
 html:
   use_issues_button: true
   use_repository_button: true
+  use_edit_page_button: false
+  home_page_in_navbar: true
+  extra_footer: |
+    Built with <a href="https://jupyterbook.org">Jupyter Book</a> ·
+    Inspired by <a href="https://viz.bible">viz.bible</a>
 
 parse:
   myst_enable_extensions:

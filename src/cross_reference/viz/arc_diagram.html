@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VerseNet — Bible Cross-Reference Arc Diagram</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0d0d0d; color:#ccc; font-family:sans-serif; overflow-x:hidden; }
+h1 { text-align:center; font-size:17px; font-weight:400; padding:16px 0 3px; color:#eee; letter-spacing:2px; }
+p.sub { text-align:center; font-size:11px; color:#555; margin-bottom:8px; }
+#controls { display:flex; gap:12px; justify-content:center; align-items:center; flex-wrap:wrap; padding:6px 20px 10px; font-size:12px; color:#888; }
+#controls label { display:flex; align-items:center; gap:6px; }
+#controls input[type=range] { width:110px; accent-color:#7F77DD; }
+.btn { font-size:11px; padding:3px 10px; border-radius:4px; cursor:pointer; border:1px solid #444; background:#1a1a1a; color:#aaa; transition: all 0.15s; }
+.btn:hover { border-color:#666; color:#ddd; }
+.btn.active { background:#2a2550; border-color:#7F77DD; color:#c8c4f8; }
+.btn.mode { border-color:#0F6E56; }
+.btn.mode.active { background:#0a2e26; border-color:#1D9E75; color:#9FE1CB; }
+#viz { width:100%; }
+svg { display:block; }
+#tooltip {
+  position:fixed; pointer-events:none; display:none;
+  background:#111; border:1px solid #333; border-radius:6px;
+  padding:8px 12px; font-size:12px; color:#ddd; z-index:100;
+  line-height:1.8; max-width:300px;
+}
+#stats { text-align:center; font-size:11px; color:#444; padding:5px 0 10px; }
+#loading {
+  text-align:center; padding:60px 0; font-size:13px; color:#555;
+  display:none;
+}
+#error-msg {
+  text-align:center; padding:20px; font-size:12px; color:#A32D2D;
+  background:#1a0a0a; border:1px solid #3a1a1a; border-radius:6px;
+  margin:10px 20px; display:none;
+}
+#drill-panel {
+  display:none; background:#111; border-top:1px solid #222;
+  padding:14px 24px;
+}
+#drill-panel h3 { font-size:13px; font-weight:500; color:#9FE1CB; margin-bottom:10px; }
+#drill-list { display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto; }
+.drill-row {
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:11px; color:#aaa; border-bottom:1px solid #1a1a1a; padding-bottom:5px;
+  cursor:pointer;
+}
+.drill-row:hover { color:#ddd; }
+.drill-row .verses { font-family:monospace; color:#7F77DD; font-size:10px; }
+.drill-row .votes-badge { background:#1a2a1a; color:#1D9E75; border-radius:3px; padding:1px 6px; font-size:10px; min-width:60px; text-align:right; }
+#drill-close { float:right; cursor:pointer; color:#555; font-size:12px; margin-top:-2px; }
+#drill-close:hover { color:#aaa; }
+#verse-popup {
+  position:fixed; bottom:20px; right:20px; max-width:340px;
+  background:#161616; border:1px solid #333; border-radius:8px;
+  padding:12px 16px; font-size:12px; color:#ccc; line-height:1.7;
+  display:none; z-index:200;
+}
+#verse-popup .ref { font-family:monospace; color:#7F77DD; font-size:11px; margin-bottom:4px; }
+#verse-popup .text { color:#aaa; }
+#verse-popup .close-popup { float:right; cursor:pointer; color:#555; }
+#verse-popup .close-popup:hover { color:#aaa; }
+</style>
+</head>
+<body>
+
+<h1>VERSENET</h1>
+<p class="sub" id="subtitle">Bible Cross-Reference Arc Diagram · loading...</p>
+
+<div id="controls">
+  <div style="display:flex;gap:4px;align-items:center;">
+    <span style="color:#555;font-size:11px;">View:</span>
+    <button class="btn mode active" id="btnBook" onclick="setMode('book')">Book level</button>
+    <button class="btn mode" id="btnVerse" onclick="setMode('verse')">Verse level</button>
+  </div>
+  <span style="color:#333">|</span>
+  <label>Min votes:
+    <input type="range" id="minVotes" min="50" max="2000" value="300" step="50">
+    <span id="minVotesLabel">300</span>
+  </label>
+  <span style="color:#333">|</span>
+  <button class="btn active" data-f="all" onclick="setFilter('all',this)">All</button>
+  <button class="btn" data-f="OT" onclick="setFilter('OT',this)">OT only</button>
+  <button class="btn" data-f="NT" onclick="setFilter('NT',this)">NT only</button>
+  <button class="btn" data-f="OT-NT" onclick="setFilter('OT-NT',this)">OT → NT</button>
+  <span style="color:#333">|</span>
+  <button class="btn" onclick="refreshData()" title="Reload data from Neo4j">↺ Refresh</button>
+</div>
+
+<div id="loading">Loading from Neo4j...</div>
+<div id="error-msg"></div>
+<div id="viz"></div>
+<div id="stats">Loading...</div>
+
+<div id="drill-panel">
+  <span id="drill-close" onclick="closeDrill()">✕ close</span>
+  <h3 id="drill-title"></h3>
+  <div id="drill-list"></div>
+</div>
+
+<div id="verse-popup">
+  <span class="close-popup" onclick="closeVersePopup()">✕</span>
+  <div class="ref" id="popup-ref"></div>
+  <div class="text" id="popup-text"></div>
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+const API = 'http://localhost:8000';
+
+// ── State ──────────────────────────────────────────────────────────────────
+let books      = [];
+let bookRefs   = [];
+let verseRefs  = [];
+let bx         = {};
+let mode       = 'book';
+let filter     = 'all';
+let minV       = 300;
+let hlBook     = null;
+let W          = window.innerWidth;
+const H        = 400;
+const PAD      = 28;
+const BASE_Y   = 310;
+
+// ── API calls ──────────────────────────────────────────────────────────────
+async function fetchBooks() {
+  const res = await fetch(`${API}/api/books`);
+  if (!res.ok) throw new Error('Failed to fetch books');
+  return res.json();
+}
+
+async function fetchBookRefs(minVotes) {
+  const res = await fetch(`${API}/api/cross-refs/books?min_votes=${minVotes}`);
+  if (!res.ok) throw new Error('Failed to fetch book cross-refs');
+  return res.json();
+}
+
+async function fetchVerseRefs(minVotes) {
+  const res = await fetch(`${API}/api/cross-refs/verses?min_votes=${minVotes}`);
+  if (!res.ok) throw new Error('Failed to fetch verse cross-refs');
+  return res.json();
+}
+
+async function fetchVerse(osisRef) {
+  const res = await fetch(`${API}/api/verse/${osisRef}`);
+  if (!res.ok) return null;
+  return res.json();
+}
+
+// ── Init & refresh ─────────────────────────────────────────────────────────
+async function init() {
+  showLoading(true);
+  hideError();
+  try {
+    books = await fetchBooks();
+    buildBookPositions();
+    await loadRefs();
+    updateSubtitle();
+    render();
+  } catch(e) {
+    showError(`Cannot connect to API. Make sure the server is running:\n\nuvicorn server:app --reload --port 8000\n\nError: ${e.message}`);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function loadRefs() {
+  const bookMin  = Math.max(minV, 50);
+  const verseMin = Math.max(Math.floor(minV / 5), 50);
+  [bookRefs, verseRefs] = await Promise.all([
+    fetchBookRefs(bookMin),
+    fetchVerseRefs(verseMin)
+  ]);
+}
+
+async function refreshData() {
+  showLoading(true);
+  hideError();
+  try {
+    await loadRefs();
+    render();
+  } catch(e) {
+    showError(`Refresh failed: ${e.message}`);
+  } finally {
+    showLoading(false);
+  }
+}
+
+// ── Build book x-positions ─────────────────────────────────────────────────
+function buildBookPositions() {
+  W = window.innerWidth;
+  const totalCh = books.reduce((s,b) => s + (b.chaptercount || b.chapterCount || 1), 0);
+  const usableW = W - PAD * 2;
+  let cur = PAD;
+  bx = {};
+  books.forEach(b => {
+    const ch = b.chaptercount || b.chapterCount || 1;
+    const w = (ch / totalCh) * usableW;
+    bx[b.id] = { s:cur, m:cur + w/2, e:cur + w, w };
+    cur += w;
+  });
+}
+
+// ── Testament helper ────────────────────────────────────────────────────────
+function testament(bookId) {
+  const b = books.find(x => x.id === bookId);
+  if (!b) return 'OT';
+  const t = b.testament || '';
+  return t.includes('New') ? 'NT' : 'OT';
+}
+
+// ── Color & stroke ─────────────────────────────────────────────────────────
+function arcColor(fb, tb, v, maxV) {
+  const ft = testament(fb), tt = testament(tb);
+  const i  = Math.min(v / maxV, 1);
+  if (fb === tb)              return `hsl(280,${35+i*30}%,${28+i*25}%)`;
+  if (ft==='OT' && tt==='OT') return `hsl(248,${35+i*35}%,${28+i*30}%)`;
+  if (ft==='NT' && tt==='NT') return `hsl(158,${35+i*35}%,${20+i*28}%)`;
+  return                             `hsl(32, ${45+i*30}%,${26+i*30}%)`;
+}
+
+function strokeW(v, maxV, isVerse) {
+  return isVerse
+    ? 0.4 + (v / maxV) * 3.2
+    : 0.3 + (v / maxV) * 3.8;
+}
+
+// ── Filter ─────────────────────────────────────────────────────────────────
+function passes(fb, tb) {
+  const ft = testament(fb), tt = testament(tb);
+  if (filter === 'OT')    return ft==='OT' && tt==='OT';
+  if (filter === 'NT')    return ft==='NT' && tt==='NT';
+  if (filter === 'OT-NT') return ft==='OT' && tt==='NT';
+  return true;
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function render() {
+  document.getElementById('viz').innerHTML = '';
+  if (!books.length) return;
+
+  const isVerse = mode === 'verse';
+  const refs    = isVerse ? verseRefs : bookRefs;
+  const maxV    = refs.reduce((m,r) => Math.max(m, isVerse ? r.votes : r.totalvotes || r.totalVotes || 0), 1);
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width',  W);
+  svg.setAttribute('height', H);
+
+  const arcG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  let shown = 0;
+
+  refs.forEach(r => {
+    const fb = isVerse ? (r.from_book) : r.from_book;
+    const tb = isVerse ? (r.to_book)   : r.to_book;
+    const v  = isVerse ? r.votes : (r.totalvotes || r.totalVotes || 0);
+
+    if (!passes(fb, tb)) return;
+    if (isVerse && v < minV / 5) return;
+    if (!isVerse && v < minV)    return;
+    if (hlBook && fb !== hlBook && tb !== hlBook) return;
+
+    const x1 = bx[fb]?.m, x2 = bx[tb]?.m;
+    if (!x1 || !x2) return;
+
+    const span = Math.abs(x2 - x1);
+    const cy   = BASE_Y - span * 0.48;
+    const color = arcColor(fb, tb, v, maxV);
+    const sw    = strokeW(v, maxV, isVerse);
+    const op    = hlBook ? (fb===hlBook || tb===hlBook ? 0.9 : 0.04) : 0.65;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M${x1},${BASE_Y} Q${(x1+x2)/2},${cy} ${x2},${BASE_Y}`);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', sw);
+    path.setAttribute('opacity', op);
+    path.style.cursor = 'pointer';
+
+    const bFrom = books.find(b => b.id === fb);
+    const bTo   = books.find(b => b.id === tb);
+
+    const tipHtml = isVerse
+      ? `<b>${r.from_verse}</b> → <b>${r.to_verse}</b><br>
+         <span style="color:#888">votes: ${v}</span><br>
+         <span style="color:#555;font-size:10px;">click to see verse text</span>`
+      : `<b>${bFrom?.title}</b> → <b>${bTo?.title}</b><br>
+         <span style="color:#888">total votes: ${v} · ${r.refcount || r.refCount || '?'} verse pairs</span><br>
+         <span style="color:#555;font-size:10px;">click to see verse details</span>`;
+
+    path.addEventListener('mouseenter', e => {
+      showTip(e, tipHtml);
+      path.setAttribute('opacity', 1);
+      path.setAttribute('stroke-width', sw + 1.5);
+    });
+    path.addEventListener('mousemove',  e => moveTip(e));
+    path.addEventListener('mouseleave', () => {
+      hideTip();
+      path.setAttribute('opacity', op);
+      path.setAttribute('stroke-width', sw);
+    });
+    path.addEventListener('click', () => {
+      if (isVerse) showVersePopup(r.from_verse, r.to_verse);
+      else         showDrill(fb, tb, bFrom?.title, bTo?.title);
+    });
+
+    arcG.appendChild(path);
+    shown++;
+  });
+
+  svg.appendChild(arcG);
+
+  // Baseline
+  const bl = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  bl.setAttribute('x1', PAD); bl.setAttribute('x2', W - PAD);
+  bl.setAttribute('y1', BASE_Y); bl.setAttribute('y2', BASE_Y);
+  bl.setAttribute('stroke', '#2a2a2a'); bl.setAttribute('stroke-width', '0.5');
+  svg.appendChild(bl);
+
+  // OT/NT divider
+  const mattBook = books.find(b => b.id === 'Matt');
+  if (mattBook && bx['Matt']) {
+    const dx = bx['Matt'].s;
+    const dv = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    dv.setAttribute('x1', dx); dv.setAttribute('x2', dx);
+    dv.setAttribute('y1', BASE_Y - 8); dv.setAttribute('y2', BASE_Y + 28);
+    dv.setAttribute('stroke', '#333'); dv.setAttribute('stroke-width', '0.5');
+    dv.setAttribute('stroke-dasharray', '4 3');
+    svg.appendChild(dv);
+    addText(svg, 'Old Testament', dx - 6, BASE_Y + 38, '#333', '9', 'end');
+    addText(svg, 'New Testament', dx + 6, BASE_Y + 38, '#333', '9', 'start');
+  }
+
+  // Book bars + labels
+  books.forEach(b => {
+    const bxi = bx[b.id];
+    if (!bxi) return;
+    const hl     = hlBook === b.id;
+    const isNT   = testament(b.id) === 'NT';
+    const baseC  = isNT ? '#0F6E56' : '#534AB7';
+    const hlC    = isNT ? '#3DE0A0' : '#9FA0FF';
+
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x',       bxi.s);
+    rect.setAttribute('y',       BASE_Y);
+    rect.setAttribute('width',   Math.max(bxi.w - 0.5, 0.5));
+    rect.setAttribute('height',  14);
+    rect.setAttribute('fill',    hl ? hlC : baseC);
+    rect.setAttribute('opacity', hlBook && !hl ? 0.25 : 0.88);
+    rect.setAttribute('rx',      '1');
+    rect.style.cursor = 'pointer';
+    rect.addEventListener('click', () => { hlBook = hlBook === b.id ? null : b.id; render(); });
+    rect.addEventListener('mouseenter', e => showTip(e, `<b>${b.title}</b><br>${b.chaptercount || b.chapterCount} chapters · ${testament(b.id)}`));
+    rect.addEventListener('mousemove',  e => moveTip(e));
+    rect.addEventListener('mouseleave', hideTip);
+    svg.appendChild(rect);
+
+    if (bxi.w > 8) {
+      const txt = addText(svg, b.id, bxi.m, BASE_Y + 22, hl ? hlC : '#555',
+                          bxi.w > 20 ? '8' : '6.5', 'middle');
+      txt.style.cursor = 'pointer';
+      txt.addEventListener('click', () => { hlBook = hlBook === b.id ? null : b.id; render(); });
+    }
+  });
+
+  document.getElementById('viz').appendChild(svg);
+
+  const modeLabel = isVerse ? 'verse-to-verse connections' : 'book-to-book connections';
+  document.getElementById('stats').textContent =
+    `${shown} ${modeLabel} · min votes: ${minV} · filter: ${filter}` +
+    (hlBook ? ` · highlighted: ${hlBook}` : '') +
+    ' · click a book bar to highlight · click an arc for details';
+}
+
+// ── SVG helper ─────────────────────────────────────────────────────────────
+function addText(svg, txt, x, y, fill, size, anchor) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  el.setAttribute('x', x); el.setAttribute('y', y);
+  el.setAttribute('text-anchor', anchor || 'middle');
+  el.setAttribute('fill', fill); el.setAttribute('font-size', size);
+  el.textContent = txt;
+  svg.appendChild(el);
+  return el;
+}
+
+// ── Drill-down (book mode) ─────────────────────────────────────────────────
+function showDrill(fb, tb, ftitle, ttitle) {
+  const rows = verseRefs.filter(r =>
+    (r.from_book === fb && r.to_book === tb) ||
+    (r.from_book === tb && r.to_book === fb)
+  ).sort((a,b) => b.votes - a.votes).slice(0, 25);
+
+  if (!rows.length) return;
+
+  document.getElementById('drill-title').textContent =
+    `${ftitle} ↔ ${ttitle} — top verse connections`;
+  document.getElementById('drill-list').innerHTML = rows.map(r => `
+    <div class="drill-row" onclick="showVersePopup('${r.from_verse}','${r.to_verse}')">
+      <span class="verses">${r.from_verse} → ${r.to_verse}</span>
+      <span class="votes-badge">${r.votes} votes</span>
+    </div>`).join('');
+  document.getElementById('drill-panel').style.display = 'block';
+  document.getElementById('drill-panel').scrollIntoView({ behavior:'smooth' });
+}
+
+function closeDrill() {
+  document.getElementById('drill-panel').style.display = 'none';
+}
+
+// ── Verse popup ────────────────────────────────────────────────────────────
+async function showVersePopup(fromRef, toRef) {
+  const [v1, v2] = await Promise.all([fetchVerse(fromRef), fetchVerse(toRef)]);
+  if (!v1 || !v2) return;
+  document.getElementById('popup-ref').textContent  = `${fromRef}  →  ${toRef}`;
+  document.getElementById('popup-text').innerHTML   =
+    `<b style="color:#9FE1CB">${fromRef}:</b> ${v1.verseText}<br><br>` +
+    `<b style="color:#9FE1CB">${toRef}:</b> ${v2.verseText}`;
+  document.getElementById('verse-popup').style.display = 'block';
+}
+
+function closeVersePopup() {
+  document.getElementById('verse-popup').style.display = 'none';
+}
+
+// ── Controls ───────────────────────────────────────────────────────────────
+function setMode(m) {
+  mode = m;
+  document.getElementById('btnBook').classList.toggle('active',  m === 'book');
+  document.getElementById('btnVerse').classList.toggle('active', m === 'verse');
+  closeDrill();
+  render();
+}
+
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('[data-f]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+document.getElementById('minVotes').addEventListener('input', async function() {
+  minV = +this.value;
+  document.getElementById('minVotesLabel').textContent = this.value;
+  await refreshData();
+});
+
+// ── Tooltip ────────────────────────────────────────────────────────────────
+const tip = document.getElementById('tooltip');
+function showTip(e, html) { tip.style.display='block'; tip.innerHTML=html; moveTip(e); }
+function moveTip(e) { tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY-10)+'px'; }
+function hideTip() { tip.style.display='none'; }
+
+// ── UI helpers ─────────────────────────────────────────────────────────────
+function showLoading(on) {
+  document.getElementById('loading').style.display = on ? 'block' : 'none';
+  document.getElementById('viz').style.display     = on ? 'none'  : 'block';
+}
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.style.display = 'block';
+  el.innerHTML = msg.replace(/\n/g, '<br>');
+}
+function hideError() {
+  document.getElementById('error-msg').style.display = 'none';
+}
+function updateSubtitle() {
+  const total = bookRefs.reduce((s,r) => s + (r.refcount || r.refCount || 0), 0);
+  document.getElementById('subtitle').textContent =
+    `Bible Cross-Reference Arc Diagram · ${total.toLocaleString()} connections across 66 books · live from Neo4j`;
+}
+
+window.addEventListener('resize', () => { buildBookPositions(); render(); });
+
+// ── Start ──────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

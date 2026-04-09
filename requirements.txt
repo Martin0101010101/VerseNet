@@ -1,5 +1,7 @@
-# Python dependencies for VerseNet notebooks
+# Python dependencies for VerseNet
 jupyter-book
 neo4j
 pandas
 matplotlib
+fastapi
+uvicorn[standard]

@@ -1,13 +1,20 @@
-# Ignored files
-.jupyter_cache/
-_build/
-docs/_build/
-__pycache__/
-.env
+# Virtual environments
 .venv/
 .venv312/
-node_modules/
+__pycache__/
 *.pyc
+*.pyo
 
-# Do NOT commit sensitive config
+# Jupyter build cache
+.jupyter_cache/
+_build/
+
+# Environment variables
+.env
+
+# Neo4j sensitive config
 claude_desktop_config.json
+
+# OS files
+.DS_Store
+Thumbs.db
