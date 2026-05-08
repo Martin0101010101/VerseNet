@@ -1,0 +1,910 @@
+
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Project Report &#8212; VerseNet</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+
+  
+  <link href="_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" href="_static/styles/sphinx-book-theme.css?digest=14f4ca6b54d191a8c7657f6c759bf11a5fb86285" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css" />
+    <link rel="stylesheet" type="text/css" href="_static/design-style.4045f2051d55cab465a707391d5b2007.min.css" />
+  
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
+  <script src="_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+    <script src="_static/doctools.js"></script>
+    <script src="_static/clipboard.min.js"></script>
+    <script src="_static/copybutton.js"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?digest=5a5c038af52cf7bc1a1ec88eea08e6366ee68824"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="_static/design-tabs.js"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"
+const thebe_selector = ".thebe,.cell"
+const thebe_selector_input = "pre"
+const thebe_selector_output = ".output, .cell_output"
+</script>
+    <script async="async" src="_static/sphinx-thebe.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'report';</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Resources" href="resources.html" />
+    <link rel="prev" title="Team" href="team.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-primary-sidebar-checkbox"/>
+  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-secondary-sidebar-checkbox"/>
+  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+  
+  <div class="search-button__wrapper">
+    <div class="search-button__overlay"></div>
+    <div class="search-button__search-container">
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         id="search-input"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+  </div>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <div class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">VerseNet</p>
+  
+</a></div>
+        <div class="sidebar-primary-item"><nav class="bd-links" id="bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    Welcome to VerseNet
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="team.html">Team</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Project Report</a></li>
+<li class="toctree-l1"><a class="reference internal" href="resources.html">Resources</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Cross-Reference Feature</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="features/cross_reference/overview.html">Cross-Reference Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/cross_reference/database.html">Database Design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/cross_reference/visualization.html">Arc Diagram Visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/cross_reference/search.html">Search Engine</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+  
+  <div id="rtd-footer-container"></div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><label class="sidebar-toggle primary-toggle btn btn-sm" for="__primary" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</label></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/Martin0101010101/VerseNet" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Martin0101010101/VerseNet/issues/new?title=Issue%20on%20page%20%2Freport.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/report.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script>
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+  </button>
+`);
+</script>
+<label class="sidebar-toggle secondary-toggle btn btn-sm" for="__secondary"title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</label>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Project Report</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#title">Title</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vision-statement">Vision Statement</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#background">Background</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prior-work-and-competitors">Prior work and competitors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#key-technologies">Key technologies</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#normative-and-ethical-considerations">Normative and Ethical Considerations</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#transparency">Transparency</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accuracy-and-interpretive-neutrality">Accuracy and Interpretive Neutrality</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stewardship">Stewardship</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#privacy">Privacy</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#success-criteria">Success Criteria</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-1-graph-database-completeness">Criterion 1 — Graph database completeness</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-2-query-performance">Criterion 2 — Query performance</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-3-visualization">Criterion 3 — Visualization</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-4-search-engine">Criterion 4 — Search engine</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#approach-and-implementation">Approach and Implementation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#system-architecture">System architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#architecture-diagram">Architecture diagram</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tech-stack">Tech stack</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#development-process">Development process</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#results">Results</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#demo">Demo</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluation">Evaluation</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#possible-future-work">Possible Future Work</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusion">Conclusion</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="project-report">
+<h1>Project Report<a class="headerlink" href="#project-report" title="Permalink to this heading">#</a></h1>
+<blockquote>
+<div><p>This page fulfills the CS/DATA 396/398 Senior Project report requirements.
+<strong>Advisor:</strong> Professor Araújo · <strong>Evaluator:</strong> Professor Arnold · <strong>Institution:</strong> Calvin University</p>
+</div></blockquote>
+<hr class="docutils" />
+<section id="title">
+<h2>Title<a class="headerlink" href="#title" title="Permalink to this heading">#</a></h2>
+<p><strong>VerseNet — A Visual Neo4j-Based Bible Knowledge Network</strong></p>
+</section>
+<hr class="docutils" />
+<section id="vision-statement">
+<h2>Vision Statement<a class="headerlink" href="#vision-statement" title="Permalink to this heading">#</a></h2>
+<p>VerseNet is an interactive graph database platform that transforms the Bible from a linear text into a queryable, visual knowledge network. By modeling every verse, person, place, event, and cross-reference as connected nodes in a Neo4j graph database, VerseNet enables a fundamentally new kind of Biblical exploration — one where users can discover not just what the Bible says, but how it connects to itself across 66 books and 3,000 years of history. This project matters because every existing Bible tool stores scripture as flat text and answers only the question “does this passage contain your keyword?” VerseNet answers a richer question: “what is this entity connected to?” — surfacing relationships, genealogies, prophecy-fulfillment patterns, and thematic echoes that are invisible in traditional study tools.</p>
+</section>
+<hr class="docutils" />
+<section id="background">
+<h2>Background<a class="headerlink" href="#background" title="Permalink to this heading">#</a></h2>
+<section id="prior-work-and-competitors">
+<h3>Prior work and competitors<a class="headerlink" href="#prior-work-and-competitors" title="Permalink to this heading">#</a></h3>
+<p>The closest prior work is the <strong>viz.bible cross-reference poster</strong> created by Chris Harrison (Carnegie Mellon University) and Christoph Römhild in 2007. This visualization maps over 63,000 cross-references as a static arc diagram and is widely regarded as the most recognizable piece of data-driven Bible art. However, it is a fixed image — not queryable, not interactive, and not backed by a live database. The base graph database used in VerseNet was provided by the viz.bible project through Professor Araújo.</p>
+<p><strong>Bible Gateway</strong> (biblegateway.com) is the most widely used online Bible search tool. It stores scripture in relational SQL tables and supports keyword and phrase search across multiple translations. It has no graph structure, no entity profiles, and no relational queries across people, places, or events.</p>
+<p><strong>YouVersion</strong> has over 500 million downloads and supports 2,000+ Bible versions in 1,300 languages. It focuses on reading plans, community features, and daily engagement. Like Bible Gateway, it treats scripture as flat text with no graph layer.</p>
+<p><strong>Logos Bible Software</strong> is the most advanced academic Bible tool, offering commentaries, lexicons, Hebrew and Greek analysis, and semantic tagging. It is powerful but expensive, closed-source, and built on relational databases — not a graph. It cannot answer relational queries like “show me all people connected to the Exodus event.”</p>
+<p><strong>The fundamental gap</strong> across all existing tools: none model the Bible as a knowledge graph. The creator of viz.bible himself listed “graph database migration” as a wish-list item on his website, writing: <em>“Graph databases help you trace relational paths… I want a similar knowledge graph of biblical data.”</em> VerseNet builds exactly that.</p>
+</section>
+<section id="key-technologies">
+<h3>Key technologies<a class="headerlink" href="#key-technologies" title="Permalink to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Neo4j</strong> — the leading graph database, used to model Biblical entities and their relationships</p></li>
+<li><p><strong>FastAPI</strong> — Python web framework for serving live data from Neo4j via REST API</p></li>
+<li><p><strong>D3.js / SVG</strong> — used for the arc diagram visualization</p></li>
+<li><p><strong>MyST Markdown / Jupyter Book</strong> — used for this documentation site</p></li>
+<li><p><strong>OpenBible cross-reference dataset</strong> — 340,000 community-voted cross-reference pairs</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="normative-and-ethical-considerations">
+<h2>Normative and Ethical Considerations<a class="headerlink" href="#normative-and-ethical-considerations" title="Permalink to this heading">#</a></h2>
+<p>The design norms referenced in this section are drawn from <em>Shaping a Digital World</em> (Chapter 4) as required by the CS 396/398 course.</p>
+<section id="transparency">
+<h3>Transparency<a class="headerlink" href="#transparency" title="Permalink to this heading">#</a></h3>
+<p><strong>Risk of ignoring:</strong> The graph structure encodes meaning — the direction of a <code class="docutils literal notranslate"><span class="pre">CROSS_REF</span></code> relationship implicitly claims that verse A references verse B. If these choices are hidden, users may treat the system as a neutral authority when it reflects specific scholarly decisions.</p>
+<p><strong>Decision made:</strong> All data sources are documented — the OpenBible dataset is community-voted and openly licensed. The <code class="docutils literal notranslate"><span class="pre">votes</span></code> property makes confidence levels explicit and visible to users. The data cleaning process (removing range verses, negative votes) is documented in full.</p>
+</section>
+<section id="accuracy-and-interpretive-neutrality">
+<h3>Accuracy and Interpretive Neutrality<a class="headerlink" href="#accuracy-and-interpretive-neutrality" title="Permalink to this heading">#</a></h3>
+<p><strong>Risk of ignoring:</strong> Encoding relationships between verses can imply theological meaning. For example, linking Isaiah 7:14 to Matthew 1:23 as a “prophecy-fulfillment” connection reflects a specific Christian interpretive tradition.</p>
+<p><strong>Decision made:</strong> VerseNet uses the community-voted <code class="docutils literal notranslate"><span class="pre">votes</span></code> score from OpenBible rather than hand-curating theological connections. This grounds relationships in broad scholarly consensus rather than individual interpretation. The system presents connections as data, not as theological conclusions.</p>
+</section>
+<section id="stewardship">
+<h3>Stewardship<a class="headerlink" href="#stewardship" title="Permalink to this heading">#</a></h3>
+<p><strong>Risk of ignoring:</strong> A system modeling sacred scripture could be used to manipulate, misrepresent, or trivialize Biblical text — for example, using graph connections out of context to make verses appear to say things they don’t.</p>
+<p><strong>Decision made:</strong> Every search result links directly to the full verse text, ensuring users always see the complete context. The system surfaces connections but does not interpret them — interpretation is left to the user.</p>
+</section>
+<section id="privacy">
+<h3>Privacy<a class="headerlink" href="#privacy" title="Permalink to this heading">#</a></h3>
+<p><strong>Risk of ignoring:</strong> If VerseNet were deployed as a public web service, user search patterns (what topics they research, what questions they ask) could reveal sensitive personal or religious information.</p>
+<p><strong>Decision made:</strong> VerseNet currently runs locally with no user data collection. Any future deployment would need to consider a minimal-logging or no-logging policy for search queries.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="success-criteria">
+<h2>Success Criteria<a class="headerlink" href="#success-criteria" title="Permalink to this heading">#</a></h2>
+<section id="criterion-1-graph-database-completeness">
+<h3>Criterion 1 — Graph database completeness<a class="headerlink" href="#criterion-1-graph-database-completeness" title="Permalink to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Level</p></th>
+<th class="head"><p>Definition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Minimum</strong></p></td>
+<td><p>Neo4j database contains all 31,102 verses with osisRef identifiers and at least one relationship type connecting verses to other entities</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Stretch</strong></p></td>
+<td><p>Database contains 256,000+ CROSS_REF relationships with votes property, enabling cross-reference analysis and visualization</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Result:</strong> ✅ Stretch level achieved — 256,648 CROSS_REF relationships imported, each with a <code class="docutils literal notranslate"><span class="pre">votes</span></code> property.</p>
+</section>
+<section id="criterion-2-query-performance">
+<h3>Criterion 2 — Query performance<a class="headerlink" href="#criterion-2-query-performance" title="Permalink to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Level</p></th>
+<th class="head"><p>Definition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Minimum</strong></p></td>
+<td><p>Standard entity lookup (find a person by name) completes in under 2 seconds</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Stretch</strong></p></td>
+<td><p>Full cross-reference import of 340,000 rows completes in under 1 minute using index optimization</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Result:</strong> ✅ Stretch level achieved — with <code class="docutils literal notranslate"><span class="pre">verse_osisRef</span></code> index, the full import completed in <strong>7 seconds</strong>.</p>
+</section>
+<section id="criterion-3-visualization">
+<h3>Criterion 3 — Visualization<a class="headerlink" href="#criterion-3-visualization" title="Permalink to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Level</p></th>
+<th class="head"><p>Definition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Minimum</strong></p></td>
+<td><p>A working arc diagram showing cross-reference connections between Bible books, with at least one interactive filter</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Stretch</strong></p></td>
+<td><p>Fully dynamic visualization with book-level and verse-level views, OT/NT filtering, click-to-highlight, drill-down panels, and verse text popups — all backed by a live API</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Result:</strong> ✅ Stretch level achieved — arc diagram at <code class="docutils literal notranslate"><span class="pre">localhost:8000/arc</span></code> supports all stretch features.</p>
+</section>
+<section id="criterion-4-search-engine">
+<h3>Criterion 4 — Search engine<a class="headerlink" href="#criterion-4-search-engine" title="Permalink to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Level</p></th>
+<th class="head"><p>Definition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Minimum</strong></p></td>
+<td><p>A search interface that returns verse results for keyword queries</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Stretch</strong></p></td>
+<td><p>Multi-entity search across Person, Place, Event, Book, Dictionary, and Verse node types, with dynamic relationship discovery that automatically adapts when new relationships are added to the database</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Result:</strong> ✅ Stretch level achieved — search engine at <code class="docutils literal notranslate"><span class="pre">localhost:8000</span></code> queries all node types and uses schema-aware dynamic rendering.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="approach-and-implementation">
+<h2>Approach and Implementation<a class="headerlink" href="#approach-and-implementation" title="Permalink to this heading">#</a></h2>
+<section id="system-architecture">
+<h3>System architecture<a class="headerlink" href="#system-architecture" title="Permalink to this heading">#</a></h3>
+<p>The system has three layers:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Browser (HTML/SVG/JS)
+        ↕  HTTP REST
+FastAPI server (Python, port 8000)
+        ↕  Bolt protocol
+Neo4j graph database (port 7687)
+</pre></div>
+</div>
+<p><strong>Neo4j</strong> stores the full Biblical knowledge graph — 43,912 nodes and 344,640 relationships across 10 node types. All queries use Cypher, Neo4j’s graph query language.</p>
+<p><strong>FastAPI</strong> (<code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/server.py</span></code>) serves live data through REST endpoints. Key design decision: the <code class="docutils literal notranslate"><span class="pre">/api/entity/person/{name}</span></code> endpoint dynamically discovers all relationships for an entity at query time, so the API automatically adapts when the database grows.</p>
+<p><strong>Frontend</strong> consists of two HTML files served directly by FastAPI:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">search.html</span></code> — the search engine homepage and entity profile viewer</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">arc_diagram.html</span></code> — the cross-reference arc diagram visualization</p></li>
+</ul>
+<p>Both fetch from the API on every load — there is no hardcoded data anywhere in the frontend.</p>
+</section>
+<section id="architecture-diagram">
+<h3>Architecture diagram<a class="headerlink" href="#architecture-diagram" title="Permalink to this heading">#</a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>┌─────────────────────────────────────────────────────────┐
+│                    Browser (client)                      │
+│                                                          │
+│  ┌─────────────────┐      ┌───────────────────────────┐ │
+│  │  search.html    │      │   arc_diagram.html        │ │
+│  │  Search engine  │      │   Arc visualization       │ │
+│  └────────┬────────┘      └──────────┬────────────────┘ │
+└───────────┼──────────────────────────┼──────────────────┘
+            │ HTTP GET                 │ HTTP GET
+            ▼                          ▼
+┌─────────────────────────────────────────────────────────┐
+│              FastAPI server  (port 8000)                 │
+│                                                          │
+│  GET /           → search.html                          │
+│  GET /arc        → arc_diagram.html                     │
+│  GET /api/search → multi-entity search                  │
+│  GET /api/entity → dynamic entity profiles              │
+│  GET /api/cross-refs → cross-reference data             │
+│  GET /api/verse  → verse text lookup                    │
+└───────────────────────┬─────────────────────────────────┘
+                        │ Bolt (neo4j://)
+                        ▼
+┌─────────────────────────────────────────────────────────┐
+│              Neo4j graph database  (port 7687)           │
+│                                                          │
+│  Nodes:  43,912  (Verse, Person, Place, Event, ...)     │
+│  Rels:   344,640 (CROSS_REF, MENTIONS, CONTAINS, ...)   │
+└─────────────────────────────────────────────────────────┘
+</pre></div>
+</div>
+</section>
+<section id="tech-stack">
+<h3>Tech stack<a class="headerlink" href="#tech-stack" title="Permalink to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Layer</p></th>
+<th class="head"><p>Technology</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Graph database</p></td>
+<td><p>Neo4j 2026.x</p></td>
+<td><p>Store and query Biblical knowledge graph</p></td>
+</tr>
+<tr class="row-odd"><td><p>API backend</p></td>
+<td><p>Python 3.13 + FastAPI</p></td>
+<td><p>Serve live data to frontend</p></td>
+</tr>
+<tr class="row-even"><td><p>DB driver</p></td>
+<td><p>neo4j Python driver</p></td>
+<td><p>Execute Cypher queries from Python</p></td>
+</tr>
+<tr class="row-odd"><td><p>Visualization</p></td>
+<td><p>Vanilla JavaScript + SVG</p></td>
+<td><p>Arc diagram rendering</p></td>
+</tr>
+<tr class="row-even"><td><p>Frontend</p></td>
+<td><p>HTML5 + CSS</p></td>
+<td><p>Search engine interface</p></td>
+</tr>
+<tr class="row-odd"><td><p>Documentation</p></td>
+<td><p>MyST Markdown + Jupyter Book</p></td>
+<td><p>This documentation site</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="development-process">
+<h3>Development process<a class="headerlink" href="#development-process" title="Permalink to this heading">#</a></h3>
+<p><strong>Version control:</strong> Git with GitHub. All code committed with descriptive messages. <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> excludes virtual environments, build artifacts, and sensitive config files.</p>
+<p><strong>Environment management:</strong> Two Python virtual environments — <code class="docutils literal notranslate"><span class="pre">.venv</span></code> (Python 3.13) for the FastAPI server, <code class="docutils literal notranslate"><span class="pre">.venv312</span></code> (Python 3.12) for Jupyter Book documentation (Python 3.13 removed the <code class="docutils literal notranslate"><span class="pre">imghdr</span></code> module required by Jupyter Book).</p>
+<p><strong>Testing methodology:</strong> Manual testing via Neo4j Browser for all Cypher queries before integration. API endpoints tested via <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8000/docs</span></code> (FastAPI’s auto-generated Swagger UI). Frontend tested in Chrome with network request monitoring via Claude Desktop’s Chrome MCP integration.</p>
+<p><strong>Key challenges faced:</strong></p>
+<ol class="arabic simple">
+<li><p><strong>Import performance</strong> — the initial bulk import of 256,648 cross-references took 20–30 minutes without indexing. Solved by creating a <code class="docutils literal notranslate"><span class="pre">verse_osisRef</span></code> index on the <code class="docutils literal notranslate"><span class="pre">Verse</span></code> node before import, reducing import time to 7 seconds.</p></li>
+<li><p><strong>Data cleaning</strong> — the raw OpenBible dataset contained range references (<code class="docutils literal notranslate"><span class="pre">Col.1.16-Col.1.17</span></code>) that do not match individual verse nodes. Solved by writing a Python cleaning script that filters these out before import.</p></li>
+<li><p><strong>Python version compatibility</strong> — Jupyter Book 0.15.1 requires the <code class="docutils literal notranslate"><span class="pre">imghdr</span></code> module which was removed in Python 3.13. Solved by maintaining a separate Python 3.12 virtual environment for documentation builds.</p></li>
+<li><p><strong>Browser CORS restrictions</strong> — opening HTML files via <code class="docutils literal notranslate"><span class="pre">file:///</span></code> protocol blocked API calls. Solved by serving both HTML files directly through FastAPI, so all content shares the same origin (<code class="docutils literal notranslate"><span class="pre">localhost:8000</span></code>).</p></li>
+</ol>
+</section>
+</section>
+<hr class="docutils" />
+<section id="results">
+<h2>Results<a class="headerlink" href="#results" title="Permalink to this heading">#</a></h2>
+<section id="demo">
+<h3>Demo<a class="headerlink" href="#demo" title="Permalink to this heading">#</a></h3>
+<p>The project produces two live interfaces accessible at <code class="docutils literal notranslate"><span class="pre">localhost:8000</span></code> when the FastAPI server is running:</p>
+<p><strong>Search engine</strong> (<code class="docutils literal notranslate"><span class="pre">localhost:8000</span></code>) — Users can search for any Biblical entity. Searching “Moses” returns a rich profile: 774 verses, 7 life events, family tree (Amram, Jochebed, Gershom, Eliezer), born in Egypt, wrote 230 chapters, with New Testament appearances in Acts, Hebrews, and John. Searching “apple” returns the Biblical dictionary definition (Hebrew <code class="docutils literal notranslate"><span class="pre">tappuah</span></code>, meaning fragrance) alongside the 5 verses containing the word.</p>
+<p><strong>Arc diagram</strong> (<code class="docutils literal notranslate"><span class="pre">localhost:8000/arc</span></code>) — Visualizes all 256,648 cross-reference connections across 66 books as arched curves on a baseline. Book-level view shows 2,364 aggregated connections; verse-level view shows individual verse pairs. Users can filter by OT-only, NT-only, or OT→NT connections, highlight a single book’s connections by clicking, and drill down to see individual verse text.</p>
+</section>
+<section id="evaluation">
+<h3>Evaluation<a class="headerlink" href="#evaluation" title="Permalink to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Criterion</p></th>
+<th class="head"><p>Minimum</p></th>
+<th class="head"><p>Stretch</p></th>
+<th class="head"><p>Achieved</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Graph database completeness</p></td>
+<td><p>✅</p></td>
+<td><p>✅</p></td>
+<td><p>Stretch</p></td>
+</tr>
+<tr class="row-odd"><td><p>Query performance</p></td>
+<td><p>✅</p></td>
+<td><p>✅</p></td>
+<td><p>Stretch</p></td>
+</tr>
+<tr class="row-even"><td><p>Visualization</p></td>
+<td><p>✅</p></td>
+<td><p>✅</p></td>
+<td><p>Stretch</p></td>
+</tr>
+<tr class="row-odd"><td><p>Search engine</p></td>
+<td><p>✅</p></td>
+<td><p>✅</p></td>
+<td><p>Stretch</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All four success criteria were met at the stretch level.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="possible-future-work">
+<h2>Possible Future Work<a class="headerlink" href="#possible-future-work" title="Permalink to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>Geographic map visualization</strong> — 5,983 verses are already linked to Place nodes with real latitude/longitude coordinates. A D3.js choropleth or Leaflet.js map could show where Biblical events happened geographically.</p></li>
+<li><p><strong>Genealogy tree explorer</strong> — 1,785 <code class="docutils literal notranslate"><span class="pre">CHILD_OF</span></code> and <code class="docutils literal notranslate"><span class="pre">PARENT_OF</span></code> relationships already exist in the database. A D3.js tree layout could render interactive family trees from Adam to Jesus.</p></li>
+<li><p><strong>Biblical timeline</strong> — 395 Event nodes with <code class="docutils literal notranslate"><span class="pre">startDate</span></code> properties already exist. A horizontal timeline visualization could show the sequence of Biblical history.</p></li>
+<li><p><strong>AI-grounded question answering</strong> — An AI layer could sit on top of the graph database, answering questions like “what does the Bible say about forgiveness?” by querying the verified graph first, then explaining the results. Every answer would be traceable to specific verse nodes — avoiding hallucination.</p></li>
+<li><p><strong>Public deployment</strong> — Deploy the FastAPI backend on Railway or Render, the Neo4j database on AuraDB (free cloud tier), and the frontend on GitHub Pages — making VerseNet publicly accessible.</p></li>
+<li><p><strong>Full-text search index</strong> — Adding a Neo4j full-text index on <code class="docutils literal notranslate"><span class="pre">Verse.verseText</span></code> would enable fast substring and fuzzy search across all 31,102 verse texts.</p></li>
+</ol>
+</section>
+<hr class="docutils" />
+<section id="conclusion">
+<h2>Conclusion<a class="headerlink" href="#conclusion" title="Permalink to this heading">#</a></h2>
+<p>VerseNet successfully demonstrates that modeling the Bible as a graph database enables a qualitatively different kind of Biblical exploration — one based on relationships and connections rather than keyword matching. The project achieved all four success criteria at stretch level, producing a live search engine and arc diagram visualization backed by a Neo4j database with 43,912 nodes and 344,640 relationships.</p>
+<p>The key technical contributions are: (1) importing and indexing 256,648 cross-reference relationships from the OpenBible dataset with a performance-optimized import pipeline; (2) building a schema-aware dynamic API that automatically adapts to new relationships added to the database; and (3) building two interactive frontends — a search engine and an arc diagram — that fetch live data from Neo4j on every request.</p>
+<p><strong>Acknowledgements:</strong> The base Neo4j graph database was provided by the viz.bible project through Professor Araújo. Cross-reference data from OpenBible.info (CC-BY license). Inspired by the viz.bible cross-reference poster by Chris Harrison and Christoph Römhild (2007).</p>
+<p><strong>References:</strong></p>
+<ul class="simple">
+<li><p>Harrison, C., &amp; Roemhild, C. (2007). Bible cross references gallery. viz.bible. https://viz.bible/bible-cross-references-gallery/</p></li>
+<li><p>OpenBible.info. (2026). Bible cross references dataset. https://www.openbible.info/labs/cross-references/</p></li>
+<li><p>Neo4j, Inc. (2024). Neo4j graph database. https://neo4j.com</p></li>
+<li><p>FastAPI. (2024). FastAPI documentation. https://fastapi.tiangolo.com</p></li>
+<li><p>Croegaert, A. (2011). Shaping a digital world. IVP Academic.</p></li>
+</ul>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="team.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Team</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="resources.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Resources</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#title">Title</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vision-statement">Vision Statement</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#background">Background</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prior-work-and-competitors">Prior work and competitors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#key-technologies">Key technologies</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#normative-and-ethical-considerations">Normative and Ethical Considerations</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#transparency">Transparency</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accuracy-and-interpretive-neutrality">Accuracy and Interpretive Neutrality</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stewardship">Stewardship</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#privacy">Privacy</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#success-criteria">Success Criteria</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-1-graph-database-completeness">Criterion 1 — Graph database completeness</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-2-query-performance">Criterion 2 — Query performance</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-3-visualization">Criterion 3 — Visualization</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-4-search-engine">Criterion 4 — Search engine</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#approach-and-implementation">Approach and Implementation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#system-architecture">System architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#architecture-diagram">Architecture diagram</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tech-stack">Tech stack</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#development-process">Development process</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#results">Results</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#demo">Demo</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluation">Evaluation</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#possible-future-work">Possible Future Work</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusion">Conclusion</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By CS Senior Project
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2022.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+<div class="extra_footer">
+  Built with <a href="https://jupyterbook.org">Jupyter Book</a> ·
+Inspired by <a href="https://viz.bible">viz.bible</a>
+
+</div>
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script src="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

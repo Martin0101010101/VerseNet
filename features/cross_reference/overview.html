@@ -66,7 +66,7 @@ const thebe_selector_output = ".output, .cell_output"
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Database Design" href="database.html" />
-    <link rel="prev" title="Welcome to VerseNet" href="../../intro.html" />
+    <link rel="prev" title="Resources" href="../../resources.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   </head>
@@ -167,11 +167,18 @@ const thebe_selector_output = ".output, .cell_output"
                 </a>
             </li>
         </ul>
-        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Cross-Reference Feature</span></p>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../team.html">Team</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../report.html">Project Report</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../resources.html">Resources</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Cross-Reference Feature</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Cross-Reference Overview</a></li>
 <li class="toctree-l1"><a class="reference internal" href="database.html">Database Design</a></li>
-<li class="toctree-l1"><a class="reference internal" href="visualization.html">Visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visualization.html">Arc Diagram Visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="search.html">Search Engine</a></li>
 </ul>
 
     </div>
@@ -367,12 +374,12 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-a-bible-cross-reference">What is a Bible Cross-Reference?</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-model-it-as-a-graph">Why Model It as a Graph?</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-votes-score">The <code class="docutils literal notranslate"><span class="pre">votes</span></code> Score</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#book-level-vs-verse-level-connections">Book-level vs Verse-level Connections</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-source">Data Source</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relationship-design">Relationship Design</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-a-bible-cross-reference">What is a Bible cross-reference?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-model-it-as-a-graph">Why model it as a graph?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-votes-score">The <code class="docutils literal notranslate"><span class="pre">votes</span></code> score</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#book-level-vs-verse-level">Book-level vs verse-level</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-source">Data source</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relationship-design">Relationship design</a></li>
 </ul>
             </nav>
         </div>
@@ -387,16 +394,16 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="cross-reference-overview">
 <h1>Cross-Reference Overview<a class="headerlink" href="#cross-reference-overview" title="Permalink to this heading">#</a></h1>
 <blockquote>
-<div><p><strong>See also:</strong> <a class="reference internal" href="database.html"><span class="doc std std-doc">Database design</span></a> · <a class="reference internal" href="visualization.html"><span class="doc std std-doc">Visualization</span></a> · <a class="reference external" href="https://www.openbible.info/labs/cross-references/">OpenBible dataset</a></p>
+<div><p><strong>See also:</strong> <a class="reference internal" href="database.html"><span class="doc std std-doc">Database design</span></a> · <a class="reference internal" href="visualization.html"><span class="doc std std-doc">Visualization</span></a> · <a class="reference internal" href="search.html"><span class="doc std std-doc">Search engine</span></a></p>
 </div></blockquote>
 <hr class="docutils" />
 <section id="what-is-a-bible-cross-reference">
-<h2>What is a Bible Cross-Reference?<a class="headerlink" href="#what-is-a-bible-cross-reference" title="Permalink to this heading">#</a></h2>
+<h2>What is a Bible cross-reference?<a class="headerlink" href="#what-is-a-bible-cross-reference" title="Permalink to this heading">#</a></h2>
 <p>A cross-reference is a link between two Bible verses that share a meaningful connection. There are three main types:</p>
 <p><strong>1. Direct quotation</strong> — a NT author quotes OT text word for word:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Isaiah 44:3  →  Acts 2:17   (votes: 881)
-&quot;I will pour my spirit       &quot;I will pour out of my Spirit
- upon thy seed...&quot;            upon all flesh...&quot;
+&quot;I will pour my spirit        &quot;I will pour out of my Spirit
+ upon thy seed...&quot;             upon all flesh...&quot;
 </pre></div>
 </div>
 <p><strong>2. Prophecy fulfilled</strong> — an OT prediction and its NT fulfillment:</p>
@@ -414,28 +421,28 @@ document.write(`
 </section>
 <hr class="docutils" />
 <section id="why-model-it-as-a-graph">
-<h2>Why Model It as a Graph?<a class="headerlink" href="#why-model-it-as-a-graph" title="Permalink to this heading">#</a></h2>
+<h2>Why model it as a graph?<a class="headerlink" href="#why-model-it-as-a-graph" title="Permalink to this heading">#</a></h2>
 <p>A graph database is the natural fit because:</p>
 <ul class="simple">
 <li><p>Verses are <strong>nodes</strong> — they already exist in the database</p></li>
-<li><p>Cross-references are <strong>relationships</strong> — a direct connection between two existing things</p></li>
+<li><p>Cross-references are <strong>relationships</strong> — a direct connection between two existing nodes</p></li>
 <li><p>Relationship <strong>properties</strong> (like <code class="docutils literal notranslate"><span class="pre">votes</span></code>) describe the strength of each connection</p></li>
 <li><p>Graph queries make it easy to find chains, clusters, and patterns across the whole Bible</p></li>
 </ul>
 </section>
 <hr class="docutils" />
 <section id="the-votes-score">
-<h2>The <code class="docutils literal notranslate"><span class="pre">votes</span></code> Score<a class="headerlink" href="#the-votes-score" title="Permalink to this heading">#</a></h2>
-<p>Each cross-reference has a <code class="docutils literal notranslate"><span class="pre">votes</span></code> integer property from the OpenBible community voting system. Users browse verse connections and vote them up or down based on how meaningful they find each link.</p>
+<h2>The <code class="docutils literal notranslate"><span class="pre">votes</span></code> score<a class="headerlink" href="#the-votes-score" title="Permalink to this heading">#</a></h2>
+<p>Each cross-reference has a <code class="docutils literal notranslate"><span class="pre">votes</span></code> integer from the OpenBible community voting system — higher votes mean more scholars agree it’s a meaningful connection.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Votes range</p></th>
+<tr class="row-odd"><th class="head"><p>Votes</p></th>
 <th class="head"><p>Meaning</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>500+</p></td>
-<td><p>Extremely well-known connection, widely cited</p></td>
+<td><p>Extremely well-known, widely cited</p></td>
 </tr>
 <tr class="row-odd"><td><p>200–500</p></td>
 <td><p>Strong, clear connection</p></td>
@@ -444,49 +451,45 @@ document.write(`
 <td><p>Moderate connection</p></td>
 </tr>
 <tr class="row-odd"><td><p>1–50</p></td>
-<td><p>Loose or debatable connection</p></td>
+<td><p>Loose or debatable</p></td>
 </tr>
 <tr class="row-even"><td><p>Negative</p></td>
-<td><p>Community voted it as irrelevant</p></td>
+<td><p>Community voted it irrelevant</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The visualization uses <code class="docutils literal notranslate"><span class="pre">votes</span></code> to control <strong>arc thickness</strong> — stronger connections appear as thicker, more prominent arcs.</p>
+<p>The arc diagram uses <code class="docutils literal notranslate"><span class="pre">votes</span></code> to control <strong>arc thickness</strong> — stronger connections appear as thicker arcs.</p>
 </section>
 <hr class="docutils" />
-<section id="book-level-vs-verse-level-connections">
-<h2>Book-level vs Verse-level Connections<a class="headerlink" href="#book-level-vs-verse-level-connections" title="Permalink to this heading">#</a></h2>
+<section id="book-level-vs-verse-level">
+<h2>Book-level vs verse-level<a class="headerlink" href="#book-level-vs-verse-level" title="Permalink to this heading">#</a></h2>
 <p>The visualization supports two views:</p>
-<p><strong>Book level</strong> — all verse pairs between two books are collapsed into one arc:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Romans → 1 Peter:
-  187 verse pairs  ×  individual votes  =  4,850 total votes (one thick arc)
+<p><strong>Book level</strong> — all verse pairs between two books collapsed into one arc:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Romans → 1 Peter:  187 verse pairs = 4,850 total votes (one thick arc)
 </pre></div>
 </div>
-<p><strong>Verse level</strong> — each verse pair gets its own arc:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Rom.8.29  →  1Pet.1.20    votes: 577
-Rom.12.2  →  1Pet.1.14    votes: 567
-Rom.8.28  →  1Pet.5.10    votes: 563
+<p><strong>Verse level</strong> — each verse pair gets its own individual arc:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Rom.8.29 → 1Pet.1.20    votes: 577
+Rom.12.2 → 1Pet.1.14    votes: 567
 ...184 more pairs...
 </pre></div>
 </div>
-<p>Book level gives the big picture; verse level shows individual connections.</p>
 </section>
 <hr class="docutils" />
 <section id="data-source">
-<h2>Data Source<a class="headerlink" href="#data-source" title="Permalink to this heading">#</a></h2>
-<p>Cross-reference data comes from the <strong>OpenBible cross-reference dataset</strong>:</p>
+<h2>Data source<a class="headerlink" href="#data-source" title="Permalink to this heading">#</a></h2>
+<p>Cross-reference data from <a class="reference external" href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a>:</p>
 <ul class="simple">
-<li><p>URL: <a class="reference external" href="https://www.openbible.info/labs/cross-references/">https://www.openbible.info/labs/cross-references/</a></p></li>
 <li><p>~340,000 raw cross-reference pairs (tab-separated)</p></li>
-<li><p>After cleaning (removing ranges and comment rows): <strong>256,648 imported</strong></p></li>
+<li><p>After cleaning (removing ranges and comments): <strong>256,648 imported</strong></p></li>
 <li><p>Uses <code class="docutils literal notranslate"><span class="pre">osisRef</span></code> format (e.g. <code class="docutils literal notranslate"><span class="pre">Gen.1.1</span></code>) matching Neo4j Verse nodes exactly</p></li>
 <li><p>Licensed under Creative Commons Attribution</p></li>
 </ul>
 </section>
 <hr class="docutils" />
 <section id="relationship-design">
-<h2>Relationship Design<a class="headerlink" href="#relationship-design" title="Permalink to this heading">#</a></h2>
+<h2>Relationship design<a class="headerlink" href="#relationship-design" title="Permalink to this heading">#</a></h2>
 <div class="highlight-cypher notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">v1</span><span class="p">:</span><span class="n">Verse</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">CROSS_REF</span><span class="w"> </span><span class="p">{</span><span class="n">votes</span><span class="p">:</span><span class="w"> </span><span class="m">40</span><span class="p">}</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">v2</span><span class="p">:</span><span class="n">Verse</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -505,7 +508,6 @@ Rom.8.28  →  1Pet.5.10    votes: 563
 </tbody>
 </table>
 </div>
-<p>Direction follows the reference: from the citing verse to the cited verse.</p>
 </section>
 </section>
 
@@ -540,12 +542,12 @@ Rom.8.28  →  1Pet.5.10    votes: 563
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="../../intro.html"
+       href="../../resources.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Welcome to VerseNet</p>
+        <p class="prev-next-title">Resources</p>
       </div>
     </a>
     <a class="right-next"
@@ -573,12 +575,12 @@ Rom.8.28  →  1Pet.5.10    votes: 563
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-a-bible-cross-reference">What is a Bible Cross-Reference?</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-model-it-as-a-graph">Why Model It as a Graph?</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-votes-score">The <code class="docutils literal notranslate"><span class="pre">votes</span></code> Score</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#book-level-vs-verse-level-connections">Book-level vs Verse-level Connections</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-source">Data Source</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relationship-design">Relationship Design</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-a-bible-cross-reference">What is a Bible cross-reference?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-model-it-as-a-graph">Why model it as a graph?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-votes-score">The <code class="docutils literal notranslate"><span class="pre">votes</span></code> score</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#book-level-vs-verse-level">Book-level vs verse-level</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-source">Data source</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relationship-design">Relationship design</a></li>
 </ul>
   </nav></div>
 

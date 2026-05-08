@@ -1,48 +1,30 @@
 # Welcome to VerseNet
 
-> **Quick links:** [Cross-reference overview](features/cross_reference/overview.md) · [Database design](features/cross_reference/database.md) · [Visualization](features/cross_reference/visualization.md)
+VerseNet is a senior computer science project that transforms the Bible from a linear text into a queryable, visual knowledge network. By modeling every verse, person, place, event, and cross-reference as connected nodes in a Neo4j graph database, VerseNet enables a fundamentally new kind of Biblical exploration — one where users can discover not just what the Bible says, but how it connects to itself across 66 books and 3,000 years of history.
 
-VerseNet is a senior computer science project that models the Bible as a **knowledge graph** using Neo4j, and visualizes scripture connections through a live, interactive arc diagram.
+Every existing Bible tool stores scripture as flat text and answers only one question: *"does this passage contain your keyword?"* VerseNet answers a richer question: *"what is this entity connected to?"* — surfacing relationships, genealogies, prophecy-fulfillment patterns, and thematic echoes that are invisible in traditional study tools. The project is inspired by the [viz.bible cross-reference poster](https://viz.bible/bible-cross-references-gallery/) by Chris Harrison and Christoph Römhild (2007), whose creator himself wished for exactly this: a graph database layer over Biblical data.
 
----
-
-## Motivation
-
-The Bible contains hundreds of thousands of cross-references — verses that quote, echo, fulfill, or respond to other verses across different books and centuries. Traditionally these connections are buried in footnotes. VerseNet makes them **visible and explorable**.
-
-Inspired by the [viz.bible cross-reference poster](https://viz.bible/bible-cross-references-gallery/) by Chris Harrison and Christoph Römhild (2007), this project extends the idea into a **dynamic, queryable system** backed by a real graph database.
+VerseNet was built as a CS 396 Senior Project at [Calvin University](https://computing.calvin.edu/). The base Neo4j graph database was provided by Professor Araújo, who also connected the project to the OpenBible cross-reference dataset. The result is a live search engine and interactive arc diagram backed by a Neo4j database with 43,912 nodes, 344,640 relationships, and 256,648 cross-reference connections spanning all 66 books of the Bible.
 
 ---
 
-## Project Goals
+## What is built
 
-1. Build a Neo4j graph database modeling the full Biblical text and its metadata
-2. Import 256,648 cross-references as graph relationships (`CROSS_REF`)
-3. Serve live data through a Python FastAPI backend
-4. Visualize those relationships as an interactive arc diagram
-5. Document the entire process as a reproducible academic project
-
----
-
-## Current Status
-
-| Feature | Status |
-|---|---|
-| Neo4j schema (Testament → Book → Chapter → Verse) | Done |
-| People, places, events, dictionary nodes | Done |
-| `CROSS_REF` relationship design | Done |
-| OpenBible dataset import (256,648 relationships) | Done |
-| `osisRef` index for fast lookups | Done |
-| FastAPI backend serving live data | Done |
-| Arc diagram visualization | Done |
-| Jupyter notebook analysis | In progress |
-| MyST documentation site | In progress |
+| Feature | Status | URL |
+|---|---|---|
+| Neo4j graph database (43,912 nodes, 344,640 relationships) | Done | — |
+| 256,648 CROSS_REF relationships imported | Done | — |
+| FastAPI backend (live Neo4j queries) | Done | `localhost:8000/api/` |
+| Search engine (people, places, events, verses, dictionary) | Done | `localhost:8000` |
+| Arc diagram visualization (256K connections) | Done | `localhost:8000/arc` |
+| MyST documentation site | In progress | `docs/_build/html` |
+| Jupyter notebook analysis | Planned | `notebooks/` |
 
 ---
 
-## Database at a Glance
+## Database at a glance
 
-| Category | Nodes | Key Properties |
+| Category | Nodes | Key properties |
 |---|---|---|
 | Scripture | Testament (2), Book (66), Chapter (1,189), Verse (31,102) | osisRef, verseText |
 | People & places | Person (3,069), Place (1,274), Event (395) | name, lat/lng |
@@ -52,37 +34,32 @@ Inspired by the [viz.bible cross-reference poster](https://viz.bible/bible-cross
 
 ---
 
-## Running the Project
+## Running the project
 
 ### Prerequisites
 
 - Python 3.10+ with `.venv` activated
 - Neo4j Desktop running the VerseNet database
 
-### Start the API
+### Start everything
 
 ```powershell
-cd VerseNet
+cd C:\Users\luckylaptop\CSproject\VerseNet
 .venv\Scripts\activate
 uvicorn src.cross_reference.api.server:app --reload --port 8000
 ```
 
-Check it's working: [http://localhost:8000/api/health](http://localhost:8000/api/health)
+### Open in browser
 
-### Open the visualization
-
-```
-src/cross_reference/viz/arc_diagram.html
-```
-
-Open this file in your browser — it will automatically fetch live data from the API.
+| Page | URL |
+|---|---|
+| Search engine | http://127.0.0.1:8000 |
+| Arc diagram | http://127.0.0.1:8000/arc |
+| API health check | http://127.0.0.1:8000/api/health |
+| API docs (auto-generated) | http://127.0.0.1:8000/docs |
 
 ---
 
-## How to Use This Documentation
+## How to use this documentation
 
-Use the table of contents on the left to navigate. Each feature has three pages:
-
-- **Overview** — what the feature does and why
-- **Database** — schema design and Cypher queries
-- **Visualization** — how the data is rendered and explored
+Use the table of contents on the left to navigate. Each feature has its own pages covering database design, implementation details, and visualization decisions.
