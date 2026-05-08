@@ -1,0 +1,754 @@
+
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Database Design &#8212; VerseNet</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="../../_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+
+  
+  <link href="../../_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css" />
+    <link rel="stylesheet" href="../../_static/styles/sphinx-book-theme.css?digest=14f4ca6b54d191a8c7657f6c759bf11a5fb86285" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/design-style.4045f2051d55cab465a707391d5b2007.min.css" />
+  
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
+  <script src="../../_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+    <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
+    <script src="../../_static/jquery.js"></script>
+    <script src="../../_static/underscore.js"></script>
+    <script src="../../_static/_sphinx_javascript_frameworks_compat.js"></script>
+    <script src="../../_static/doctools.js"></script>
+    <script src="../../_static/clipboard.min.js"></script>
+    <script src="../../_static/copybutton.js"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?digest=5a5c038af52cf7bc1a1ec88eea08e6366ee68824"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../_static/design-tabs.js"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"
+const thebe_selector = ".thebe,.cell"
+const thebe_selector_input = "pre"
+const thebe_selector_output = ".output, .cell_output"
+</script>
+    <script async="async" src="../../_static/sphinx-thebe.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'features/cross_reference/database';</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Visualization" href="visualization.html" />
+    <link rel="prev" title="Cross-Reference Overview" href="overview.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-primary-sidebar-checkbox"/>
+  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-secondary-sidebar-checkbox"/>
+  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+  
+  <div class="search-button__wrapper">
+    <div class="search-button__overlay"></div>
+    <div class="search-button__search-container">
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         id="search-input"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+  </div>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <div class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">VerseNet</p>
+  
+</a></div>
+        <div class="sidebar-primary-item"><nav class="bd-links" id="bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../intro.html">
+                    Welcome to VerseNet
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Cross-Reference Feature</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Cross-Reference Overview</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Database Design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visualization.html">Visualization</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+  
+  <div id="rtd-footer-container"></div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><label class="sidebar-toggle primary-toggle btn btn-sm" for="__primary" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</label></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/Martin0101010101/VerseNet" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Martin0101010101/VerseNet/issues/new?title=Issue%20on%20page%20%2Ffeatures/cross_reference/database.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/features/cross_reference/database.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script>
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+  </button>
+`);
+</script>
+<label class="sidebar-toggle secondary-toggle btn btn-sm" for="__secondary"title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</label>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Database Design</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#neo4j-schema">Neo4j Schema</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#scripture-hierarchy">Scripture hierarchy</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#people-places-events">People, places &amp; events</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#reference">Reference</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cross-reference-relationship">Cross-Reference Relationship</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#osisref-index">osisRef Index</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-cleaning">Data Cleaning</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import-query">Import Query</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#step-by-step">Step by step</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-cypher-queries">Useful Cypher Queries</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="database-design">
+<h1>Database Design<a class="headerlink" href="#database-design" title="Permalink to this heading">#</a></h1>
+<blockquote>
+<div><p><strong>See also:</strong> <a class="reference internal" href="overview.html"><span class="doc std std-doc">Cross-reference overview</span></a> · <a class="reference internal" href="visualization.html"><span class="doc std std-doc">Visualization</span></a></p>
+</div></blockquote>
+<hr class="docutils" />
+<section id="neo4j-schema">
+<h2>Neo4j Schema<a class="headerlink" href="#neo4j-schema" title="Permalink to this heading">#</a></h2>
+<p>The VerseNet database contains <strong>10 node types</strong> and <strong>12 relationship types</strong>.</p>
+<section id="scripture-hierarchy">
+<h3>Scripture hierarchy<a class="headerlink" href="#scripture-hierarchy" title="Permalink to this heading">#</a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">Testament</span><span class="p">)</span><span class="o">-</span><span class="p">[:</span><span class="n">CONTAINS</span><span class="p">]</span><span class="o">-&gt;</span><span class="p">(</span><span class="n">Division</span><span class="p">)</span><span class="o">-</span><span class="p">[:</span><span class="n">CONTAINS</span><span class="p">]</span><span class="o">-&gt;</span><span class="p">(</span><span class="n">Book</span><span class="p">)</span>
+                                   <span class="o">-</span><span class="p">[:</span><span class="n">CONTAINS</span><span class="p">]</span><span class="o">-&gt;</span><span class="p">(</span><span class="n">Chapter</span><span class="p">)</span>
+                                                <span class="o">-</span><span class="p">[:</span><span class="n">CONTAINS</span><span class="p">]</span><span class="o">-&gt;</span><span class="p">(</span><span class="n">Verse</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Node</p></th>
+<th class="head"><p>Count</p></th>
+<th class="head"><p>Key Properties</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Testament</p></td>
+<td><p>2</p></td>
+<td><p>title</p></td>
+</tr>
+<tr class="row-odd"><td><p>Division</p></td>
+<td><p>10</p></td>
+<td><p>title</p></td>
+</tr>
+<tr class="row-even"><td><p>Book</p></td>
+<td><p>66</p></td>
+<td><p>title, shortName, bookOrder, osisRef, slug</p></td>
+</tr>
+<tr class="row-odd"><td><p>Chapter</p></td>
+<td><p>1,189</p></td>
+<td><p>chapterNum, osisRef</p></td>
+</tr>
+<tr class="row-even"><td><p>Verse</p></td>
+<td><p>31,102</p></td>
+<td><p>verseText, mdText, osisRef, verseNum, verseId</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="people-places-events">
+<h3>People, places &amp; events<a class="headerlink" href="#people-places-events" title="Permalink to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Node</p></th>
+<th class="head"><p>Count</p></th>
+<th class="head"><p>Key Properties</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Person</p></td>
+<td><p>3,069</p></td>
+<td><p>name, gender, description, personId</p></td>
+</tr>
+<tr class="row-odd"><td><p>Place</p></td>
+<td><p>1,274</p></td>
+<td><p>name, latitude, longitude, featureType</p></td>
+</tr>
+<tr class="row-even"><td><p>Event</p></td>
+<td><p>395</p></td>
+<td><p>title, startDate, duration</p></td>
+</tr>
+<tr class="row-odd"><td><p>PeopleGroup</p></td>
+<td><p>20</p></td>
+<td><p>name</p></td>
+</tr>
+<tr class="row-even"><td><p>Year</p></td>
+<td><p>266</p></td>
+<td><p>isoYear, formattedYear</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="reference">
+<h3>Reference<a class="headerlink" href="#reference" title="Permalink to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Node</p></th>
+<th class="head"><p>Count</p></th>
+<th class="head"><p>Key Properties</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Dictionary</p></td>
+<td><p>6,519</p></td>
+<td><p>term, dictText</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Database totals: 43,912 nodes · 344,640 relationships</strong></p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="cross-reference-relationship">
+<h2>Cross-Reference Relationship<a class="headerlink" href="#cross-reference-relationship" title="Permalink to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">CROSS_REF</span></code> relationship connects two <code class="docutils literal notranslate"><span class="pre">Verse</span></code> nodes and is the core of the visualization:</p>
+<div class="highlight-cypher notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">v1</span><span class="p">:</span><span class="n">Verse</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">CROSS_REF</span><span class="w"> </span><span class="p">{</span><span class="n">votes</span><span class="p">:</span><span class="w"> </span><span class="n">INTEGER</span><span class="p">}</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">v2</span><span class="p">:</span><span class="n">Verse</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Property</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">votes</span></code></p></td>
+<td><p>Integer</p></td>
+<td><p>Community confidence score (higher = stronger connection)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Total imported: 256,648 CROSS_REF relationships</strong></p>
+</section>
+<hr class="docutils" />
+<section id="osisref-index">
+<h2>osisRef Index<a class="headerlink" href="#osisref-index" title="Permalink to this heading">#</a></h2>
+<p>Before importing, an index was created on <code class="docutils literal notranslate"><span class="pre">Verse.osisRef</span></code> to speed up lookups:</p>
+<div class="highlight-cypher notranslate"><div class="highlight"><pre><span></span><span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">verse_osisRef</span><span class="w"> </span><span class="n">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="n">EXISTS</span><span class="w"> </span><span class="n">FOR</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="n">Verse</span><span class="p">)</span><span class="w"> </span><span class="n">ON</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">osisRef</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Without this index the import scanned all 31,102 verses for every row — taking 20–30 minutes. With the index it completed in <strong>7 seconds</strong>.</p>
+</section>
+<hr class="docutils" />
+<section id="data-cleaning">
+<h2>Data Cleaning<a class="headerlink" href="#data-cleaning" title="Permalink to this heading">#</a></h2>
+<p>The raw OpenBible file required cleaning before import:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Issue</p></th>
+<th class="head"><p>Example</p></th>
+<th class="head"><p>Action</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Comment row</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">#www.openbible.info</span> <span class="pre">CC-BY</span> <span class="pre">2026</span></code></p></td>
+<td><p>Skipped</p></td>
+</tr>
+<tr class="row-odd"><td><p>Header row</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">From</span> <span class="pre">Verse</span>&#160; <span class="pre">To</span> <span class="pre">Verse</span>&#160; <span class="pre">Votes</span></code></p></td>
+<td><p>Replaced with clean header</p></td>
+</tr>
+<tr class="row-even"><td><p>Range verses</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Col.1.16-Col.1.17</span></code></p></td>
+<td><p>Skipped (no match in DB)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tab-separated</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Gen.1.1\tIsa.45.18\t236</span></code></p></td>
+<td><p>Converted to comma-separated</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Run the cleaning script:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">src</span><span class="p">/</span><span class="n">cross_reference</span><span class="p">/</span><span class="n">scripts</span><span class="p">/</span><span class="n">clean_cross_refs</span><span class="p">.</span><span class="n">py</span>
+</pre></div>
+</div>
+<p>Input: <code class="docutils literal notranslate"><span class="pre">src/cross_reference/data/cross_references.txt</span></code>
+Output: <code class="docutils literal notranslate"><span class="pre">src/cross_reference/data/cross_refs_clean.csv</span></code></p>
+</section>
+<hr class="docutils" />
+<section id="import-query">
+<h2>Import Query<a class="headerlink" href="#import-query" title="Permalink to this heading">#</a></h2>
+<div class="highlight-cypher notranslate"><div class="highlight"><pre><span></span><span class="n">LOAD</span><span class="w"> </span><span class="n">CSV</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">HEADERS</span><span class="w"> </span><span class="n">FROM</span><span class="w"> </span><span class="s">&#39;file:///cross_refs_clean.csv&#39;</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">row</span>
+<span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">v1</span><span class="p">:</span><span class="n">Verse</span><span class="w"> </span><span class="p">{</span><span class="n">osisRef</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">from_verse</span><span class="p">})</span>
+<span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">v2</span><span class="p">:</span><span class="n">Verse</span><span class="w"> </span><span class="p">{</span><span class="n">osisRef</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">to_verse</span><span class="p">})</span>
+<span class="k">MERGE</span><span class="w"> </span><span class="p">(</span><span class="n">v1</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">CROSS_REF</span><span class="w"> </span><span class="p">{</span><span class="n">votes</span><span class="p">:</span><span class="w"> </span><span class="n">toInteger</span><span class="p">(</span><span class="n">row</span><span class="p">.</span><span class="n">votes</span><span class="p">)}</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">v2</span><span class="p">)</span>
+</pre></div>
+</div>
+<section id="step-by-step">
+<h3>Step by step<a class="headerlink" href="#step-by-step" title="Permalink to this heading">#</a></h3>
+<ol class="arabic simple">
+<li><p>Download from <a class="reference external" href="https://www.openbible.info/labs/cross-references/">https://www.openbible.info/labs/cross-references/</a></p></li>
+<li><p>Place <code class="docutils literal notranslate"><span class="pre">cross_references.txt</span></code> in <code class="docutils literal notranslate"><span class="pre">src/cross_reference/data/</span></code></p></li>
+<li><p>Run the cleaning script: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">src/cross_reference/scripts/clean_cross_refs.py</span></code></p></li>
+<li><p>Copy <code class="docutils literal notranslate"><span class="pre">cross_refs_clean.csv</span></code> into Neo4j’s import folder</p></li>
+<li><p>Create the index (run once): <code class="docutils literal notranslate"><span class="pre">CREATE</span> <span class="pre">INDEX</span> <span class="pre">verse_osisRef</span> <span class="pre">IF</span> <span class="pre">NOT</span> <span class="pre">EXISTS</span> <span class="pre">FOR</span> <span class="pre">(v:Verse)</span> <span class="pre">ON</span> <span class="pre">(v.osisRef)</span></code></p></li>
+<li><p>Run the import query in Neo4j Browser</p></li>
+<li><p>Verify: <code class="docutils literal notranslate"><span class="pre">MATCH</span> <span class="pre">()-[r:CROSS_REF]-&gt;()</span> <span class="pre">RETURN</span> <span class="pre">count(r)</span></code>  → should return ~256,648</p></li>
+</ol>
+</section>
+</section>
+<hr class="docutils" />
+<section id="useful-cypher-queries">
+<h2>Useful Cypher Queries<a class="headerlink" href="#useful-cypher-queries" title="Permalink to this heading">#</a></h2>
+<p><strong>Top 10 strongest verse connections:</strong></p>
+<div class="highlight-cypher notranslate"><div class="highlight"><pre><span></span><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">v1</span><span class="p">:</span><span class="n">Verse</span><span class="p">)</span><span class="o">-[</span><span class="n">r</span><span class="p">:</span><span class="n">CROSS_REF</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">v2</span><span class="p">:</span><span class="n">Verse</span><span class="p">)</span>
+<span class="k">RETURN</span><span class="w"> </span><span class="n">v1</span><span class="p">.</span><span class="n">osisRef</span><span class="p">,</span><span class="w"> </span><span class="n">v2</span><span class="p">.</span><span class="n">osisRef</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">votes</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">votes</span><span class="w"> </span><span class="k">DESC</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="m">10</span>
+</pre></div>
+</div>
+<p><strong>Cross-references per book (outgoing):</strong></p>
+<div class="highlight-cypher notranslate"><div class="highlight"><pre><span></span><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="p">:</span><span class="n">Book</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">CONTAINS</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">c</span><span class="p">:</span><span class="n">Chapter</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">CONTAINS</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="n">Verse</span><span class="p">)</span><span class="o">-[</span><span class="n">r</span><span class="p">:</span><span class="n">CROSS_REF</span><span class="o">]-&gt;</span><span class="p">()</span>
+<span class="k">RETURN</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">outgoing_refs</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">outgoing_refs</span><span class="w"> </span><span class="k">DESC</span>
+</pre></div>
+</div>
+<p><strong>All verse pairs between two specific books:</strong></p>
+<div class="highlight-cypher notranslate"><div class="highlight"><pre><span></span><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">b1</span><span class="p">:</span><span class="n">Book</span><span class="w"> </span><span class="p">{</span><span class="n">osisRef</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;Rom&#39;</span><span class="p">})</span><span class="o">-[</span><span class="p">:</span><span class="n">CONTAINS</span><span class="o">]-&gt;</span><span class="p">()</span><span class="o">-[</span><span class="p">:</span><span class="n">CONTAINS</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">v1</span><span class="p">:</span><span class="n">Verse</span><span class="p">)</span>
+<span class="w">      </span><span class="o">-[</span><span class="n">r</span><span class="p">:</span><span class="n">CROSS_REF</span><span class="o">]-&gt;</span>
+<span class="w">      </span><span class="p">(</span><span class="n">v2</span><span class="p">:</span><span class="n">Verse</span><span class="p">)</span><span class="o">&lt;-[</span><span class="p">:</span><span class="n">CONTAINS</span><span class="o">]-</span><span class="p">()</span><span class="o">&lt;-[</span><span class="p">:</span><span class="n">CONTAINS</span><span class="o">]-</span><span class="p">(</span><span class="n">b2</span><span class="p">:</span><span class="n">Book</span><span class="w"> </span><span class="p">{</span><span class="n">osisRef</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;1Pet&#39;</span><span class="p">})</span>
+<span class="k">RETURN</span><span class="w"> </span><span class="n">v1</span><span class="p">.</span><span class="n">osisRef</span><span class="p">,</span><span class="w"> </span><span class="n">v2</span><span class="p">.</span><span class="n">osisRef</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">votes</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">votes</span><span class="w"> </span><span class="k">DESC</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./features/cross_reference"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="overview.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Cross-Reference Overview</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="visualization.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Visualization</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#neo4j-schema">Neo4j Schema</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#scripture-hierarchy">Scripture hierarchy</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#people-places-events">People, places &amp; events</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#reference">Reference</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cross-reference-relationship">Cross-Reference Relationship</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#osisref-index">osisRef Index</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-cleaning">Data Cleaning</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import-query">Import Query</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#step-by-step">Step by step</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-cypher-queries">Useful Cypher Queries</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By CS Senior Project
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2022.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+<div class="extra_footer">
+  Built with <a href="https://jupyterbook.org">Jupyter Book</a> ·
+Inspired by <a href="https://viz.bible">viz.bible</a>
+
+</div>
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script src="../../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="../../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
