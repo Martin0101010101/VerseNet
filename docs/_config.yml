@@ -10,7 +10,7 @@ execute:
   execute_notebooks: auto
 
 repository:
-  url: https://github.com/yourusername/versenet
+  url: https://github.com/Martin0101010101/VerseNet
   branch: main
   path_to_book: docs
 

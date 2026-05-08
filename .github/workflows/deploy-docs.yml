@@ -1,0 +1,44 @@
+name: Deploy MyST Docs to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main          # runs every time you push to main
+  workflow_dispatch:  # also lets you trigger it manually from GitHub UI
+
+permissions:
+  contents: write   # needed to push to gh-pages branch
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Check out your repo
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Set up Python 3.12 (required — Jupyter Book is incompatible with 3.13)
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      # 3. Install Jupyter Book and MyST dependencies
+      - name: Install dependencies
+        run: |
+          pip install jupyter-book==0.15.1 myst-parser
+
+      # 4. Build the docs
+      - name: Build Jupyter Book
+        run: |
+          jb build docs/
+
+      # 5. Deploy the built HTML to the gh-pages branch
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: docs/_build/html
+          publish_branch: gh-pages
