@@ -1,8 +1,14 @@
 format: jb-book
 root: intro
 parts:
+  - caption: Project
+    chapters:
+      - file: team
+      - file: report
+      - file: resources
   - caption: Cross-Reference Feature
     chapters:
       - file: features/cross_reference/overview
       - file: features/cross_reference/database
       - file: features/cross_reference/visualization
+      - file: features/cross_reference/search

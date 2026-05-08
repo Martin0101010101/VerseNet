@@ -1,144 +1,121 @@
-# Visualization
+# Arc Diagram Visualization
 
-> **See also:** [Cross-reference overview](overview.md) · [Database design](database.md) · [Live visualization](../../src/cross_reference/viz/arc_diagram.html)
+> **See also:** [Overview](overview.md) · [Database design](database.md) · [Search engine](search.md)
+> **Live at:** http://127.0.0.1:8000/arc
 
 ---
 
-## Arc Diagram
+## What it shows
 
-The cross-reference visualization is an **arc diagram** — a technique where:
+The arc diagram visualizes all 256,648 cross-reference connections across the 66 books of the Bible:
 
-- All 66 Bible books are laid out along a horizontal baseline
+- All 66 books laid out along a horizontal baseline
 - Each book's **width is proportional to its chapter count** (Psalms is widest, Obadiah is narrowest)
-- Cross-references are drawn as **arched lines** connecting two points on the baseline
-- **Arc color** encodes the testament relationship (OT→OT, NT→NT, or OT→NT)
+- Cross-references drawn as **arched curves** connecting two points on the baseline
+- **Arc color** encodes the testament relationship
 - **Arc thickness** encodes the `votes` score — stronger connections appear thicker
 
 ---
 
-## Book-level vs Verse-level Views
-
-The visualization supports two modes that answer different questions:
+## Two display modes
 
 ### Book level (default)
 
-One arc per **book pair** — all verse-to-verse connections between two books are aggregated into a single arc. The arc's thickness reflects the **sum of all votes** between those books.
+One arc per **book pair** — all verse connections between two books aggregated into one arc. The thickness reflects the **sum of all votes**.
 
 ```
 Romans → 1 Peter  (one arc, total votes: 4,850)
-  ↑ collapses 187 individual verse pairs into one visual element
+  ↑ collapses 187 individual verse pairs
 ```
 
 This gives the **big picture** — which books talk to each other the most.
 
 ### Verse level
 
-One arc per **verse pair** — each individual cross-reference connection gets its own arc. This reveals the specific verses driving the connections.
+One arc per **verse pair** — each individual cross-reference gets its own arc.
 
 ```
 Rom.8.29  →  1Pet.1.20    votes: 577
 Rom.12.2  →  1Pet.1.14    votes: 567
-Rom.8.28  →  1Pet.5.10    votes: 563
 ...184 more individual arcs...
 ```
 
-This shows **exactly which verses** are connected and how strongly.
+This shows exactly which verses are connected and how strongly.
 
 :::{note}
-The verse-level view is filtered by `min_votes` to avoid overwhelming the browser. The slider controls how many arcs are shown — higher = fewer but stronger connections.
+The verse-level view is filtered by `min_votes` to avoid overwhelming the browser. Slide to a higher value to see fewer but stronger connections.
 :::
 
 ---
 
 ## Architecture
 
-The visualization is **fully dynamic** — it fetches live data from the API on every load and every slider change:
+The visualization is **fully dynamic** — it fetches live data from the API on every load:
 
 ```
-arc_diagram.html  →  FastAPI (localhost:8000)  →  Neo4j (localhost:7687)
-     browser              server.py                  graph database
+arc_diagram.html  →  FastAPI (:8000)  →  Neo4j (:7687)
+     browser           server.py          graph database
 ```
 
-When you add new `CROSS_REF` relationships to Neo4j, click **↺ Refresh** in the visualization and they appear immediately — no code changes needed.
+When you add new `CROSS_REF` relationships to Neo4j, click **↺ Refresh** and they appear immediately.
 
 ---
 
-## API Endpoints
+## API endpoints used
 
-| Endpoint | Returns | Used by |
-|---|---|---|
-| `GET /api/books` | All 66 books with chapter counts and testament | Book baseline |
-| `GET /api/cross-refs/books?min_votes=300` | Book pairs with summed votes and pair count | Book-level view |
-| `GET /api/cross-refs/verses?min_votes=100` | Individual verse pairs with vote counts | Verse-level view |
-| `GET /api/verse/{osisRef}` | Verse text for a single verse | Verse popup |
-| `GET /api/health` | API + Neo4j connection status | Diagnostics |
+| Endpoint | Returns |
+|---|---|
+| `GET /api/books` | All 66 books with chapter counts and testament |
+| `GET /api/cross-refs/books?min_votes=300` | Book pairs with summed votes |
+| `GET /api/cross-refs/verses?min_votes=100` | Individual verse pairs |
+| `GET /api/verse/{osisRef}` | Verse text for popup |
 
 ---
 
-## Running the Visualization
+## Running it
 
-**Step 1 — Activate your virtual environment:**
 ```powershell
-cd C:\path\to\VerseNet
 .venv\Scripts\activate
-```
-
-**Step 2 — Start the API server:**
-```powershell
 uvicorn src.cross_reference.api.server:app --reload --port 8000
 ```
 
-Or double-click `start_api.bat`.
-
-**Step 3 — Verify the API is working:**
-
-Open [http://localhost:8000/api/health](http://localhost:8000/api/health) — you should see:
-```json
-{"status": "ok", "neo4j": "connected"}
-```
-
-**Step 4 — Open the visualization:**
-```
-src/cross_reference/viz/arc_diagram.html
-```
-
-Open this file directly in your browser. It will automatically connect to the API.
+Then open: **http://127.0.0.1:8000/arc**
 
 ---
 
-## Interactive Features
+## Interactive features
 
 | Action | Result |
 |---|---|
-| **Book level / Verse level toggle** | Switch between aggregated and individual views |
-| **Min votes slider** | Filter connections by strength — re-fetches from Neo4j live |
-| **All / OT / NT / OT→NT buttons** | Filter by testament relationship |
-| **Click a book bar** | Highlight only that book's connections |
-| **Hover an arc** | Tooltip shows books/verses and vote count |
-| **Click an arc (book view)** | Drill-down panel shows top verse pairs |
-| **Click a verse pair** | Popup shows actual verse text from the database |
-| **↺ Refresh button** | Re-fetches all data from Neo4j |
+| Book level / Verse level toggle | Switch between aggregated and individual views |
+| Min votes slider | Filter connections — re-fetches from Neo4j live |
+| All / OT / NT / OT→NT buttons | Filter by testament relationship |
+| Click a book bar | Highlight only that book's connections |
+| Hover an arc | Tooltip shows books/verses and vote count |
+| Click an arc (book view) | Drill-down panel shows top verse pairs |
+| Click a verse pair | Popup shows actual verse text from database |
+| ↺ Refresh button | Re-fetches all data from Neo4j |
 
 ---
 
-## Color Coding
+## Color coding
 
 | Color | Testament relationship | Example |
 |---|---|---|
 | Purple | OT → OT | Psalms → Isaiah |
 | Green | NT → NT | Romans → Ephesians |
 | Amber | OT → NT | Isaiah → Acts (prophecy fulfilled) |
-| Brighter / thicker | Higher votes | Stronger connection |
+| Thicker / brighter | Higher votes | Stronger connection |
 
-The OT→NT arcs (amber) are visually the most dramatic — they span the greatest distances across the baseline, creating the tallest arches. This is what makes the original viz.bible poster so striking.
+The OT→NT arcs (amber) span the greatest distances — these are the tall dramatic arches that make the visualization striking.
 
 ---
 
-## Tech Stack
+## Tech stack
 
-| Layer | Technology | Purpose |
-|---|---|---|
-| Visualization | Vanilla JS + SVG | Arc rendering, interaction |
-| API | Python FastAPI | Serve live data from Neo4j |
-| DB driver | neo4j Python driver | Query execution |
-| Database | Neo4j | Graph storage and queries |
+| Layer | Technology |
+|---|---|
+| Visualization | Vanilla JavaScript + SVG |
+| API | Python FastAPI |
+| Database driver | neo4j Python driver |
+| Database | Neo4j |
