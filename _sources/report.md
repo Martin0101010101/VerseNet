@@ -3,6 +3,8 @@
 > This page fulfills the CS/DATA 396/398 Senior Project report requirements.
 > **Advisor:** Professor Araújo · **Evaluator:** Professor Arnold · **Institution:** Calvin University
 
+> **Update (October 2026):** The figures below describe the project at Milestone 3 (spring 2026). The cross-reference data has since been rebuilt with a new cleaning pipeline: verse ranges are now kept and pairs with negative votes are excluded, giving **343,555** `CROSS_REF` relationships (previously 256,648) and **431,547** relationships in total. See [Cross-reference data](data/cross-references.md) and the [Dev log](devlog.md) for details.
+
 ---
 
 ## Title
@@ -49,13 +51,13 @@ The design norms referenced in this section are drawn from *Shaping a Digital Wo
 
 **Risk of ignoring:** The graph structure encodes meaning — the direction of a `CROSS_REF` relationship implicitly claims that verse A references verse B. If these choices are hidden, users may treat the system as a neutral authority when it reflects specific scholarly decisions.
 
-**Decision made:** All data sources are documented — the OpenBible dataset is community-voted and openly licensed. The `votes` property makes confidence levels explicit and visible to users. The data cleaning process (removing range verses, negative votes) is documented in full.
+**Decision made:** All data sources are documented — the OpenBible dataset is community-voted and openly licensed. The `votes` property makes confidence levels explicit and visible to users. The data cleaning process is documented in full. (At Milestone 3 the cleaning step removed range references; negatively voted pairs were imported unflagged. The October 2026 pipeline keeps ranges and excludes negatively voted pairs.)
 
 ### Accuracy and Interpretive Neutrality
 
 **Risk of ignoring:** Encoding relationships between verses can imply theological meaning. For example, linking Isaiah 7:14 to Matthew 1:23 as a "prophecy-fulfillment" connection reflects a specific Christian interpretive tradition.
 
-**Decision made:** VerseNet uses the community-voted `votes` score from OpenBible rather than hand-curating theological connections. This grounds relationships in broad scholarly consensus rather than individual interpretation. The system presents connections as data, not as theological conclusions.
+**Decision made:** VerseNet uses the community-voted `votes` score from OpenBible rather than hand-curating theological connections. This grounds relationships in broad community consensus (OpenBible votes come from site users, not a scholarly panel) rather than individual interpretation. The system presents connections as data, not as theological conclusions.
 
 ### Stewardship
 

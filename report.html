@@ -65,8 +65,8 @@ const thebe_selector_output = ".output, .cell_output"
     <script>DOCUMENTATION_OPTIONS.pagename = 'report';</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Resources" href="resources.html" />
-    <link rel="prev" title="Team" href="team.html" />
+    <link rel="next" title="Team" href="team.html" />
+    <link rel="prev" title="3D verse universe (experiment)" href="experiments/universe.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   </head>
@@ -163,22 +163,37 @@ const thebe_selector_output = ".output, .cell_output"
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="intro.html">
-                    Welcome to VerseNet
+                    VerseNet
                 </a>
             </li>
         </ul>
-        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Project</span></p>
-<ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="team.html">Team</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Project Report</a></li>
-<li class="toctree-l1"><a class="reference internal" href="resources.html">Resources</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Cross-Reference Feature</span></p>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start here</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="features/cross_reference/overview.html">Cross-Reference Overview</a></li>
-<li class="toctree-l1"><a class="reference internal" href="features/cross_reference/database.html">Database Design</a></li>
-<li class="toctree-l1"><a class="reference internal" href="features/cross_reference/visualization.html">Arc Diagram Visualization</a></li>
-<li class="toctree-l1"><a class="reference internal" href="features/cross_reference/search.html">Search Engine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="devlog.html">Dev log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/architecture.html">Architecture</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Data</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="data/data-model.html">Data model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data/cross-references.html">Cross-references</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Features</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="features/search.html">Search engine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/arc-diagram.html">Arc diagram</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Experiments</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="experiments/universe.html">3D verse universe (experiment)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Course project</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Project Report</a></li>
+<li class="toctree-l1"><a class="reference internal" href="team.html">Team</a></li>
+<li class="toctree-l1"><a class="reference internal" href="resources.html">Resources</a></li>
 </ul>
 
     </div>
@@ -426,6 +441,9 @@ document.write(`
 <div><p>This page fulfills the CS/DATA 396/398 Senior Project report requirements.
 <strong>Advisor:</strong> Professor Araújo · <strong>Evaluator:</strong> Professor Arnold · <strong>Institution:</strong> Calvin University</p>
 </div></blockquote>
+<blockquote>
+<div><p><strong>Update (October 2026):</strong> The figures below describe the project at Milestone 3 (spring 2026). The cross-reference data has since been rebuilt with a new cleaning pipeline: verse ranges are now kept and pairs with negative votes are excluded, giving <strong>343,555</strong> <code class="docutils literal notranslate"><span class="pre">CROSS_REF</span></code> relationships (previously 256,648) and <strong>431,547</strong> relationships in total. See <a class="reference internal" href="data/cross-references.html"><span class="doc std std-doc">Cross-reference data</span></a> and the <a class="reference internal" href="devlog.html"><span class="doc std std-doc">Dev log</span></a> for details.</p>
+</div></blockquote>
 <hr class="docutils" />
 <section id="title">
 <h2>Title<a class="headerlink" href="#title" title="Permalink to this heading">#</a></h2>
@@ -465,12 +483,12 @@ document.write(`
 <section id="transparency">
 <h3>Transparency<a class="headerlink" href="#transparency" title="Permalink to this heading">#</a></h3>
 <p><strong>Risk of ignoring:</strong> The graph structure encodes meaning — the direction of a <code class="docutils literal notranslate"><span class="pre">CROSS_REF</span></code> relationship implicitly claims that verse A references verse B. If these choices are hidden, users may treat the system as a neutral authority when it reflects specific scholarly decisions.</p>
-<p><strong>Decision made:</strong> All data sources are documented — the OpenBible dataset is community-voted and openly licensed. The <code class="docutils literal notranslate"><span class="pre">votes</span></code> property makes confidence levels explicit and visible to users. The data cleaning process (removing range verses, negative votes) is documented in full.</p>
+<p><strong>Decision made:</strong> All data sources are documented — the OpenBible dataset is community-voted and openly licensed. The <code class="docutils literal notranslate"><span class="pre">votes</span></code> property makes confidence levels explicit and visible to users. The data cleaning process is documented in full. (At Milestone 3 the cleaning step removed range references; negatively voted pairs were imported unflagged. The October 2026 pipeline keeps ranges and excludes negatively voted pairs.)</p>
 </section>
 <section id="accuracy-and-interpretive-neutrality">
 <h3>Accuracy and Interpretive Neutrality<a class="headerlink" href="#accuracy-and-interpretive-neutrality" title="Permalink to this heading">#</a></h3>
 <p><strong>Risk of ignoring:</strong> Encoding relationships between verses can imply theological meaning. For example, linking Isaiah 7:14 to Matthew 1:23 as a “prophecy-fulfillment” connection reflects a specific Christian interpretive tradition.</p>
-<p><strong>Decision made:</strong> VerseNet uses the community-voted <code class="docutils literal notranslate"><span class="pre">votes</span></code> score from OpenBible rather than hand-curating theological connections. This grounds relationships in broad scholarly consensus rather than individual interpretation. The system presents connections as data, not as theological conclusions.</p>
+<p><strong>Decision made:</strong> VerseNet uses the community-voted <code class="docutils literal notranslate"><span class="pre">votes</span></code> score from OpenBible rather than hand-curating theological connections. This grounds relationships in broad community consensus (OpenBible votes come from site users, not a scholarly panel) rather than individual interpretation. The system presents connections as data, not as theological conclusions.</p>
 </section>
 <section id="stewardship">
 <h3>Stewardship<a class="headerlink" href="#stewardship" title="Permalink to this heading">#</a></h3>
@@ -780,20 +798,20 @@ Neo4j graph database (port 7687)
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="team.html"
+       href="experiments/universe.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Team</p>
+        <p class="prev-next-title">3D verse universe (experiment)</p>
       </div>
     </a>
     <a class="right-next"
-       href="resources.html"
+       href="team.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Resources</p>
+        <p class="prev-next-title">Team</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
