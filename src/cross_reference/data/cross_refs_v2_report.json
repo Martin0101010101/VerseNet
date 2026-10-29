@@ -1,0 +1,21 @@
+{
+  "raw_rows": 344799,
+  "edges_written": 343555,
+  "rejected": 1244,
+  "reject_reasons": {
+    "R7_disputed": 1244
+  },
+  "ranges_kept": 87939,
+  "duplicates_merged": 0,
+  "remapped_versification": 5,
+  "confidence": {
+    "high": 16427,
+    "medium": 96466,
+    "low": 230662
+  },
+  "same_book": 79932,
+  "cross_testament": 72871,
+  "reciprocal_edges": 86073,
+  "verses_covered": 30295,
+  "total_verses": 31102
+}

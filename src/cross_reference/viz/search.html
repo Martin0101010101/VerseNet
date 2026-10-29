@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VerseNet &mdash; Bible Knowledge Search</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#0f0f0f; --bg2:#161616; --bg3:#1e1e1e;
+  --border:#2a2a2a; --border2:#333;
+  --text:#e0e0e0; --text2:#999; --text3:#555;
+  --purple:#7F77DD; --purple2:#534AB7;
+  --teal:#1D9E75; --amber:#EF9F27;
+}
+body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; min-height:100vh; }
+nav { display:flex; align-items:center; gap:16px; padding:14px 24px; border-bottom:0.5px solid var(--border); }
+.logo { font-size:17px; font-weight:500; letter-spacing:1px; color:var(--text); white-space:nowrap; cursor:pointer; }
+.logo span { color:var(--purple); }
+.search-wrap { flex:1; max-width:560px; display:flex; align-items:center; gap:8px; background:var(--bg2); border:0.5px solid var(--border2); border-radius:8px; padding:0 12px; }
+.search-wrap:focus-within { border-color:var(--purple); }
+.search-wrap svg { color:var(--text3); flex-shrink:0; }
+#search-input { flex:1; border:none; background:transparent; outline:none; font-size:14px; color:var(--text); padding:9px 0; }
+#search-input::placeholder { color:var(--text3); }
+.nav-link { font-size:12px; color:var(--text2); padding:6px 12px; border-radius:6px; border:0.5px solid var(--border2); white-space:nowrap; text-decoration:none; display:inline-block; }
+.nav-link:hover { color:var(--text); }
+#home-page { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:calc(100vh - 57px); padding:2rem; }
+.home-title { font-size:36px; font-weight:300; letter-spacing:3px; margin-bottom:8px; text-align:center; }
+.home-title span { color:var(--purple); }
+.home-sub { font-size:13px; color:var(--text3); margin-bottom:40px; text-align:center; }
+.home-search-wrap { display:flex; align-items:center; gap:10px; background:var(--bg2); border:0.5px solid var(--border2); border-radius:10px; padding:0 16px; width:100%; max-width:600px; }
+.home-search-wrap:focus-within { border-color:var(--purple); }
+#home-input { flex:1; border:none; background:transparent; outline:none; font-size:16px; color:var(--text); padding:14px 0; }
+#home-input::placeholder { color:var(--text3); }
+.home-btn { background:var(--purple2); color:#e8e4ff; border:none; border-radius:6px; padding:8px 18px; font-size:13px; cursor:pointer; font-weight:500; }
+.home-btn:hover { background:var(--purple); }
+.suggestions { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:20px; }
+.sug-chip { font-size:12px; color:var(--text2); border:0.5px solid var(--border2); border-radius:20px; padding:4px 12px; cursor:pointer; background:var(--bg2); }
+.sug-chip:hover { color:var(--text); border-color:var(--purple); }
+.stats-row { display:flex; gap:32px; margin-top:48px; }
+.stat { text-align:center; }
+.stat-n { font-size:22px; font-weight:500; color:var(--purple); }
+.stat-l { font-size:11px; color:var(--text3); margin-top:2px; }
+#results-page { display:none; padding:20px 24px; }
+.filter-bar { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px; }
+.fpill { font-size:11px; padding:3px 12px; border-radius:20px; border:0.5px solid var(--border2); background:var(--bg2); color:var(--text2); cursor:pointer; }
+.fpill.active { background:#1e1a3a; border-color:var(--purple); color:var(--purple); }
+.results-meta { font-size:11px; color:var(--text3); margin-bottom:16px; }
+.qa-panel { background:var(--bg2); border:0.5px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:16px; }
+.qa-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.qa-title { font-size:11px; font-weight:600; letter-spacing:0.7px; text-transform:uppercase; color:var(--text2); }
+.qa-sub { font-size:11px; color:var(--text3); }
+.qa-input-row { display:flex; gap:8px; margin-bottom:10px; }
+.qa-input { flex:1; border:0.5px solid var(--border2); background:var(--bg3); color:var(--text); border-radius:8px; padding:10px 11px; font-size:13px; outline:none; }
+.qa-input:focus { border-color:var(--purple); }
+.qa-btn { border:none; border-radius:8px; background:var(--purple2); color:#f2edff; padding:9px 14px; font-size:12px; font-weight:500; cursor:pointer; }
+.qa-btn:hover { background:var(--purple); }
+.qa-btn:disabled { opacity:0.6; cursor:default; }
+.qa-status { font-size:11px; color:var(--text3); margin-bottom:10px; }
+.qa-answer { font-size:13px; color:var(--text); line-height:1.6; margin-bottom:10px; }
+.qa-findings { display:grid; gap:6px; margin-bottom:10px; }
+.qa-finding { background:var(--bg3); border-radius:8px; padding:9px 10px; font-size:12px; color:var(--text2); }
+.qa-citation-list { display:grid; gap:6px; }
+.qa-cite { background:var(--bg3); border:0.5px solid var(--border); border-radius:8px; padding:8px 10px; }
+.qa-cite-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:4px; }
+.qa-cite-ref { font-size:11px; color:var(--purple); cursor:pointer; }
+.qa-cite-ref.nonclick { color:var(--text2); cursor:default; }
+.qa-cite-score { font-size:10px; color:var(--text3); }
+.qa-cite-score-strong { color:var(--teal); }
+.qa-cite-score-moderate { color:var(--amber); }
+.qa-cite-score-weak { color:#d47b7b; }
+.qa-cite-snippet { font-size:11px; color:var(--text2); line-height:1.5; }
+.qa-cite-explain { font-size:10px; color:var(--text3); margin-top:4px; }
+.qa-limits { font-size:11px; color:var(--text3); margin-top:8px; }
+.result-section { margin-bottom:20px; }
+.result-section-title { font-size:10px; font-weight:500; letter-spacing:0.8px; text-transform:uppercase; color:var(--text3); margin-bottom:10px; padding-bottom:6px; border-bottom:0.5px solid var(--border); display:flex; align-items:center; gap:8px; }
+.result-item { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:0.5px solid var(--border); cursor:pointer; }
+.result-item:last-child { border-bottom:none; }
+.result-item.selected, .result-item:hover { background:var(--bg3); border-radius:6px; padding-left:8px; margin-left:-8px; }
+.result-item.selected .r-label { color:var(--purple); }
+.r-badge { font-size:10px; padding:2px 7px; border-radius:4px; font-weight:500; flex-shrink:0; margin-top:2px; }
+.badge-Person     { background:#1e1a3a; color:#9FA0FF; }
+.badge-Place      { background:#0a2e26; color:#3DE0A0; }
+.badge-Event      { background:#2a1e0a; color:#FAC775; }
+.badge-Book       { background:#1a1020; color:#ED93B1; }
+.badge-Dictionary { background:#1a1a1a; color:#888; }
+.badge-Verse      { background:#1a1a2a; color:#7F77DD; }
+.r-label { font-size:13px; font-weight:500; color:var(--text); }
+.r-desc  { font-size:11px; color:var(--text3); margin-top:2px; overflow:hidden; display:-webkit-box; line-clamp:2; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.no-results { text-align:center; padding:48px 24px; }
+.no-results-icon { font-size:32px; margin-bottom:16px; }
+.no-results-title { font-size:16px; font-weight:500; color:var(--text2); margin-bottom:8px; }
+.no-results-sub { font-size:13px; color:var(--text3); margin-bottom:24px; }
+.no-results-suggestions { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+#entity-page { display:none; padding:20px 24px; }
+.back-btn { font-size:12px; color:var(--text3); cursor:pointer; margin-bottom:16px; display:inline-flex; align-items:center; gap:4px; }
+.back-btn:hover { color:var(--text2); }
+.card { background:var(--bg2); border:0.5px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+.card-label { font-size:10px; font-weight:500; letter-spacing:0.8px; text-transform:uppercase; color:var(--text3); margin-bottom:12px; }
+.person-hero { background:var(--bg2); border:0.5px solid var(--purple2); border-radius:12px; padding:20px 22px; margin-bottom:14px; }
+.person-hero-header { display:flex; align-items:flex-start; gap:16px; margin-bottom:16px; }
+.avatar { width:52px; height:52px; border-radius:50%; background:#1e1a3a; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:500; color:var(--purple); flex-shrink:0; }
+.person-hero-name { font-size:22px; font-weight:500; color:var(--text); line-height:1.2; }
+.person-hero-sub { font-size:12px; color:var(--text3); margin-top:4px; }
+.person-bio { font-size:13px; color:var(--text2); line-height:1.7; margin-bottom:16px; padding-bottom:16px; border-bottom:0.5px solid var(--border); }
+.person-bio-toggle { font-size:11px; color:var(--purple); cursor:pointer; margin-left:4px; }
+.person-bio-toggle:hover { text-decoration:underline; }
+.stat-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
+.s-card { background:var(--bg3); border-radius:8px; padding:10px; text-align:center; }
+.s-num { font-size:20px; font-weight:500; color:var(--text); }
+.s-lbl { font-size:10px; color:var(--text3); margin-top:2px; }
+.sec-title { font-size:11px; font-weight:500; color:var(--text2); margin-bottom:8px; }
+.bar-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.bar-book { font-size:11px; color:var(--text2); width:80px; flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bar-track { flex:1; height:5px; background:var(--bg3); border-radius:3px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:3px; background:var(--purple); }
+.bar-num { font-size:11px; color:var(--text3); width:28px; text-align:right; }
+.verse-row { padding:8px 0; border-bottom:0.5px solid var(--border); cursor:pointer; }
+.verse-row:last-child { border-bottom:none; }
+.verse-row:hover .verse-text { color:var(--text); }
+.verse-ref { font-size:10px; font-weight:500; color:var(--purple); margin-bottom:3px; }
+.verse-text { font-size:12px; color:var(--text2); line-height:1.5; }
+.verse-text em { color:var(--purple); font-style:normal; }
+.show-more { font-size:11px; color:var(--text3); text-align:center; margin-top:10px; cursor:pointer; }
+.show-more:hover { color:var(--text2); }
+.chip-row { display:flex; flex-wrap:wrap; gap:6px; }
+.chip { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text2); background:var(--bg3); border-radius:6px; padding:4px 10px; cursor:pointer; border:0.5px solid var(--border); }
+.chip:hover { color:var(--text); }
+.chip-dot { width:5px; height:5px; border-radius:50%; background:var(--teal); flex-shrink:0; }
+.event-row { display:flex; align-items:flex-start; gap:8px; padding:6px 0; border-bottom:0.5px solid var(--border); }
+.event-row:last-child { border-bottom:none; }
+.event-dot { width:6px; height:6px; border-radius:50%; background:var(--amber); flex-shrink:0; margin-top:4px; }
+.event-name { font-size:12px; color:var(--text2); cursor:pointer; }
+.event-name:hover { color:var(--text); }
+.rel-card { background:var(--bg2); border:0.5px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+.rel-header { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.rel-icon { font-size:14px; }
+.rel-title { font-size:12px; font-weight:500; color:var(--text2); }
+.rel-count { font-size:10px; color:var(--text3); margin-left:auto; }
+.disambig-notice { font-size:12px; color:var(--text3); background:var(--bg3); border-radius:8px; padding:10px 14px; margin-bottom:14px; }
+.disambig-item { padding:8px 0; border-bottom:0.5px solid var(--border); cursor:pointer; }
+.disambig-item:last-child { border-bottom:none; }
+.disambig-item:hover .d-name { color:var(--purple); }
+.d-name { font-size:13px; font-weight:500; color:var(--text); }
+.d-desc { font-size:11px; color:var(--text3); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.desc-text { font-size:12px; color:var(--text3); margin-top:10px; line-height:1.6; }
+.desc-toggle { color:var(--purple); cursor:pointer; font-size:11px; margin-left:4px; }
+.desc-toggle:hover { text-decoration:underline; }
+.skeleton { background:linear-gradient(90deg,var(--bg3) 25%,var(--bg2) 50%,var(--bg3) 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:6px; }
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.skeleton-card { background:var(--bg2); border:0.5px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+.skeleton-line { height:14px; margin-bottom:10px; }
+.skeleton-title { height:22px; width:40%; margin-bottom:16px; }
+.skeleton-stat-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
+.skeleton-stat { height:60px; border-radius:8px; }
+.verse-count-badge { background:var(--bg3); border-radius:8px; padding:12px 16px; margin-bottom:14px; display:flex; align-items:baseline; gap:8px; }
+.verse-count-num { font-size:22px; font-weight:500; color:var(--purple); }
+.verse-count-label { font-size:12px; color:var(--text3); }
+#loading-overlay { display:none; text-align:center; padding:60px 0; font-size:13px; color:var(--text3); }
+.error-msg { background:#1a0a0a; border:0.5px solid #3a1a1a; border-radius:8px; padding:16px; font-size:12px; color:#E24B4A; margin:20px 0; }
+#verse-popup { display:none; position:fixed; bottom:20px; right:20px; max-width:360px; z-index:100; background:var(--bg2); border:0.5px solid var(--border2); border-radius:10px; padding:14px 16px; font-size:12px; color:var(--text2); line-height:1.7; }
+.popup-ref { font-family:monospace; color:var(--purple); font-size:11px; margin-bottom:6px; }
+.popup-close { float:right; cursor:pointer; color:var(--text3); font-size:13px; }
+@media (max-width: 700px) { .entity-grid { grid-template-columns: 1fr !important; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo" id="logo-home">Verse<span>Net</span></div>
+  <div class="search-wrap" id="nav-search-wrap" style="display:none">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l3 3" stroke-linecap="round"/>
+    </svg>
+    <input id="search-input" placeholder="Search people, places, events, verses..." />
+  </div>
+  <a href="/arc" class="nav-link">Arc diagram &rarr;</a>
+</nav>
+
+<div id="home-page">
+  <div class="home-title">Verse<span>Net</span></div>
+  <div class="home-sub">A Biblical knowledge graph &mdash; search people, places, events, and verses</div>
+  <div style="width:100%;max-width:600px;">
+    <div class="home-search-wrap">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="color:#555;flex-shrink:0">
+        <circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l3 3" stroke-linecap="round"/>
+      </svg>
+      <input id="home-input" placeholder="Try: Moses, Jerusalem, Exodus, shepherd..." />
+      <button class="home-btn" id="home-search-btn">Search</button>
+    </div>
+    <div id="empty-hint" style="display:none;font-size:12px;color:var(--amber);margin-top:8px;text-align:center;">
+      Type something to search the Bible graph
+    </div>
+    <div class="suggestions">
+      <span class="sug-chip" data-search="Moses">Moses</span>
+      <span class="sug-chip" data-search="Jerusalem">Jerusalem</span>
+      <span class="sug-chip" data-search="Isaiah">Isaiah</span>
+      <span class="sug-chip" data-search="Zechariah">Zechariah</span>
+      <span class="sug-chip" data-search="Exodus">Exodus</span>
+      <span class="sug-chip" data-search="shepherd">shepherd</span>
+      <span class="sug-chip" data-search="David">David</span>
+      <span class="sug-chip" data-search="apple">apple</span>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-n">31,102</div><div class="stat-l">verses</div></div>
+    <div class="stat"><div class="stat-n">3,069</div><div class="stat-l">people</div></div>
+    <div class="stat"><div class="stat-n">1,274</div><div class="stat-l">places</div></div>
+    <div class="stat"><div class="stat-n">256,648</div><div class="stat-l">cross-references</div></div>
+  </div>
+</div>
+
+<div id="loading-overlay">Searching...</div>
+<div id="results-page">
+  <div class="qa-panel" id="qa-panel">
+    <div class="qa-head">
+      <div class="qa-title">Graph-grounded Q&amp;A</div>
+      <div class="qa-sub" id="qa-confidence">Answer with citations from Neo4j</div>
+    </div>
+    <div class="qa-input-row">
+      <input id="qa-input" class="qa-input" placeholder="Ask: How is Moses connected to Jesus?" />
+      <button id="qa-ask-btn" class="qa-btn">Ask graph</button>
+    </div>
+    <div class="qa-status" id="qa-status">Ask a question to get an evidence-grounded answer.</div>
+    <div id="qa-output"></div>
+  </div>
+  <div class="filter-bar" id="filter-bar"></div>
+  <div class="results-meta" id="results-meta"></div>
+  <div id="results-content"></div>
+</div>
+<div id="entity-page">
+  <div class="back-btn" id="back-btn">&larr; back to results</div>
+  <div id="entity-content"></div>
+</div>
+<div id="verse-popup">
+  <span class="popup-close" id="popup-close">&#x2715;</span>
+  <div class="popup-ref" id="popup-ref"></div>
+  <div id="popup-text"></div>
+</div>
+
+<script>
+var API = '';
+var lastQuery = '';
+var lastResults = null;
+var activeFilter = 'All';
+var selectedResultIndex = -1;
+var currentResultItems = [];
+var qaInFlight = false;
+
+var BOOK_NAMES = {
+  'Gen':'Genesis','Exod':'Exodus','Lev':'Leviticus','Num':'Numbers','Deut':'Deuteronomy',
+  'Josh':'Joshua','Judg':'Judges','Ruth':'Ruth','1Sam':'1 Samuel','2Sam':'2 Samuel',
+  '1Kgs':'1 Kings','2Kgs':'2 Kings','1Chr':'1 Chronicles','2Chr':'2 Chronicles',
+  'Ezra':'Ezra','Neh':'Nehemiah','Esth':'Esther','Job':'Job','Ps':'Psalms',
+  'Prov':'Proverbs','Eccl':'Ecclesiastes','Song':'Song of Solomon','Isa':'Isaiah',
+  'Jer':'Jeremiah','Lam':'Lamentations','Ezek':'Ezekiel','Dan':'Daniel',
+  'Hos':'Hosea','Joel':'Joel','Amos':'Amos','Obad':'Obadiah','Jonah':'Jonah',
+  'Mic':'Micah','Nah':'Nahum','Hab':'Habakkuk','Zeph':'Zephaniah','Hag':'Haggai',
+  'Zech':'Zechariah','Mal':'Malachi','Matt':'Matthew','Mark':'Mark','Luke':'Luke',
+  'John':'John','Acts':'Acts','Rom':'Romans','1Cor':'1 Corinthians','2Cor':'2 Corinthians',
+  'Gal':'Galatians','Eph':'Ephesians','Phil':'Philippians','Col':'Colossians',
+  '1Thess':'1 Thessalonians','2Thess':'2 Thessalonians','1Tim':'1 Timothy',
+  '2Tim':'2 Timothy','Titus':'Titus','Phlm':'Philemon','Heb':'Hebrews',
+  'Jas':'James','1Pet':'1 Peter','2Pet':'2 Peter','1John':'1 John',
+  '2John':'2 John','3John':'3 John','Jude':'Jude','Rev':'Revelation'
+};
+
+function el(tag, options) {
+  var node = document.createElement(tag);
+  var opts = options || {};
+  if (opts.className) node.className = opts.className;
+  if (opts.text !== undefined && opts.text !== null) node.textContent = String(opts.text);
+  if (opts.html !== undefined && opts.html !== null) node.innerHTML = opts.html;
+  if (opts.style) Object.assign(node.style, opts.style);
+  if (opts.attrs) {
+    Object.keys(opts.attrs).forEach(function(key) {
+      if (opts.attrs[key] !== undefined && opts.attrs[key] !== null) node.setAttribute(key, opts.attrs[key]);
+    });
+  }
+  if (opts.on) {
+    Object.keys(opts.on).forEach(function(eventName) {
+      node.addEventListener(eventName, opts.on[eventName]);
+    });
+  }
+  return node;
+}
+
+function clearNode(node) {
+  node.replaceChildren();
+  return node;
+}
+
+function formatRef(osisRef) {
+  if (!osisRef) return osisRef;
+  var parts = osisRef.split('.');
+  if (parts.length < 3) return osisRef;
+  var bookName = BOOK_NAMES[parts[0]] || parts[0];
+  return bookName + ' ' + parts[1] + ':' + parts[2];
+}
+
+function cleanDesc(text, maxLen) {
+  if (!text) return '';
+  maxLen = maxLen || 280;
+  return String(text)
+    .replace(/\(\s+[A-Z][a-z].*?\d+:\d+.*?\)/g, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .substring(0, maxLen);
+}
+
+function extractBio(description) {
+  if (!description) return '';
+  var cleaned = cleanDesc(description, 2000);
+  var sentences = cleaned.match(/[^.!?]+[.!?]+/g) || [];
+  var meaningful = sentences.filter(function(sentence) {
+    return sentence.trim().length > 30;
+  }).slice(0, 2);
+  return meaningful.join(' ').trim();
+}
+
+function createCard(label) {
+  var card = el('div', { className: 'card' });
+  if (label) card.appendChild(el('div', { className: 'card-label', text: label }));
+  return card;
+}
+
+function createRelCard(icon, title, count) {
+  var card = el('div', { className: 'rel-card' });
+  var header = el('div', { className: 'rel-header' });
+  header.appendChild(el('span', { className: 'rel-icon', text: icon || '->' }));
+  header.appendChild(el('span', { className: 'rel-title', text: title }));
+  if (count !== undefined && count !== null) header.appendChild(el('span', { className: 'rel-count', text: count }));
+  card.appendChild(header);
+  return card;
+}
+
+function createChip(label, onClick, dotColor) {
+  var chip = el('span', { className: 'chip', text: label });
+  var dot = el('span', { className: 'chip-dot', style: dotColor ? { background: dotColor } : null });
+  chip.prepend(dot);
+  if (onClick) chip.addEventListener('click', onClick);
+  return chip;
+}
+
+function createVerseRow(verse, highlightTerm, suffixText) {
+  var row = el('div', { className: 'verse-row', on: { click: function() { showVersePopup(verse.ref); } } });
+  var refText = formatRef(verse.ref);
+  if (suffixText) refText += ' - ' + suffixText;
+  row.appendChild(el('div', { className: 'verse-ref', text: refText }));
+  var verseText = el('div', { className: 'verse-text' });
+  appendHighlightedText(verseText, verse.text || '', highlightTerm);
+  row.appendChild(verseText);
+  return row;
+}
+
+function appendHighlightedText(container, text, term) {
+  container.replaceChildren();
+  if (!term) {
+    container.textContent = text || '';
+    return;
+  }
+
+  var regex = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  var lastIndex = 0;
+  var match;
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    container.appendChild(el('em', { text: match[0] }));
+    lastIndex = regex.lastIndex;
+  }
+  if (lastIndex < text.length) container.appendChild(document.createTextNode(text.slice(lastIndex)));
+}
+
+function createExpandableText(fullText, previewText, className) {
+  if (!fullText) return null;
+  if (!previewText || previewText.length >= fullText.length) return el('div', { className: className, text: fullText });
+
+  var wrapper = el('div', { className: className });
+  var shortSpan = el('span', { text: previewText });
+  var fullSpan = el('span', { text: fullText, style: { display: 'none' } });
+  var expand = el('span', {
+    className: className === 'person-bio' ? 'person-bio-toggle' : 'desc-toggle',
+    text: 'Read more',
+    on: { click: function() { shortSpan.style.display = 'none'; expand.style.display = 'none'; fullSpan.style.display = 'inline'; collapse.style.display = 'inline'; } }
+  });
+  var collapse = el('span', {
+    className: className === 'person-bio' ? 'person-bio-toggle' : 'desc-toggle',
+    text: 'Show less',
+    style: { display: 'none' },
+    on: { click: function() { shortSpan.style.display = 'inline'; expand.style.display = 'inline'; fullSpan.style.display = 'none'; collapse.style.display = 'none'; } }
+  });
+
+  wrapper.appendChild(shortSpan);
+  wrapper.appendChild(document.createTextNode(' '));
+  wrapper.appendChild(expand);
+  wrapper.appendChild(fullSpan);
+  wrapper.appendChild(document.createTextNode(' '));
+  wrapper.appendChild(collapse);
+  return wrapper;
+}
+
+function createSuggestions(terms, className) {
+  var wrap = el('div', { className: className || 'no-results-suggestions' });
+  terms.forEach(function(term) {
+    wrap.appendChild(el('span', {
+      className: 'sug-chip',
+      text: term,
+      on: { click: function() { doSearch(term); } }
+    }));
+  });
+  return wrap;
+}
+
+function renderErrorNode(message) {
+  return el('div', { className: 'error-msg', text: message });
+}
+
+function renderSkeleton() {
+  var card = el('div', { className: 'skeleton-card' });
+  card.appendChild(el('div', { className: 'skeleton skeleton-title' }));
+  var statRow = el('div', { className: 'skeleton-stat-row' });
+  statRow.appendChild(el('div', { className: 'skeleton skeleton-stat' }));
+  statRow.appendChild(el('div', { className: 'skeleton skeleton-stat' }));
+  statRow.appendChild(el('div', { className: 'skeleton skeleton-stat' }));
+  card.appendChild(statRow);
+  card.appendChild(el('div', { className: 'skeleton skeleton-line', style: { width: '80%' } }));
+  card.appendChild(el('div', { className: 'skeleton skeleton-line', style: { width: '60%' } }));
+  return card;
+}
+
+function updateSelectedResult() {
+  currentResultItems.forEach(function(item, index) {
+    item.classList.toggle('selected', index === selectedResultIndex);
+    if (index === selectedResultIndex) item.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+function showEmptyHint() {
+  var hint = document.getElementById('empty-hint');
+  hint.style.display = 'block';
+  setTimeout(function() { hint.style.display = 'none'; }, 2000);
+}
+
+async function doSearch(q) {
+  q = q.trim();
+  if (!q) {
+    showEmptyHint();
+    return;
+  }
+
+  lastQuery = q;
+  resetQaPanel(q);
+  selectedResultIndex = -1;
+  document.getElementById('search-input').value = q;
+  document.getElementById('loading-overlay').style.display = 'block';
+  showPage('results');
+
+  try {
+    var response = await fetch(API + '/api/search?q=' + encodeURIComponent(q));
+    if (!response.ok) throw new Error('Search request failed');
+    lastResults = await response.json();
+    renderResults(lastResults, 'All');
+  } catch (err) {
+    var container = clearNode(document.getElementById('results-content'));
+    container.appendChild(renderErrorNode('Cannot connect to API. ' + err.message));
+  } finally {
+    document.getElementById('loading-overlay').style.display = 'none';
+  }
+}
+
+function setQaStatus(text) {
+  document.getElementById('qa-status').textContent = text;
+}
+
+function setQaConfidenceLabel(confidence) {
+  var node = document.getElementById('qa-confidence');
+  if (!confidence) {
+    node.textContent = 'Answer with citations from Neo4j';
+    return;
+  }
+  node.textContent = 'Confidence: ' + confidence.label + ' (' + Math.round(confidence.overall * 100) + '%)';
+}
+
+function resetQaPanel(seedQuestion) {
+  document.getElementById('qa-input').value = seedQuestion || '';
+  clearNode(document.getElementById('qa-output'));
+  setQaStatus('Ask a question to get an evidence-grounded answer.');
+  setQaConfidenceLabel(null);
+}
+
+function canOpenCitation(citation) {
+  if (!citation || citation.type !== 'verse') return false;
+  return /^[1-3]?[A-Za-z]+\.\d+\.\d+$/.test(citation.reference || '');
+}
+
+function renderQaOutput(payload) {
+  var out = clearNode(document.getElementById('qa-output'));
+
+  out.appendChild(el('div', { className: 'qa-answer', text: payload.answer && payload.answer.summary ? payload.answer.summary : '' }));
+  setQaConfidenceLabel(payload.confidence || null);
+
+  var findings = (payload.answer && payload.answer.keyFindings) || [];
+  if (findings.length) {
+    var findingWrap = el('div', { className: 'qa-findings' });
+    findings.forEach(function(finding) {
+      findingWrap.appendChild(el('div', { className: 'qa-finding', text: finding.text }));
+    });
+    out.appendChild(findingWrap);
+  }
+
+  var citations = payload.citations || [];
+  if (citations.length) {
+    var citeList = el('div', { className: 'qa-citation-list' });
+    citations.forEach(function(citation) {
+      var cite = el('div', { className: 'qa-cite' });
+      var row = el('div', { className: 'qa-cite-row' });
+      var refClass = 'qa-cite-ref' + (canOpenCitation(citation) ? '' : ' nonclick');
+      var scoreLabel = (citation.scoreLabel || 'moderate').toLowerCase();
+      var scoreClass = 'qa-cite-score qa-cite-score-' + scoreLabel;
+      row.appendChild(el('span', {
+        className: refClass,
+        text: citation.reference,
+        on: canOpenCitation(citation) ? { click: function() { showVersePopup(citation.reference); } } : null
+      }));
+      row.appendChild(el('span', { className: scoreClass, text: (scoreLabel.charAt(0).toUpperCase() + scoreLabel.slice(1)) + ' evidence' }));
+      cite.appendChild(row);
+      if (citation.snippet) cite.appendChild(el('div', { className: 'qa-cite-snippet', text: citation.snippet }));
+      if (citation.scoreExplanation) cite.appendChild(el('div', { className: 'qa-cite-explain', text: citation.scoreExplanation }));
+      citeList.appendChild(cite);
+    });
+    out.appendChild(citeList);
+  }
+
+  if (payload.answer && payload.answer.limitations) {
+    out.appendChild(el('div', { className: 'qa-limits', text: payload.answer.limitations }));
+  }
+}
+
+async function askGraphQuestion() {
+  var input = document.getElementById('qa-input');
+  var button = document.getElementById('qa-ask-btn');
+  var question = input.value.trim();
+  if (!question || qaInFlight) return;
+
+  qaInFlight = true;
+  button.disabled = true;
+  setQaStatus('Running graph retrieval and building cited answer...');
+  clearNode(document.getElementById('qa-output'));
+
+  try {
+    var response = await fetch(API + '/api/qa/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question: question,
+        maxSources: 8,
+        maxHops: 3,
+        includeDebug: false
+      })
+    });
+
+    if (!response.ok) {
+      var message = 'Q&A request failed';
+      try {
+        var errPayload = await response.json();
+        if (errPayload && errPayload.detail) message = errPayload.detail;
+      } catch (err) {}
+      throw new Error(message);
+    }
+
+    var payload = await response.json();
+    setQaStatus('Evidence sources: ' + ((payload.meta && payload.meta.sourceCount) || 0) + ' | total ' + ((payload.meta && payload.meta.totalMs) || 0) + ' ms');
+    renderQaOutput(payload);
+  } catch (err) {
+    setQaStatus('Could not generate answer: ' + err.message);
+    clearNode(document.getElementById('qa-output'));
+  } finally {
+    qaInFlight = false;
+    button.disabled = false;
+  }
+}
+
+function renderResults(data, filter) {
+  activeFilter = filter;
+  var results = data.results || {};
+  var trueVerseCount = data.true_verse_count || 0;
+  var verseShown = results.Verse ? results.Verse.length : 0;
+  var types = ['All'].concat(Object.keys(results));
+
+  var filterBar = clearNode(document.getElementById('filter-bar'));
+  types.forEach(function(type) {
+    var count = type === 'All' ? data.total : type === 'Verse' ? trueVerseCount : ((results[type] && results[type].length) || 0);
+    filterBar.appendChild(el('span', {
+      className: 'fpill' + (type === filter ? ' active' : ''),
+      text: type + ' (' + count + ')',
+      on: { click: function() { renderResults(lastResults, type); } }
+    }));
+  });
+
+  document.getElementById('results-meta').textContent = data.total + ' results for "' + data.query + '" - from Neo4j graph database';
+
+  var container = clearNode(document.getElementById('results-content'));
+  currentResultItems = [];
+
+  if (data.total === 0) {
+    var empty = el('div', { className: 'no-results' });
+    empty.appendChild(el('div', { className: 'no-results-icon', text: '🔍' }));
+    empty.appendChild(el('div', { className: 'no-results-title', text: 'No results for "' + data.query + '"' }));
+    empty.appendChild(el('div', { className: 'no-results-sub', text: 'Try checking the spelling, or search for a related term' }));
+    empty.appendChild(createSuggestions(['Moses', 'Jerusalem', 'David', 'Isaiah']));
+    container.appendChild(empty);
+    showPage('results');
+    return;
+  }
+
+  var toShow = filter === 'All' ? results : {};
+  if (filter !== 'All') toShow[filter] = results[filter] || [];
+
+  Object.keys(toShow).forEach(function(type) {
+    var items = toShow[type];
+    if (!items || !items.length) return;
+
+    var section = el('div', { className: 'result-section' });
+    var title = el('div', { className: 'result-section-title', text: type });
+    if (type === 'Verse' && trueVerseCount > verseShown) {
+      title.appendChild(el('span', {
+        text: 'showing ' + verseShown + ' of ' + trueVerseCount.toLocaleString() + ' total',
+        style: { color: 'var(--amber)', fontSize: '10px', fontWeight: '400', textTransform: 'none', letterSpacing: '0' }
+      }));
+    }
+    section.appendChild(title);
+
+    items.forEach(function(item) {
+      var row = el('div', { className: 'result-item' });
+      var info = el('div');
+      row.appendChild(el('span', { className: 'r-badge badge-' + type, text: type }));
+      info.appendChild(el('div', { className: 'r-label', text: type === 'Verse' ? formatRef(item.label) : item.label }));
+      if (item.description) info.appendChild(el('div', { className: 'r-desc', text: cleanDesc(item.description, 120) }));
+      row.appendChild(info);
+      row.addEventListener('click', function() { loadEntity(type, item.id, item.label); });
+      section.appendChild(row);
+      currentResultItems.push(row);
+    });
+
+    container.appendChild(section);
+  });
+
+  showPage('results');
+}
+
+function renderRelationshipCard(relType, rel) {
+  var card = createRelCard(rel.icon, rel.label, rel.count);
+  var data = rel.data || [];
+
+  if (relType === 'WROTE') {
+    var items = data.slice(0, 8).map(function(node) { return formatRef(node.osisRef) || node.title || node.name || ''; }).filter(Boolean).join(', ');
+    card.appendChild(el('div', { text: items + (rel.count > 8 ? '...' : ''), style: { fontSize: '11px', color: 'var(--text3)' } }));
+    return card;
+  }
+
+  if (relType === 'PARTICIPATED_IN') {
+    data.forEach(function(eventData) {
+      var row = el('div', { className: 'event-row' });
+      row.appendChild(el('div', { className: 'event-dot' }));
+      row.appendChild(el('div', {
+        className: 'event-name',
+        text: eventData.title,
+        on: { click: function() { loadEntity('Event', eventData.title, eventData.title); } }
+      }));
+      card.appendChild(row);
+    });
+    return card;
+  }
+
+  var chipRow = el('div', { className: 'chip-row' });
+  data.forEach(function(node) {
+    var label = node.name || node.title || node.formattedYear || node.isoYear || node.osisRef || '';
+    var clickHandler = null;
+    if (rel.node_type === 'Person' && node.name) clickHandler = function() { loadEntity('Person', node.name, node.name); };
+    if (rel.node_type === 'Place' && node.name) clickHandler = function() { loadEntity('Place', node.name, node.name); };
+    if (rel.node_type === 'Event' && node.title) clickHandler = function() { loadEntity('Event', node.title, node.title); };
+    chipRow.appendChild(createChip(label, clickHandler, relType === 'BORN_IN' || relType === 'DIED_IN' || relType === 'MEMBER_OF' ? 'var(--amber)' : null));
+  });
+  card.appendChild(chipRow);
+  return card;
+}
+
+function renderPerson(data) {
+  if (data.error) return renderErrorNode(data.error);
+
+  var person = data.person;
+  var totalVerses = data.total_verses || 0;
+  var events = data.relationships && data.relationships.PARTICIPATED_IN ? data.relationships.PARTICIPATED_IN.count : 0;
+  var children = data.relationships && data.relationships.PARENT_OF ? data.relationships.PARENT_OF.count : 0;
+  var genderLabel = person.gender === 'M' || person.gender === 'Male' ? 'Male' : person.gender === 'F' || person.gender === 'Female' ? 'Female' : (person.gender || '');
+  var subText = genderLabel ? genderLabel + ' - Biblical figure' : 'Biblical figure';
+  var wrapper = el('div');
+
+  var describedPeople = (data.disambiguation || []).filter(function(entry) {
+    return entry.description && entry.description.trim().length > 20;
+  });
+  if (describedPeople.length > 1) {
+    var disambiguationCard = createCard('Multiple people named "' + person.name + '" - select one');
+    describedPeople.forEach(function(entry) {
+      var item = el('div', { className: 'disambig-item', on: { click: function() { loadEntity('Person', entry.name, entry.name); } } });
+      var name = el('div', { className: 'd-name', text: entry.name + ' ' });
+      name.appendChild(el('span', { text: 'ID: ' + entry.personId, style: { color: 'var(--text3)', fontSize: '10px' } }));
+      item.appendChild(name);
+      item.appendChild(el('div', { className: 'd-desc', text: cleanDesc(entry.description, 100) }));
+      disambiguationCard.appendChild(item);
+    });
+    wrapper.appendChild(disambiguationCard);
+  } else if ((data.disambiguation || []).length > 1) {
+    wrapper.appendChild(el('div', {
+      className: 'disambig-notice',
+      text: 'Note: ' + data.disambiguation.length + ' people share this name. Showing the most prominent one.'
+    }));
+  }
+
+  var grid = el('div', { className: 'entity-grid', style: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr)',
+    gap: '14px',
+    alignItems: 'start'
+  } });
+  var left = el('div');
+  var right = el('div');
+
+  var hero = el('div', { className: 'person-hero' });
+  var header = el('div', { className: 'person-hero-header' });
+  var initials = person.name.split(' ').map(function(word) { return word[0]; }).join('').substring(0, 2).toUpperCase();
+  header.appendChild(el('div', { className: 'avatar', text: initials }));
+  var heroMeta = el('div');
+  heroMeta.appendChild(el('div', { className: 'person-hero-name', text: person.name }));
+  heroMeta.appendChild(el('div', { className: 'person-hero-sub', text: subText }));
+  header.appendChild(heroMeta);
+  hero.appendChild(header);
+
+  var fullBio = cleanDesc(person.description, 2000);
+  var shortBio = extractBio(person.description);
+  var bio = createExpandableText(fullBio, shortBio, 'person-bio');
+  if (bio) hero.appendChild(bio);
+
+  var stats = el('div', { className: 'stat-row' });
+  [
+    { value: totalVerses.toLocaleString(), label: 'verses' },
+    { value: events, label: 'events' },
+    { value: children, label: 'children' }
+  ].forEach(function(stat) {
+    var card = el('div', { className: 's-card' });
+    card.appendChild(el('div', { className: 's-num', text: stat.value }));
+    card.appendChild(el('div', { className: 's-lbl', text: stat.label }));
+    stats.appendChild(card);
+  });
+  hero.appendChild(stats);
+
+  var books = data.verse_by_book || [];
+  if (books.length) {
+    hero.appendChild(el('div', { className: 'sec-title', text: 'Appears most in' }));
+    var maxCount = Math.max.apply(null, books.map(function(book) { return book.count; }).concat([1]));
+    books.forEach(function(book) {
+      var row = el('div', { className: 'bar-row' });
+      row.appendChild(el('span', { className: 'bar-book', text: book.book, attrs: { title: book.book } }));
+      var track = el('div', { className: 'bar-track' });
+      track.appendChild(el('div', { className: 'bar-fill', style: { width: Math.round(book.count / maxCount * 100) + '%' } }));
+      row.appendChild(track);
+      row.appendChild(el('span', { className: 'bar-num', text: book.count }));
+      hero.appendChild(row);
+    });
+  }
+  left.appendChild(hero);
+
+  var versesCard = createCard('Verses mentioning ' + person.name);
+  (data.verse_sample || []).forEach(function(verse) {
+    versesCard.appendChild(createVerseRow(verse, person.name));
+  });
+  if (totalVerses > 5) versesCard.appendChild(el('div', { className: 'show-more', text: 'Show all ' + totalVerses.toLocaleString() + ' verses' }));
+  left.appendChild(versesCard);
+
+  Object.keys(data.relationships || {}).forEach(function(relType) {
+    right.appendChild(renderRelationshipCard(relType, data.relationships[relType]));
+  });
+
+  if ((data.nt_appearances || []).length) {
+    var ntCard = createCard('New Testament appearances');
+    data.nt_appearances.forEach(function(verse) {
+      ntCard.appendChild(createVerseRow(verse, person.name, verse.book));
+    });
+    right.appendChild(ntCard);
+  }
+
+  grid.appendChild(left);
+  grid.appendChild(right);
+  wrapper.appendChild(grid);
+  return wrapper;
+}
+
+function renderPlace(data) {
+  if (data.error) return renderErrorNode(data.error);
+
+  var place = data.place;
+  var wrapper = el('div');
+  var totalVerses = data.total_verses || 0;
+  var fullDesc = cleanDesc(place.description, 2000);
+  var shortDesc = fullDesc.substring(0, 200);
+  var coord = place.latitude ? ' - ' + parseFloat(place.latitude).toFixed(2) + ', ' + parseFloat(place.longitude).toFixed(2) : '';
+
+  var card = createCard('Place');
+  card.appendChild(el('div', { text: place.name, style: { fontSize: '20px', fontWeight: '500', marginBottom: '4px' } }));
+  card.appendChild(el('div', { text: (place.featureType || '') + coord, style: { fontSize: '12px', color: 'var(--text3)', marginBottom: '8px' } }));
+  var desc = createExpandableText(fullDesc, shortDesc + '...', 'desc-text');
+  if (desc) card.appendChild(desc);
+  wrapper.appendChild(card);
+
+  if (totalVerses > 0) {
+    var countBadge = el('div', { className: 'verse-count-badge' });
+    countBadge.appendChild(el('span', { className: 'verse-count-num', text: totalVerses.toLocaleString() }));
+    countBadge.appendChild(el('span', { className: 'verse-count-label', text: 'verses mention ' + place.name + ' in the Bible' }));
+    wrapper.appendChild(countBadge);
+  }
+
+  if ((data.people_born || []).length) {
+    var bornCard = createRelCard('🌍', 'People born here', data.people_born.length);
+    var bornRow = el('div', { className: 'chip-row' });
+    data.people_born.forEach(function(person) {
+      bornRow.appendChild(createChip(person.name, function() { loadEntity('Person', person.name, person.name); }));
+    });
+    bornCard.appendChild(bornRow);
+    wrapper.appendChild(bornCard);
+  }
+
+  if ((data.people_died || []).length) {
+    var diedCard = createRelCard('✝', 'People died here', data.people_died.length);
+    var diedRow = el('div', { className: 'chip-row' });
+    data.people_died.forEach(function(person) {
+      diedRow.appendChild(createChip(person.name, function() { loadEntity('Person', person.name, person.name); }, 'var(--text3)'));
+    });
+    diedCard.appendChild(diedRow);
+    wrapper.appendChild(diedCard);
+  }
+
+  if ((data.verses || []).length) {
+    var versesCard = createCard('Sample verses mentioning ' + place.name);
+    data.verses.forEach(function(verse) {
+      versesCard.appendChild(createVerseRow(verse, place.name));
+    });
+    wrapper.appendChild(versesCard);
+  }
+
+  return wrapper;
+}
+
+function renderEvent(data) {
+  if (data.error) return renderErrorNode(data.error);
+
+  var eventData = data.event;
+  var wrapper = el('div');
+  var card = createCard('Event');
+  card.appendChild(el('div', { text: eventData.title, style: { fontSize: '20px', fontWeight: '500', marginBottom: '4px' } }));
+  var meta = eventData.startDate ? 'Year: ' + eventData.startDate : '';
+  if (eventData.duration) meta += (meta ? ' - ' : '') + 'Duration: ' + eventData.duration;
+  card.appendChild(el('div', { text: meta, style: { fontSize: '12px', color: 'var(--text3)' } }));
+  wrapper.appendChild(card);
+
+  if ((data.people || []).length) {
+    var peopleCard = createRelCard('👤', 'People involved', data.people.length);
+    var peopleRow = el('div', { className: 'chip-row' });
+    data.people.forEach(function(person) {
+      peopleRow.appendChild(createChip(person.name, function() { loadEntity('Person', person.name, person.name); }));
+    });
+    peopleCard.appendChild(peopleRow);
+    wrapper.appendChild(peopleCard);
+  }
+
+  if ((data.verses || []).length) {
+    var versesCard = createCard('Verses describing this event');
+    data.verses.forEach(function(verse) {
+      versesCard.appendChild(createVerseRow(verse));
+    });
+    wrapper.appendChild(versesCard);
+  }
+
+  return wrapper;
+}
+
+function renderBook(data) {
+  if (data.error) return renderErrorNode(data.error);
+
+  var book = data.book;
+  var wrapper = el('div');
+  var card = createCard('Book');
+  card.appendChild(el('div', { text: book.title, style: { fontSize: '20px', fontWeight: '500', marginBottom: '4px' } }));
+  card.appendChild(el('div', {
+    text: (book.testament || '') + ' - ' + book.chapterCount + ' chapters - ' + book.verseCount.toLocaleString() + ' verses',
+    style: { fontSize: '12px', color: 'var(--text3)', marginBottom: '12px' }
+  }));
+  var stats = el('div', { className: 'stat-row' });
+  [
+    { value: book.chapterCount, label: 'chapters' },
+    { value: book.verseCount.toLocaleString(), label: 'verses' },
+    { value: book.bookOrder, label: 'order' }
+  ].forEach(function(stat) {
+    var statCard = el('div', { className: 's-card' });
+    statCard.appendChild(el('div', { className: 's-num', text: stat.value }));
+    statCard.appendChild(el('div', { className: 's-lbl', text: stat.label }));
+    stats.appendChild(statCard);
+  });
+  card.appendChild(stats);
+  wrapper.appendChild(card);
+
+  if ((data.related_books || []).length) {
+    var relatedCard = createRelCard('🔗', 'Most cross-referenced with', data.related_books.length);
+    var chips = el('div', { className: 'chip-row' });
+    data.related_books.forEach(function(related) {
+      chips.appendChild(createChip(related.book + ' (' + related.refCount + ')', function() {
+        loadEntity('Book', related.osisRef, related.book);
+      }));
+    });
+    relatedCard.appendChild(chips);
+    wrapper.appendChild(relatedCard);
+  }
+
+  if ((data.sample_verses || []).length) {
+    var versesCard = createCard('Opening verses');
+    data.sample_verses.forEach(function(verse) {
+      versesCard.appendChild(createVerseRow(verse));
+    });
+    wrapper.appendChild(versesCard);
+  }
+
+  return wrapper;
+}
+
+function renderDictionary(data) {
+  if (data.error) return renderErrorNode(data.error);
+
+  var entry = data.entry;
+  var wrapper = el('div');
+  var card = createCard('Dictionary');
+  card.appendChild(el('div', { text: entry.term, style: { fontSize: '20px', fontWeight: '500', marginBottom: '8px' } }));
+  card.appendChild(el('div', { className: 'desc-text', text: cleanDesc(entry.dictText, 2000) }));
+  wrapper.appendChild(card);
+
+  if ((data.total_verses || 0) > 0) {
+    var countBadge = el('div', { className: 'verse-count-badge' });
+    countBadge.appendChild(el('span', { className: 'verse-count-num', text: data.total_verses.toLocaleString() }));
+    countBadge.appendChild(el('span', { className: 'verse-count-label', text: 'verses contain "' + entry.term + '"' }));
+    wrapper.appendChild(countBadge);
+  }
+
+  if ((data.verses || []).length) {
+    var versesCard = createCard('Sample verses');
+    data.verses.forEach(function(verse) {
+      versesCard.appendChild(createVerseRow(verse, entry.term));
+    });
+    wrapper.appendChild(versesCard);
+  }
+
+  return wrapper;
+}
+
+function renderVerse(data) {
+  if (data.error) return renderErrorNode(data.error);
+
+  var card = createCard('Verse');
+  card.appendChild(el('div', {
+    text: formatRef(data.osisRef),
+    style: { fontSize: '16px', fontWeight: '500', color: 'var(--purple)', marginBottom: '10px' }
+  }));
+  card.appendChild(el('div', { text: data.verseText, style: { fontSize: '15px', color: 'var(--text)', lineHeight: '1.8' } }));
+  return card;
+}
+
+async function loadEntity(type, id, label) {
+  var container = clearNode(document.getElementById('entity-content'));
+  container.appendChild(renderSkeleton());
+  showPage('entity');
+
+  try {
+    var response;
+    if (type === 'Person') response = await fetch(API + '/api/entity/person/' + encodeURIComponent(id));
+    else if (type === 'Place') response = await fetch(API + '/api/entity/place/' + encodeURIComponent(id));
+    else if (type === 'Event') response = await fetch(API + '/api/entity/event/' + encodeURIComponent(id));
+    else if (type === 'Verse') response = await fetch(API + '/api/verse/' + encodeURIComponent(id));
+    else if (type === 'Book') response = await fetch(API + '/api/entity/book/' + encodeURIComponent(id));
+    else if (type === 'Dictionary') response = await fetch(API + '/api/entity/dictionary/' + encodeURIComponent(id));
+
+    if (!response || !response.ok) throw new Error('Failed to load ' + type.toLowerCase());
+    var data = await response.json();
+
+    clearNode(container);
+    if (type === 'Person') container.appendChild(renderPerson(data));
+    else if (type === 'Place') container.appendChild(renderPlace(data));
+    else if (type === 'Event') container.appendChild(renderEvent(data));
+    else if (type === 'Verse') container.appendChild(renderVerse(data));
+    else if (type === 'Book') container.appendChild(renderBook(data));
+    else if (type === 'Dictionary') container.appendChild(renderDictionary(data));
+    else {
+      var fallback = createCard(type);
+      fallback.appendChild(el('div', { text: label, style: { fontSize: '15px', fontWeight: '500' } }));
+      container.appendChild(fallback);
+    }
+  } catch (err) {
+    clearNode(container).appendChild(renderErrorNode('Failed to load: ' + err.message));
+  }
+}
+
+async function showVersePopup(ref) {
+  document.getElementById('verse-popup').style.display = 'block';
+  document.getElementById('popup-ref').textContent = formatRef(ref);
+  document.getElementById('popup-text').textContent = 'Loading...';
+  try {
+    var response = await fetch(API + '/api/verse/' + encodeURIComponent(ref));
+    if (!response.ok) throw new Error('Verse request failed');
+    var verse = await response.json();
+    document.getElementById('popup-text').textContent = verse.verseText || 'Verse not found';
+  } catch (err) {
+    document.getElementById('popup-text').textContent = 'Failed to load';
+  }
+}
+
+function closePopup() {
+  document.getElementById('verse-popup').style.display = 'none';
+}
+
+function showPage(page) {
+  document.getElementById('home-page').style.display = page === 'home' ? 'flex' : 'none';
+  document.getElementById('results-page').style.display = page === 'results' ? 'block' : 'none';
+  document.getElementById('entity-page').style.display = page === 'entity' ? 'block' : 'none';
+  document.getElementById('nav-search-wrap').style.display = page === 'home' ? 'none' : 'flex';
+}
+
+function showHome() {
+  showPage('home');
+  document.getElementById('search-input').value = '';
+}
+
+function goBack() {
+  selectedResultIndex = -1;
+  if (lastResults) renderResults(lastResults, activeFilter);
+  else showHome();
+}
+
+document.addEventListener('keydown', function(event) {
+  var resultsVisible = document.getElementById('results-page').style.display !== 'none';
+  if (!resultsVisible) return;
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    selectedResultIndex = Math.min(selectedResultIndex + 1, currentResultItems.length - 1);
+    updateSelectedResult();
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    selectedResultIndex = Math.max(selectedResultIndex - 1, 0);
+    updateSelectedResult();
+  } else if (event.key === 'Enter' && selectedResultIndex >= 0) {
+    event.preventDefault();
+    if (currentResultItems[selectedResultIndex]) currentResultItems[selectedResultIndex].click();
+  } else if (event.key === 'Escape') {
+    showHome();
+  }
+});
+
+document.getElementById('logo-home').addEventListener('click', showHome);
+document.getElementById('home-search-btn').addEventListener('click', function() {
+  doSearch(document.getElementById('home-input').value);
+});
+document.getElementById('back-btn').addEventListener('click', goBack);
+document.getElementById('popup-close').addEventListener('click', closePopup);
+document.querySelectorAll('[data-search]').forEach(function(node) {
+  node.addEventListener('click', function() { doSearch(node.getAttribute('data-search')); });
+});
+
+document.getElementById('home-input').addEventListener('keydown', function(event) {
+  if (event.key === 'Enter') {
+    var value = event.target.value.trim();
+    if (!value) {
+      showEmptyHint();
+      return;
+    }
+    doSearch(value);
+  }
+});
+
+document.getElementById('search-input').addEventListener('keydown', function(event) {
+  if (event.key === 'Enter') doSearch(event.target.value);
+});
+
+document.getElementById('qa-ask-btn').addEventListener('click', askGraphQuestion);
+document.getElementById('qa-input').addEventListener('keydown', function(event) {
+  if (event.key === 'Enter') askGraphQuestion();
+});
+</script>
+</body>
+</html>

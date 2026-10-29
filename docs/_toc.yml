@@ -1,14 +1,26 @@
 format: jb-book
 root: intro
 parts:
-  - caption: Project
+  - caption: Start here
     chapters:
-      - file: team
+      - file: devlog
+      - file: guide/getting-started
+      - file: guide/architecture
+  - caption: Data
+    chapters:
+      - file: data/data-model
+      - file: data/cross-references
+  - caption: Features
+    chapters:
+      - file: features/search
+      - file: features/qa
+      - file: features/arc-diagram
+      - file: api
+  - caption: Experiments
+    chapters:
+      - file: experiments/universe
+  - caption: Course project
+    chapters:
       - file: report
+      - file: team
       - file: resources
-  - caption: Cross-Reference Feature
-    chapters:
-      - file: features/cross_reference/overview
-      - file: features/cross_reference/database
-      - file: features/cross_reference/visualization
-      - file: features/cross_reference/search

@@ -107,7 +107,7 @@ svg { display:block; }
 <div id="tooltip"></div>
 
 <script>
-const API = 'http://localhost:8000';
+const API = '';
 
 // ── State ──────────────────────────────────────────────────────────────────
 let books      = [];
@@ -400,6 +400,26 @@ function showDrill(fb, tb, ftitle, ttitle) {
       <span class="verses">${r.from_verse} → ${r.to_verse}</span>
       <span class="votes-badge">${r.votes} votes</span>
     </div>`).join('');
+  const safeDrillList = document.getElementById('drill-list');
+  safeDrillList.replaceChildren();
+  document.getElementById('drill-title').textContent = `${ftitle} <-> ${ttitle} - top verse connections`;
+  rows.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'drill-row';
+    row.addEventListener('click', () => showVersePopup(r.from_verse, r.to_verse));
+
+    const verses = document.createElement('span');
+    verses.className = 'verses';
+    verses.textContent = `${r.from_verse} -> ${r.to_verse}`;
+
+    const badge = document.createElement('span');
+    badge.className = 'votes-badge';
+    badge.textContent = `${r.votes} votes`;
+
+    row.appendChild(verses);
+    row.appendChild(badge);
+    safeDrillList.appendChild(row);
+  });
   document.getElementById('drill-panel').style.display = 'block';
   document.getElementById('drill-panel').scrollIntoView({ behavior:'smooth' });
 }
@@ -412,10 +432,35 @@ function closeDrill() {
 async function showVersePopup(fromRef, toRef) {
   const [v1, v2] = await Promise.all([fetchVerse(fromRef), fetchVerse(toRef)]);
   if (!v1 || !v2) return;
+  v1.verseText = String(v1.verseText || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  v2.verseText = String(v2.verseText || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
   document.getElementById('popup-ref').textContent  = `${fromRef}  →  ${toRef}`;
   document.getElementById('popup-text').innerHTML   =
     `<b style="color:#9FE1CB">${fromRef}:</b> ${v1.verseText}<br><br>` +
     `<b style="color:#9FE1CB">${toRef}:</b> ${v2.verseText}`;
+  const safePopupText = document.getElementById('popup-text');
+  safePopupText.replaceChildren();
+  document.getElementById('popup-ref').textContent = `${fromRef}  ->  ${toRef}`;
+
+  const firstLabel = document.createElement('b');
+  firstLabel.style.color = '#9FE1CB';
+  firstLabel.textContent = `${fromRef}:`;
+  safePopupText.appendChild(firstLabel);
+  safePopupText.appendChild(document.createTextNode(` ${v1.verseText}`));
+  safePopupText.appendChild(document.createElement('br'));
+  safePopupText.appendChild(document.createElement('br'));
+
+  const secondLabel = document.createElement('b');
+  secondLabel.style.color = '#9FE1CB';
+  secondLabel.textContent = `${toRef}:`;
+  safePopupText.appendChild(secondLabel);
+  safePopupText.appendChild(document.createTextNode(` ${v2.verseText}`));
   document.getElementById('verse-popup').style.display = 'block';
 }
 

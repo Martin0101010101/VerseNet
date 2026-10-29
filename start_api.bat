@@ -7,6 +7,10 @@ echo  Press Ctrl+C to stop
 echo.
 
 cd /d "%~dp0"
-pip install fastapi uvicorn[standard] neo4j --quiet
+if exist ".venv\Scripts\python.exe" (
+  set "PYTHON=.venv\Scripts\python.exe"
+) else (
+  set "PYTHON=python"
+)
 
-uvicorn src.cross_reference.api.server:app --reload --port 8000
+%PYTHON% -m uvicorn src.cross_reference.api.server:app --reload --port 8000

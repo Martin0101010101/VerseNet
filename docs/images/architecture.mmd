@@ -1,0 +1,23 @@
+flowchart TB
+  subgraph Browser["Browser"]
+    S["search.html<br/>Search engine + Q&A"]
+    A["arc_diagram.html<br/>Arc diagram"]
+  end
+  subgraph API["FastAPI server · port 8000 · server.py"]
+    R1["/api/search<br/>/api/entity/*"]
+    R2["/api/cross-refs/*<br/>/api/verse/*"]
+    R3["POST /api/qa/ask"]
+  end
+  subgraph DB["Neo4j · port 7687"]
+    G[("43,912 nodes<br/>431,547 relationships<br/>343,555 CROSS_REF")]
+  end
+  subgraph Pipe["Data pipeline (offline)"]
+    P1["OpenBible<br/>cross_references.txt"] --> P2["export_verse_index.py"] --> P3["clean_cross_refs_v2.py"] --> P4["import_cross_refs_v2.py"]
+  end
+  S -->|HTTP| R1
+  S -->|HTTP| R3
+  A -->|HTTP| R2
+  R1 -->|Cypher| G
+  R2 -->|Cypher| G
+  R3 -->|Cypher| G
+  P4 -->|writes CROSS_REF| G

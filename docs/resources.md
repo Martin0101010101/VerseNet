@@ -4,8 +4,8 @@
 
 Slides and materials from the CS 396 status report presentations.
 
-- **Milestone 2 Status Report** — *(slides to be linked here after upload)*
-- **Milestone 3 Final Report** — *(slides to be linked here after upload)*
+- **Midterm presentation** (April 2026): 10-slide talk covering the search engine, arc diagram, success criteria and design norms. *Slides not yet published.*
+- **Milestone 3 report** (May 2026): see the [Project report](report.md).
 
 ---
 

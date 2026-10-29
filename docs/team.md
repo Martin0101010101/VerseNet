@@ -6,7 +6,7 @@ VerseNet is a CS 396 Senior Project at Calvin University, advised by Professor A
 
 ## Student Developer
 
-**Martin** is a senior Computer Science student at Calvin University. He designed and built all components of VerseNet, including the Neo4j database pipeline, FastAPI backend, arc diagram visualization, and multi-entity search engine.
+**Martin (Xuchen Liu)** is a senior at Calvin University, double majoring in Computer Science and Data Science. He designed and built all components of VerseNet, including the Neo4j database pipeline, FastAPI backend, arc diagram visualization, and multi-entity search engine.
 
 ---
 

@@ -1,164 +1,133 @@
 # VerseNet
 
-> A Biblical knowledge graph and interactive arc diagram visualization — senior CS project
-
-[![Documentation](https://img.shields.io/badge/docs-MyST-blue)](docs/intro.md)
-[![Neo4j](https://img.shields.io/badge/database-Neo4j-green)](https://neo4j.com)
-[![FastAPI](https://img.shields.io/badge/API-FastAPI-teal)](https://fastapi.tiangolo.com)
+> A Biblical knowledge graph — search engine and arc diagram visualization — senior CS project
 
 ---
 
-## Quick Links
+## Quick links
 
 | | Link |
 |---|---|
-| Documentation site | [`docs/intro.md`](docs/intro.md) |
-| Arc diagram visualization | [`src/cross_reference/viz/arc_diagram.html`](src/cross_reference/viz/arc_diagram.html) |
-| API server | [`src/cross_reference/api/server.py`](src/cross_reference/api/server.py) |
+| Search engine (live) | http://127.0.0.1:8000 |
+| Arc diagram (live) | http://127.0.0.1:8000/arc |
+| API health check | http://127.0.0.1:8000/api/health |
+| API auto-docs | http://127.0.0.1:8000/docs |
+| Graph Q&A endpoint | POST http://127.0.0.1:8000/api/qa/ask |
+| Documentation source | [`docs/intro.md`](docs/intro.md) |
 | Cross-reference overview | [`docs/features/cross_reference/overview.md`](docs/features/cross_reference/overview.md) |
 | Database design | [`docs/features/cross_reference/database.md`](docs/features/cross_reference/database.md) |
-| Visualization design | [`docs/features/cross_reference/visualization.md`](docs/features/cross_reference/visualization.md) |
+| Visualization | [`docs/features/cross_reference/visualization.md`](docs/features/cross_reference/visualization.md) |
+| Search engine | [`docs/features/cross_reference/search.md`](docs/features/cross_reference/search.md) |
+| API server | [`src/cross_reference/api/server.py`](src/cross_reference/api/server.py) |
+| Arc diagram | [`src/cross_reference/viz/arc_diagram.html`](src/cross_reference/viz/arc_diagram.html) |
+| Search page | [`src/cross_reference/viz/search.html`](src/cross_reference/viz/search.html) |
 
 ---
 
 ## What is VerseNet?
 
-VerseNet models the Bible as a **knowledge graph** using Neo4j and visualizes scripture cross-references as an interactive arc diagram. It is inspired by the [viz.bible cross-reference poster](https://viz.bible/bible-cross-references-gallery/) by Chris Harrison and Christoph Römhild (2007), extended into a fully dynamic, queryable system.
+VerseNet models the Bible as a **knowledge graph** using Neo4j — where verses, people, places, events, and cross-references are all connected entities that can be queried relationally. It makes two things possible that no traditional Bible software does:
 
-The database contains **43,912 nodes** and **344,640 relationships** including **256,648 cross-reference connections** across all 66 books.
+1. **Search by entity** — search "Moses" and get a rich connected profile (774 verses, 7 life events, family tree, NT appearances) — not just a list of text matches
 
----
+2. **Visualize connections** — see 343,555 cross-reference arcs spanning all 66 books of the Bible, from Genesis to Revelation
 
-## Features
+3. **Graph-grounded Q&A with citations** — ask natural-language questions and get answers grounded in retrieved graph evidence, with source citations and evidence strength labels
 
-- [x] Neo4j graph database — Testament → Book → Chapter → Verse hierarchy
-- [x] People, places, events, and dictionary nodes
-- [x] 256,648 cross-reference relationships imported from OpenBible
-- [x] FastAPI backend serving live data from Neo4j
-- [x] Interactive arc diagram with book-level and verse-level views
-- [x] Filter by OT only / NT only / OT→NT connections
-- [x] Click any arc to drill down to individual verse pairs
-- [x] Click any verse pair to see the actual verse text
-- [ ] Jupyter notebook analysis
-- [ ] MyST documentation site
+The base graph database was provided by the [viz.bible](https://viz.bible) project through Professor Araújo. VerseNet extends it with cross-references, a live API backend, a search engine, and an arc diagram visualization.
 
 ---
 
-## Tech Stack
+## Database
 
-| Layer | Technology |
-|---|---|
-| Database | Neo4j |
-| API | Python FastAPI + uvicorn |
-| Visualization | Vanilla JS + SVG |
-| Documentation | MyST Markdown (Jupyter Book) |
-| Notebooks | Jupyter |
+| Category | Nodes | Relationships |
+|---|---|---|
+| Scripture hierarchy | Testament (2), Book (66), Chapter (1,189), Verse (31,102) | CONTAINS |
+| People & places | Person (3,069), Place (1,274), Event (395) | MENTIONS, DESCRIBES, PARTICIPATED_IN, BORN_IN, DIED_IN, CHILD_OF, PARENT_OF |
+| Cross-references | — | CROSS_REF (343,555) with `votes`, `confidence`, and range properties |
+| Reference | Dictionary (6,519), Year (266), PeopleGroup (20) | MEMBER_OF, WROTE |
+
+**Total: 43,912 nodes · 431,547 relationships**
 
 ---
 
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
 - Python 3.10+
-- Neo4j Desktop (with VerseNet database running)
-- A modern web browser
+- Neo4j Desktop with VerseNet database running
 
-### 1. Clone the repository
+### Setup
 
-```bash
-git clone https://github.com/yourusername/versenet.git
-cd versenet
-```
-
-### 2. Set up the virtual environment
-
-```bash
+```powershell
+git clone https://github.com/Martin0101010101/VerseNet.git
+cd VerseNet
 python -m venv .venv
-.venv\Scripts\activate        # Windows
-source .venv/bin/activate     # Mac/Linux
-```
-
-### 3. Install dependencies
-
-```bash
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 4. Configure Neo4j
+### Run
 
-Make sure your Neo4j database is running. The default connection settings are in `src/cross_reference/api/server.py`:
-
-```
-URI:      neo4j://127.0.0.1:7687
-Username: neo4j
-Password: (your password)
-```
-
-You can also set these as environment variables:
-
-```bash
-NEO4J_URI=neo4j://127.0.0.1:7687
-NEO4J_USERNAME=neo4j
-NEO4J_PASSWORD=yourpassword
-```
-
-### 5. Start the API server
-
-```bash
+```powershell
 uvicorn src.cross_reference.api.server:app --reload --port 8000
 ```
 
-Or double-click `start_api.bat` on Windows.
+Then open http://127.0.0.1:8000 in your browser.
 
-Verify it works by opening: http://localhost:8000/api/health
+### Run tests
 
-### 6. Open the visualization
-
-Open this file in your browser:
-
+```powershell
+python -m unittest discover -s tests -t .
 ```
-src/cross_reference/viz/arc_diagram.html
+
+The tests mock the database, so they need neither Neo4j nor a `.env` file.
+
+### Build documentation
+
+```powershell
+.venv312\Scripts\activate
+.venv312\Scripts\jb build docs/
+start docs\_build\html\index.html
 ```
 
 ---
 
-## Project Structure
+## Project structure
 
 ```
 VerseNet/
-├── docs/                              # MyST documentation
-│   ├── _config.yml
-│   ├── _toc.yml
-│   ├── intro.md
-│   └── features/cross_reference/
-│       ├── overview.md
-│       ├── database.md
-│       └── visualization.md
-├── notebooks/                         # Jupyter notebooks
-│   └── cross_reference/
-├── src/
-│   └── cross_reference/
-│       ├── api/
-│       │   └── server.py              # FastAPI backend
-│       ├── cypher/
-│       │   └── load_cross_refs.cypher # Import queries
-│       ├── data/                      # Raw data files
-│       └── viz/
-│           └── arc_diagram.html       # Visualization
+├── docs/                              # Documentation site (Jupyter Book)
+│   ├── intro.md · devlog.md · api.md · report.md · team.md · resources.md
+│   ├── guide/                         # Getting started, architecture
+│   ├── data/                          # Data model, cross-reference pipeline
+│   ├── features/                      # Search, Q&A, arc diagram
+│   ├── experiments/                   # 3D universe write-up
+│   └── images/                        # Diagrams
+├── notebooks/                         # Jupyter notebooks (planned)
+├── src/cross_reference/
+│   ├── api/
+│   │   └── server.py                  # FastAPI backend
+│   ├── cypher/
+│   │   └── load_cross_refs.cypher     # Import queries
+│   ├── data/                          # Raw data files
+│   ├── scripts/
+│   │   ├── clean_cross_refs.py        # Data cleaning (v1, superseded)
+│   │   ├── export_verse_index.py      # Pipeline v2 step 1: export verse list
+│   │   ├── clean_cross_refs_v2.py     # Pipeline v2 step 2: clean + validate
+│   │   └── import_cross_refs_v2.py    # Pipeline v2 step 3: load into Neo4j
+│   └── viz/
+│       ├── arc_diagram.html           # Arc diagram
+│       └── search.html                # Search engine
+├── experiments/universe/            # 3D universe prototype (concept sketch)
 ├── requirements.txt
-├── start_api.bat                      # Windows quick-start
+├── start_api.bat
 └── README.md
 ```
 
 ---
 
-## Data Source
-
-Cross-reference data from [OpenBible.info](https://www.openbible.info/labs/cross-references/) — ~340,000 pairs under Creative Commons Attribution License.
-
----
-
 ## Inspiration
 
-Inspired by the [viz.bible cross-reference poster](https://viz.bible/bible-cross-references-gallery/) by Chris Harrison (Carnegie Mellon University) and Christoph Römhild (2007).
+Inspired by [viz.bible](https://viz.bible/bible-cross-references-gallery/) by Chris Harrison (Carnegie Mellon University) and Christoph Römhild (2007).

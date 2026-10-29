@@ -1,65 +1,41 @@
-# Welcome to VerseNet
+# VerseNet
 
-VerseNet is a senior computer science project that transforms the Bible from a linear text into a queryable, visual knowledge network. By modeling every verse, person, place, event, and cross-reference as connected nodes in a Neo4j graph database, VerseNet enables a fundamentally new kind of Biblical exploration — one where users can discover not just what the Bible says, but how it connects to itself across 66 books and 3,000 years of history.
+**VerseNet turns the Bible from a linear text into a connected, explorable knowledge graph.**
 
-Every existing Bible tool stores scripture as flat text and answers only one question: *"does this passage contain your keyword?"* VerseNet answers a richer question: *"what is this entity connected to?"* — surfacing relationships, genealogies, prophecy-fulfillment patterns, and thematic echoes that are invisible in traditional study tools. The project is inspired by the [viz.bible cross-reference poster](https://viz.bible/bible-cross-references-gallery/) by Chris Harrison and Christoph Römhild (2007), whose creator himself wished for exactly this: a graph database layer over Biblical data.
+Every verse, person, place, event and cross-reference is a node or relationship in a Neo4j graph database. Instead of asking *"which passages contain this word?"*, VerseNet asks *"what is this connected to?"*: genealogies, places, events and the cross-references that tie 66 books together.
 
-VerseNet was built as a CS 396 Senior Project at [Calvin University](https://computing.calvin.edu/). The base Neo4j graph database was provided by Professor Araújo, who also connected the project to the OpenBible cross-reference dataset. The result is a live search engine and interactive arc diagram backed by a Neo4j database with 43,912 nodes, 344,640 relationships, and 256,648 cross-reference connections spanning all 66 books of the Bible.
-
----
-
-## What is built
-
-| Feature | Status | URL |
-|---|---|---|
-| Neo4j graph database (43,912 nodes, 344,640 relationships) | Done | — |
-| 256,648 CROSS_REF relationships imported | Done | — |
-| FastAPI backend (live Neo4j queries) | Done | `localhost:8000/api/` |
-| Search engine (people, places, events, verses, dictionary) | Done | `localhost:8000` |
-| Arc diagram visualization (256K connections) | Done | `localhost:8000/arc` |
-| MyST documentation site | In progress | `docs/_build/html` |
-| Jupyter notebook analysis | Planned | `notebooks/` |
+VerseNet is a CS 396/398 senior project at [Calvin University](https://computing.calvin.edu/), advised by Professor Araújo. It is inspired by the [viz.bible cross-reference poster](https://viz.bible/bible-cross-references-gallery/) by Chris Harrison and Christoph Römhild (2007).
 
 ---
 
-## Database at a glance
+## At a glance
 
-| Category | Nodes | Key properties |
-|---|---|---|
-| Scripture | Testament (2), Book (66), Chapter (1,189), Verse (31,102) | osisRef, verseText |
-| People & places | Person (3,069), Place (1,274), Event (395) | name, lat/lng |
-| Reference | Dictionary (6,519), Year (266), PeopleGroup (20) | term, isoYear |
-
-**Total: 43,912 nodes · 344,640 relationships · 256,648 CROSS_REF edges**
-
----
-
-## Running the project
-
-### Prerequisites
-
-- Python 3.10+ with `.venv` activated
-- Neo4j Desktop running the VerseNet database
-
-### Start everything
-
-```powershell
-cd C:\Users\luckylaptop\CSproject\VerseNet
-.venv\Scripts\activate
-uvicorn src.cross_reference.api.server:app --reload --port 8000
-```
-
-### Open in browser
-
-| Page | URL |
+| | |
 |---|---|
-| Search engine | http://127.0.0.1:8000 |
-| Arc diagram | http://127.0.0.1:8000/arc |
-| API health check | http://127.0.0.1:8000/api/health |
-| API docs (auto-generated) | http://127.0.0.1:8000/docs |
+| **Graph** | 43,912 nodes · 431,547 relationships |
+| **Cross-references** | 343,555 verse-to-verse links from OpenBible.info |
+| **Interfaces** | Search engine with graph-grounded Q&A · arc diagram |
+| **Stack** | Neo4j · FastAPI (Python) · vanilla JavaScript + SVG |
+| **Status** | Active: see the [Dev log](devlog.md) for the latest work |
 
 ---
 
-## How to use this documentation
+## What's built
 
-Use the table of contents on the left to navigate. Each feature has its own pages covering database design, implementation details, and visualization decisions.
+| Feature | Status | Page |
+|---|---|---|
+| Neo4j knowledge graph | Done | [Data model](data/data-model.md) |
+| Cross-reference data pipeline (v2) | Done | [Cross-references](data/cross-references.md) |
+| Multi-entity search engine | Done | [Search engine](features/search.md) |
+| Graph-grounded Q&A with citations | Done | [Q&A](features/qa.md) |
+| Arc diagram visualization | Done | [Arc diagram](features/arc-diagram.md) |
+| REST API (16 endpoints) | Done | [API reference](api.md) |
+| 3D "verse universe" prototype | Experimental | [3D universe](experiments/universe.md) |
+
+---
+
+## Where to start
+
+- **New here?** Read [Architecture](guide/architecture.md) for how the pieces fit together.
+- **Want to run it?** Follow [Getting started](guide/getting-started.md).
+- **Grading or reviewing?** The [Project report](report.md) covers the course requirements, and the [Dev log](devlog.md) shows how the project evolved.
