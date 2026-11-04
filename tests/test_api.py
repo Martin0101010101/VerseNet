@@ -39,9 +39,15 @@ class VerseNetApiTests(unittest.TestCase):
         self.assertIn("Person", payload["results"])
         self.assertIn("Verse", payload["results"])
         self.assertEqual(payload["results"]["Person"][0]["label"], "Moses")
+        self.assertEqual(payload["engine"], "basic")  # no full-text index in this fake database
 
     def test_place_entity_returns_true_graph_count(self):
         def fake_run_query(cypher, params=None):
+            if "RETURN n.slug AS slug" in cypher:
+                return [{"slug": "jerusalem_636"}]
+            if "pl.featureType AS featureType,\n               pl.latitude" in cypher:
+                return [{"name": "Jerusalem", "slug": "jerusalem_636", "featureType": "city",
+                         "latitude": 31.78, "longitude": 35.22, "verses": 99}]
             if "RETURN pl.name AS name" in cypher:
                 return [{
                     "name": "Jerusalem",
@@ -50,9 +56,9 @@ class VerseNetApiTests(unittest.TestCase):
                     "longitude": 35.22,
                     "featureType": "city",
                 }]
-            if "MATCH (v:Verse)-[:MENTIONS]->(pl:Place)" in cypher and "RETURN v.osisRef AS ref" in cypher:
+            if "MATCH (v:Verse)-[:MENTIONS]->(pl:Place" in cypher and "RETURN v.osisRef AS ref" in cypher:
                 return [{"ref": "Ps.122.6", "text": "Pray for the peace of Jerusalem."}]
-            if "MATCH (v:Verse)-[:MENTIONS]->(pl:Place)" in cypher and "RETURN count(v) AS total" in cypher:
+            if "MATCH (v:Verse)-[:MENTIONS]->(pl:Place" in cypher and "RETURN count(v) AS total" in cypher:
                 return [{"total": 99}]
             if "[:BORN_IN]" in cypher:
                 return [{"name": "Solomon"}]
@@ -68,6 +74,7 @@ class VerseNetApiTests(unittest.TestCase):
         self.assertEqual(payload["total_verses"], 99)
         self.assertEqual(payload["place"]["name"], "Jerusalem")
         self.assertEqual(payload["verses"][0]["ref"], "Ps.122.6")
+        self.assertEqual(payload["same_name"], [])  # only one Jerusalem, so no namesake list
 
     def test_book_entity_returns_detail_payload(self):
         def fake_run_query(cypher, params=None):
@@ -264,6 +271,241 @@ class CrossRefsForVerseTests(unittest.TestCase):
         response = self.client.get("/api/cross-refs/verse/John.3.16", params={"min_confidence": "great"})
 
         self.assertEqual(response.status_code, 422)
+
+
+class SearchQueryBuilderTests(unittest.TestCase):
+    """Pure functions that turn user input into Lucene queries."""
+
+    def test_tokens_strip_lucene_syntax(self):
+        self.assertEqual(server.search_tokens('Moses* OR "x"~3 (AND) ^9'), ["moses", "or", "x", "3", "and", "9"])
+        self.assertEqual(server.search_tokens("  !!!  "), [])
+
+    def test_name_query_is_strict_unless_fuzzy_requested(self):
+        self.assertEqual(server.name_lucene_query(["jesus"]), "(jesus^4 OR jesus*^2)")
+        self.assertEqual(server.name_lucene_query(["eve"], fuzzy=True), "(eve^4 OR eve*^2)")  # too short for fuzzy
+        self.assertEqual(server.name_lucene_query(["glbeah"], fuzzy=True), "(glbeah^4 OR glbeah*^2 OR glbeah~1)")
+        self.assertIn("jerusalam~2", server.name_lucene_query(["jerusalam"], fuzzy=True))
+        self.assertTrue(server.name_lucene_query(["moses", "jesus"]).startswith('"moses jesus"^8 OR '))
+
+    def test_name_query_ignores_small_words_except_in_the_phrase(self):
+        q = server.name_lucene_query(["in", "the", "beginning"])
+        self.assertEqual(q, '"in the beginning"^8 OR (beginning^4 OR beginning*^2)')
+        self.assertEqual(server.name_lucene_query(["the"]), "(the^4 OR the*^2)")  # nothing else to search
+
+    def test_verse_query_modes(self):
+        self.assertEqual(server.verse_lucene_query(["love"], "all"), "love")
+        self.assertEqual(server.verse_lucene_query(["faith", "hope"], "all"), '(faith AND hope) OR "faith hope"^4')
+        self.assertEqual(server.verse_lucene_query(["faith", "hope"], "any"), "faith OR hope")
+        self.assertEqual(server.verse_lucene_query(["jerusalam", "eve"], "fuzzy"), "jerusalam~1 AND eve")
+
+
+class FullTextSearchTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(server.app)
+
+    def fake_db(self, name_rows, verse_rows_by_mode, counts_by_mode=None):
+        calls = []
+
+        def fake_run_query(cypher, params=None):
+            params = params or {}
+            calls.append((cypher, params))
+            if "entity_name_ft" in cypher:
+                return name_rows
+            if "verse_text_ft" in cypher:
+                mode = "any" if " OR " in params["q"] and "AND" not in params["q"] else (
+                    "fuzzy" if "~" in params["q"] else "all")
+                if "count(node) AS total" in cypher:
+                    return [{"total": (counts_by_mode or {}).get(mode, len(verse_rows_by_mode.get(mode, [])))}]
+                return verse_rows_by_mode.get(mode, [])
+            raise AssertionError("Unexpected query: " + cypher)
+
+        return fake_run_query, calls
+
+    @staticmethod
+    def person(label, slug, mentions=0, exact=True):
+        return {"type": "Person", "label": label, "id": slug, "description": None, "extra": None,
+                "mentions": mentions, "exact": exact, "rank": 1.0}
+
+    def test_people_are_returned_by_slug_with_full_titles(self):
+        rows = [self.person("Jesus Christ", "jesus_905", 1831), self.person("Jesus", "jesus_904", 1)]
+        fake, _ = self.fake_db(rows, {"all": [{"label": "John.3.16", "id": "John.3.16", "description": "For God so loved", "refs": 93, "rank": 2.0}]})
+        with patch.object(server, "run_query", side_effect=fake):
+            payload = self.client.get("/api/search", params={"q": "Jesus"}).json()
+
+        self.assertEqual(payload["engine"], "fulltext")
+        people = payload["results"]["Person"]
+        self.assertEqual([p["id"] for p in people], ["jesus_905", "jesus_904"])
+        self.assertEqual(people[0]["label"], "Jesus Christ")
+        self.assertEqual(people[1]["description"], "Mentioned in 1 verse")
+        self.assertEqual(payload["true_verse_count"], 1)
+        self.assertEqual(list(payload["results"]), ["Person", "Verse"])
+
+    def test_duplicates_removed_and_type_limits_applied(self):
+        rows = [self.person(f"Person {i}", f"p_{i}") for i in range(15)] + [self.person("Person 0", "p_0")]
+        rows += [{"type": "Dictionary", "label": "Abda", "id": "Abda", "description": "x", "extra": None,
+                  "mentions": 0, "exact": True, "rank": 1.0}] * 3
+        fake, _ = self.fake_db(rows, {})
+        with patch.object(server, "run_query", side_effect=fake):
+            payload = self.client.get("/api/search", params={"q": "person"}).json()
+
+        self.assertEqual(len(payload["results"]["Person"]), 10)
+        self.assertEqual(len(payload["results"]["Dictionary"]), 1)
+        self.assertNotIn("Verse", payload["results"])
+        self.assertIsNone(payload["verse_match"])
+
+    def test_multi_word_falls_back_from_all_words_to_any_word(self):
+        verse = {"label": "1Cor.13.13", "id": "1Cor.13.13", "description": "faith, hope, charity", "refs": 40, "rank": 1.0}
+        fake, calls = self.fake_db([], {"all": [], "any": [verse]}, {"any": 120})
+        with patch.object(server, "run_query", side_effect=fake):
+            payload = self.client.get("/api/search", params={"q": "faith hopes"}).json()
+
+        self.assertEqual(payload["verse_match"], "any")
+        self.assertEqual(payload["true_verse_count"], 120)
+        self.assertEqual(payload["results"]["Verse"][0]["extra"], 40)
+
+    def test_typo_falls_back_to_fuzzy_verses(self):
+        verse = {"label": "Ps.122.6", "id": "Ps.122.6", "description": "peace of Jerusalem", "refs": 9, "rank": 1.0}
+        fake, calls = self.fake_db([], {"all": [], "fuzzy": [verse]})
+        with patch.object(server, "run_query", side_effect=fake):
+            payload = self.client.get("/api/search", params={"q": "Jerusalam"}).json()
+
+        self.assertEqual(payload["verse_match"], "fuzzy")
+        self.assertIn("jerusalam~1", [p.get("q") for _, p in calls])
+
+
+class FuzzyNameFallbackTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(server.app)
+
+    def run_search(self, q, strict_rows, fuzzy_rows):
+        name_queries = []
+
+        def fake_run_query(cypher, params=None):
+            params = params or {}
+            if "entity_name_ft" in cypher:
+                name_queries.append(params["q"])
+                return fuzzy_rows if "~" in params["q"] else strict_rows
+            if "verse_text_ft" in cypher:
+                return []
+            raise AssertionError("Unexpected query: " + cypher)
+
+        with patch.object(server, "run_query", side_effect=fake_run_query):
+            payload = self.client.get("/api/search", params={"q": q}).json()
+        return payload, name_queries
+
+    @staticmethod
+    def place(label, slug):
+        return {"type": "Place", "label": label, "id": slug, "description": None, "extra": None,
+                "mentions": 5, "exact": False, "rank": 1.0}
+
+    def test_correct_spelling_skips_fuzzy(self):
+        strict = [self.place(f"P{i}", f"p_{i}") for i in range(3)]
+        payload, queries = self.run_search("Jesus", strict, [self.place("Jebus", "jebus_629")])
+        self.assertEqual(len(queries), 1)
+        self.assertNotIn("Jebus", [p["label"] for p in payload["results"]["Place"]])
+
+    def test_real_word_skips_fuzzy_names(self):
+        """'shepherd' is in 74 verses, so no one should be matched as 'Hepher'."""
+        name_queries = []
+        verse = {"label": "John.10.11", "id": "John.10.11", "description": "I am the good shepherd", "refs": 57, "rank": 1.0}
+
+        def fake_run_query(cypher, params=None):
+            params = params or {}
+            if "entity_name_ft" in cypher:
+                name_queries.append(params["q"])
+                return [self.place("Hepher", "hepher_561")] if "~" in params["q"] else []
+            if "count(node) AS total" in cypher:
+                return [{"total": 74}]
+            if "verse_text_ft" in cypher:
+                return [verse]
+            raise AssertionError("Unexpected query: " + cypher)
+
+        with patch.object(server, "run_query", side_effect=fake_run_query):
+            payload = self.client.get("/api/search", params={"q": "shepherd"}).json()
+
+        self.assertEqual(len(name_queries), 1)
+        self.assertNotIn("Place", payload["results"])
+        self.assertEqual(payload["true_verse_count"], 74)
+
+    def test_misspelling_uses_fuzzy(self):
+        payload, queries = self.run_search("glbeah", [], [self.place("Gibeah", "gibeah_466")])
+        self.assertEqual(len(queries), 2)
+        self.assertIn("~", queries[1])
+        self.assertEqual(payload["results"]["Place"][0]["id"], "gibeah_466")
+
+
+class PersonIdentityTests(unittest.TestCase):
+    """Same-named people: 'Jesus' must open Jesus Christ, and every query must use one slug."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(server.app)
+
+    def test_person_resolves_one_slug_and_lists_namesakes(self):
+        calls = []
+
+        def fake_run_query(cypher, params=None):
+            params = params or {}
+            calls.append((cypher, params))
+            if "RETURN n.slug AS slug" in cypher:
+                return [{"slug": "jesus_905"}]
+            if "RETURN p.name AS name, p.title AS title, p.slug AS slug,\n               p.description" in cypher:
+                return [{"name": "Jesus", "title": "Jesus Christ", "slug": "jesus_905", "description": "",
+                         "gender": "Male", "personId": 905, "alsoCalled": None, "status": None}]
+            if "COUNT { (p)<-[:MENTIONS]-() } AS verses" in cypher:
+                return [{"name": "Jesus", "title": "Jesus Christ", "slug": "jesus_905", "personId": 905, "description": "", "verses": 1831},
+                        {"name": "Jesus", "title": "Jesus", "slug": "jesus_904", "personId": 904, "description": "", "verses": 1}]
+            if "RETURN count(v) AS total" in cypher:
+                return [{"total": 1831}]
+            return []
+
+        with patch.object(server, "run_query", side_effect=fake_run_query):
+            payload = self.client.get("/api/entity/person/Jesus").json()
+
+        self.assertEqual(payload["person"]["title"], "Jesus Christ")
+        self.assertEqual(payload["total_verses"], 1831)
+        self.assertEqual([p["slug"] for p in payload["disambiguation"]], ["jesus_905", "jesus_904"])
+        resolver = [p for c, p in calls if "RETURN n.slug AS slug" in c]
+        self.assertEqual(resolver, [{"key": "Jesus"}])
+        # Every other person query is pinned to the resolved slug, never to the shared name.
+        for cypher, params in calls:
+            if "MATCH (p:Person {slug: $slug})" in cypher or "(p:Person {slug: $slug})" in cypher:
+                self.assertEqual(params.get("slug"), "jesus_905")
+            self.assertNotIn("OR p.name = $name", cypher)
+
+    def test_person_relationship_cards_query_by_slug(self):
+        """Regression: the per-relationship query is an f-string; its {slug: $slug} must be escaped."""
+        calls = []
+
+        def fake_run_query(cypher, params=None):
+            params = params or {}
+            calls.append((cypher, params))
+            if "RETURN n.slug AS slug" in cypher:
+                return [{"slug": "adam_78"}]
+            if "p.description AS description,\n               p.gender" in cypher:
+                return [{"name": "Adam", "title": "Adam", "slug": "adam_78", "description": "", "gender": "Male",
+                         "personId": 78, "alsoCalled": None, "status": None}]
+            if "RETURN type(r) AS relationship" in cypher:
+                return [{"relationship": "PARTNER_OF", "node_type": "Person", "count": 1}]
+            if "-[r:PARTNER_OF]->(connected)" in cypher:
+                return [{"connected": {"name": "Eve", "slug": "eve_1231"}}]
+            return []
+
+        with patch.object(server, "run_query", side_effect=fake_run_query):
+            response = self.client.get("/api/entity/person/adam_78")
+
+        self.assertEqual(response.status_code, 200)
+        card = response.json()["relationships"]["PARTNER_OF"]
+        self.assertEqual(card["data"], [{"name": "Eve", "slug": "eve_1231"}])
+        rel_query = [c for c, p in calls if "-[r:PARTNER_OF]->" in c][0]
+        self.assertIn("MATCH (p:Person {slug: $slug})-[r:PARTNER_OF]->(connected)", rel_query)
+
+    def test_unknown_person_returns_error(self):
+        with patch.object(server, "run_query", return_value=[]):
+            payload = self.client.get("/api/entity/person/Nobody").json()
+        self.assertIn("not found", payload["error"])
 
 
 if __name__ == "__main__":

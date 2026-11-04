@@ -45,6 +45,12 @@ python tools/migrate_to_aura.py --verify    # compare local and Aura counts at a
 
 The script copies every node, then every relationship except `CROSS_REF` edges below `--min-votes` (default 3), creates the indexes the API uses, and finishes by comparing per-label and per-type counts. The first full copy took 91 seconds.
 
+The migration also recreates the full-text search indexes. To add or refresh just those indexes without copying data:
+
+```powershell
+python tools/search_indexes.py --both     # local and Aura
+```
+
 Good times to sync: after finishing a feature, before an advisor meeting, before a demo. Note each sync in the [Dev log](../devlog.md).
 
 ## Next step: the API

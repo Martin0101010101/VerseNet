@@ -15,9 +15,9 @@ Verses are identified by **OSIS references** such as `John.3.16` or `1Kgs.22.17`
 
 | Method | Path | Returns |
 |---|---|---|
-| GET | `/api/search?q=Moses` | Matches across all node types, grouped by type, plus the true verse count |
-| GET | `/api/entity/person/{name}` | Person profile with every relationship type discovered live |
-| GET | `/api/entity/place/{name}` | Place profile |
+| GET | `/api/search?q=Moses` | Full-text matches across all node types, grouped by type, plus the true verse count. Also reports `engine` (`fulltext` or `basic`) and `verse_match` (`all`, `any`, `fuzzy`) |
+| GET | `/api/entity/person/{slug or name}` | Person profile with every relationship type discovered live, plus everyone sharing the name |
+| GET | `/api/entity/place/{slug or name}` | Place profile, plus other places with the same name |
 | GET | `/api/entity/event/{title}` | Event profile |
 | GET | `/api/entity/book/{osisRef}` | Book profile |
 | GET | `/api/entity/dictionary/{term}` | Dictionary entry |

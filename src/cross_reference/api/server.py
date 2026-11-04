@@ -120,6 +120,27 @@ def run_query(cypher: str, params: dict[str, Any] | None = None) -> list[dict[st
         return [dict(record) for record in result]
 
 
+def resolve_slug(label: Literal["Person", "Place"], key: str) -> str | None:
+    """Return the slug of one Person/Place for a slug or a name.
+
+    An exact slug match wins. A name shared by several people (26 Zechariahs,
+    two places called Gibeah) resolves to the most-mentioned one, so "Jesus"
+    opens Jesus Christ (1,831 verses), not the Jesus mentioned once.
+    """
+    rows = run_query(
+        f"""
+        MATCH (n:{label})
+        WHERE n.slug = $key OR toLower(n.name) = toLower($key)
+        RETURN n.slug AS slug
+        ORDER BY CASE WHEN n.slug = $key THEN 0 ELSE 1 END,
+                 COUNT {{ (n)<-[:MENTIONS]-() }} DESC, n.slug
+        LIMIT 1
+        """,
+        {"key": key},
+    )
+    return rows[0]["slug"] if rows else None
+
+
 REL_DISPLAY = {
     "PARTICIPATED_IN": {"label": "Life events", "icon": "\U0001F4C5"},
     "BORN_IN": {"label": "Born in", "icon": "\U0001F30D"},
@@ -895,18 +916,169 @@ def health() -> dict[str, str]:
         return {"status": "error", "message": str(exc)}
 
 
-@app.get("/api/search")
-def search(q: str = Query(..., min_length=1)) -> dict[str, Any]:
-    query = q.strip()
+# ---------------------------------------------------------------------------
+# Search
+#
+# Primary engine: Neo4j full-text (Lucene) indexes, created by
+# tools/search_indexes.py:
+#   entity_name_ft  Person/Place/Event/Book/Dictionary names (standard analyzer)
+#   verse_text_ft   Verse text (english analyzer: whole words, stemming)
+# If those indexes do not exist yet, /api/search falls back to the original
+# substring search, so the page keeps working either way.
+# ---------------------------------------------------------------------------
+SEARCH_TOKEN = re.compile(r"[A-Za-z0-9]+")
+NAME_TYPE_LIMITS = {"Person": 10, "Place": 5, "Event": 5, "Book": 5, "Dictionary": 5}
+VERSE_LIMIT = 20
+SEARCH_TYPE_ORDER = ["Person", "Place", "Event", "Book", "Dictionary", "Verse"]
 
+
+def search_tokens(q: str) -> list[str]:
+    """Lowercase word tokens. Only letters and digits survive, so user input can
+    never inject Lucene syntax; lowercase 'and'/'or' are not Lucene operators."""
+    return [t.lower() for t in SEARCH_TOKEN.findall(q)][:8]
+
+
+NAME_FUZZY_THRESHOLD = 3  # fewer exact/prefix name hits than this -> also try close spellings
+# Small words that would otherwise match names like "the giant in Gath".
+NAME_STOPWORDS = {
+    "a", "an", "and", "as", "at", "be", "by", "for", "from", "he", "his", "i", "in", "is", "it",
+    "me", "my", "not", "of", "on", "or", "that", "the", "their", "they", "this", "to", "unto",
+    "was", "we", "with", "ye", "you",
+}
+
+
+def name_lucene_query(tokens: list[str], fuzzy: bool = False) -> str:
+    """Exact word (strongest), then prefix. With fuzzy=True, also close
+    spellings (glbeah -> Gibeah); used only when the strict query finds little,
+    so a correct spelling like 'Jesus' is not padded with look-alikes."""
+    parts = []
+    if len(tokens) > 1:
+        parts.append('"' + " ".join(tokens) + '"^8')
+    words = [t for t in tokens if t not in NAME_STOPWORDS] or tokens
+    for t in words:
+        alts = [f"{t}^4", f"{t}*^2"]
+        if fuzzy and len(t) >= 4:
+            alts.append(f"{t}~{1 if len(t) < 7 else 2}")
+        parts.append("(" + " OR ".join(alts) + ")")
+    return " OR ".join(parts)
+
+
+def verse_lucene_query(tokens: list[str], mode: str) -> str:
+    """mode 'all': every word must appear, the exact phrase ranks highest.
+    mode 'any': any word may appear. mode 'fuzzy': all words, typos allowed."""
+    if mode == "fuzzy":
+        return " AND ".join(f"{t}~1" if len(t) >= 5 else t for t in tokens)
+    if len(tokens) == 1:
+        return tokens[0]
+    if mode == "any":
+        return " OR ".join(tokens)
+    return "(" + " AND ".join(tokens) + ') OR "' + " ".join(tokens) + '"^4'
+
+
+NAME_SEARCH_CYPHER = """
+CALL db.index.fulltext.queryNodes('entity_name_ft', $q, {limit: 300}) YIELD node, score
+WITH node, score, labels(node)[0] AS type,
+     CASE WHEN node:Person OR node:Place THEN COUNT { (node)<-[:MENTIONS]-() }
+          WHEN node:Event THEN COUNT { (node)<-[:DESCRIBES]-() }
+          ELSE 0 END AS mentions
+RETURN type,
+       CASE type WHEN 'Person' THEN coalesce(node.title, node.name)
+                 WHEN 'Place' THEN node.name
+                 WHEN 'Dictionary' THEN node.term
+                 ELSE node.title END AS label,
+       CASE type WHEN 'Person' THEN node.slug
+                 WHEN 'Place' THEN node.slug
+                 WHEN 'Event' THEN node.title
+                 WHEN 'Book' THEN node.osisRef
+                 ELSE node.term END AS id,
+       CASE type WHEN 'Dictionary' THEN node.dictText ELSE node.description END AS description,
+       CASE type WHEN 'Place' THEN node.featureType
+                 WHEN 'Event' THEN node.startDate
+                 WHEN 'Book' THEN toString(node.bookOrder)
+                 ELSE null END AS extra,
+       mentions,
+       toLower(coalesce(node.name, node.title, node.term)) = $exact AS exact,
+       score * (1 + log10(1 + mentions) / 2) AS rank
+ORDER BY exact DESC, rank DESC
+"""
+
+VERSE_SEARCH_CYPHER = """
+CALL db.index.fulltext.queryNodes('verse_text_ft', $q, {limit: 2000}) YIELD node, score
+WITH node, score, COUNT { (node)-[:CROSS_REF]-() } AS refs
+RETURN node.osisRef AS label, node.osisRef AS id, node.verseText AS description,
+       refs, score * (1 + log10(1 + refs) / 3) AS rank
+ORDER BY rank DESC
+LIMIT $limit
+"""
+
+VERSE_COUNT_CYPHER = """
+CALL db.index.fulltext.queryNodes('verse_text_ft', $q, {limit: 50000}) YIELD node
+RETURN count(node) AS total
+"""
+
+
+def _fulltext_search(query: str) -> dict[str, Any]:
+    tokens = search_tokens(query)
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    if not tokens:
+        return {"results": grouped, "true_verse_count": 0, "verse_match": None}
+
+    # Verses first: whether the words appear in scripture decides if a
+    # typo-tolerant name search makes sense ("shepherd" is a word, "glbeah" a typo).
+    verse_match = None
+    verses: list[dict[str, Any]] = []
+    total = 0
+    for mode in ("all", "any", "fuzzy") if len(tokens) > 1 else ("all", "fuzzy"):
+        lucene = verse_lucene_query(tokens, mode)
+        verses = run_query(VERSE_SEARCH_CYPHER, {"q": lucene, "limit": VERSE_LIMIT})
+        if verses:
+            total = run_query(VERSE_COUNT_CYPHER, {"q": lucene})[0]["total"]
+            verse_match = mode
+            break
+
+    exact = " ".join(tokens)
+    name_rows = run_query(NAME_SEARCH_CYPHER, {"q": name_lucene_query(tokens), "exact": exact})
+    if len(name_rows) < NAME_FUZZY_THRESHOLD and verse_match != "all":
+        name_rows = run_query(NAME_SEARCH_CYPHER, {"q": name_lucene_query(tokens, fuzzy=True), "exact": exact})
+
+    seen: set[tuple[str, str]] = set()
+    for row in name_rows:
+        item_type = row["type"]
+        if item_type not in NAME_TYPE_LIMITS or row["id"] is None:
+            continue
+        key = (item_type, row["id"])
+        if key in seen or len(grouped.get(item_type, [])) >= NAME_TYPE_LIMITS[item_type]:
+            continue
+        seen.add(key)
+        description = row["description"] or ""
+        if not description and row["mentions"]:
+            description = f"Mentioned in {row['mentions']} verse{'s' if row['mentions'] != 1 else ''}"
+        grouped.setdefault(item_type, []).append({
+            "label": row["label"],
+            "id": row["id"],
+            "description": description[:200],
+            "extra": row["extra"],
+        })
+
+    if verses:
+        grouped["Verse"] = [
+            {"label": v["label"], "id": v["id"], "description": (v["description"] or "")[:200], "extra": v["refs"]}
+            for v in verses
+        ]
+    return {"results": grouped, "true_verse_count": total, "verse_match": verse_match}
+
+
+def _basic_search(query: str) -> dict[str, Any]:
+    """Original substring search, used until the full-text indexes exist."""
     cypher = """
     CALL {
         MATCH (p:Person)
         WHERE toLower(p.name) CONTAINS toLower($query)
-        RETURN p.name AS label, 'Person' AS type,
-               p.name AS id, p.description AS description,
+        RETURN coalesce(p.title, p.name) AS label, 'Person' AS type,
+               p.slug AS id, p.description AS description,
                null AS extra
-        ORDER BY CASE WHEN toLower(p.name) = toLower($query) THEN 0 ELSE 1 END
+        ORDER BY CASE WHEN toLower(p.name) = toLower($query) THEN 0 ELSE 1 END,
+                 COUNT { (p)<-[:MENTIONS]-() } DESC
         LIMIT 10
 
         UNION ALL
@@ -914,8 +1086,10 @@ def search(q: str = Query(..., min_length=1)) -> dict[str, Any]:
         MATCH (pl:Place)
         WHERE toLower(pl.name) CONTAINS toLower($query)
         RETURN pl.name AS label, 'Place' AS type,
-               pl.name AS id, pl.description AS description,
+               pl.slug AS id, pl.description AS description,
                pl.featureType AS extra
+        ORDER BY CASE WHEN toLower(pl.name) = toLower($query) THEN 0 ELSE 1 END,
+                 COUNT { (pl)<-[:MENTIONS]-() } DESC
         LIMIT 5
 
         UNION ALL
@@ -956,20 +1130,8 @@ def search(q: str = Query(..., min_length=1)) -> dict[str, Any]:
         LIMIT 20
     }
     RETURN label, type, id, description, extra
-    ORDER BY
-        CASE type
-            WHEN 'Person' THEN 1
-            WHEN 'Place' THEN 2
-            WHEN 'Event' THEN 3
-            WHEN 'Book' THEN 4
-            WHEN 'Dictionary' THEN 5
-            WHEN 'Verse' THEN 6
-            ELSE 7
-        END,
-        CASE WHEN toLower(label) = toLower($query) THEN 0 ELSE 1 END
     """
     results = run_query(cypher, {"query": query})
-
     verse_total_result = run_query(
         """
         MATCH (v:Verse)
@@ -978,12 +1140,14 @@ def search(q: str = Query(..., min_length=1)) -> dict[str, Any]:
         """,
         {"query": query},
     )
-    true_verse_count = verse_total_result[0]["total"] if verse_total_result else 0
-
     grouped: dict[str, list[dict[str, Any]]] = {}
+    seen: set[tuple[str, str]] = set()
     for result in results:
-        result_type = result["type"]
-        grouped.setdefault(result_type, []).append(
+        key = (result["type"], result["id"])
+        if key in seen:
+            continue
+        seen.add(key)
+        grouped.setdefault(result["type"], []).append(
             {
                 "label": result["label"],
                 "id": result["id"],
@@ -991,42 +1155,61 @@ def search(q: str = Query(..., min_length=1)) -> dict[str, Any]:
                 "extra": result["extra"],
             }
         )
-
     return {
-        "query": query,
-        "total": len(results),
-        "true_verse_count": true_verse_count,
         "results": grouped,
+        "true_verse_count": verse_total_result[0]["total"] if verse_total_result else 0,
+        "verse_match": "substring",
     }
 
 
+@app.get("/api/search")
+def search(q: str = Query(..., min_length=1)) -> dict[str, Any]:
+    query = q.strip()
+    try:
+        found = _fulltext_search(query)
+        engine = "fulltext"
+    except HTTPException:
+        raise
+    except Exception:  # full-text indexes missing (or unsupported): use the original search
+        found = _basic_search(query)
+        engine = "basic"
+
+    grouped = {t: found["results"][t] for t in SEARCH_TYPE_ORDER if t in found["results"]}
+    return {
+        "query": query,
+        "total": sum(len(items) for items in grouped.values()),
+        "true_verse_count": found["true_verse_count"],
+        "results": grouped,
+        "engine": engine,
+        "verse_match": found["verse_match"],
+    }
+
 @app.get("/api/entity/person/{name:path}")
 def get_person(name: str) -> dict[str, Any]:
+    slug = resolve_slug("Person", name)
+    if not slug:
+        return {"error": f"Person '{name}' not found"}
     person_data = run_query(
         """
-        MATCH (p:Person)
-        WHERE toLower(p.name) = toLower($name) OR p.name = $name
-        RETURN p.name AS name, p.description AS description,
+        MATCH (p:Person {slug: $slug})
+        RETURN p.name AS name, p.title AS title, p.slug AS slug,
+               p.description AS description,
                p.gender AS gender, p.personId AS personId,
                p.alsoCalled AS alsoCalled, p.status AS status
-        LIMIT 1
         """,
-        {"name": name},
+        {"slug": slug},
     )
-    if not person_data:
-        return {"error": f"Person '{name}' not found"}
     person = person_data[0]
 
     outgoing = run_query(
         """
-        MATCH (p:Person)-[r]->(connected)
-        WHERE toLower(p.name) = toLower($name) OR p.name = $name
+        MATCH (p:Person {slug: $slug})-[r]->(connected)
         RETURN type(r) AS relationship,
                labels(connected)[0] AS node_type,
                count(*) AS count
         ORDER BY count DESC
         """,
-        {"name": name},
+        {"slug": slug},
     )
 
     relationship_data: dict[str, Any] = {}
@@ -1037,12 +1220,11 @@ def get_person(name: str) -> dict[str, Any]:
 
         data = run_query(
             f"""
-            MATCH (p:Person)-[r:{rel_type}]->(connected)
-            WHERE toLower(p.name) = toLower($name) OR p.name = $name
+            MATCH (p:Person {{slug: $slug}})-[r:{rel_type}]->(connected)
             RETURN connected
             LIMIT 20
             """,
-            {"name": name},
+            {"slug": slug},
         )
         display = rel_display(rel_type)
         relationship_data[rel_type] = {
@@ -1056,57 +1238,55 @@ def get_person(name: str) -> dict[str, Any]:
 
     verse_by_book = run_query(
         """
-        MATCH (v:Verse)-[:MENTIONS]->(p:Person)
-        WHERE toLower(p.name) = toLower($name) OR p.name = $name
+        MATCH (v:Verse)-[:MENTIONS]->(p:Person {slug: $slug})
         MATCH (b:Book)-[:CONTAINS*2]->(v)
         RETURN b.title AS book, b.bookOrder AS order, count(v) AS count
         ORDER BY count DESC
         LIMIT 10
         """,
-        {"name": name},
+        {"slug": slug},
     )
 
     verse_sample = run_query(
         """
-        MATCH (v:Verse)-[:MENTIONS]->(p:Person)
-        WHERE toLower(p.name) = toLower($name) OR p.name = $name
+        MATCH (v:Verse)-[:MENTIONS]->(p:Person {slug: $slug})
         RETURN v.osisRef AS ref, v.verseText AS text
         ORDER BY v.verseId
         LIMIT 5
         """,
-        {"name": name},
+        {"slug": slug},
     )
 
     total_verses = run_query(
         """
-        MATCH (v:Verse)-[:MENTIONS]->(p:Person)
-        WHERE toLower(p.name) = toLower($name) OR p.name = $name
+        MATCH (v:Verse)-[:MENTIONS]->(p:Person {slug: $slug})
         RETURN count(v) AS total
         """,
-        {"name": name},
+        {"slug": slug},
     )
 
     nt_verses = run_query(
         """
-        MATCH (v:Verse)-[:MENTIONS]->(p:Person)
-        WHERE toLower(p.name) = toLower($name) OR p.name = $name
+        MATCH (v:Verse)-[:MENTIONS]->(p:Person {slug: $slug})
         MATCH (b:Book)-[:CONTAINS*2]->(v)
         WHERE b.bookOrder >= 40
         RETURN v.osisRef AS ref, v.verseText AS text, b.title AS book
         ORDER BY b.bookOrder
         LIMIT 5
         """,
-        {"name": name},
+        {"slug": slug},
     )
 
     disambiguation = run_query(
         """
         MATCH (p:Person)
         WHERE toLower(p.name) = toLower($name)
-        RETURN p.name AS name, p.personId AS personId,
-               p.description AS description
+        RETURN p.name AS name, p.title AS title, p.slug AS slug,
+               p.personId AS personId, p.description AS description,
+               COUNT { (p)<-[:MENTIONS]-() } AS verses
+        ORDER BY verses DESC, p.slug
         """,
-        {"name": name},
+        {"name": person["name"]},
     )
 
     return {
@@ -1122,59 +1302,66 @@ def get_person(name: str) -> dict[str, Any]:
 
 @app.get("/api/entity/place/{name:path}")
 def get_place(name: str) -> dict[str, Any]:
+    slug = resolve_slug("Place", name)
+    if not slug:
+        return {"error": f"Place '{name}' not found"}
     place_data = run_query(
         """
-        MATCH (pl:Place)
-        WHERE toLower(pl.name) = toLower($name) OR pl.name = $name
-        RETURN pl.name AS name, pl.description AS description,
+        MATCH (pl:Place {slug: $slug})
+        RETURN pl.name AS name, pl.slug AS slug, pl.description AS description,
                pl.latitude AS latitude, pl.longitude AS longitude,
                pl.featureType AS featureType
-        LIMIT 1
         """,
-        {"name": name},
+        {"slug": slug},
     )
-    if not place_data:
-        return {"error": f"Place '{name}' not found"}
 
     verses = run_query(
         """
-        MATCH (v:Verse)-[:MENTIONS]->(pl:Place)
-        WHERE toLower(pl.name) = toLower($name) OR pl.name = $name
+        MATCH (v:Verse)-[:MENTIONS]->(pl:Place {slug: $slug})
         RETURN v.osisRef AS ref, v.verseText AS text
         LIMIT 5
         """,
-        {"name": name},
+        {"slug": slug},
     )
 
     verse_total = run_query(
         """
-        MATCH (v:Verse)-[:MENTIONS]->(pl:Place)
-        WHERE toLower(pl.name) = toLower($name) OR pl.name = $name
+        MATCH (v:Verse)-[:MENTIONS]->(pl:Place {slug: $slug})
         RETURN count(v) AS total
         """,
-        {"name": name},
+        {"slug": slug},
     )
 
     people_born = run_query(
         """
-        MATCH (p:Person)-[:BORN_IN]->(pl:Place)
-        WHERE toLower(pl.name) = toLower($name) OR pl.name = $name
-        RETURN p.name AS name
+        MATCH (p:Person)-[:BORN_IN]->(pl:Place {slug: $slug})
+        RETURN p.name AS name, p.slug AS slug
         LIMIT 10
         """,
-        {"name": name},
+        {"slug": slug},
     )
     people_died = run_query(
         """
-        MATCH (p:Person)-[:DIED_IN]->(pl:Place)
-        WHERE toLower(pl.name) = toLower($name) OR pl.name = $name
-        RETURN p.name AS name
+        MATCH (p:Person)-[:DIED_IN]->(pl:Place {slug: $slug})
+        RETURN p.name AS name, p.slug AS slug
         LIMIT 10
         """,
-        {"name": name},
+        {"slug": slug},
+    )
+    same_name = run_query(
+        """
+        MATCH (pl:Place)
+        WHERE toLower(pl.name) = toLower($name)
+        RETURN pl.name AS name, pl.slug AS slug, pl.featureType AS featureType,
+               pl.latitude AS latitude, pl.longitude AS longitude,
+               COUNT { (pl)<-[:MENTIONS]-() } AS verses
+        ORDER BY verses DESC, pl.slug
+        """,
+        {"name": place_data[0]["name"]},
     )
     return {
         "place": place_data[0],
+        "same_name": same_name if len(same_name) > 1 else [],
         "verses": verses,
         "people_born": people_born,
         "people_died": people_died,
@@ -1201,7 +1388,7 @@ def get_event(title: str) -> dict[str, Any]:
         """
         MATCH (p:Person)-[:PARTICIPATED_IN]->(e:Event)
         WHERE toLower(e.title) = toLower($title) OR e.title = $title
-        RETURN p.name AS name
+        RETURN p.name AS name, p.slug AS slug
         LIMIT 20
         """,
         {"title": title},

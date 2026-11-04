@@ -7,10 +7,48 @@ Search for any person, place, event, book, dictionary term or verse text. Instea
 ## How it works
 
 1. The page sends `GET /api/search?q=Moses`.
-2. The API searches every node type in one query (`CALL { … UNION ALL … }`) and runs a separate count so the true number of matching verses is shown, not just the first 20.
-3. Results are grouped by type, exact matches first.
-4. Clicking a result loads a profile from `/api/entity/{type}/{name}`.
+2. The API runs two full-text (Lucene) searches inside Neo4j:
+   - **Names** of people, places, events, books and dictionary entries (`entity_name_ft`)
+   - **Verse text**, with English stemming so *love* also finds *loved* (`verse_text_ft`)
+3. Results are ranked by relevance and importance, then grouped by type.
+4. Clicking a result opens its profile. People and places open by their unique `slug`, never by name.
 5. The profile endpoint **discovers relationship types at query time**, and the page renders one card per type.
+
+## Ranking
+
+| Results | Ranked by |
+|---|---|
+| Names | Exact name first, then Lucene relevance × importance (how many verses mention the person or place) |
+| Verses | Lucene relevance × importance (how many cross-references the verse has) |
+
+Importance uses a logarithm, so it breaks ties without drowning out relevance.
+
+| Query | Top results |
+|---|---|
+| `Jesus` | Jesus Christ (1,831 verses), then the other Jesus (1 verse) |
+| `in the beginning` | Genesis 1:1, John 1:1 |
+| `shepherd` | John 10:11, Ezekiel 34:2, Psalm 23:1 |
+| `faith hope` | 1 Corinthians 13:13 first (9 verses contain both words) |
+
+## Whole words, several words, typos
+
+| Situation | Behavior | Example |
+|---|---|---|
+| One word | Whole-word match, not substring | `eve` finds Eve and 4 verses, not *evening* or *ever* |
+| Several words | Verses with **all** the words, exact phrase ranked first; if none, verses with **any** of them | `faith hope` |
+| Misspelled name | Typo-tolerant match (1–2 letters), used only when the exact search finds fewer than 3 names and the words do not appear in any verse | `glbeah` → Gibeah, `jerusalam` → Jerusalem |
+| Small words in names | Words like *the*, *in*, *of* are ignored when matching names (except in the exact phrase) | `in the beginning` returns verses, not "the giant in Gath" |
+| Misspelled verse word | If nothing matches, retried with typo tolerance | `jerusalam` |
+
+User input is reduced to plain letters and digits before it reaches Lucene, so characters like `*`, `"` or `~` cannot change the query.
+
+## Same-named people and places
+
+Many names are shared: 26 people are called Zechariah, 4 are called John, and 2 places are called Gibeah. Each result and each link uses the node's unique `slug` (for example `john_1677` for John the Apostle). A name with no slug resolves to the most-mentioned person or place, and the profile lists everyone who shares the name, with verse counts, so the user can switch.
+
+## Indexes and fallback
+
+The indexes are created by `tools/search_indexes.py` (local, Aura, or both) and are also recreated by `tools/migrate_to_aura.py`. If they are missing, `/api/search` falls back to the original substring search, and its response says which engine answered (`"engine": "fulltext"` or `"basic"`).
 
 ## Dynamic relationship discovery
 

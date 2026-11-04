@@ -25,6 +25,8 @@ from pathlib import Path
 
 from neo4j import GraphDatabase
 
+from search_indexes import FULLTEXT_INDEXES
+
 ROOT = Path(__file__).resolve().parents[1]
 AURA_NODE_LIMIT = 200_000
 AURA_REL_LIMIT = 400_000
@@ -68,7 +70,8 @@ def connect(env: dict, name: str):
     except Exception as exc:  # noqa: BLE001 - show a friendly message for any connection failure
         sys.exit(f'Could not connect to the {name} database ({env["NEO4J_URI"]}): {exc}\n'
                  + ('Is Neo4j Desktop running the VerseNet database?' if name == 'local'
-                    else 'Is the Aura instance running (Free instances pause after 3 idle days)?'))
+                    else 'Is the Aura instance RUNNING in console.neo4j.io? A new instance can take several '
+                         'minutes before its address works. Unused Free instances are paused, and deleted after 30 days.'))
     return driver, env.get('NEO4J_DATABASE') or None
 
 
@@ -252,6 +255,8 @@ def main():
         print('Creating indexes...')
         for name, label, prop in INDEXES:
             q(dst, ddb, f'CREATE INDEX {name} IF NOT EXISTS FOR (n:{esc(label)}) ON (n.{esc(prop)})')
+        for _, cypher in FULLTEXT_INDEXES:  # full-text search indexes used by /api/search
+            q(dst, ddb, cypher)
         q(dst, ddb, 'CALL db.awaitIndexes(300)')
         print(f'Copy finished in {time.time() - t0:.0f}s.')
 

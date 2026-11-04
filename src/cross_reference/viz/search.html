@@ -597,7 +597,10 @@ function renderResults(data, filter) {
     }));
   });
 
-  document.getElementById('results-meta').textContent = data.total + ' results for "' + data.query + '" - from Neo4j graph database';
+  document.getElementById('results-meta').textContent = data.total + ' results for "' + data.query + '" - from Neo4j graph database' +
+    (data.engine === 'fulltext' ? ' (full-text search)' : '') +
+    (data.verse_match === 'any' ? ' - no verse contains every word, showing verses with any of them' : '') +
+    (data.verse_match === 'fuzzy' ? ' - showing close spellings' : '');
 
   var container = clearNode(document.getElementById('results-content'));
   currentResultItems = [];
@@ -674,10 +677,10 @@ function renderRelationshipCard(relType, rel) {
 
   var chipRow = el('div', { className: 'chip-row' });
   data.forEach(function(node) {
-    var label = node.name || node.title || node.formattedYear || node.isoYear || node.osisRef || '';
+    var label = (rel.node_type === 'Person' && node.title) || node.name || node.title || node.formattedYear || node.isoYear || node.osisRef || '';
     var clickHandler = null;
-    if (rel.node_type === 'Person' && node.name) clickHandler = function() { loadEntity('Person', node.name, node.name); };
-    if (rel.node_type === 'Place' && node.name) clickHandler = function() { loadEntity('Place', node.name, node.name); };
+    if (rel.node_type === 'Person' && node.name) clickHandler = function() { loadEntity('Person', node.slug || node.name, node.name); };
+    if (rel.node_type === 'Place' && node.name) clickHandler = function() { loadEntity('Place', node.slug || node.name, node.name); };
     if (rel.node_type === 'Event' && node.title) clickHandler = function() { loadEntity('Event', node.title, node.title); };
     chipRow.appendChild(createChip(label, clickHandler, relType === 'BORN_IN' || relType === 'DIED_IN' || relType === 'MEMBER_OF' ? 'var(--amber)' : null));
   });
@@ -696,25 +699,20 @@ function renderPerson(data) {
   var subText = genderLabel ? genderLabel + ' - Biblical figure' : 'Biblical figure';
   var wrapper = el('div');
 
-  var describedPeople = (data.disambiguation || []).filter(function(entry) {
-    return entry.description && entry.description.trim().length > 20;
-  });
-  if (describedPeople.length > 1) {
-    var disambiguationCard = createCard('Multiple people named "' + person.name + '" - select one');
-    describedPeople.forEach(function(entry) {
-      var item = el('div', { className: 'disambig-item', on: { click: function() { loadEntity('Person', entry.name, entry.name); } } });
-      var name = el('div', { className: 'd-name', text: entry.name + ' ' });
-      name.appendChild(el('span', { text: 'ID: ' + entry.personId, style: { color: 'var(--text3)', fontSize: '10px' } }));
+  var namesakes = data.disambiguation || [];
+  if (namesakes.length > 1) {
+    var disambiguationCard = createCard(namesakes.length + ' people are named "' + person.name + '" - showing ' + (person.title || person.name));
+    namesakes.forEach(function(entry) {
+      var isCurrent = entry.slug === person.slug;
+      var item = el('div', { className: 'disambig-item', on: { click: function() { if (!isCurrent) loadEntity('Person', entry.slug, entry.title || entry.name); } } });
+      if (isCurrent) item.style.opacity = '0.6';
+      var name = el('div', { className: 'd-name', text: (entry.title || entry.name) + (isCurrent ? ' (current)' : '') + ' ' });
+      name.appendChild(el('span', { text: entry.verses + ' verse' + (entry.verses === 1 ? '' : 's'), style: { color: 'var(--text3)', fontSize: '10px' } }));
       item.appendChild(name);
-      item.appendChild(el('div', { className: 'd-desc', text: cleanDesc(entry.description, 100) }));
+      if (entry.description) item.appendChild(el('div', { className: 'd-desc', text: cleanDesc(entry.description, 100) }));
       disambiguationCard.appendChild(item);
     });
     wrapper.appendChild(disambiguationCard);
-  } else if ((data.disambiguation || []).length > 1) {
-    wrapper.appendChild(el('div', {
-      className: 'disambig-notice',
-      text: 'Note: ' + data.disambiguation.length + ' people share this name. Showing the most prominent one.'
-    }));
   }
 
   var grid = el('div', { className: 'entity-grid', style: {
@@ -731,7 +729,7 @@ function renderPerson(data) {
   var initials = person.name.split(' ').map(function(word) { return word[0]; }).join('').substring(0, 2).toUpperCase();
   header.appendChild(el('div', { className: 'avatar', text: initials }));
   var heroMeta = el('div');
-  heroMeta.appendChild(el('div', { className: 'person-hero-name', text: person.name }));
+  heroMeta.appendChild(el('div', { className: 'person-hero-name', text: person.title || person.name }));
   heroMeta.appendChild(el('div', { className: 'person-hero-sub', text: subText }));
   header.appendChild(heroMeta);
   hero.appendChild(header);
@@ -812,6 +810,19 @@ function renderPlace(data) {
   if (desc) card.appendChild(desc);
   wrapper.appendChild(card);
 
+  if ((data.same_name || []).length > 1) {
+    var others = createCard(data.same_name.length + ' places are called "' + place.name + '"');
+    var otherRow = el('div', { className: 'chip-row' });
+    data.same_name.forEach(function(entry) {
+      var isCurrent = entry.slug === place.slug;
+      var where = entry.latitude ? parseFloat(entry.latitude).toFixed(2) + ', ' + parseFloat(entry.longitude).toFixed(2) : 'no coordinates';
+      otherRow.appendChild(createChip(where + ' - ' + entry.verses + ' verses' + (isCurrent ? ' (current)' : ''),
+        isCurrent ? null : function() { loadEntity('Place', entry.slug, entry.name); }));
+    });
+    others.appendChild(otherRow);
+    wrapper.appendChild(others);
+  }
+
   if (totalVerses > 0) {
     var countBadge = el('div', { className: 'verse-count-badge' });
     countBadge.appendChild(el('span', { className: 'verse-count-num', text: totalVerses.toLocaleString() }));
@@ -823,7 +834,7 @@ function renderPlace(data) {
     var bornCard = createRelCard('🌍', 'People born here', data.people_born.length);
     var bornRow = el('div', { className: 'chip-row' });
     data.people_born.forEach(function(person) {
-      bornRow.appendChild(createChip(person.name, function() { loadEntity('Person', person.name, person.name); }));
+      bornRow.appendChild(createChip(person.name, function() { loadEntity('Person', person.slug || person.name, person.name); }));
     });
     bornCard.appendChild(bornRow);
     wrapper.appendChild(bornCard);
@@ -833,7 +844,7 @@ function renderPlace(data) {
     var diedCard = createRelCard('✝', 'People died here', data.people_died.length);
     var diedRow = el('div', { className: 'chip-row' });
     data.people_died.forEach(function(person) {
-      diedRow.appendChild(createChip(person.name, function() { loadEntity('Person', person.name, person.name); }, 'var(--text3)'));
+      diedRow.appendChild(createChip(person.name, function() { loadEntity('Person', person.slug || person.name, person.name); }, 'var(--text3)'));
     });
     diedCard.appendChild(diedRow);
     wrapper.appendChild(diedCard);
@@ -866,7 +877,7 @@ function renderEvent(data) {
     var peopleCard = createRelCard('👤', 'People involved', data.people.length);
     var peopleRow = el('div', { className: 'chip-row' });
     data.people.forEach(function(person) {
-      peopleRow.appendChild(createChip(person.name, function() { loadEntity('Person', person.name, person.name); }));
+      peopleRow.appendChild(createChip(person.name, function() { loadEntity('Person', person.slug || person.name, person.name); }));
     });
     peopleCard.appendChild(peopleRow);
     wrapper.appendChild(peopleCard);
