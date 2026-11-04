@@ -6,6 +6,7 @@ parts:
       - file: devlog
       - file: guide/getting-started
       - file: guide/architecture
+      - file: guide/deployment
   - caption: Data
     chapters:
       - file: data/data-model

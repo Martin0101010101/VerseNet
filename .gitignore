@@ -9,8 +9,9 @@ __pycache__/
 .jupyter_cache/
 _build/
 
-# Environment variables
+# Environment variables (never commit passwords)
 .env
+.env.aura
 
 # Neo4j sensitive config
 claude_desktop_config.json
