@@ -8,6 +8,32 @@ Entries before October 2026 were reconstructed from project notes and file histo
 
 ---
 
+## 2026-11-04 · Search engine fixes
+
+**What I did**
+- Fixed same-named people and places: search results, links and profiles now use each node's unique `slug`. Searching *Jesus* used to open Jesus called Justus (Colossians 4:11, mentioned once); it now opens Jesus Christ (1,831 verses). A profile such as *John* used to mix the verses of all four Johns; each now shows only its own, plus a list of everyone with that name
+- Replaced substring search with Neo4j full-text indexes: whole words, several words, English stemming, typo tolerance, and ranking by relevance and importance ([details](features/search.md))
+- Added `tools/search_indexes.py` and made the Aura migration recreate the indexes
+- Tests: 13 → 27, plus a browser test of the search page; checked live against the real API and database
+- Fixed a crash on every person page introduced during the change (caught in live testing; regression test added)
+
+**Before → after**
+
+| Query | Before | After |
+|---|---|---|
+| `Jesus` | Opened a 1-verse person | Jesus Christ first |
+| `eve` | 4,346 verses (*evening*, *ever*…) | Eve, and the 4 verses about her |
+| `faith hope` | 0 results | 9 verses, 1 Corinthians 13:13 first |
+| `in the beginning` | Unordered | Genesis 1:1, John 1:1 |
+| `glbeah` (typo) | Nothing | Gibeah |
+| `shepherd` | Genesis first | John 10:11, Ezekiel 34:2, Psalm 23:1 |
+
+**Next**
+- Make verses clickable to show their cross-references
+- Deploy the API to Google Cloud Run
+
+---
+
 ## 2026-11-03 · Database deployed online
 
 **What I did**

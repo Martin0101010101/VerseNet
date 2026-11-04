@@ -448,15 +448,15 @@ document.write(`
 <tbody>
 <tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/search?q=Moses</span></code></p></td>
-<td><p>Matches across all node types, grouped by type, plus the true verse count</p></td>
+<td><p>Full-text matches across all node types, grouped by type, plus the true verse count. Also reports <code class="docutils literal notranslate"><span class="pre">engine</span></code> (<code class="docutils literal notranslate"><span class="pre">fulltext</span></code> or <code class="docutils literal notranslate"><span class="pre">basic</span></code>) and <code class="docutils literal notranslate"><span class="pre">verse_match</span></code> (<code class="docutils literal notranslate"><span class="pre">all</span></code>, <code class="docutils literal notranslate"><span class="pre">any</span></code>, <code class="docutils literal notranslate"><span class="pre">fuzzy</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>GET</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">/api/entity/person/{name}</span></code></p></td>
-<td><p>Person profile with every relationship type discovered live</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/entity/person/{slug</span> <span class="pre">or</span> <span class="pre">name}</span></code></p></td>
+<td><p>Person profile with every relationship type discovered live, plus everyone sharing the name</p></td>
 </tr>
 <tr class="row-even"><td><p>GET</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">/api/entity/place/{name}</span></code></p></td>
-<td><p>Place profile</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/entity/place/{slug</span> <span class="pre">or</span> <span class="pre">name}</span></code></p></td>
+<td><p>Place profile, plus other places with the same name</p></td>
 </tr>
 <tr class="row-odd"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/entity/event/{title}</span></code></p></td>

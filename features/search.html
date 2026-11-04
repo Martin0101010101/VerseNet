@@ -392,6 +392,10 @@ document.write(`
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-it-works">How it works</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ranking">Ranking</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whole-words-several-words-typos">Whole words, several words, typos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#same-named-people-and-places">Same-named people and places</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#indexes-and-fallback">Indexes and fallback</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dynamic-relationship-discovery">Dynamic relationship discovery</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-moses">Example: “Moses”</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#disambiguation">Disambiguation</a></li>
@@ -415,11 +419,101 @@ document.write(`
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Permalink to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p>The page sends <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/search?q=Moses</span></code>.</p></li>
-<li><p>The API searches every node type in one query (<code class="docutils literal notranslate"><span class="pre">CALL</span> <span class="pre">{</span> <span class="pre">…</span> <span class="pre">UNION</span> <span class="pre">ALL</span> <span class="pre">…</span> <span class="pre">}</span></code>) and runs a separate count so the true number of matching verses is shown, not just the first 20.</p></li>
-<li><p>Results are grouped by type, exact matches first.</p></li>
-<li><p>Clicking a result loads a profile from <code class="docutils literal notranslate"><span class="pre">/api/entity/{type}/{name}</span></code>.</p></li>
+<li><p>The API runs two full-text (Lucene) searches inside Neo4j:</p>
+<ul class="simple">
+<li><p><strong>Names</strong> of people, places, events, books and dictionary entries (<code class="docutils literal notranslate"><span class="pre">entity_name_ft</span></code>)</p></li>
+<li><p><strong>Verse text</strong>, with English stemming so <em>love</em> also finds <em>loved</em> (<code class="docutils literal notranslate"><span class="pre">verse_text_ft</span></code>)</p></li>
+</ul>
+</li>
+<li><p>Results are ranked by relevance and importance, then grouped by type.</p></li>
+<li><p>Clicking a result opens its profile. People and places open by their unique <code class="docutils literal notranslate"><span class="pre">slug</span></code>, never by name.</p></li>
 <li><p>The profile endpoint <strong>discovers relationship types at query time</strong>, and the page renders one card per type.</p></li>
 </ol>
+</section>
+<section id="ranking">
+<h2>Ranking<a class="headerlink" href="#ranking" title="Permalink to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Results</p></th>
+<th class="head"><p>Ranked by</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Names</p></td>
+<td><p>Exact name first, then Lucene relevance × importance (how many verses mention the person or place)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Verses</p></td>
+<td><p>Lucene relevance × importance (how many cross-references the verse has)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Importance uses a logarithm, so it breaks ties without drowning out relevance.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Query</p></th>
+<th class="head"><p>Top results</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Jesus</span></code></p></td>
+<td><p>Jesus Christ (1,831 verses), then the other Jesus (1 verse)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">in</span> <span class="pre">the</span> <span class="pre">beginning</span></code></p></td>
+<td><p>Genesis 1:1, John 1:1</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shepherd</span></code></p></td>
+<td><p>John 10:11, Ezekiel 34:2, Psalm 23:1</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">faith</span> <span class="pre">hope</span></code></p></td>
+<td><p>1 Corinthians 13:13 first (9 verses contain both words)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="whole-words-several-words-typos">
+<h2>Whole words, several words, typos<a class="headerlink" href="#whole-words-several-words-typos" title="Permalink to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Situation</p></th>
+<th class="head"><p>Behavior</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>One word</p></td>
+<td><p>Whole-word match, not substring</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">eve</span></code> finds Eve and 4 verses, not <em>evening</em> or <em>ever</em></p></td>
+</tr>
+<tr class="row-odd"><td><p>Several words</p></td>
+<td><p>Verses with <strong>all</strong> the words, exact phrase ranked first; if none, verses with <strong>any</strong> of them</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">faith</span> <span class="pre">hope</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Misspelled name</p></td>
+<td><p>Typo-tolerant match (1–2 letters), used only when the exact search finds fewer than 3 names and the words do not appear in any verse</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">glbeah</span></code> → Gibeah, <code class="docutils literal notranslate"><span class="pre">jerusalam</span></code> → Jerusalem</p></td>
+</tr>
+<tr class="row-odd"><td><p>Small words in names</p></td>
+<td><p>Words like <em>the</em>, <em>in</em>, <em>of</em> are ignored when matching names (except in the exact phrase)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">in</span> <span class="pre">the</span> <span class="pre">beginning</span></code> returns verses, not “the giant in Gath”</p></td>
+</tr>
+<tr class="row-even"><td><p>Misspelled verse word</p></td>
+<td><p>If nothing matches, retried with typo tolerance</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">jerusalam</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>User input is reduced to plain letters and digits before it reaches Lucene, so characters like <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">~</span></code> cannot change the query.</p>
+</section>
+<section id="same-named-people-and-places">
+<h2>Same-named people and places<a class="headerlink" href="#same-named-people-and-places" title="Permalink to this heading">#</a></h2>
+<p>Many names are shared: 26 people are called Zechariah, 4 are called John, and 2 places are called Gibeah. Each result and each link uses the node’s unique <code class="docutils literal notranslate"><span class="pre">slug</span></code> (for example <code class="docutils literal notranslate"><span class="pre">john_1677</span></code> for John the Apostle). A name with no slug resolves to the most-mentioned person or place, and the profile lists everyone who shares the name, with verse counts, so the user can switch.</p>
+</section>
+<section id="indexes-and-fallback">
+<h2>Indexes and fallback<a class="headerlink" href="#indexes-and-fallback" title="Permalink to this heading">#</a></h2>
+<p>The indexes are created by <code class="docutils literal notranslate"><span class="pre">tools/search_indexes.py</span></code> (local, Aura, or both) and are also recreated by <code class="docutils literal notranslate"><span class="pre">tools/migrate_to_aura.py</span></code>. If they are missing, <code class="docutils literal notranslate"><span class="pre">/api/search</span></code> falls back to the original substring search, and its response says which engine answered (<code class="docutils literal notranslate"><span class="pre">&quot;engine&quot;:</span> <span class="pre">&quot;fulltext&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;basic&quot;</span></code>).</p>
 </section>
 <section id="dynamic-relationship-discovery">
 <h2>Dynamic relationship discovery<a class="headerlink" href="#dynamic-relationship-discovery" title="Permalink to this heading">#</a></h2>
@@ -526,6 +620,10 @@ VERSES
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-it-works">How it works</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ranking">Ranking</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whole-words-several-words-typos">Whole words, several words, typos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#same-named-people-and-places">Same-named people and places</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#indexes-and-fallback">Indexes and fallback</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dynamic-relationship-discovery">Dynamic relationship discovery</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-moses">Example: “Moses”</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#disambiguation">Disambiguation</a></li>
