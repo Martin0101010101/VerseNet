@@ -65,7 +65,7 @@ const thebe_selector_output = ".output, .cell_output"
     <script>DOCUMENTATION_OPTIONS.pagename = 'guide/architecture';</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Data model" href="../data/data-model.html" />
+    <link rel="next" title="Deployment" href="deployment.html" />
     <link rel="prev" title="Getting started" href="getting-started.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -172,6 +172,7 @@ const thebe_selector_output = ".output, .cell_output"
 <li class="toctree-l1"><a class="reference internal" href="../devlog.html">Dev log</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting-started.html">Getting started</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">Deployment</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Data</span></p>
 <ul class="nav bd-sidenav">
@@ -416,7 +417,7 @@ document.write(`
 <li><p><code class="docutils literal notranslate"><span class="pre">arc_diagram.html</span></code>: the cross-reference arc diagram</p></li>
 </ul>
 <p><strong>FastAPI server</strong> (<code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/server.py</span></code>, port 8000). Translates HTTP requests into Cypher queries and returns JSON. See the <a class="reference internal" href="../api.html"><span class="doc std std-doc">API reference</span></a>.</p>
-<p><strong>Neo4j</strong> (port 7687). Stores the whole knowledge graph. See the <a class="reference internal" href="../data/data-model.html"><span class="doc std std-doc">Data model</span></a>.</p>
+<p><strong>Neo4j</strong> (port 7687). Stores the whole knowledge graph. See the <a class="reference internal" href="../data/data-model.html"><span class="doc std std-doc">Data model</span></a>. A trimmed copy also runs online on Neo4j AuraDB Free; see <a class="reference internal" href="deployment.html"><span class="doc std std-doc">Deployment</span></a>.</p>
 <p><strong>Data pipeline</strong> (<code class="docutils literal notranslate"><span class="pre">src/cross_reference/scripts/</span></code>). Offline scripts that clean the OpenBible dataset and load it into Neo4j. See <a class="reference internal" href="../data/cross-references.html"><span class="doc std std-doc">Cross-references</span></a>.</p>
 </section>
 <section id="key-design-decisions">
@@ -517,11 +518,11 @@ document.write(`
       </div>
     </a>
     <a class="right-next"
-       href="../data/data-model.html"
+       href="deployment.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Data model</p>
+        <p class="prev-next-title">Deployment</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

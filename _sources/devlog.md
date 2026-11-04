@@ -8,6 +8,23 @@ Entries before October 2026 were reconstructed from project notes and file histo
 
 ---
 
+## 2026-11-03 · Database deployed online
+
+**What I did**
+- Created a Neo4j AuraDB Free instance (`VerseNet`, `2657bd1b`)
+- Wrote `tools/migrate_to_aura.py`, which copies the local graph to Aura, creates the API's indexes and verifies every count
+- Ran the first sync: 43,912 nodes and 298,118 relationships in 91 seconds, all counts verified ([details](guide/deployment.md))
+
+**Why**
+- So the project can be used online, not only on my laptop
+- AuraDB Free caps relationships at 400,000 and the full graph has 431,547, so the online copy keeps only cross-references with 3 or more votes (210,126 of 343,555). Everything else is copied unchanged
+
+**Next**
+- Deploy the API to Google Cloud Run and point it at Aura
+- Add a setting so the local API can mirror the online vote filter, plus a script that compares local and online query results
+
+---
+
 ## 2026-10-28 · Cross-reference rebuild and project cleanup
 
 **What I did**

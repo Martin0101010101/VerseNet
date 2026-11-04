@@ -172,6 +172,7 @@ const thebe_selector_output = ".output, .cell_output"
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Dev log</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/getting-started.html">Getting started</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/deployment.html">Deployment</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Data</span></p>
 <ul class="nav bd-sidenav">
@@ -390,6 +391,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#database-deployed-online">2026-11-03 · Database deployed online</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cross-reference-rebuild-and-project-cleanup">2026-10-28 · Cross-reference rebuild and project cleanup</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#restart-and-3d-universe-prototype">2026-09-27 · Restart and 3D universe prototype</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#milestone-3-report-and-documentation-site">2026-05-07 · Milestone 3 report and documentation site</a></li>
@@ -414,6 +416,26 @@ document.write(`
 <p class="admonition-title">Note</p>
 <p>Entries before October 2026 were reconstructed from project notes and file history, so their dates are approximate.</p>
 </div>
+<hr class="docutils" />
+<section id="database-deployed-online">
+<h2>2026-11-03 · Database deployed online<a class="headerlink" href="#database-deployed-online" title="Permalink to this heading">#</a></h2>
+<p><strong>What I did</strong></p>
+<ul class="simple">
+<li><p>Created a Neo4j AuraDB Free instance (<code class="docutils literal notranslate"><span class="pre">VerseNet</span></code>, <code class="docutils literal notranslate"><span class="pre">2657bd1b</span></code>)</p></li>
+<li><p>Wrote <code class="docutils literal notranslate"><span class="pre">tools/migrate_to_aura.py</span></code>, which copies the local graph to Aura, creates the API’s indexes and verifies every count</p></li>
+<li><p>Ran the first sync: 43,912 nodes and 298,118 relationships in 91 seconds, all counts verified (<a class="reference internal" href="guide/deployment.html"><span class="doc std std-doc">details</span></a>)</p></li>
+</ul>
+<p><strong>Why</strong></p>
+<ul class="simple">
+<li><p>So the project can be used online, not only on my laptop</p></li>
+<li><p>AuraDB Free caps relationships at 400,000 and the full graph has 431,547, so the online copy keeps only cross-references with 3 or more votes (210,126 of 343,555). Everything else is copied unchanged</p></li>
+</ul>
+<p><strong>Next</strong></p>
+<ul class="simple">
+<li><p>Deploy the API to Google Cloud Run and point it at Aura</p></li>
+<li><p>Add a setting so the local API can mirror the online vote filter, plus a script that compares local and online query results</p></li>
+</ul>
+</section>
 <hr class="docutils" />
 <section id="cross-reference-rebuild-and-project-cleanup">
 <h2>2026-10-28 · Cross-reference rebuild and project cleanup<a class="headerlink" href="#cross-reference-rebuild-and-project-cleanup" title="Permalink to this heading">#</a></h2>
@@ -607,6 +629,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#database-deployed-online">2026-11-03 · Database deployed online</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cross-reference-rebuild-and-project-cleanup">2026-10-28 · Cross-reference rebuild and project cleanup</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#restart-and-3d-universe-prototype">2026-09-27 · Restart and 3D universe prototype</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#milestone-3-report-and-documentation-site">2026-05-07 · Milestone 3 report and documentation site</a></li>

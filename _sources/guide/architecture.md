@@ -13,7 +13,7 @@ VerseNet has three layers and an offline data pipeline.
 
 **FastAPI server** (`src/cross_reference/api/server.py`, port 8000). Translates HTTP requests into Cypher queries and returns JSON. See the [API reference](../api.md).
 
-**Neo4j** (port 7687). Stores the whole knowledge graph. See the [Data model](../data/data-model.md).
+**Neo4j** (port 7687). Stores the whole knowledge graph. See the [Data model](../data/data-model.md). A trimmed copy also runs online on Neo4j AuraDB Free; see [Deployment](deployment.md).
 
 **Data pipeline** (`src/cross_reference/scripts/`). Offline scripts that clean the OpenBible dataset and load it into Neo4j. See [Cross-references](../data/cross-references.md).
 
