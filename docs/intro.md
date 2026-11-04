@@ -29,12 +29,15 @@ VerseNet is a CS 396/398 senior project at [Calvin University](https://computing
 | Multi-entity search engine | Done | [Search engine](features/search.md) |
 | Graph-grounded Q&A with citations | Done | [Q&A](features/qa.md) |
 | Arc diagram visualization | Done | [Arc diagram](features/arc-diagram.md) |
+| Public Bible dictionary search (runs in the browser) | Done | [Dictionary search](features/dictionary.md) |
 | REST API (16 endpoints) | Done | [API reference](api.md) |
 | 3D "verse universe" prototype | Experimental | [3D universe](experiments/universe.md) |
 
 ---
 
 ## Where to start
+
+- **Just want to try something?** Open the <a href="dictionary/index.html">Bible dictionary search</a>. It works right here, with no setup.
 
 - **New here?** Read [Architecture](guide/architecture.md) for how the pieces fit together.
 - **Want to run it?** Follow [Getting started](guide/getting-started.md).

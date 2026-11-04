@@ -28,3 +28,8 @@ parse:
     - colon_fence
     - deflist
     - dollarmath
+
+sphinx:
+  config:
+    # Copied as-is into the built site, e.g. docs/_extra/dictionary/ -> /dictionary/
+    html_extra_path: ["_extra"]

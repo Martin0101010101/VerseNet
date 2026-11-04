@@ -15,6 +15,7 @@ parts:
       - file: features/search
       - file: features/qa
       - file: features/arc-diagram
+      - file: features/dictionary
       - file: api
   - caption: Experiments
     chapters:
