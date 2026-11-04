@@ -183,6 +183,7 @@ const thebe_selector_output = ".output, .cell_output"
 <li class="toctree-l1"><a class="reference internal" href="features/search.html">Search engine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/arc-diagram.html">Arc diagram</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/dictionary.html">Bible dictionary search</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Experiments</span></p>
@@ -424,6 +425,8 @@ document.write(`
 <li><p>Moved the 3D universe prototype to <code class="docutils literal notranslate"><span class="pre">experiments/universe/</span></code></p></li>
 <li><p>Made the API importable without a <code class="docutils literal notranslate"><span class="pre">.env</span></code> file (tests no longer need a database), replaced the deprecated <code class="docutils literal notranslate"><span class="pre">on_event</span></code> shutdown hook, and added tests for the new endpoint (13 tests pass)</p></li>
 <li><p>Restructured this documentation site and added this dev log</p></li>
+<li><p>Published a <a class="reference internal" href="features/dictionary.html"><span class="doc std std-doc">Bible dictionary search</span></a> that runs entirely in the browser: 3,964 Easton’s entries with 23,625 linked scripture references, the first part of VerseNet anyone can use on the public site</p></li>
+<li><p>Found that the source dictionary data already links 2,663 entries to specific people and places, but the Neo4j import dropped those fields</p></li>
 </ul>
 <p><strong>Why</strong></p>
 <ul class="simple">

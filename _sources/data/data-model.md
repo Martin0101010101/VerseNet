@@ -52,7 +52,7 @@ See [Cross-references](cross-references.md) for the properties on `CROSS_REF`.
 
 ## Known limitations
 
-- **Dictionary entries are not connected.** All 6,519 `Dictionary` nodes have no relationships. Their verse references exist only as links inside `dictText` (e.g. `[Ruth 4:1-13](/ruth#Ruth.4.1)`) and have not yet been turned into edges.
+- **Dictionary entries are not connected.** All 6,519 `Dictionary` nodes have no relationships. Their verse references exist only as links inside `dictText` (e.g. `[Ruth 4:1-13](/ruth#Ruth.4.1)`) and have not yet been turned into edges. The source `easton.json` also has `matchType` / `matchSlugs` fields linking 2,663 senses to specific people and places, but the import dropped them. The `id` property is not unique either: 6,519 nodes share 3,964 ids, because each sense of a multi-sense entry became its own node. The [dictionary search](../features/dictionary.md) uses the source file directly.
 - **A few isolated nodes.** 280 places (mostly alternative locations marked "work in progress" in the source), 124 years with no recorded event, and 5 people or groups (`Pharisees`, `Nation of Israel`, `Disciples of John`, and two people) have no relationships. The last group is a real gap in the source data.
 - **Votes measure popularity.** See [Cross-references](cross-references.md) ("What votes mean").
 

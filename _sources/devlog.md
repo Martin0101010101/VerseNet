@@ -17,6 +17,8 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - Moved the 3D universe prototype to `experiments/universe/`
 - Made the API importable without a `.env` file (tests no longer need a database), replaced the deprecated `on_event` shutdown hook, and added tests for the new endpoint (13 tests pass)
 - Restructured this documentation site and added this dev log
+- Published a [Bible dictionary search](features/dictionary.md) that runs entirely in the browser: 3,964 Easton's entries with 23,625 linked scripture references, the first part of VerseNet anyone can use on the public site
+- Found that the source dictionary data already links 2,663 entries to specific people and places, but the Neo4j import dropped those fields
 
 **Why**
 - The original cleaning script skipped every verse-range reference (e.g. `Gen.1.1 → John.1.1-John.1.3`): 88,150 rows, about a quarter of the dataset
