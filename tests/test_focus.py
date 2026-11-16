@@ -1,0 +1,244 @@
+"""Tests for the focus graph rules. No database needed: queries are faked."""
+import unittest
+from unittest.mock import patch
+
+from src.cross_reference.api import focus
+
+
+def ref_row(ref, votes, outgoing=True):
+    return {"ref": ref, "text": f"text of {ref}", "votes": votes, "outgoing": outgoing}
+
+
+class CrossRefRules(unittest.TestCase):
+    def test_orders_by_votes(self):
+        ranked = focus.rank_cross_refs("John.3.16", [ref_row("Rom.5.8", 50), ref_row("Gen.1.1", 90)])
+        self.assertEqual([r["ref"] for r in ranked], ["Gen.1.1", "Rom.5.8"])
+
+    def test_drops_weak_references(self):
+        ranked = focus.rank_cross_refs("Lev.11.5", [ref_row("Prov.30.26", 5), ref_row("Ps.104.18", 4)])
+        self.assertEqual([r["ref"] for r in ranked], ["Prov.30.26"])
+
+    def test_reciprocal_reference_gets_bonus_and_is_merged(self):
+        rows = [ref_row("Rom.5.8", 100), ref_row("Matt.20.28", 80, outgoing=True), ref_row("Matt.20.28", 60, outgoing=False)]
+        ranked = focus.rank_cross_refs("Isa.53.5", rows)
+        self.assertEqual([r["ref"] for r in ranked], ["Matt.20.28", "Rom.5.8"])  # 80 x 1.5 = 120 beats 100
+        self.assertTrue(ranked[0]["reciprocal"])
+        self.assertEqual(ranked[0]["votes"], 80)
+        self.assertFalse(ranked[1]["reciprocal"])
+
+    def test_skips_neighbouring_verses_but_not_the_rest_of_the_chapter(self):
+        rows = [ref_row("John.3.15", 483), ref_row("John.3.19", 300), ref_row("John.3.36", 364), ref_row("John.4.16", 10)]
+        refs = [r["ref"] for r in focus.rank_cross_refs("John.3.16", rows)]
+        self.assertNotIn("John.3.15", refs)   # 1 verse away
+        self.assertNotIn("John.3.19", refs)   # 3 verses away
+        self.assertIn("John.3.36", refs)      # same chapter, far away
+        self.assertIn("John.4.16", refs)      # same verse number, other chapter
+
+    def test_at_most_two_per_book(self):
+        rows = [ref_row("John.11.25", 438), ref_row("John.6.40", 381), ref_row("John.3.36", 364), ref_row("Rom.5.8", 20)]
+        refs = [r["ref"] for r in focus.rank_cross_refs("John.3.16", rows)]
+        self.assertEqual(refs, ["John.11.25", "John.6.40", "Rom.5.8"])
+
+    def test_book_names_with_digits(self):
+        self.assertEqual(focus.parse_osis("1Sam.17.49"), ("1Sam", 17, 49))
+        self.assertTrue(focus.is_adjacent("1Sam.17.49", "1Sam.17.50"))
+        self.assertFalse(focus.is_adjacent("1Sam.17.49", "2Sam.17.50"))
+
+
+class Allocation(unittest.TestCase):
+    @staticmethod
+    def nodes(kind, n, prefix):
+        return [{"type": kind, "id": f"{prefix}{i}", "label": f"{prefix}{i}", "rel": "X"} for i in range(n)]
+
+    def test_base_quotas_then_leftovers_up_to_k(self):
+        groups = {"cross_ref": self.nodes("verse", 20, "v"), "event": [], "person": self.nodes("person", 1, "p"), "place": []}
+        chosen = focus.allocate(groups, focus.QUOTAS["verse"], 9)
+        kinds = [n["group"] for n in chosen]
+        self.assertEqual(kinds.count("person"), 1)
+        self.assertEqual(kinds.count("cross_ref"), focus.GROUP_CAPS["cross_ref"])  # capped, not 8
+        self.assertEqual([n["id"] for n in chosen[:3]], ["v0", "v1", "v2"])  # best first
+
+    def test_never_pads_when_there_is_little_to_show(self):
+        groups = {"cross_ref": self.nodes("verse", 1, "v"), "event": [], "person": [], "place": []}
+        self.assertEqual(len(focus.allocate(groups, focus.QUOTAS["verse"], 9)), 1)
+
+    def test_never_more_than_k(self):
+        groups = {"family": self.nodes("person", 9, "f"), "event": self.nodes("event", 9, "e"),
+                  "verse": self.nodes("verse", 9, "v"), "place": self.nodes("place", 2, "pl"), "group": []}
+        chosen = focus.allocate(groups, focus.QUOTAS["person"], 9)
+        self.assertEqual(len(chosen), 9)
+        self.assertEqual({n["group"] for n in chosen}, {"family", "event", "verse", "place"})
+
+    def test_same_node_in_two_groups_is_kept_once(self):
+        solomon = {"type": "person", "id": "solomon_2762", "label": "Solomon", "rel": "BORN_IN"}
+        groups = {"born": [solomon], "died": [dict(solomon, rel="DIED_IN")], "person": [dict(solomon, rel="MENTIONED_WITH")], "verse": []}
+        chosen = focus.allocate(groups, focus.QUOTAS["place"], 9)
+        self.assertEqual(len(chosen), 1)
+        self.assertEqual(chosen[0]["group"], "born")
+
+
+    def test_node_listed_in_a_full_group_can_still_appear_in_another(self):
+        # Jerusalem: Jesus fills the one "died" slot; David also died there and is
+        # the person most often named with the city, so he must still be shown.
+        jesus = {"type": "person", "id": "jesus_905", "label": "Jesus", "rel": "DIED_IN"}
+        david = {"type": "person", "id": "david_994", "label": "David", "rel": "DIED_IN"}
+        groups = {"born": [], "died": [jesus, david],
+                  "person": [dict(david, rel="MENTIONED_WITH")] + self.nodes("person", 6, "p"),
+                  "verse": self.nodes("verse", 6, "v")}
+        chosen = focus.allocate(groups, focus.QUOTAS["place"], 9)
+        ids = [n["id"] for n in chosen]
+        self.assertEqual(ids.count("david_994"), 1)
+        self.assertEqual(len(chosen), 9)
+
+
+class DictionaryRules(unittest.TestCase):
+    def test_word_forms(self):
+        self.assertEqual(focus.word_forms("Coneys,"), ["coneys", "coney"])
+        self.assertEqual(focus.word_forms("tabernacles"), ["tabernacles", "tabernacl", "tabernacle"])
+        self.assertEqual(focus.word_forms("Naomi’s"), ["naomi"])
+        self.assertEqual(focus.word_forms("cities"), ["cities", "city", "citi", "citie"])
+        self.assertEqual(focus.word_forms("  "), [])
+
+    def test_define_prefers_the_word_as_written_and_keeps_every_sense(self):
+        def run(cypher, params=None):
+            self.assertEqual(params["forms"], ["coneys", "coney"])
+            return [{"term": "Coney", "text": " an animal "}, {"term": "Coney", "text": "second sense"}]
+        found = focus.define(run, "Coneys")
+        self.assertEqual(found["term"], "Coney")
+        self.assertEqual([e["text"] for e in found["entries"]], ["an animal", "second sense"])
+
+    def test_define_unknown_word(self):
+        self.assertEqual(focus.define(lambda c, p=None: [], "verily"), {"query": "verily", "term": None, "entries": []})
+
+    def test_center_definition_rules(self):
+        run = lambda c, p=None: [{"term": "Ruth", "text": "A Moabitess"}]
+        self.assertEqual(focus.center_definition(run, "David", "Own text", True), {"source": "profile", "entries": ["Own text"]})
+        self.assertEqual(focus.center_definition(run, "Ruth", None, True), {"source": "dictionary", "entries": ["A Moabitess"]})
+        self.assertIsNone(focus.center_definition(run, "Ruth", "", False))  # a lesser-known namesake gets no entry
+
+
+class PersonRules(unittest.TestCase):
+    def test_relation_words(self):
+        self.assertEqual(focus.relation_word("parent", "Male"), "Father")
+        self.assertEqual(focus.relation_word("child", "Female"), "Daughter")
+        self.assertEqual(focus.relation_word("partner", "Female"), "Wife")
+        self.assertEqual(focus.relation_word("child", None), "Child")
+
+    def test_family_comes_after_events_and_verses_and_takes_two(self):
+        names = [name for name, _ in focus.QUOTAS["person"]]
+        self.assertLess(names.index("event"), names.index("family"))
+        self.assertLess(names.index("verse"), names.index("family"))
+        self.assertEqual(dict(focus.QUOTAS["person"])["family"], 2)
+
+    def test_family_parents_first_and_spouse_not_doubled(self):
+        rows = [
+            {"id": "solomon", "label": "Solomon", "role": "child", "mentions": 273},
+            {"id": "michal", "label": "Michal", "role": "partner", "mentions": 18},
+            {"id": "michal", "label": "Michal", "role": "partner", "mentions": 18},
+            {"id": "jesse", "label": "Jesse", "role": "parent", "mentions": 40},
+            {"id": "ibhar", "label": "Ibhar", "role": "child", "mentions": 3},
+        ]
+        self.assertEqual([r["id"] for r in focus.rank_family(rows)], ["jesse", "solomon", "michal", "ibhar"])
+
+    def test_one_verse_per_event_and_no_repeats(self):
+        rows = [
+            {"event": "Second Missionary Journey", "ref": "Acts.16.25", "text": "", "importance": 661},
+            {"event": "Paul and Silas imprisoned", "ref": "Acts.16.25", "text": "", "importance": 661},
+            {"event": "Paul and Silas imprisoned", "ref": "Acts.16.31", "text": "", "importance": 500},
+            {"event": "First Missionary Journey", "ref": "Acts.13.46", "text": "", "importance": 440},
+            {"event": "First Missionary Journey", "ref": "Acts.13.47", "text": "", "importance": 300},
+        ]
+        picked = focus.pick_event_verses(rows)
+        self.assertEqual([p["ref"] for p in picked], ["Acts.16.25", "Acts.16.31", "Acts.13.46"])
+        self.assertEqual(len({p["event"] for p in picked}), 3)
+
+
+def fake_verse_db(cypher, params=None):
+    if "RETURN v.osisRef AS ref, v.verseText AS text" in cypher:
+        return [] if params["ref"] == "Nope.1.1" else [{"ref": params["ref"], "text": "For God so loved the world"}]
+    if "[r:CROSS_REF]-(o:Verse)" in cypher:
+        return [ref_row("Rom.5.8", 956), ref_row("Rom.5.8", 900, outgoing=False), ref_row("John.3.15", 483),
+                ref_row("1John.4.9", 678), ref_row("Job.1.1", 2)]
+    if "[r:MENTIONS|DESCRIBES]->(n)" in cypher:
+        return [
+            {"type": "Event", "rel": "DESCRIBES", "id": "Jesus and Nicodemus", "label": "Jesus and Nicodemus", "verses": 21},
+            {"type": "Person", "rel": "MENTIONS", "id": "jesus_905", "label": "Jesus", "verses": 1831},
+            {"type": "Person", "rel": "MENTIONS", "id": "god_1324", "label": "God", "verses": 8587},
+        ]
+    raise AssertionError("Unexpected query: " + cypher)
+
+
+class FocusVerse(unittest.TestCase):
+    def test_verse_focus_shape(self):
+        result = focus.build_focus(fake_verse_db, "verse", "John.3.16", 9)
+        self.assertEqual(result["center"]["id"], "John.3.16")
+        ids = [n["id"] for n in result["nodes"]]
+        self.assertEqual(ids, ["Rom.5.8", "1John.4.9", "Jesus and Nicodemus", "jesus_905", "god_1324"])
+        self.assertEqual(result["nodes"][0]["reason"], "956 votes, cited both ways")
+        self.assertEqual(result["meta"]["shown"], 5)
+        self.assertEqual(result["meta"]["candidates"]["cross_ref"], 4)  # 4 distinct verses, 2 shown
+        self.assertEqual(len(result["edges"]), 5)
+        self.assertEqual(result["edges"][0], {"source": "verse:John.3.16", "target": "verse:Rom.5.8",
+                                              "type": "CROSS_REF", "weight": 1434.0})
+
+    def test_unknown_verse(self):
+        with self.assertRaises(focus.NotFound):
+            focus.build_focus(fake_verse_db, "verse", "Nope.1.1", 9)
+
+    def test_k_is_clamped(self):
+        result = focus.build_focus(fake_verse_db, "verse", "John.3.16", 1)
+        self.assertEqual(result["meta"]["k"], focus.MIN_K)
+        self.assertEqual(len(result["nodes"]), focus.MIN_K)
+
+
+class FocusEndpoint(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from fastapi.testclient import TestClient
+        from src.cross_reference.api import server
+        cls.server = server
+        cls.client = TestClient(server.app)
+
+    def test_endpoint_returns_focus(self):
+        with patch.object(self.server, "run_query", side_effect=fake_verse_db):
+            response = self.client.get("/api/focus/verse/John.3.16", params={"k": 7})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["meta"]["k"], 7)
+        self.assertEqual(response.json()["nodes"][0]["id"], "Rom.5.8")
+
+    def test_endpoint_404_for_unknown_node(self):
+        with patch.object(self.server, "run_query", side_effect=fake_verse_db):
+            response = self.client.get("/api/focus/verse/Nope.1.1")
+        self.assertEqual(response.status_code, 404)
+
+    def test_define_endpoint(self):
+        with patch.object(self.server, "run_query", return_value=[{"term": "Coney", "text": "an animal"}]):
+            response = self.client.get("/api/define/coney")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["entries"], [{"term": "Coney", "text": "an animal"}])
+
+    def test_chapter_endpoint(self):
+        rows = [{"book": "John", "title": "John", "osisRef": "John.3.16", "num": 16, "text": "For God", "mdText": "For [God](/person/god_1324)"}]
+        with patch.object(self.server, "run_query", return_value=rows):
+            response = self.client.get("/api/chapter/john/3")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["verses"][0]["osisRef"], "John.3.16")
+        with patch.object(self.server, "run_query", return_value=[]):
+            self.assertEqual(self.client.get("/api/chapter/john/99").status_code, 404)
+
+    def test_home_is_the_reader_and_search_has_its_own_page(self):
+        home = self.client.get("/")
+        self.assertEqual(home.status_code, 200)
+        self.assertIn("id=\"reader\"", home.text)
+        self.assertEqual(self.client.get("/read").text, home.text)
+        search = self.client.get("/search")
+        self.assertEqual(search.status_code, 200)
+        self.assertIn("search-input", search.text)
+
+    def test_endpoint_rejects_unknown_type(self):
+        response = self.client.get("/api/focus/book/Gen")
+        self.assertEqual(response.status_code, 422)
+
+
+if __name__ == "__main__":
+    unittest.main()

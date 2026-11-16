@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VerseNet &mdash; Read</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --paper:#f7f3ea; --panel:#fcfaf4; --ink:#2b2622; --ink2:#5d554b; --muted:#8f8576;
+  --line:#e3dac8; --select:#f3e6c6; --accent:#7a2e2e;
+  --verse:#3d5a80; --person:#b5532a; --place:#4f7a4a; --event:#a37a1f; --group:#8f8576;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+html, body { height:100%; }
+body { background:var(--paper); color:var(--ink); font-family:var(--sans); display:flex; flex-direction:column; }
+button, select, input { font:inherit; color:inherit; }
+
+header { display:flex; align-items:center; gap:14px; padding:10px 22px; border-bottom:1px solid var(--line); background:var(--panel); }
+.logo { font-family:var(--serif); font-size:20px; letter-spacing:.5px; cursor:pointer; white-space:nowrap; }
+.logo b { color:var(--accent); font-weight:600; }
+.nav { display:flex; align-items:center; gap:6px; }
+.nav select, .nav button { background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:13px; cursor:pointer; }
+.nav button:hover:not(:disabled), .nav select:hover { border-color:var(--muted); }
+.nav button:disabled { opacity:.35; cursor:default; }
+.search { position:relative; margin-left:auto; width:min(340px, 34vw); }
+.search input { width:100%; background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:7px 12px; font-size:13px; outline:none; }
+.search input:focus { border-color:var(--accent); }
+.results { position:absolute; top:calc(100% + 6px); right:0; width:420px; max-width:90vw; max-height:70vh; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:8px; box-shadow:0 10px 30px rgba(60,45,20,.16); z-index:20; display:none; padding:6px 0; }
+.results.open { display:block; }
+.results h4 { font-size:10px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); padding:8px 14px 4px; font-weight:600; }
+.hit { padding:7px 14px; cursor:pointer; font-size:13px; }
+.hit:hover, .hit.active { background:var(--select); }
+.hit small { display:block; color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.results .empty { padding:12px 14px; color:var(--muted); font-size:13px; }
+.lnk { font-size:12px; color:var(--ink2); text-decoration:none; white-space:nowrap; }
+.lnk:hover { color:var(--accent); }
+
+main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) minmax(380px, 46%); }
+#reader { overflow:auto; padding:40px 6vw 80px; }
+.page { max-width:640px; margin:0 auto; font-family:var(--serif); }
+.page h1 { font-weight:400; font-size:30px; margin-bottom:6px; }
+.page .sub { font-family:var(--sans); font-size:12px; color:var(--muted); margin-bottom:26px; }
+.text { font-size:19px; line-height:1.85; }
+.v { cursor:pointer; border-radius:3px; padding:2px 0; transition:background .15s; }
+.v:hover { background:#f2ead8; }
+.v.on { background:var(--select); box-shadow:-3px 0 0 var(--accent); }
+.v sup { font-family:var(--sans); font-size:10px; color:var(--muted); margin:0 3px 0 2px; user-select:none; }
+.ent { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; cursor:pointer; }
+.ent.person { text-decoration-color:var(--person); }
+.ent.place { text-decoration-color:var(--place); }
+.ent:hover { background:rgba(181,83,42,.12); }
+.ent.place:hover { background:rgba(79,122,74,.14); }
+.pager { display:flex; justify-content:space-between; margin-top:40px; font-family:var(--sans); font-size:13px; }
+.pager a { color:var(--ink2); cursor:pointer; }
+.pager a:hover { color:var(--accent); }
+
+#focus { border-left:1px solid var(--line); background:var(--panel); overflow:auto; padding:22px 26px 40px; }
+.chip { display:inline-block; font-size:10px; letter-spacing:1.2px; text-transform:uppercase; font-weight:600; padding:2px 8px; border-radius:10px; color:#fff; }
+.c-verse { background:var(--verse); } .c-person { background:var(--person); } .c-place { background:var(--place); }
+.c-event { background:var(--event); } .c-group { background:var(--group); }
+#f-title { font-family:var(--serif); font-size:24px; font-weight:400; margin:8px 0 4px; }
+#f-sub { font-size:13px; color:var(--ink2); line-height:1.55; font-family:var(--serif); font-style:italic; }
+#f-meta { font-size:12px; color:var(--muted); margin:6px 0 0; }
+#graph { width:100%; height:auto; display:block; margin:6px 0 2px; }
+.edge { stroke:#cfc4ae; fill:none; }
+.node { cursor:pointer; }
+.node circle { stroke:var(--panel); stroke-width:2; transition:r .15s; }
+.node:hover circle { r:11; }
+.node text { font-size:12px; fill:var(--ink); font-family:var(--sans); }
+.node.static { cursor:default; }
+.center text { font-size:13px; font-weight:600; }
+.fade { animation:fade .45s ease both; }
+@keyframes fade { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:none; } }
+.count { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); border-top:1px solid var(--line); padding-top:12px; margin-top:6px; }
+.count button { background:none; border:1px solid var(--line); border-radius:6px; padding:4px 10px; font-size:12px; cursor:pointer; color:var(--ink2); }
+.count button:hover { border-color:var(--muted); }
+.gtitle { font-size:10px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); font-weight:600; margin:16px 0 6px; }
+.card { display:flex; gap:10px; padding:8px 10px; border-radius:6px; cursor:pointer; }
+.card:hover, .card.hl { background:var(--select); }
+.card.static { cursor:default; }
+.dot { flex:none; width:9px; height:9px; border-radius:50%; margin-top:6px; }
+.card b { font-weight:600; font-size:14px; }
+.card .why { font-size:12px; color:var(--muted); }
+.card .q { font-family:var(--serif); font-size:13.5px; color:var(--ink2); line-height:1.5; margin-top:2px; }
+.hint { color:var(--muted); font-size:14px; line-height:1.7; margin-top:30px; font-family:var(--serif); }
+.err { color:var(--accent); font-size:13px; margin-top:16px; }
+.c-word { background:var(--group); }
+.src { font-size:10px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); font-weight:600; margin-bottom:4px; }
+.def { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+.def .body { font-family:var(--serif); font-size:14.5px; line-height:1.6; color:var(--ink2); display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+.def.open .body { display:block; }
+.def.open .para { display:block; margin-bottom:10px; }
+.def-toggle { background:none; border:none; padding:4px 0 0; font-size:12px; color:var(--accent); cursor:pointer; }
+.ref { color:var(--verse); cursor:pointer; border-bottom:1px dotted var(--verse); }
+.ref:hover { background:rgba(61,90,128,.1); }
+.entry { font-family:var(--serif); font-size:15px; line-height:1.65; color:var(--ink); margin:16px 0; padding-left:14px; border-left:2px solid var(--line); }
+.entry b { font-family:var(--sans); font-size:12px; color:var(--muted); margin-right:4px; }
+@media (max-width: 860px) { main { grid-template-columns:1fr; } #focus { border-left:none; border-top:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logo">Verse<b>Net</b></div>
+  <div class="nav">
+    <button id="prev" title="Previous chapter">&lsaquo;</button>
+    <select id="book" aria-label="Book"></select>
+    <select id="chapter" aria-label="Chapter"></select>
+    <button id="next" title="Next chapter">&rsaquo;</button>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search a person, place, event or verse&hellip;" autocomplete="off">
+    <div class="results" id="results"></div>
+  </div>
+  <a class="lnk" href="/search">Search page</a>
+  <a class="lnk" href="/arc">Arc diagram</a>
+</header>
+<main>
+  <section id="reader"><div class="page" id="page"></div></section>
+  <aside id="focus">
+    <div id="f-head"></div>
+    <svg id="graph" viewBox="0 0 560 420" role="img" aria-label="Focus graph"></svg>
+    <div id="f-list"></div>
+  </aside>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+// Some source texts carry a broken space (the Unicode replacement character, code FFFD,
+// as in "1?Chronicles"). Every piece of text shown on the page passes through esc().
+const BROKEN_SPACE = new RegExp(String.fromCharCode(0xFFFD), 'g');
+const esc = (s) => String(s ?? '').replace(BROKEN_SPACE, ' ').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const api = async (path) => {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `Request failed (${r.status})`);
+  return r.json();
+};
+const COLOR = { verse:'var(--verse)', person:'var(--person)', place:'var(--place)', event:'var(--event)', group:'var(--group)' };
+const GROUP_TITLE = {
+  cross_ref:'Cross-references', event:'Events', person:'People', place:'Places', family:'Family',
+  verse:'Key verses', group:'Tribe or group', born:'Born here', died:'Died here',
+};
+const K_DEFAULT = 9, K_MORE = 15;
+
+let books = [];                       // [{id, title, chapterCount}]
+let state = { book:'John', chapter:3, focus:null, k:K_DEFAULT };   // focus: {type, id}
+let loaded = { book:null, chapter:null };
+
+// ---- names ---------------------------------------------------------------
+const bookTitle = (id) => (books.find((b) => b.id === id) || {}).title || id;
+function prettyRef(osis) {            // John.3.16 -> John 3:16
+  const [b, c, v] = String(osis).split('.');
+  return v ? `${bookTitle(b)} ${c}:${v}` : osis;
+}
+const label = (n) => (n.type === 'verse' ? prettyRef(n.id) : n.label);
+
+// ---- URL state: #John.3  or  #John.3/verse/John.3.16 ------------------------
+function writeHash() {
+  let h = `#${state.book}.${state.chapter}`;
+  if (state.focus) h += `/${state.focus.type}/${encodeURIComponent(state.focus.id)}`;
+  if (location.hash !== h) history.pushState(null, '', h);
+  try { localStorage.setItem('versenet.read', h); } catch (e) { /* storage may be unavailable */ }
+}
+function readHash(h) {
+  const m = /^#([^./]+)\.(\d+)(?:\/(verse|person|place|event|word)\/(.+))?$/.exec(h || '');
+  if (!m) return false;
+  state.book = m[1]; state.chapter = +m[2];
+  state.focus = m[3] ? { type:m[3], id:decodeURIComponent(m[4]) } : null;
+  state.k = K_DEFAULT;
+  return true;
+}
+
+// ---- reader --------------------------------------------------------------
+function renderVerseText(v) {
+  const md = v.mdText || v.text || '';
+  const plain = (s) => esc(s).replace(/_([^_]+)_/g, '<i>$1</i>');
+  const link = /\[([^\]]+)\]\(\[?\/(person|place)\/([^)\s]+)\)/g;
+  let out = '', last = 0, m;
+  while ((m = link.exec(md))) {
+    out += plain(md.slice(last, m.index));
+    out += `<span class="ent ${m[2]}" data-type="${m[2]}" data-id="${esc(m[3])}">${plain(m[1])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + plain(md.slice(last));
+}
+
+async function loadChapter() {
+  if (loaded.book === state.book && loaded.chapter === state.chapter) return;
+  const page = $('page');
+  try {
+    const data = await api(`/api/chapter/${encodeURIComponent(state.book)}/${state.chapter}`);
+    state.book = data.book;
+    const b = books.find((x) => x.id === data.book);
+    page.innerHTML =
+      `<h1>${esc(data.title)} ${data.chapter}</h1>` +
+      `<div class="sub">King James Version &middot; ${data.verses.length} verses &middot; select a verse or an underlined name &middot; double-click a word to look it up</div>` +
+      `<div class="text">` +
+      data.verses.map((v) => `<span class="v" data-ref="${esc(v.osisRef)}"><sup>${v.num}</sup>${renderVerseText(v)} </span>`).join('') +
+      `</div><div class="pager"><a id="p-prev">&lsaquo; Previous chapter</a><a id="p-next">Next chapter &rsaquo;</a></div>`;
+    $('p-prev').onclick = () => step(-1);
+    $('p-next').onclick = () => step(1);
+    loaded = { book:data.book, chapter:data.chapter };
+    $('reader').scrollTop = 0;
+    $('book').value = data.book;
+    $('chapter').innerHTML = Array.from({ length:b ? b.chapterCount : data.chapter }, (_, i) => `<option>${i + 1}</option>`).join('');
+    $('chapter').value = data.chapter;
+    const pos = position();
+    $('prev').disabled = pos.first; $('next').disabled = pos.last;
+    $('p-prev').style.visibility = pos.first ? 'hidden' : ''; $('p-next').style.visibility = pos.last ? 'hidden' : '';
+  } catch (e) {
+    page.innerHTML = `<div class="err">${esc(e.message)}</div>`;
+    loaded = { book:null, chapter:null };
+  }
+}
+
+function position() {
+  const i = books.findIndex((b) => b.id === state.book);
+  return { i, first:i <= 0 && state.chapter <= 1, last:i === books.length - 1 && state.chapter >= books[i].chapterCount };
+}
+function step(d) {
+  const { i } = position();
+  if (i < 0) return;
+  let b = i, c = state.chapter + d;
+  if (c < 1) { if (b === 0) return; b -= 1; c = books[b].chapterCount; }
+  else if (c > books[b].chapterCount) { if (b === books.length - 1) return; b += 1; c = 1; }
+  go({ book:books[b].id, chapter:c, focus:null });
+}
+
+function markSelected() {
+  document.querySelectorAll('.v.on').forEach((el) => el.classList.remove('on'));
+  if (!state.focus || state.focus.type !== 'verse') return;
+  const el = document.querySelector(`.v[data-ref="${CSS.escape(state.focus.id)}"]`);
+  if (!el) return;
+  el.classList.add('on');
+  const box = $('reader').getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (r.top < box.top + 40 || r.bottom > box.bottom - 40) el.scrollIntoView({ block:'center', behavior:'smooth' });
+}
+
+// ---- focus panel ---------------------------------------------------------
+let focusToken = 0;
+async function loadFocus() {
+  const head = $('f-head'), svg = $('graph'), list = $('f-list');
+  if (!state.focus) {
+    head.innerHTML = `<div class="hint">Select a verse to see its strongest connections: the cross-references readers vote for most, and the people, places and events in it.<br><br>Select an underlined name to see that person or place, double-click any word to look it up in the dictionary, or search above.</div>`;
+    svg.innerHTML = ''; svg.style.display = 'none'; list.innerHTML = '';
+    return;
+  }
+  const token = ++focusToken;
+  const { type, id } = state.focus;
+  if (type === 'word') { await loadWord(id, token); return; }
+  try {
+    const data = await api(`/api/focus/${type}/${encodeURIComponent(id)}?k=${state.k}`);
+    if (token !== focusToken) return;           // a newer selection won the race
+    drawFocus(data);
+  } catch (e) {
+    if (token !== focusToken) return;
+    head.innerHTML = `<div class="err">${esc(e.message)}</div>`;
+    svg.innerHTML = ''; list.innerHTML = '';
+  }
+}
+
+// Dictionary text: verse references are links, e.g. [Prov. 1:9](/prov#Prov.1.9).
+function renderDict(s) {
+  const plain = (t) => esc(t).replace(/\n\s*\n/g, '<br><br>');
+  const link = /\[([^\]]+)\]\(\/[^#)\s]*#([^)\s]+)\)/g;
+  let out = '', last = 0, m;
+  s = String(s || '').replace(/�/g, ' ');   // a few source texts carry a broken space character
+  while ((m = link.exec(s))) {
+    out += plain(s.slice(last, m.index)) + `<span class="ref" data-ref="${esc(m[2])}">${esc(m[1])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + plain(s.slice(last));
+}
+
+async function loadWord(word, token) {
+  const head = $('f-head'), svg = $('graph'), list = $('f-list');
+  svg.innerHTML = ''; svg.style.display = 'none';
+  try {
+    const data = await api(`/api/define/${encodeURIComponent(word)}`);
+    if (token !== focusToken) return;
+    const n = data.entries.length;
+    head.innerHTML = `<span class="chip c-word">Dictionary</span><h2 id="f-title">${esc(data.term || word)}</h2>` +
+      (n > 1 ? `<div id="f-meta">${n} entries</div>` : '');
+    list.innerHTML = n
+      ? data.entries.map((e, i) => `<div class="entry">${n > 1 ? `<b>${i + 1}</b>` : ''}${renderDict(e.text)}</div>`).join('')
+      : `<div class="hint">No dictionary entry for &ldquo;${esc(word)}&rdquo;.<br><br>This is a Bible dictionary: it covers people, places, objects and ideas (coney, ephod, sabbath, grace), not everyday or old-English words.</div>`;
+  } catch (e) {
+    if (token !== focusToken) return;
+    head.innerHTML = `<div class="err">${esc(e.message)}</div>`; list.innerHTML = '';
+  }
+  $('focus').scrollTop = 0;
+}
+
+function definitionBlock(d) {
+  if (!d || !d.entries || !d.entries.length) return '';
+  const title = d.source === 'dictionary' ? 'Dictionary' + (d.entries.length > 1 ? ` &middot; ${d.entries.length} entries share this name` : '') : 'About';
+  return `<div class="def"><div class="src">${title}</div>` +
+    `<div class="body">${d.entries.map((t) => `<span class="para">${renderDict(t)} </span>`).join('')}</div>` +
+    `<button class="def-toggle">Read more</button></div>`;
+}
+
+function centerSubtitle(c) {
+  if (c.type === 'verse') return esc(c.text);
+  if (c.type === 'person') return `Named in ${Number(c.mentions).toLocaleString()} verses` + (c.alsoCalled ? ` &middot; also called ${esc(c.alsoCalled.split(',').join(', '))}` : '');
+  if (c.type === 'place') return `${esc(c.featureType || 'Place')} &middot; named in ${Number(c.mentions).toLocaleString()} verses`;
+  if (c.type === 'event') return `${Number(c.verses).toLocaleString()} verses` + (c.startDate ? ` &middot; ${c.startDate < 0 ? Math.abs(c.startDate) + ' BC' : 'AD ' + c.startDate}` : '');
+  return '';
+}
+
+function drawFocus(data) {
+  const c = data.center, nodes = data.nodes, meta = data.meta;
+  $('f-head').innerHTML =
+    `<span class="chip c-${c.type}">${c.type}</span>` +
+    `<h2 id="f-title">${esc(label(c))}</h2><div id="f-sub">${centerSubtitle(c)}</div>` + definitionBlock(c.definition);
+
+  // Graph: centre in the middle, neighbours evenly on an ellipse, grouped by kind.
+  const svg = $('graph'); svg.style.display = '';
+  const W = 560, H = 420, cx = W / 2, cy = H / 2, rx = 168, ry = 138, n = nodes.length;
+  const maxScore = {};
+  nodes.forEach((x) => { maxScore[x.group] = Math.max(maxScore[x.group] || 0, x.score || 0); });
+  let edges = '', dots = '';
+  nodes.forEach((x, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    const x1 = cx + rx * Math.cos(a), y1 = cy + ry * Math.sin(a);
+    const w = 1 + 2.5 * (maxScore[x.group] ? (x.score || 0) / maxScore[x.group] : 0);
+    edges += `<line class="edge fade" x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke-width="${w.toFixed(1)}" style="animation-delay:${i * 35}ms"/>`;
+    const side = Math.cos(a) > 0.25 ? 'start' : Math.cos(a) < -0.25 ? 'end' : 'middle';
+    const tx = side === 'start' ? x1 + 13 : side === 'end' ? x1 - 13 : x1;
+    const ty = side === 'middle' ? (Math.sin(a) < 0 ? y1 - 14 : y1 + 24) : y1 + 4;
+    let text = label(x); if (text.length > 24) text = text.slice(0, 23) + '…';
+    dots += `<g class="node fade${x.type === 'group' ? ' static' : ''}" data-i="${i}" style="animation-delay:${i * 35}ms; transform-origin:${x1.toFixed(0)}px ${y1.toFixed(0)}px">` +
+      `<title>${esc(label(x))} — ${esc(x.reason)}</title>` +
+      `<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="8.5" fill="${COLOR[x.type]}"/>` +
+      `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${side}">${esc(text)}</text></g>`;
+  });
+  let ctext = label(c); if (ctext.length > 26) ctext = ctext.slice(0, 25) + '…';
+  svg.innerHTML = edges + dots +
+    `<g class="node center static fade"><circle cx="${cx}" cy="${cy}" r="15" fill="${COLOR[c.type]}"/>` +
+    `<text x="${cx}" y="${cy + 33}" text-anchor="middle">${esc(ctext)}</text></g>`;
+
+  // List: the same nodes with the reason each was chosen.
+  const more = meta.totalCandidates > meta.shown && state.k < K_MORE;
+  const showing = c.type === 'verse'
+    ? `Showing ${meta.shown} of ${Number(meta.totalCandidates).toLocaleString()} connections`
+    : `Showing the ${meta.shown} strongest connections`;
+  let html = `<div class="count"><span>${n ? showing : 'No strong connections recorded for this ' + c.type}</span>` +
+    (more ? `<button id="more">Show more</button>` : state.k > K_DEFAULT ? `<button id="less">Show fewer</button>` : '') + `</div>`;
+  let group = null;
+  nodes.forEach((x, i) => {
+    if (x.group !== group) { group = x.group; html += `<div class="gtitle">${GROUP_TITLE[group] || group}</div>`; }
+    html += `<div class="card${x.type === 'group' ? ' static' : ''}" data-i="${i}"><span class="dot" style="background:${COLOR[x.type]}"></span><div>` +
+      `<b>${esc(label(x))}</b> <span class="why">&middot; ${esc(x.reason)}</span>` +
+      (x.text ? `<div class="q">${esc(x.text)}</div>` : '') + `</div></div>`;
+  });
+  const list = $('f-list'); list.innerHTML = html;
+  if ($('more')) $('more').onclick = () => { state.k = K_MORE; loadFocus(); };
+  if ($('less')) $('less').onclick = () => { state.k = K_DEFAULT; loadFocus(); };
+
+  const open = (i) => { const x = nodes[i]; if (x.type !== 'group') focusOn(x.type, x.id); };
+  const hl = (i, on) => { const el = list.querySelector(`.card[data-i="${i}"]`); if (el) el.classList.toggle('hl', on); };
+  svg.querySelectorAll('.node[data-i]').forEach((g) => {
+    g.onclick = () => open(+g.dataset.i);
+    g.onmouseenter = () => hl(+g.dataset.i, true);
+    g.onmouseleave = () => hl(+g.dataset.i, false);
+  });
+  list.querySelectorAll('.card').forEach((el) => { el.onclick = () => open(+el.dataset.i); });
+  $('focus').scrollTop = 0;
+}
+
+// ---- navigation ------------------------------------------------------------
+function focusOn(type, id) {
+  if (type === 'verse') {
+    const [b, c] = id.split('.');
+    go({ book:b, chapter:+c, focus:{ type, id } });
+  } else {
+    go({ focus:{ type, id } });
+  }
+}
+async function go(change) {
+  Object.assign(state, change, { k:K_DEFAULT });
+  writeHash();
+  await render();
+}
+async function render() {
+  await loadChapter();
+  markSelected();
+  await loadFocus();
+}
+
+$('page').addEventListener('click', (e) => {
+  const ent = e.target.closest('.ent');
+  if (ent) { focusOn(ent.dataset.type, ent.dataset.id); return; }
+  const v = e.target.closest('.v');
+  if (v) focusOn('verse', v.dataset.ref);
+});
+$('page').addEventListener('dblclick', (e) => {
+  if (!e.target.closest('.v') || e.target.closest('.ent')) return;   // names already open their own view
+  const word = String(window.getSelection() || '').trim().replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '');
+  if (!word || /\s/.test(word)) return;
+  go({ focus:{ type:'word', id:word } });
+});
+$('focus').addEventListener('click', (e) => {
+  const toggle = e.target.closest('.def-toggle');
+  if (toggle) {
+    const open = toggle.parentElement.classList.toggle('open');
+    toggle.textContent = open ? 'Show less' : 'Read more';
+    return;
+  }
+  const ref = e.target.closest('.ref');
+  if (!ref) return;
+  const parts = ref.dataset.ref.split('-')[0].split('.');
+  if (parts.length >= 3) focusOn('verse', parts.slice(0, 3).join('.'));
+  else if (parts.length === 2 && +parts[1]) go({ book:parts[0], chapter:+parts[1], focus:null });
+});
+$('book').onchange = (e) => go({ book:e.target.value, chapter:1, focus:null });
+$('chapter').onchange = (e) => go({ chapter:+e.target.value, focus:null });
+$('prev').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+$('logo').onclick = () => go({ book:'Gen', chapter:1, focus:null });
+window.addEventListener('popstate', () => { if (readHash(location.hash)) render(); });
+
+// ---- search ----------------------------------------------------------------
+const SEARCH_GROUPS = [['Person', 'person', 5], ['Place', 'place', 4], ['Event', 'event', 4], ['Book', 'book', 3], ['Verse', 'verse', 6]];
+let searchTimer = null, searchToken = 0;
+function closeResults() { $('results').classList.remove('open'); }
+$('q').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  const q = $('q').value.trim();
+  if (!q) { closeResults(); return; }
+  searchTimer = setTimeout(() => runSearch(q), 220);
+});
+async function runSearch(q) {
+  const token = ++searchToken, box = $('results');
+  try {
+    const data = await api(`/api/search?q=${encodeURIComponent(q)}`);
+    if (token !== searchToken) return;
+    let html = '';
+    for (const [key, type, max] of SEARCH_GROUPS) {
+      const items = (data.results[key] || []).slice(0, max);
+      if (!items.length) continue;
+      html += `<h4>${key === 'Person' ? 'People' : key + 's'}</h4>` + items.map((it) =>
+        `<div class="hit" data-type="${type}" data-id="${esc(it.id)}">${esc(type === 'verse' ? prettyRef(it.id) : it.label)}` +
+        (it.description ? `<small>${esc(it.description)}</small>` : '') + `</div>`).join('');
+    }
+    box.innerHTML = html || `<div class="empty">Nothing found for &ldquo;${esc(q)}&rdquo;</div>`;
+  } catch (e) {
+    if (token !== searchToken) return;
+    box.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+  box.classList.add('open');
+}
+function pick(el) {
+  const { type, id } = el.dataset;
+  closeResults(); $('q').value = ''; $('q').blur();
+  if (type === 'book') go({ book:id, chapter:1, focus:null }); else focusOn(type, id);
+}
+$('results').addEventListener('click', (e) => { const el = e.target.closest('.hit'); if (el) pick(el); });
+$('q').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeResults(); $('q').blur(); }
+  if (e.key === 'Enter') { const first = $('results').querySelector('.hit'); if (first && $('results').classList.contains('open')) pick(first); }
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('.search')) closeResults(); });
+
+// ---- start -----------------------------------------------------------------
+(async function start() {
+  try {
+    books = (await api('/api/books')).map((b) => ({ id:b.id, title:b.title, chapterCount:b.chapterCount }));
+  } catch (e) {
+    $('page').innerHTML = `<div class="err">Could not reach the VerseNet API: ${esc(e.message)}</div>`;
+    return;
+  }
+  $('book').innerHTML = books.map((b) => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('');
+  let saved = '';
+  try { saved = localStorage.getItem('versenet.read') || ''; } catch (e) { /* ignore */ }
+  if (!readHash(location.hash) && !readHash(saved)) state = { book:'John', chapter:3, focus:{ type:'verse', id:'John.3.16' }, k:K_DEFAULT };
+  history.replaceState(null, '', location.pathname + location.search + location.hash);
+  await render();
+})();
+</script>
+</body>
+</html>

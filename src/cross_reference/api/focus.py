@@ -1,0 +1,552 @@
+"""
+Focus graph: the few most relevant neighbours of one node.
+
+A verse can have 100+ connections and a person 800+ verses. Showing all of
+them is useless, so each node type has its own rules for choosing about
+7-9 neighbours. The rules were checked against real data on 2026-11-16
+(see the dev log entry of that date).
+
+    Verse   cross-references by votes (x1.5 if cited both ways, at most 2 per
+            book, none within 3 verses of the centre, none under 5 votes),
+            plus the people, places and events in the verse, rarest first.
+    Person  family, events, key verses (the best verse of each event the
+            person took part in), birth and death place, tribe or group.
+    Place   people born or buried there, people most often named with it,
+            and its most-cited verses.
+    Event   participants, parent and child events, most-cited verses.
+
+The Cypher only fetches candidates. The choosing is done in Python, in
+small pure functions, so it can be tested without a database.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Callable
+
+RunQuery = Callable[..., list[dict[str, Any]]]
+
+DEFAULT_K = 9
+MIN_K, MAX_K = 3, 15
+
+# --- Tunable rules -----------------------------------------------------------
+MIN_VOTES = 5            # cross-references with fewer votes are never shown
+RECIPROCAL_BONUS = 1.5   # A cites B and B cites A
+MAX_PER_BOOK = 2         # variety: at most this many cross-references per book
+ADJACENT_VERSES = 3      # skip refs this close to the centre in the same chapter
+MIN_CO_MENTIONS = 2      # place: a person must share at least this many verses
+# Named in 8,587 verses: says nothing about a place, and is shown without a
+# family (the data records God as the parent of Adam and Eve).
+GENERIC_PEOPLE = {"god_1324"}
+
+# Base quota per group, in priority order. Unused slots are handed to the
+# other groups, in the same order, until k nodes are chosen.
+QUOTAS: dict[str, list[tuple[str, int]]] = {
+    "verse": [("cross_ref", 4), ("event", 2), ("person", 2), ("place", 1)],
+    "person": [("event", 3), ("verse", 2), ("family", 2), ("place", 1), ("group", 0)],
+    "place": [("born", 2), ("died", 1), ("person", 3), ("verse", 3)],
+    "event": [("person", 4), ("verse", 3), ("event", 2)],
+}
+# A group never grows past this, however many slots are free.
+GROUP_CAPS = {"cross_ref": 6, "verse": 4, "event": 4, "family": 5, "person": 5}
+
+
+class NotFound(Exception):
+    pass
+
+
+# --- Pure helpers ------------------------------------------------------------
+def parse_osis(ref: str) -> tuple[str, int, int]:
+    """'1Sam.17.49' -> ('1Sam', 17, 49)."""
+    book, chapter, verse = ref.split(".")[:3]
+    return book, int(chapter), int(verse)
+
+
+def is_adjacent(center: str, other: str, distance: int = ADJACENT_VERSES) -> bool:
+    try:
+        b1, c1, v1 = parse_osis(center)
+        b2, c2, v2 = parse_osis(other)
+    except (ValueError, TypeError):
+        return False
+    return b1 == b2 and c1 == c2 and abs(v1 - v2) <= distance
+
+
+def rank_cross_refs(center: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Every cross-reference worth showing, best first.
+
+    rows: one per CROSS_REF edge, either direction: {ref, text, votes, outgoing}.
+    """
+    merged: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        ref = row["ref"]
+        item = merged.setdefault(ref, {"ref": ref, "text": row.get("text") or "", "votes": 0, "dirs": set()})
+        item["votes"] = max(item["votes"], int(row.get("votes") or 0))
+        item["dirs"].add(bool(row.get("outgoing")))
+
+    ranked = []
+    for item in merged.values():
+        if item["votes"] < MIN_VOTES or is_adjacent(center, item["ref"]):
+            continue
+        both = len(item["dirs"]) == 2
+        ranked.append({
+            "ref": item["ref"], "text": item["text"], "votes": item["votes"], "reciprocal": both,
+            "score": item["votes"] * (RECIPROCAL_BONUS if both else 1.0),
+        })
+    ranked.sort(key=lambda x: (-x["score"], x["ref"]))
+
+    per_book: dict[str, int] = {}
+    varied = []
+    for item in ranked:
+        book = item["ref"].split(".")[0]
+        if per_book.get(book, 0) >= MAX_PER_BOOK:
+            continue
+        per_book[book] = per_book.get(book, 0) + 1
+        varied.append(item)
+    return varied
+
+
+def allocate(groups: dict[str, list[dict[str, Any]]], quotas: list[tuple[str, int]], k: int) -> list[dict[str, Any]]:
+    """Choose up to k nodes: each group's base quota first, then leftovers.
+
+    Candidates inside a group must already be sorted best first. A node that
+    appears in two groups (same type and id) is shown once, in the group that
+    reaches it first; it is never dropped just because another group lists it.
+    """
+    queues = {name: [{**node, "group": name} for node in groups.get(name, [])] for name, _ in quotas}
+    position = {name: 0 for name, _ in quotas}
+    taken = {name: 0 for name, _ in quotas}
+    seen: set[tuple[str, str]] = set()
+    chosen: list[dict[str, Any]] = []
+
+    def take(name: str) -> bool:
+        if len(chosen) >= k or taken[name] >= GROUP_CAPS.get(name, k):
+            return False
+        queue = queues[name]
+        while position[name] < len(queue):
+            node = queue[position[name]]
+            position[name] += 1
+            key = (node["type"], str(node["id"]))
+            if key in seen:  # already shown through another group
+                continue
+            seen.add(key)
+            chosen.append(node)
+            taken[name] += 1
+            return True
+        return False
+
+    for name, quota in quotas:
+        for _ in range(quota):
+            if not take(name):
+                break
+    progress = True
+    while len(chosen) < k and progress:
+        progress = False
+        for name, _ in quotas:
+            if take(name):
+                progress = True
+
+    order = {name: i for i, (name, _) in enumerate(quotas)}
+    chosen.sort(key=lambda n: order[n["group"]])  # stable: keeps best-first inside a group
+    return chosen
+
+
+def _plural(n: int, word: str) -> str:
+    return f"{n:,} {word}{'' if n == 1 else 's'}"
+
+
+def _response(center: dict[str, Any], groups: dict[str, list[dict[str, Any]]], k: int,
+              candidates: dict[str, int]) -> dict[str, Any]:
+    nodes = allocate(groups, QUOTAS[center["type"]], k)
+    edges = [
+        {"source": f"{center['type']}:{center['id']}", "target": f"{n['type']}:{n['id']}",
+         "type": n["rel"], "weight": n.get("score", 1)}
+        for n in nodes
+    ]
+    total = sum(candidates.values())
+    return {
+        "center": center,
+        "nodes": nodes,
+        "edges": edges,
+        "meta": {"k": k, "shown": len(nodes), "candidates": candidates, "totalCandidates": total},
+    }
+
+
+# --- Dictionary --------------------------------------------------------------
+def word_forms(word: str) -> list[str]:
+    """Spellings to try in the dictionary, most likely first: 'Coneys' -> coneys, coney."""
+    w = (word or "").strip().lower().replace("’", "'")
+    w = w.strip(" .,;:!?()[]\"'")
+    if w.endswith("'s"):
+        w = w[:-2]
+    forms = [w]
+    if w.endswith("ies") and len(w) > 4:
+        forms.append(w[:-3] + "y")
+    if w.endswith("es") and len(w) > 3:
+        forms.append(w[:-2])
+    if w.endswith("s") and len(w) > 2:
+        forms.append(w[:-1])
+    seen: list[str] = []
+    for f in forms:
+        if f and f not in seen:
+            seen.append(f)
+    return seen
+
+
+def define(run: RunQuery, word: str) -> dict[str, Any]:
+    """Dictionary entries for a word. A term can have several entries (senses).
+
+    The dictionary is a Bible dictionary (people, places, objects, concepts),
+    so everyday words such as 'verily' have no entry.
+    """
+    forms = word_forms(word)
+    rows = run(
+        "MATCH (d:Dictionary) WHERE toLower(d.term) IN $forms RETURN d.term AS term, d.dictText AS text",
+        {"forms": forms},
+    ) if forms else []
+    for form in forms:  # the first spelling that has entries wins
+        entries = [{"term": r["term"], "text": (r.get("text") or "").strip()}
+                   for r in rows if (r.get("term") or "").lower() == form]
+        if entries:
+            return {"query": word, "term": entries[0]["term"], "entries": entries}
+    return {"query": word, "term": None, "entries": []}
+
+
+def center_definition(run: RunQuery, name: str | None, description: str | None,
+                      is_primary: bool | None) -> dict[str, Any] | None:
+    """A short introduction for a person or place.
+
+    The node's own description if it has one. Otherwise the dictionary entry
+    with the same name, but only for the best-known bearer of that name, so a
+    minor Zechariah is not given the entry of the prophet.
+    """
+    if description and description.strip():
+        return {"source": "profile", "entries": [description.strip()]}
+    if not name or not is_primary:
+        return None
+    entries = define(run, name)["entries"]
+    return {"source": "dictionary", "entries": [e["text"] for e in entries]} if entries else None
+
+
+# --- Verse -------------------------------------------------------------------
+def focus_verse(run: RunQuery, ref: str, k: int) -> dict[str, Any]:
+    found = run("MATCH (v:Verse {osisRef: $ref}) RETURN v.osisRef AS ref, v.verseText AS text", {"ref": ref})
+    if not found:
+        raise NotFound(f"Verse not found: {ref}")
+
+    ref_rows = run(
+        """
+        MATCH (v:Verse {osisRef: $ref})-[r:CROSS_REF]-(o:Verse)
+        RETURN o.osisRef AS ref, o.verseText AS text, r.votes AS votes, startNode(r) = v AS outgoing
+        """,
+        {"ref": ref},
+    )
+    entity_rows = run(
+        """
+        MATCH (v:Verse {osisRef: $ref})-[r:MENTIONS|DESCRIBES]->(n)
+        RETURN labels(n)[0] AS type, type(r) AS rel,
+               CASE WHEN n:Event THEN n.title ELSE n.slug END AS id,
+               coalesce(n.name, n.title) AS label,
+               COUNT { (n)<-[:MENTIONS|DESCRIBES]-(:Verse) } AS verses
+        ORDER BY verses ASC, label
+        """,
+        {"ref": ref},
+    )
+
+    cross = [
+        {"type": "verse", "id": x["ref"], "label": x["ref"], "text": x["text"], "rel": "CROSS_REF",
+         "score": x["score"], "votes": x["votes"], "reciprocal": x["reciprocal"],
+         "reason": _plural(x["votes"], "vote") + (", cited both ways" if x["reciprocal"] else "")}
+        for x in rank_cross_refs(ref, ref_rows)
+    ]
+    groups: dict[str, list[dict[str, Any]]] = {"cross_ref": cross, "event": [], "person": [], "place": []}
+    for row in entity_rows:  # already rarest first
+        kind = (row["type"] or "").lower()
+        if kind not in groups or row["id"] is None:
+            continue
+        groups[kind].append({
+            "type": kind, "id": row["id"], "label": row["label"], "rel": row["rel"],
+            "score": round(1 / (1 + (row["verses"] or 0)), 6), "verses": row["verses"],
+            "reason": ("Described in " if kind == "event" else "Named in ") + _plural(row["verses"] or 0, "verse"),
+        })
+
+    distinct_refs = len({r["ref"] for r in ref_rows})
+    center = {"type": "verse", "id": ref, "label": ref, "text": found[0]["text"]}
+    return _response(center, groups, k, {
+        "cross_ref": distinct_refs,
+        "event": len(groups["event"]), "person": len(groups["person"]), "place": len(groups["place"]),
+    })
+
+
+# --- Person ------------------------------------------------------------------
+ROLE_REL = {"parent": "CHILD_OF", "partner": "PARTNER_OF", "child": "PARENT_OF"}
+ROLE_WORDS = {  # (male, female, unknown): the relative's relation to the centre person
+    "parent": ("Father", "Mother", "Parent"),
+    "partner": ("Husband", "Wife", "Spouse"),
+    "child": ("Son", "Daughter", "Child"),
+}
+
+
+def relation_word(role: str, gender: str | None) -> str:
+    male, female, unknown = ROLE_WORDS[role]
+    g = (gender or "").lower()
+    return male if g == "male" else female if g == "female" else unknown
+
+
+def rank_family(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Parents first, then spouses and children by how often they are named."""
+    best: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        if row.get("id") and row["id"] not in best:  # PARTNER_OF is stored both ways
+            best[row["id"]] = row
+    people = list(best.values())
+    people.sort(key=lambda r: (0 if r["role"] == "parent" else 1, -(r.get("mentions") or 0), r["label"] or ""))
+    return people
+
+
+def pick_event_verses(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One verse per event, never the same verse twice, most-cited first.
+
+    rows: {event, ref, text, importance}, several per event.
+    """
+    rows = sorted(rows, key=lambda r: (-(r.get("importance") or 0), r["ref"]))
+    used_refs: set[str] = set()
+    used_events: set[str] = set()
+    picked = []
+    for row in rows:
+        if row["ref"] in used_refs or row["event"] in used_events:
+            continue
+        used_refs.add(row["ref"])
+        used_events.add(row["event"])
+        picked.append(row)
+    return picked
+
+
+def focus_person(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
+    found = run(
+        """
+        MATCH (p:Person {slug: $slug})
+        RETURN p.slug AS slug, coalesce(p.title, p.name) AS label, p.alsoCalled AS alsoCalled,
+               p.name AS name, p.description AS description,
+               NOT EXISTS { MATCH (o:Person) WHERE o <> p AND toLower(o.name) = toLower(p.name)
+                    AND COUNT { (o)<-[:MENTIONS]-(:Verse) } > COUNT { (p)<-[:MENTIONS]-(:Verse) } } AS isPrimary,
+               COUNT { (p)<-[:MENTIONS]-(:Verse) } AS mentions,
+               [(p)-[:CHILD_OF]->(x:Person) | {id: x.slug, label: x.name, role: 'parent', gender: x.gender,
+                    mentions: COUNT { (x)<-[:MENTIONS]-(:Verse) }}] +
+               [(p)-[:PARTNER_OF]-(x:Person) | {id: x.slug, label: x.name, role: 'partner', gender: x.gender,
+                    mentions: COUNT { (x)<-[:MENTIONS]-(:Verse) }}] +
+               [(p)-[:PARENT_OF]->(x:Person) | {id: x.slug, label: x.name, role: 'child', gender: x.gender,
+                    mentions: COUNT { (x)<-[:MENTIONS]-(:Verse) }}] AS family,
+               [(p)-[:PARTICIPATED_IN]->(e:Event) | {id: e.title, label: e.title, startDate: e.startDate,
+                    verses: COUNT { (e)<-[:DESCRIBES]-(:Verse) }}] AS events,
+               [(p)-[:BORN_IN]->(x:Place) | {id: x.slug, label: x.name}] AS born,
+               [(p)-[:DIED_IN]->(x:Place) | {id: x.slug, label: x.name}] AS died,
+               [(p)-[:MEMBER_OF]->(g:PeopleGroup) | coalesce(g.name, g.title)] AS memberOf
+        """,
+        {"slug": slug},
+    )
+    if not found:
+        raise NotFound(f"Person not found: {slug}")
+    person = found[0]
+
+    verse_rows = run(
+        """
+        MATCH (p:Person {slug: $slug})-[:PARTICIPATED_IN]->(e:Event)<-[:DESCRIBES]-(v:Verse)-[:MENTIONS]->(p)
+        OPTIONAL MATCH (v)-[r:CROSS_REF]-()
+        WITH e, v, sum(coalesce(r.votes, 0)) AS importance
+        ORDER BY importance DESC
+        WITH e, collect({ref: v.osisRef, text: v.verseText, importance: importance})[0..3] AS best
+        UNWIND best AS b
+        RETURN e.title AS event, b.ref AS ref, b.text AS text, b.importance AS importance
+        """,
+        {"slug": slug},
+    )
+    from_events = bool(verse_rows)
+    if from_events:
+        verse_rows = pick_event_verses(verse_rows)
+    else:  # no events recorded: fall back to the most-cited verses that name the person
+        verse_rows = run(
+            """
+            MATCH (p:Person {slug: $slug})<-[:MENTIONS]-(v:Verse)
+            OPTIONAL MATCH (v)-[r:CROSS_REF]-()
+            WITH v, sum(coalesce(r.votes, 0)) AS importance
+            RETURN null AS event, v.osisRef AS ref, v.verseText AS text, importance
+            ORDER BY importance DESC, ref
+            LIMIT 5
+            """,
+            {"slug": slug},
+        )
+
+    relatives = [] if person["slug"] in GENERIC_PEOPLE else rank_family(person["family"])
+    family = [
+        {"type": "person", "id": r["id"], "label": r["label"], "rel": ROLE_REL[r["role"]], "role": r["role"],
+         "relation": relation_word(r["role"], r.get("gender")), "score": r.get("mentions") or 0,
+         "reason": f"{relation_word(r['role'], r.get('gender'))}, named in {_plural(r.get('mentions') or 0, 'verse')}"}
+        for r in relatives
+    ]
+    events = sorted(person["events"], key=lambda e: (-(e.get("verses") or 0), e["label"] or ""))
+    event_nodes = [
+        {"type": "event", "id": e["id"], "label": e["label"], "rel": "PARTICIPATED_IN",
+         "score": e.get("verses") or 0, "startDate": e.get("startDate"),
+         "reason": "Took part, " + _plural(e.get("verses") or 0, "verse")}
+        for e in events
+    ]
+    verse_nodes = [
+        {"type": "verse", "id": v["ref"], "label": v["ref"], "text": v["text"], "rel": "MENTIONS",
+         "score": v.get("importance") or 0, "event": v.get("event"),
+         "reason": (f"Key verse of {v['event']}" if v.get("event") else "Most-cited verse naming this person")}
+        for v in verse_rows
+    ]
+    places = (
+        [{"type": "place", "id": x["id"], "label": x["label"], "rel": "BORN_IN", "score": 2, "reason": "Born here"}
+         for x in person["born"]] +
+        [{"type": "place", "id": x["id"], "label": x["label"], "rel": "DIED_IN", "score": 1, "reason": "Died here"}
+         for x in person["died"]]
+    )
+    groups_nodes = [
+        {"type": "group", "id": g, "label": g, "rel": "MEMBER_OF", "score": 1, "reason": "Member"}
+        for g in sorted(set(x for x in person["memberOf"] if x))
+    ]
+
+    center = {"type": "person", "id": person["slug"], "label": person["label"],
+              "alsoCalled": person.get("alsoCalled"), "mentions": person["mentions"],
+              "definition": center_definition(run, person.get("name"), person.get("description"), person.get("isPrimary"))}
+    return _response(
+        center,
+        {"family": family, "event": event_nodes, "verse": verse_nodes, "place": places, "group": groups_nodes},
+        k,
+        {"family": len(family), "event": len(event_nodes), "verse": person["mentions"],
+         "place": len(places), "group": len(groups_nodes)},
+    )
+
+
+# --- Place -------------------------------------------------------------------
+def focus_place(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
+    found = run(
+        """
+        MATCH (pl:Place {slug: $slug})
+        RETURN pl.slug AS slug, pl.name AS label, pl.featureType AS featureType,
+               pl.latitude AS latitude, pl.longitude AS longitude, pl.description AS description,
+               NOT EXISTS { MATCH (o:Place) WHERE o <> pl AND toLower(o.name) = toLower(pl.name)
+                    AND COUNT { (o)<-[:MENTIONS]-(:Verse) } > COUNT { (pl)<-[:MENTIONS]-(:Verse) } } AS isPrimary,
+               COUNT { (pl)<-[:MENTIONS]-(:Verse) } AS mentions,
+               [(pl)<-[:BORN_IN]-(x:Person) | {id: x.slug, label: x.name,
+                    mentions: COUNT { (x)<-[:MENTIONS]-(:Verse) }}] AS born,
+               [(pl)<-[:DIED_IN]-(x:Person) | {id: x.slug, label: x.name,
+                    mentions: COUNT { (x)<-[:MENTIONS]-(:Verse) }}] AS died
+        """,
+        {"slug": slug},
+    )
+    if not found:
+        raise NotFound(f"Place not found: {slug}")
+    place = found[0]
+
+    co_rows = run(
+        """
+        MATCH (pl:Place {slug: $slug})<-[:MENTIONS]-(v:Verse)-[:MENTIONS]->(p:Person)
+        WHERE NOT p.slug IN $generic
+        WITH p, count(DISTINCT v) AS together
+        WHERE together >= $min
+        RETURN p.slug AS id, p.name AS label, together
+        ORDER BY together DESC, label
+        LIMIT 12
+        """,
+        {"slug": slug, "generic": sorted(GENERIC_PEOPLE), "min": MIN_CO_MENTIONS},
+    )
+    verse_rows = run(
+        """
+        MATCH (pl:Place {slug: $slug})<-[:MENTIONS]-(v:Verse)
+        OPTIONAL MATCH (v)-[r:CROSS_REF]-()
+        WITH v, sum(coalesce(r.votes, 0)) AS importance
+        RETURN v.osisRef AS ref, v.verseText AS text, importance
+        ORDER BY importance DESC, ref
+        LIMIT 6
+        """,
+        {"slug": slug},
+    )
+
+    def by_mentions(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return sorted(rows, key=lambda r: (-(r.get("mentions") or 0), r["label"] or ""))
+
+    born = [{"type": "person", "id": r["id"], "label": r["label"], "rel": "BORN_IN",
+             "score": r.get("mentions") or 0, "reason": "Born here"} for r in by_mentions(place["born"])]
+    died = [{"type": "person", "id": r["id"], "label": r["label"], "rel": "DIED_IN",
+             "score": r.get("mentions") or 0, "reason": "Died here"} for r in by_mentions(place["died"])]
+    together = [{"type": "person", "id": r["id"], "label": r["label"], "rel": "MENTIONED_WITH",
+                 "score": r["together"], "reason": f"Named together in {_plural(r['together'], 'verse')}"}
+                for r in co_rows]
+    verses = [{"type": "verse", "id": v["ref"], "label": v["ref"], "text": v["text"], "rel": "MENTIONS",
+               "score": v.get("importance") or 0, "reason": "Most-cited verse naming this place"}
+              for v in verse_rows]
+
+    center = {"type": "place", "id": place["slug"], "label": place["label"], "featureType": place.get("featureType"),
+              "latitude": place.get("latitude"), "longitude": place.get("longitude"), "mentions": place["mentions"],
+              "definition": center_definition(run, place.get("label"), place.get("description"), place.get("isPrimary"))}
+    return _response(
+        center, {"born": born, "died": died, "person": together, "verse": verses}, k,
+        {"born": len(born), "died": len(died), "person": len(co_rows), "verse": place["mentions"]},
+    )
+
+
+# --- Event -------------------------------------------------------------------
+def focus_event(run: RunQuery, title: str, k: int) -> dict[str, Any]:
+    found = run(
+        """
+        MATCH (e:Event) WHERE e.title = $title OR toLower(e.title) = toLower($title)
+        WITH e ORDER BY CASE WHEN e.title = $title THEN 0 ELSE 1 END LIMIT 1
+        RETURN e.title AS title, e.startDate AS startDate, e.duration AS duration,
+               COUNT { (e)<-[:DESCRIBES]-(:Verse) } AS verses,
+               [(e)<-[:PARTICIPATED_IN]-(p:Person) | {id: p.slug, label: p.name,
+                    inEvent: COUNT { (e)<-[:DESCRIBES]-(:Verse)-[:MENTIONS]->(p) }}] AS people,
+               [(e)-[:PART_OF]->(x:Event) | {id: x.title, label: x.title,
+                    verses: COUNT { (x)<-[:DESCRIBES]-(:Verse) }}] AS parents,
+               [(e)<-[:PART_OF]-(x:Event) | {id: x.title, label: x.title,
+                    verses: COUNT { (x)<-[:DESCRIBES]-(:Verse) }}] AS children
+        """,
+        {"title": title},
+    )
+    if not found:
+        raise NotFound(f"Event not found: {title}")
+    event = found[0]
+
+    verse_rows = run(
+        """
+        MATCH (e:Event {title: $title})<-[:DESCRIBES]-(v:Verse)
+        OPTIONAL MATCH (v)-[r:CROSS_REF]-()
+        WITH v, sum(coalesce(r.votes, 0)) AS importance
+        RETURN v.osisRef AS ref, v.verseText AS text, importance
+        ORDER BY importance DESC, ref
+        LIMIT 6
+        """,
+        {"title": event["title"]},
+    )
+
+    people = sorted(event["people"], key=lambda p: (-(p.get("inEvent") or 0), p["label"] or ""))
+    people_nodes = [{"type": "person", "id": p["id"], "label": p["label"], "rel": "PARTICIPATED_IN",
+                     "score": p.get("inEvent") or 0,
+                     "reason": "Took part, named in " + _plural(p.get("inEvent") or 0, "verse") + " of it"}
+                    for p in people]
+    verse_nodes = [{"type": "verse", "id": v["ref"], "label": v["ref"], "text": v["text"], "rel": "DESCRIBES",
+                    "score": v.get("importance") or 0, "reason": "Most-cited verse of this event"}
+                   for v in verse_rows]
+    related = (
+        [{"type": "event", "id": x["id"], "label": x["label"], "rel": "PART_OF", "score": 10**9,
+          "reason": "This event is part of it"} for x in event["parents"]] +
+        [{"type": "event", "id": x["id"], "label": x["label"], "rel": "HAS_PART", "score": x.get("verses") or 0,
+          "reason": "Part of this event, " + _plural(x.get("verses") or 0, "verse")}
+         for x in sorted(event["children"], key=lambda c: (-(c.get("verses") or 0), c["label"] or ""))]
+    )
+
+    center = {"type": "event", "id": event["title"], "label": event["title"],
+              "startDate": event.get("startDate"), "duration": event.get("duration"), "verses": event["verses"]}
+    return _response(
+        center, {"person": people_nodes, "verse": verse_nodes, "event": related}, k,
+        {"person": len(people_nodes), "verse": event["verses"], "event": len(related)},
+    )
+
+
+FOCUS_BUILDERS = {"verse": focus_verse, "person": focus_person, "place": focus_place, "event": focus_event}
+
+
+def build_focus(run: RunQuery, node_type: str, node_id: str, k: int = DEFAULT_K) -> dict[str, Any]:
+    """Raises NotFound for an unknown node and KeyError for an unknown type."""
+    k = max(MIN_K, min(MAX_K, k))
+    return FOCUS_BUILDERS[node_type](run, node_id, k)

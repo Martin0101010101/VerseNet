@@ -5,7 +5,8 @@ Run with:
     uvicorn src.cross_reference.api.server:app --reload --port 8000
 
 Pages:
-    GET /          -> search homepage
+    GET /          -> Bible reader with the focus graph beside it (also at /read)
+    GET /search    -> search page
     GET /arc       -> cross-reference arc diagram
 
 API:
@@ -13,6 +14,9 @@ API:
     GET /api/cross-refs/books
     GET /api/cross-refs/verses
     GET /api/verse/{osisRef}
+    GET /api/chapter/{book}/{chapter}
+    GET /api/focus/{verse|person|place|event}/{id}?k=9
+    GET /api/define/{word}
     GET /api/health
     GET /api/search?q=Moses
     GET /api/entity/person/{name}
@@ -40,6 +44,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from neo4j import GraphDatabase
 from pydantic import BaseModel, Field
+
+from . import focus
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -791,6 +797,11 @@ def _compose_answer(
 
 
 @app.get("/")
+def serve_home() -> FileResponse:
+    return FileResponse(VIZ_DIR / "read.html")
+
+
+@app.get("/search")
 def serve_search() -> FileResponse:
     return FileResponse(VIZ_DIR / "search.html")
 
@@ -798,6 +809,34 @@ def serve_search() -> FileResponse:
 @app.get("/arc")
 def serve_arc() -> FileResponse:
     return FileResponse(VIZ_DIR / "arc_diagram.html")
+
+
+@app.get("/read")
+def serve_reader() -> FileResponse:
+    return FileResponse(VIZ_DIR / "read.html")
+
+
+@app.get("/api/chapter/{book}/{chapter}")
+def get_chapter(book: str, chapter: int) -> dict[str, Any]:
+    """One chapter in one query: every verse with its text and linked text (mdText)."""
+    rows = run_query(
+        """
+        MATCH (b:Book)-[:CONTAINS]->(c:Chapter {chapterNum: $chapter})-[:CONTAINS]->(v:Verse)
+        WHERE toLower(b.osisRef) = toLower($book)
+        RETURN b.osisRef AS book, b.title AS title, v.osisRef AS osisRef,
+               toInteger(v.verseNum) AS num, v.verseText AS text, v.mdText AS mdText
+        ORDER BY v.verseId
+        """,
+        {"book": book, "chapter": chapter},
+    )
+    if not rows:
+        raise HTTPException(status_code=404, detail=f"Chapter not found: {book} {chapter}")
+    return {
+        "book": rows[0]["book"],
+        "title": rows[0]["title"],
+        "chapter": chapter,
+        "verses": [{"osisRef": r["osisRef"], "num": r["num"], "text": r["text"], "mdText": r["mdText"]} for r in rows],
+    }
 
 
 @app.get("/api/books")
@@ -895,6 +934,32 @@ def get_cross_refs_for_verse(
         "count": len(refs),
         "crossReferences": refs,
     }
+
+
+@app.get("/api/focus/{node_type}/{node_id:path}")
+def get_focus(
+    node_type: Literal["verse", "person", "place", "event"],
+    node_id: str,
+    k: int = Query(default=focus.DEFAULT_K, ge=1, le=focus.MAX_K),
+) -> dict[str, Any]:
+    """The few most relevant neighbours of one node, as nodes + edges.
+
+    id is an osisRef for a verse (John.3.16), a slug or name for a person or
+    place (david_994, David), and the title for an event. The rules for what
+    is chosen live in focus.py.
+    """
+    if node_type in {"person", "place"}:
+        node_id = resolve_slug("Person" if node_type == "person" else "Place", node_id) or node_id
+    try:
+        return focus.build_focus(run_query, node_type, node_id, k)
+    except focus.NotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/define/{word}")
+def define_word(word: str) -> dict[str, Any]:
+    """Dictionary entries for a word in the text (plural and possessive forms are tried too)."""
+    return focus.define(run_query, word)
 
 
 @app.get("/api/verse/{osis_ref:path}")

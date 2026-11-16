@@ -1,0 +1,686 @@
+{
+ "deleted_died_in_place": [
+  {
+   "person": "aaron_1",
+   "place": "egypt_362",
+   "sameAsBirth": true
+  },
+  {
+   "person": "abel_13",
+   "place": "eden_354",
+   "sameAsBirth": true
+  },
+  {
+   "person": "abijah_38",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "absalom_59",
+   "place": "hebron_551",
+   "sameAsBirth": true
+  },
+  {
+   "person": "adam_78",
+   "place": "eden_354",
+   "sameAsBirth": true
+  },
+  {
+   "person": "adonijah_97",
+   "place": "hebron_551",
+   "sameAsBirth": true
+  },
+  {
+   "person": "ahaz_118",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "ahaziah_121",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "amaziah_214",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "amnon_232",
+   "place": "hebron_551",
+   "sameAsBirth": true
+  },
+  {
+   "person": "amon_236",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "asa_318",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "attai_365",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "azariah_381",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "benjamin_463",
+   "place": "ephrath_403",
+   "sameAsBirth": true
+  },
+  {
+   "person": "cain_533",
+   "place": "eden_354",
+   "sameAsBirth": true
+  },
+  {
+   "person": "chilion_940",
+   "place": "bethlehem_218",
+   "sameAsBirth": true
+  },
+  {
+   "person": "daniel_939",
+   "place": "hebron_551",
+   "sameAsBirth": true
+  },
+  {
+   "person": "eliada_1078",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "eliezer_1114",
+   "place": "midian_796",
+   "sameAsBirth": true
+  },
+  {
+   "person": "elimelech_1134",
+   "place": "bethlehem_218",
+   "sameAsBirth": true
+  },
+  {
+   "person": "eliphalet_1143",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "elishua_1163",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "eve_1231",
+   "place": "eden_354",
+   "sameAsBirth": true
+  },
+  {
+   "person": "gershom_1302",
+   "place": "midian_796",
+   "sameAsBirth": true
+  },
+  {
+   "person": "hezekiah_1512",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "ibhar_1584",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "ithream_655",
+   "place": "hebron_551",
+   "sameAsBirth": true
+  },
+  {
+   "person": "japhia_728",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "jehiel_773",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "jehoahaz_2516",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "jehoiachin_791",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "jehoiakim_1085",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "jehoram_803",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "jehoshabeath_811",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "jehoshaphat_808",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "jerimoth_869",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "jesus_905",
+   "place": "bethlehem_218",
+   "sameAsBirth": true
+  },
+  {
+   "person": "jeush_1603",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "joash_1632",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "johanan_1667",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "joseph_1710",
+   "place": "egypt_362",
+   "sameAsBirth": true
+  },
+  {
+   "person": "josiah_1730",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "jotham_1735",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "maachah_1841",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "mahalath_1888",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "mahlon_1897",
+   "place": "bethlehem_218",
+   "sameAsBirth": true
+  },
+  {
+   "person": "manasseh_1930",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "michael_2066",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "miriam_2087",
+   "place": "egypt_362",
+   "sameAsBirth": true
+  },
+  {
+   "person": "moses_2108",
+   "place": "egypt_362",
+   "sameAsBirth": true
+  },
+  {
+   "person": "naamah_2119",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "nathan_2152",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "nepheg_2179",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "nogah_2213",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "orpah_2257",
+   "place": "moab_815",
+   "sameAsBirth": true
+  },
+  {
+   "person": "rehoboam_2412",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "ruth_2450",
+   "place": "moab_815",
+   "sameAsBirth": true
+  },
+  {
+   "person": "seth_2504",
+   "place": "eden_354",
+   "sameAsBirth": true
+  },
+  {
+   "person": "shamariah_2531",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "shammua_2547",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "shelah_2593",
+   "place": "chezib_291",
+   "sameAsBirth": true
+  },
+  {
+   "person": "shelomith_2610",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "shephatiah_2657",
+   "place": "hebron_551",
+   "sameAsBirth": true
+  },
+  {
+   "person": "shephatiah_2660",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "shobab_2715",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "solomon_2762",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "tamar_2823",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "uzziah_375",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "zaham_2980",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "zechariah_3010",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "zedekiah_1950",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  },
+  {
+   "person": "ziza_3098",
+   "place": "jerusalem_636",
+   "sameAsBirth": true
+  }
+ ],
+ "restored_from_stub": [
+  {
+   "person": "aaron_1",
+   "name": "Aaron",
+   "stubId": "recn5ad7qKvkUdCyZ",
+   "place": "mount_hor_842",
+   "placeName": "Mount Hor"
+  },
+  {
+   "person": "abel_13",
+   "name": "Abel",
+   "stubId": "recLIUK6VRKNjnGo6",
+   "place": "eden_354",
+   "placeName": "Eden"
+  },
+  {
+   "person": "abijah_38",
+   "name": "Abijah",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "adonijah_97",
+   "name": "Adonijah",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "ahaz_118",
+   "name": "Ahaz",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "ahaziah_121",
+   "name": "Ahaziah",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "amaziah_214",
+   "name": "Amaziah",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "amon_236",
+   "name": "Amon",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "amram_242",
+   "name": "Amram",
+   "stubId": "recfrXyxhuYOczKTm",
+   "place": "egypt_362",
+   "placeName": "Egypt"
+  },
+  {
+   "person": "asa_318",
+   "name": "Asa",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "asahel_320",
+   "name": "Asahel",
+   "stubId": "recYsXWjhw6FUqHLY",
+   "place": "gibeon_470",
+   "placeName": "Gibeon"
+  },
+  {
+   "person": "athaliah_359",
+   "name": "Athaliah",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "azariah_381",
+   "name": "Azariah",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "david_994",
+   "name": "David",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "haran_1407",
+   "name": "Haran",
+   "stubId": "recgQtoCtBjbsPwAw",
+   "place": "ur_1189",
+   "placeName": "Ur of the Chaldees"
+  },
+  {
+   "person": "herod_1506",
+   "name": "Herod Agrippa I",
+   "stubId": "recKrSp5YmwkgRKv0",
+   "place": "caesarea_266",
+   "placeName": "Caesarea"
+  },
+  {
+   "person": "hezekiah_1512",
+   "name": "Hezekiah",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "isaac_616",
+   "name": "Isaac",
+   "stubId": "recQea8xEa8yZBFdt",
+   "place": "mamre_762",
+   "placeName": "Mamre"
+  },
+  {
+   "person": "israel_682",
+   "name": "Israel",
+   "stubId": "recfrXyxhuYOczKTm",
+   "place": "egypt_362",
+   "placeName": "Egypt"
+  },
+  {
+   "person": "james_717",
+   "name": "James",
+   "stubId": "recAalC2QoLT7cJKN",
+   "place": "judea_657",
+   "placeName": "Judea"
+  },
+  {
+   "person": "jehiel_773",
+   "name": "Jehiel",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "jehoiachin_791",
+   "name": "Jehoiachin",
+   "stubId": "recpqKANUDcRgN4HU",
+   "place": "babylon_151",
+   "placeName": "Babylon"
+  },
+  {
+   "person": "jehoiakim_1085",
+   "name": "Jehoiakim",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "jehoram_803",
+   "name": "Jehoram",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "jehoshaphat_808",
+   "name": "Jehoshaphat",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "jesus_905",
+   "name": "Jesus",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "joash_1632",
+   "name": "Joash",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "joseph_1710",
+   "name": "Joseph",
+   "stubId": "recfrXyxhuYOczKTm",
+   "place": "egypt_362",
+   "placeName": "Egypt"
+  },
+  {
+   "person": "joshua_1727",
+   "name": "Joshua",
+   "stubId": "recVJJVSqbm0DBuEb",
+   "place": "timnath-heres_1166",
+   "placeName": "Timnath-heres"
+  },
+  {
+   "person": "josiah_1730",
+   "name": "Josiah",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "jotham_1735",
+   "name": "Jotham",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "manasseh_1930",
+   "name": "Manasseh",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "michael_2066",
+   "name": "Michael",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "moses_2108",
+   "name": "Moses",
+   "stubId": "recUMD4PyAqIzCkc0",
+   "place": "mount_nebo_849",
+   "placeName": "Mount Nebo"
+  },
+  {
+   "person": "rachel_2386",
+   "name": "Rachel",
+   "stubId": "recTsiqfHAu6vwW3H",
+   "place": "ephrath_403",
+   "placeName": "Ephrath"
+  },
+  {
+   "person": "rehoboam_2412",
+   "name": "Rehoboam",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "saul_2478",
+   "name": "Saul",
+   "stubId": "recLz6oewzzDSKniA",
+   "place": "mount_gilboa_837",
+   "placeName": "Mount Gilboa"
+  },
+  {
+   "person": "sheba_2570",
+   "name": "Sheba",
+   "stubId": "recyET7N6CKcQ1wsP",
+   "place": "abel-beth-maacah_5",
+   "placeName": "Abel-beth-maacah"
+  },
+  {
+   "person": "shephatiah_2660",
+   "name": "Shephatiah",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "solomon_2762",
+   "name": "Solomon",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "stephen_2802",
+   "name": "Stephen",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "terah_2841",
+   "name": "Terah",
+   "stubId": "recyuzIRhPm1IFEu0",
+   "place": "haran_527",
+   "placeName": "Haran"
+  },
+  {
+   "person": "uzziah_375",
+   "name": "Uzziah",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "zechariah_3010",
+   "name": "Zechariah",
+   "stubId": "recL1WV82pXaRBQ59",
+   "place": "jerusalem_636",
+   "placeName": "Jerusalem"
+  },
+  {
+   "person": "zedekiah_1950",
+   "name": "Zedekiah",
+   "stubId": "recpqKANUDcRgN4HU",
+   "place": "babylon_151",
+   "placeName": "Babylon"
+  }
+ ]
+}
