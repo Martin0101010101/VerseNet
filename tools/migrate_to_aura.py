@@ -25,6 +25,7 @@ from pathlib import Path
 
 from neo4j import GraphDatabase
 
+import _certs  # noqa: F401  (lets Python verify Aura's certificate on Windows)
 from search_indexes import FULLTEXT_INDEXES
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -28,6 +28,8 @@ from pathlib import Path
 
 from neo4j import GraphDatabase
 
+import _certs  # noqa: F401  (lets Python verify Aura's certificate on Windows)
+
 ROOT = Path(__file__).resolve().parents[1]
 BAD = chr(0xFFFD)   # written this way so no editor or tool can mangle it
 

@@ -1,0 +1,22 @@
+# Keep secrets and everything the API does not need out of the image.
+.env
+.env.*
+cloudrun.env.yaml
+.git/
+.github/
+.venv/
+.venv312/
+.claude/
+__pycache__/
+*.pyc
+_build/
+docs/
+notebooks/
+experiments/
+tests/
+tools/
+src/cross_reference/data/
+src/cross_reference/scripts/
+src/cross_reference/cypher/
+Xuchen Liu/
+*.zip

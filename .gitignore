@@ -12,6 +12,7 @@ _build/
 # Environment variables (never commit passwords)
 .env
 .env.aura
+cloudrun.env.yaml
 
 # Neo4j sensitive config
 claude_desktop_config.json

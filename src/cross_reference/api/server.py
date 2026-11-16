@@ -95,6 +95,15 @@ if not CREDENTIALS_CONFIGURED:
     # Don't crash on import: tests mock run_query and never need a real database.
     warnings.warn(CREDENTIALS_MESSAGE, RuntimeWarning, stacklevel=1)
 
+# Neo4j Aura's certificate is signed by a root that some systems lack (a Windows
+# computer that has never met it, an old container image). Add the certifi list
+# so the certificate can be verified everywhere; see tools/_certs.py.
+try:
+    import certifi
+    os.environ.setdefault("SSL_CERT_FILE", certifi.where())
+except ImportError:
+    pass
+
 # The driver connects lazily, so creating it without a running database is safe.
 driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USERNAME, NEO4J_PASSWORD))
 
