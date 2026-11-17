@@ -556,7 +556,8 @@ function drawFocus(data) {
     : `Showing the ${meta.shown} strongest connections`;
   const kinds = [...new Set([c.type, ...nodes.map((x) => x.type)])];
   const legend = n ? `<div class="legend">` + kinds.map((k) => `<span><i style="background:${COLOR[k]}"></i>${KIND[k] || k}</span>`).join('') +
-    (nodes.some((x) => x.weak) ? `<span><i class="dash"></i>weaker link</span>` : '') +
+    (nodes.some((x) => x.weak && !x.implied) ? `<span><i class="dash"></i>weaker link</span>` : '') +
+    (nodes.some((x) => x.implied) ? `<span><i class="dash"></i>in the scene, not named in the verse</span>` : '') +
     (links.length ? `<span><i class="arc"></i>also connected to each other</span>` : '') + `</div>` : '';
   let html = legend + `<div class="count"><span>${n ? showing : 'No strong connections recorded for this ' + c.type}</span>` +
     (more ? `<button id="more">Show more</button>` : state.k > K_DEFAULT ? `<button id="less">Show fewer</button>` : '') + `</div>`;
@@ -723,6 +724,7 @@ function aboutHtml(r) {
 <li>At most <b>${r.maxPerBook} from the same book</b>, so one book cannot fill the view, and none within ${r.adjacentVerses} verses of the one you selected, since you are already reading those.</li>
 <li>A verse with fewer than ${r.minCrossRefs} such references is topped up to ${r.minCrossRefs} with references that have ${r.weakVotes}&ndash;${r.minVotes - 1} votes. These are drawn with a <b>dashed line</b> and labelled &ldquo;weaker link&rdquo;. Nothing with fewer than ${r.weakVotes} votes is ever shown, so a little-cited verse shows only a few nodes rather than poor ones.</li>
 <li><b>People, places and events</b> in the verse are listed rarest first: someone named in 20 verses tells you more about this verse than someone named in 8,000.</li>
+<li>A verse often leaves out a name: &ldquo;the Philistine&rdquo; in 1 Samuel 17:49 is Goliath. So the people who took part in the verse&rsquo;s event are added after the named ones, with a <b>dashed line</b>. Only short events count (up to ${r.impliedEventMax} verses): a single scene says who is present, a forty-year reign does not.</li>
 </ul>
 <h3>${dot('person')}When you select a person</h3>
 <ul>
@@ -734,7 +736,7 @@ function aboutHtml(r) {
 <h3>${dot('place')}When you select a place</h3>
 <ul>
 <li>People born there and people who died there.</li>
-<li>The people most often named in the same verses as the place (at least ${r.minCoMentions} verses together).</li>
+<li>The people who belong to the place: named in the same verses at least ${r.minCoMentions} times, and ranked by how often together with how large a share of that person&rsquo;s own mentions it is. Counting alone put Moses above Rahab at Jericho, because Moses is named everywhere.</li>
 <li>The most-cited verses that name it.</li>
 </ul>
 <h3>${dot('event')}When you select an event</h3>

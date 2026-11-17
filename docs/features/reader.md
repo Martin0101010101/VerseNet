@@ -59,6 +59,15 @@ Cross-references come from [OpenBible.info](https://www.openbible.info/labs/cros
 
 People, places and events in the verse are listed **rarest first**: a person named in 20 verses says more about this verse than one named in 8,000.
 
+**People in the scene who are not named.** A verse often leaves a name out: 1 Samuel 17:49 says "the Philistine", never "Goliath", and John 3:16 is spoken to Nicodemus without naming him. So the people who took part in the verse's event are added after the named ones, drawn with a dashed line and labelled "Not named in this verse, took part in David Kills Goliath".
+
+| Rule | Value | Why |
+|---|---|---|
+| Which event | The smallest one the verse belongs to | 1 Samuel 17:49 is in "David Kills Goliath" (58 verses) and in "Reign of Saul" (593). The small one says who is in the scene |
+| That event has at most | 200 verses | A long event is a period, not a scene: it would add Saul to every verse of his reign |
+| The person is named in the event's verses at least | once | The data lists Jesus as a participant in "Creation of all things" with no verse naming him there |
+| Never added | God | Named in 8,587 verses |
+
 ### A person
 
 | Group | Chosen by |
@@ -73,8 +82,18 @@ People, places and events in the verse are listed **rarest first**: a person nam
 | Group | Chosen by |
 |---|---|
 | Born here, died here | People linked to the place, most-named first |
-| People | Those most often named in the same verses as the place (at least 2 verses together) |
+| People | Those who belong to the place: named in the same verses at least twice, ranked by the score below |
 | Key verses | The most-cited verses that name it |
+
+**The score for people at a place.** `together × (together ÷ (total + 5))^(1/3)`, where *together* is the number of verses naming both and *total* is every verse naming the person.
+
+| Ranking by | Jericho | Jerusalem | Problem |
+|---|---|---|---|
+| Count only (first version) | Moab, Joshua, **Israel, Moses**, Rahab | David, Solomon, Jesus, Nebuchadnezzar, Hezekiah | The most-named people win everywhere. Moses never entered Jericho |
+| Share only | Rahab, Moab, Nun | **Hamutal, Shammua, Shobab** | Someone named 3 times, all 3 with the city, scores 100% |
+| Count × cube root of share | Moab, Joshua, **Rahab**, Moses, Israel | David, Solomon, Nebuchadnezzar, Hezekiah, Jesus | The one used |
+
+The count stays in charge; the share only breaks the hold of names that appear everywhere. The `+ 5` stops a person with two mentions from counting as 100%. Each node shows both numbers: "Named together in 3 verses, 43% of all their mentions".
 
 ### An event
 
@@ -82,7 +101,7 @@ Participants (by how often each is named in the event's verses), the most-cited 
 
 ### Links among the chosen nodes
 
-A centre with nine spokes is only a list drawn in a circle. So after the nodes are chosen, one more query asks for every relationship among them, and those are drawn too. For John 3:16 that adds eleven: Romans 5:8 and 1 John 4:9 cite each other (92 votes), Jesus is named in five of the six verses, and Jesus took part in "Jesus and Nicodemus". At a glance, 1 John 4:9 is the hub of that group of verses.
+A centre with nine spokes is only a list drawn in a circle. So after the nodes are chosen, one more query asks for every relationship among them, and those are drawn too. For John 3:16 that adds nine: Romans 5:8 and 1 John 4:9 cite each other (92 votes), Jesus is named in four of the five verses, and Jesus and Nicodemus both took part in "Jesus and Nicodemus". At a glance, 1 John 4:9 is the hub of that group of verses.
 
 To keep it readable there is one line per pair, cross-references under 3 votes are left out, and nothing is linked to God, who is named in 8,587 verses and would be joined to nearly everything.
 
@@ -94,11 +113,14 @@ Each group has a base quota, in priority order; places a group cannot fill are h
 
 | Centre | Candidates | Shown | Chosen |
 |---|---|---|---|
-| John 3:16 | 83 | 9 | Rom 5:8, 1 John 4:9, Rom 8:32, 1 John 4:19, John 11:25, 1 Tim 1:15; Jesus and Nicodemus; Jesus, God |
+| John 3:16 | 84 | 9 | Rom 5:8, 1 John 4:9, Rom 8:32, 1 John 4:19, John 11:25; Jesus and Nicodemus; Jesus, God, and Nicodemus (not named in the verse) |
+| 1 Samuel 17:49 | | 7 | Judg 15:15, 1 Cor 1:27, Ps 18:29; David Kills Goliath, Reign of Saul; David, and Goliath (not named in the verse) |
+| Genesis 3:6 | | 9 | Six cross-references; The Fall; Adam and Eve (the verse says "the woman" and "her husband") |
 | Psalm 23:1 | 38 | 7 | Phil 4:19, John 10:11 (the good shepherd), Isa 40:11, Rev 7:17, John 10:27, 1 Pet 2:25; God |
 | Leviticus 11:5 | 9 | 2 | Prov 30:26, and one weaker link, Ps 104:18 |
 | David | 932 | 9 | Reign of David, David Kills Goliath, Death of David; 2 Sam 7:18, 1 Sam 17:45, 1 Kgs 2:10; Jesse, Solomon; Jerusalem |
-| Bethlehem | 46 | 9 | Jesus, Elimelech, Mahlon; David, Asahel, Joab; Matt 2:6, Matt 2:1, Ruth 2:4 |
+| Bethlehem | | 9 | Jesus, Elimelech, Mahlon; David, Asahel, Dodo; Matt 2:6, Matt 2:1, Ruth 2:4 |
+| Jericho | | 9 | Moab, Joshua, Rahab, Moses, Israel; Josh 6:26, Josh 5:13, Josh 3:16, 1 Kgs 16:34 |
 | David Kills Goliath | 61 | 7 | David, Goliath; 1 Sam 17:45, 17:46, 17:37, 17:47; United Kingdom |
 
 ### Checked on every verse
@@ -123,11 +145,15 @@ With a hard floor, more than a quarter of the Bible gave an almost empty graph. 
 | Family first, labelled "Child" | God was shown with Adam and Eve as children, and "Child" did not say whose | Family after events and verses, 2 places, real relation words, and none for God |
 | A hard floor of 5 votes | 27% of verses showed two nodes or fewer | The top-up rule above |
 | Draw only the centre's own connections | The picture was a star: nothing showed which neighbours belong together | Also draw the links among the chosen nodes |
+| A verse's people = the names linked in its text | 1 Samuel 17:49 is David killing Goliath, and Goliath was missing | Add the participants of the verse's smallest event |
+| People at a place by how many verses name both | Moses and Israel ranked above Rahab at Jericho | Weigh the count by the share of the person's own mentions |
 
 ## Limits
 
 - A little-cited verse has little to show. The filter shows fewer nodes rather than poor ones.
-- A verse's people come from the links in its text, so 1 Samuel 17:49, which says "the Philistine", is not linked to Goliath.
+- Unnamed people are found only through an event. A verse with no event (Genesis 22:10, Ruth 1:16) still shows only the names in its text, and 17,714 of the 31,102 verses have no event at all.
+- The place score is a compromise, not a proof. It was tested against the people the graph records as born or buried at a place: ranking by share alone is clearly worse, but the combined score and the plain count cannot be told apart on that test (7 places, 38 people; see the dev log). It decides the result for only about 32 of 1,274 places. At Bethlehem it now shows Dodo (named twice, both times with the town) where Rachel or Naomi would mean more to a reader. Each node shows its count and its share so the choice can be judged.
+- "Moab" and "Israel" at Jericho are the patriarchs' person nodes: the source data links "the plains of Moab" to the man. The ranking cannot fix a wrong link.
 - Events are uneven in the source data: Paul has 53, David has 3.
 - Dictionary entries are matched to people and places by name; they are not yet connected in the graph. An entry is attached only to the best-known bearer of a name, so a minor Zechariah is not given the prophet's entry.
 - The dictionary is a Bible dictionary. It has *coney* and *ephod*, not everyday old-English words such as *verily*.

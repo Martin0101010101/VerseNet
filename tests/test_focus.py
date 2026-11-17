@@ -92,6 +92,57 @@ class LinksAmongNeighbours(unittest.TestCase):
         self.assertEqual(focus.links_between(run, [{"type": "group", "id": "Tribe of Judah"}, {"type": "group", "id": "x"}]), [])
 
 
+class ImpliedPeople(unittest.TestCase):
+    @staticmethod
+    def row(event, size, pid=None, label=None, in_event=0):
+        return {"event": event, "eventVerses": size, "id": pid, "label": label, "inEvent": in_event}
+
+    def test_goliath_comes_from_the_small_event_not_saul_from_the_reign(self):
+        rows = [self.row("David Kills Goliath", 58, "goliath_1327", "Goliath", 2),
+                self.row("Reign of Saul", 593, "saul_2478", "Saul", 217)]
+        scene, people = focus.implied_people(rows)
+        self.assertEqual(scene, "David Kills Goliath")
+        self.assertEqual([p["id"] for p in people], ["goliath_1327"])
+
+    def test_a_long_event_does_not_say_who_is_in_the_scene(self):
+        rows = [self.row("Prophecies of Daniel", focus.IMPLIED_EVENT_MAX + 1, "darius", "Darius", 20)]
+        self.assertEqual(focus.implied_people(rows), (None, []))
+
+    def test_god_and_people_never_named_in_the_event_are_left_out(self):
+        rows = [self.row("The Fall", 24, "god_1324", "God", 10), self.row("The Fall", 24, "eve_1", "Eve", 1),
+                self.row("The Fall", 24, "adam_1", "Adam", 5), self.row("The Fall", 24, "jesus_905", "Jesus", 0)]
+        scene, people = focus.implied_people(rows)
+        self.assertEqual([p["id"] for p in people], ["adam_1", "eve_1"])   # most named in the event first
+
+    def test_smallest_event_with_nobody_unnamed_gives_nothing(self):
+        rows = [self.row("Birth of Jesus", 20), self.row("Life of Jesus", 150, "mary", "Mary", 9)]
+        self.assertEqual(focus.implied_people(rows), ("Birth of Jesus", []))
+        self.assertEqual(focus.implied_people([]), (None, []))
+
+
+class PlacePeople(unittest.TestCase):
+    @staticmethod
+    def row(name, together, total):
+        return {"id": name.lower(), "label": name, "together": together, "total": total}
+
+    def test_jericho_rahab_outranks_moses_and_israel(self):
+        rows = [self.row("Joshua", 10, 189), self.row("Israel", 8, 1009), self.row("Moses", 8, 774),
+                self.row("Rahab", 3, 7), self.row("Elisha", 3, 53)]
+        self.assertEqual([r["label"] for r in focus.rank_place_people(rows)],
+                         ["Joshua", "Rahab", "Moses", "Israel", "Elisha"])
+
+    def test_a_high_share_alone_is_not_enough(self):
+        # Jerusalem: Hamutal is named 3 times, always with the city. David still comes first.
+        rows = [self.row("Hamutal", 3, 3), self.row("David", 48, 896), self.row("Jesus", 30, 1831),
+                self.row("Nebuchadnezzar", 22, 88)]
+        ranked = focus.rank_place_people(rows)
+        self.assertEqual([r["label"] for r in ranked], ["David", "Nebuchadnezzar", "Jesus", "Hamutal"])
+        self.assertAlmostEqual(ranked[0]["share"], 48 / 896)
+
+    def test_needs_two_verses_together(self):
+        self.assertEqual(focus.rank_place_people([self.row("Once", 1, 1)]), [])
+
+
 class Allocation(unittest.TestCase):
     @staticmethod
     def nodes(kind, n, prefix):
@@ -213,6 +264,8 @@ def fake_verse_db(cypher, params=None):
             {"source": "verse:Rom.5.8", "target": "person:god_1324", "type": "MENTIONS", "votes": None},
             {"source": "person:jesus_905", "target": "event:Jesus and Nicodemus", "type": "PARTICIPATED_IN", "votes": None},
         ]
+    if "AS eventVerses" in cypher:   # people in the verse's event who are not named in the verse
+        return [{"event": "Jesus and Nicodemus", "eventVerses": 21, "id": "nicodemus_2156", "label": "Nicodemus", "inEvent": 3}]
     if "[r:MENTIONS|DESCRIBES]->(n)" in cypher:
         return [
             {"type": "Event", "rel": "DESCRIBES", "id": "Jesus and Nicodemus", "label": "Jesus and Nicodemus", "verses": 21},
@@ -227,11 +280,14 @@ class FocusVerse(unittest.TestCase):
         result = focus.build_focus(fake_verse_db, "verse", "John.3.16", 9)
         self.assertEqual(result["center"]["id"], "John.3.16")
         ids = [n["id"] for n in result["nodes"]]
-        self.assertEqual(ids, ["Rom.5.8", "1John.4.9", "Jesus and Nicodemus", "jesus_905", "god_1324"])
+        # Nicodemus is not named in John 3:16; he comes from the event, after the named people.
+        self.assertEqual(ids, ["Rom.5.8", "1John.4.9", "Jesus and Nicodemus", "jesus_905", "god_1324", "nicodemus_2156"])
         self.assertEqual(result["nodes"][0]["reason"], "956 votes, cited both ways")
-        self.assertEqual(result["meta"]["shown"], 5)
+        self.assertTrue(result["nodes"][5]["implied"])
+        self.assertEqual(result["nodes"][5]["reason"], "Not named in this verse, took part in Jesus and Nicodemus")
+        self.assertEqual(result["meta"]["shown"], 6)
         self.assertEqual(result["meta"]["candidates"]["cross_ref"], 4)  # 4 distinct verses, 2 shown
-        self.assertEqual(len(result["edges"]), 5)
+        self.assertEqual(len(result["edges"]), 6)
         # Links among the neighbours: the cross-reference and Jesus-event stay, the link to God is dropped.
         self.assertEqual([(l["source"], l["target"], l["label"]) for l in result["links"]], [
             ("event:Jesus and Nicodemus", "person:jesus_905", "took part in the event"),

@@ -10,11 +10,14 @@ them is useless, so each node type has its own rules for choosing about
             book, none within 3 verses of the centre, none under 5 votes;
             a verse with fewer than 3 such references is topped up to 3 with
             3-4 vote ones, marked as weaker), plus the people, places and
-            events in the verse, rarest first.
+            events in the verse, rarest first, and then the people who took
+            part in the verse's event without being named in the verse.
+            (1 Sam 17:49 never says "Goliath".)
     Person  family, events, key verses (the best verse of each event the
             person took part in), birth and death place, tribe or group.
-    Place   people born or buried there, people most often named with it,
-            and its most-cited verses.
+    Place   people born or buried there, the people who belong to it (named
+            with it often, and for a large share of their own mentions), and
+            its most-cited verses.
     Event   participants, parent and child events, most-cited verses.
 
 The Cypher only fetches candidates. The choosing is done in Python, in
@@ -43,6 +46,20 @@ RECIPROCAL_BONUS = 1.5   # A cites B and B cites A
 MAX_PER_BOOK = 2         # variety: at most this many cross-references per book
 ADJACENT_VERSES = 3      # skip refs this close to the centre in the same chapter
 MIN_CO_MENTIONS = 2      # place: a person must share at least this many verses
+# Place: a person's score is  together x (together / (total + PLACE_SMOOTHING)) ^ PLACE_SHARE_POWER
+# where total is every verse that names the person. Counting alone puts the most
+# famous names first everywhere (Moses and Israel above Rahab at Jericho). The
+# share alone puts nobodies first (someone named 3 times, all 3 in Jerusalem).
+# The cube root keeps the count in charge and lets the share break the famous
+# names' hold; the smoothing stops a person with 2 mentions from scoring 100%.
+PLACE_SHARE_POWER = 1 / 3
+PLACE_SMOOTHING = 5
+PLACE_CANDIDATES = 60    # how many co-named people are fetched before ranking
+# Verse: people who took part in the verse's event but are not named in the verse
+# are added after the named ones. Only from the smallest event the verse belongs
+# to, and only if that event has at most this many verses: "David Kills Goliath"
+# (58 verses) says who is in the scene, "Reign of Saul" (593) does not.
+IMPLIED_EVENT_MAX = 200
 # Named in 8,587 verses: says nothing about a place, and is shown without a
 # family (the data records God as the parent of Adam and Eve).
 GENERIC_PEOPLE = {"god_1324"}
@@ -73,6 +90,7 @@ def rules() -> dict[str, Any]:
         "minVotes": MIN_VOTES, "weakVotes": WEAK_VOTES, "minCrossRefs": MIN_CROSS_REFS,
         "reciprocalBonus": RECIPROCAL_BONUS, "maxPerBook": MAX_PER_BOOK,
         "adjacentVerses": ADJACENT_VERSES, "minCoMentions": MIN_CO_MENTIONS,
+        "impliedEventMax": IMPLIED_EVENT_MAX,
         "quotas": {kind: [[group, n] for group, n in quota] for kind, quota in QUOTAS.items()},
         "groupCaps": GROUP_CAPS,
     }
@@ -330,6 +348,38 @@ def center_definition(run: RunQuery, name: str | None, description: str | None,
 
 
 # --- Verse -------------------------------------------------------------------
+def implied_people(rows: list[dict[str, Any]]) -> tuple[str | None, list[dict[str, Any]]]:
+    """People in the scene whom the verse does not name: (event title, people).
+
+    rows: one per (event the verse belongs to, participant not named in the verse):
+    {event, eventVerses, id, label, inEvent}; id is None for an event with no such
+    participant. Only the smallest event counts, and only if it is small enough to
+    describe a scene (IMPLIED_EVENT_MAX). A participant must be named somewhere in
+    that event's verses, and the people in GENERIC_PEOPLE are left out.
+    """
+    sizes: dict[str, int] = {}
+    for row in rows:
+        if row.get("event"):
+            sizes.setdefault(row["event"], int(row.get("eventVerses") or 0))
+    if not sizes:
+        return None, []
+    title = min(sizes, key=lambda t: (sizes[t], t))
+    if sizes[title] > IMPLIED_EVENT_MAX:
+        return None, []
+    seen: set[str] = set()
+    people = []
+    for row in rows:
+        pid = row.get("id")
+        if row.get("event") != title or not pid or pid in GENERIC_PEOPLE or pid in seen:
+            continue
+        if int(row.get("inEvent") or 0) < 1:
+            continue
+        seen.add(pid)
+        people.append(row)
+    people.sort(key=lambda r: (-int(r.get("inEvent") or 0), r.get("label") or ""))
+    return title, people
+
+
 def focus_verse(run: RunQuery, ref: str, k: int) -> dict[str, Any]:
     found = run("MATCH (v:Verse {osisRef: $ref}) RETURN v.osisRef AS ref, v.verseText AS text", {"ref": ref})
     if not found:
@@ -370,6 +420,25 @@ def focus_verse(run: RunQuery, ref: str, k: int) -> dict[str, Any]:
             "type": kind, "id": row["id"], "label": row["label"], "rel": row["rel"],
             "score": round(1 / (1 + (row["verses"] or 0)), 6), "verses": row["verses"],
             "reason": ("Described in " if kind == "event" else "Named in ") + _plural(row["verses"] or 0, "verse"),
+        })
+
+    # People in the scene but not named in the verse, after the named ones.
+    implied_rows = run(
+        """
+        MATCH (v:Verse {osisRef: $ref})-[:DESCRIBES]->(e:Event)
+        WITH v, e, COUNT { (e)<-[:DESCRIBES]-(:Verse) } AS eventVerses
+        OPTIONAL MATCH (e)<-[:PARTICIPATED_IN]-(p:Person) WHERE NOT (v)-[:MENTIONS]->(p)
+        RETURN e.title AS event, eventVerses, p.slug AS id, p.name AS label,
+               COUNT { (e)<-[:DESCRIBES]-(:Verse)-[:MENTIONS]->(p) } AS inEvent
+        """,
+        {"ref": ref},
+    ) if groups["event"] else []
+    scene, unnamed = implied_people(implied_rows)
+    for row in unnamed:
+        groups["person"].append({
+            "type": "person", "id": row["id"], "label": row["label"], "rel": "PARTICIPATED_IN",
+            "score": 0, "implied": True, "weak": True, "event": scene,
+            "reason": f"Not named in this verse, took part in {scene}",
         })
 
     distinct_refs = len({r["ref"] for r in ref_rows})
@@ -523,6 +592,25 @@ def focus_person(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
 
 
 # --- Place -------------------------------------------------------------------
+def rank_place_people(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """People named with a place, the ones who belong to it first.
+
+    rows: {id, label, together, total}: verses naming both, and every verse naming
+    the person. Adds share (together / total) and score; see PLACE_SHARE_POWER.
+    """
+    ranked = []
+    for row in rows:
+        together = int(row.get("together") or 0)
+        total = max(int(row.get("total") or 0), together)
+        if together < MIN_CO_MENTIONS:
+            continue
+        score = together * (together / (total + PLACE_SMOOTHING)) ** PLACE_SHARE_POWER
+        ranked.append({**row, "together": together, "total": total,
+                       "share": together / total, "score": round(score, 4)})
+    ranked.sort(key=lambda r: (-r["score"], -r["together"], r.get("label") or ""))
+    return ranked
+
+
 def focus_place(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
     found = run(
         """
@@ -549,12 +637,14 @@ def focus_place(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
         WHERE NOT p.slug IN $generic
         WITH p, count(DISTINCT v) AS together
         WHERE together >= $min
-        RETURN p.slug AS id, p.name AS label, together
+        RETURN p.slug AS id, p.name AS label, together,
+               COUNT { (p)<-[:MENTIONS]-(:Verse) } AS total
         ORDER BY together DESC, label
-        LIMIT 12
+        LIMIT $limit
         """,
-        {"slug": slug, "generic": sorted(GENERIC_PEOPLE), "min": MIN_CO_MENTIONS},
+        {"slug": slug, "generic": sorted(GENERIC_PEOPLE), "min": MIN_CO_MENTIONS, "limit": PLACE_CANDIDATES},
     )
+    co_rows = rank_place_people(co_rows)
     verse_rows = run(
         """
         MATCH (pl:Place {slug: $slug})<-[:MENTIONS]-(v:Verse)
@@ -575,7 +665,9 @@ def focus_place(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
     died = [{"type": "person", "id": r["id"], "label": r["label"], "rel": "DIED_IN",
              "score": r.get("mentions") or 0, "reason": "Died here"} for r in by_mentions(place["died"])]
     together = [{"type": "person", "id": r["id"], "label": r["label"], "rel": "MENTIONED_WITH",
-                 "score": r["together"], "reason": f"Named together in {_plural(r['together'], 'verse')}"}
+                 "score": r["score"], "together": r["together"],
+                 "reason": f"Named together in {_plural(r['together'], 'verse')}, "
+                           f"{max(1, round(100 * r['share']))}% of all their mentions"}
                 for r in co_rows]
     verses = [{"type": "verse", "id": v["ref"], "label": v["ref"], "text": v["text"], "rel": "MENTIONS",
                "score": v.get("importance") or 0, "reason": "Most-cited verse naming this place"}
