@@ -2,6 +2,8 @@
 
 What changed, why, and what's next. Newest first.
 
+Each entry has two voices. The first part is the formal record: what was built and the numbers. Some entries then have a **Personal log · 个人笔记**, written the way I actually think (Chinese with English mixed in): what was hard, what I got wrong first, and how the project got from one idea to the next.
+
 :::{note}
 Entries before October 2026 were reconstructed from project notes and file history, so their dates are approximate.
 :::
@@ -91,6 +93,13 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - The numbers in the text (5 votes, 2 per book, topped up to 3...) are not typed into the page. They come from a new endpoint, `GET /api/focus-rules`, which reports the constants in `focus.py`. If a rule is tuned, the explanation changes with it and cannot go out of date
 - Tests: 58 -> 59
 
+**From a star to a graph: links among the neighbours**
+- **The weakness**: the focus graph was a centre with nine spokes. The nine outer nodes were never connected to each other, so it was really a list drawn in a circle. The first question it invites is "how is this different from a list?"
+- **What changed**: after the nodes are chosen, one more query asks the database for every relationship among them, and the page draws those as curved lines. For John 3:16 that adds 11: Romans 5:8 and 1 John 4:9 cite each other (92 votes), Jesus is named in five of the six verses, and Jesus took part in "Jesus and Nicodemus"
+- **Kept readable**: one line per pair; cross-references under 3 votes are left out; and no links to God, who is named in 8,587 verses and would be joined to nearly everything. Pointing at a node dims the other lines and picks out its own. The same links are listed in words under "Between these nodes"
+- **Cost**: one extra query per view (John 3:16 still answers in about 50 ms locally)
+- Tests: 59 -> 63
+
 **Documentation**
 - New page, [Reader and focus graph](features/reader.md): the idea, how to use it, every rule with its value and reason, the results on real data and on all 31,102 verses, what did not work at first, and the limits
 - The API reference lists the four new endpoints and the online address; the search page's doc notes that the reader now has search built in
@@ -99,6 +108,176 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - Bring the question-answering panel into the reader, or retire it
 - Keep tuning the rules as I read with it
 - Decide with my professor how to connect the Dictionary nodes to the graph (today they are matched by name only)
+
+### Personal log · 个人笔记 (2026-11-16)
+
+今天是这个 project 到目前为止最长的一天，从下午四点做到半夜。早上它还只是一个跑在我 laptop 上的 search page，晚上已经是一个 online 的 reader，带 filter 过的 graph。整个过程是我和 Claude 一起做的：我定方向、挑毛病、在我电脑上跑命令，Claude 写代码、查数据库、在浏览器里测。下面按时间顺序记，重点记**卡住的地方**和**一开始想错的地方**，因为这些才是这个 project 真正怎么 iterate 出来的。
+
+#### 1. 起点：老师的一句话
+
+上次 meeting 的结论其实就一句：要一个 search，搜出来是 visualization，把相关的 node 展示出来，**但是必须 filter**。因为一个 node 的 connection 可以有几百个，全画出来没有任何用，七八九个就够了。
+
+我自己另外加了一个想法：能不能做成像微读圣经那样可以读经的东西，但是背后是 graph database。我一开始的设想是"每一节经文 call 一次 node"。Claude 建议改成**每一章 call 一次**，点某一节的时候才去查它的 connection。理由很实际：一章平均二十多节，每节一个 request 的话，读一章要发几十个 request，放到线上会很慢。这个我接受了。
+
+还有一个意外的好消息：数据库里每节经文除了 `verseText` 还有一个 `mdText`，里面人名已经标成了 link。所以"人名可以点"这件事数据是现成的，不用自己做 NER。
+
+#### 2. Top-K：我最担心的是 filter 出一堆垃圾
+
+这是整个 project 的重中之重，我当时原话是"你不能给我 filter 一堆垃圾"。
+
+Claude 一开始讲概念我没听懂，后来是**直接拿真实数据算给我看**我才懂的。John 3:16 有 80 个候选 cross-reference，只按票数排，前 8 条里有 4 条都来自约翰福音，其中一条还就是上一节。这就是为什么光按 votes 排不够，要加规则：
+
+- 互相引用的加分（A 引 B，B 也引 A，说明不是单方面的牵强联想）
+- 同一卷书最多 2 条（不然一屏全是同一卷）
+- 跳过紧挨着的上下节（读者本来就看得到）
+- 票数太低的不显示，**凑不够就少显示，不硬凑**
+
+最后一条是我最认同的。1 Samuel 17:49（大卫用石子打歌利亚）只有 16 个候选，最高才 6 票，硬凑 9 个的话后面 6 个就是垃圾。
+
+#### 3. 我提的一个 pushback：每种 node 应该不一样
+
+Claude 前面的例子全是 verse，我问了一句"你这个 Top-K 是只针对 verse 的吗"，又说"每一种不同的 node 它应该不一样啊"。
+
+这个问题问对了。数据库里有 11 种 node，真正需要自己的 focus graph 的是 4 种：Verse、Person、Place、Event。它们连的东西完全不同，规则也必须不同。比如 David 被 896 节经文提到，他的 graph 里该放哪几节？这和 verse 的 cross-reference 是完全不同的问题。
+
+#### 4. 第一个真的做错的地方：人物的 key verses
+
+人物的"关键经文"，第一版的做法是：在提到他的所有经文里，选被引用总票数最高的。听起来很合理。
+
+结果 David 选出来的是 1 Samuel 23:16（讲约拿单去见大卫，主角其实是约拿单）和几节"大卫家"的预言。Moses 选出来的是 Joshua 1:5。全是**顺带提到名字**的热门经文，不是关于这个人本人的。
+
+有意思的是冷门人物完全没问题：Melchisedec 选出来的 Psalm 110:4、Hebrews 6:20、Genesis 14:18 非常准。问题只出在名人身上，因为名人被太多热门经文顺带提到。
+
+修法：有 event 的人，从**他参与的 event** 里每个 event 选一节最高票且提到他的经文。David 就变成了 2 Samuel 7:18 和 1 Samuel 17:45（"我来攻击你是靠着万军之耶和华的名"）。这个才对。
+
+**Takeaway**：一个打分方法在 20 个例子上看起来对，不代表它对。要专门找名人、冷门、家谱这种极端情况去试。
+
+#### 5. 意外发现：数据库里所有人的死亡地点都是错的
+
+这个不是在找 bug 的时候发现的，是在验证人物规则的时候看数据觉得不对劲：Moses 生于 Egypt，死于 Egypt？Jesus 死于 Bethlehem？
+
+查下去发现：73 个人的"死亡地点"和"出生地点"**完全一样**。是原始数据 import 的时候出的错。
+
+更妙的是真正的死亡地点其实还在库里，只是放错了位置：有 16 个空的 `Year` node，没有年份，只有一个 id，而这 16 个 id **全部对应一个 Place**。也就是说 import 的时候把死亡地点错当成年份存了。顺着这个把 45 个人的真实死亡地点还原了回来：Moses → Mount Nebo，Jesus → Jerusalem，Aaron → Mount Hor，Saul → Mount Gilboa。
+
+这里还有一个小插曲：Claude 想直接改数据库，被它自己的安全机制拦住了（因为是删除操作）。所以改成写一个 script 让我来跑，默认只 preview、先 backup、可以重复运行。回头看这样反而更好，因为线上库以后也能用同一个 script。
+
+**Takeaway**：别人给的 database 不要默认它是对的。这个 bug 在库里应该很久了，一直没人发现，是因为之前没有哪个功能真的去用"死亡地点"这个字段。
+
+#### 6. 第二个 bug：David 从 Jerusalem 的图里消失了
+
+接口写完，45 个 test 全过。然后 Claude 去浏览器里看真实输出，发现 Jerusalem 的图里**没有 David**。
+
+原因很绕：David 既"死于耶路撒冷"，又是和耶路撒冷一起出现最多的人，所以他同时在两个组里。去重逻辑把他留在了"死于此地"那一组，但那一组只有 1 个名额，被 Jesus 占了。结果 David 两边都没上。
+
+**Takeaway**：test 全过不代表功能对。这个 bug 是 mock 数据测不出来的，只有拿真实数据走完整条链路才看得到。之后每次改完我们都会在浏览器里实际点一遍。
+
+#### 7. 我截图发现的问题：God 的孩子是 Adam 和 Eve
+
+Reader 第一版出来之后我自己用，点了 God，family 那一栏写着"Adam · Child""Eve · Child"。我当时的感觉是：这个 family 真的有必要吗？有点多余，但我不知道怎么改。
+
+问题其实有三个叠在一起：数据上 God 确实被记成 Adam 的 parent，放在图里很怪；"Child"有歧义，看不出是谁的孩子；family 排在最前面占 3 个名额，但对多数人物来说 event 和经文更有用。
+
+最后没有删掉 family，而是改了：God 不显示 family；标签写成 Father / Son / Wife；顺序挪到 event 和经文后面；默认只占 2 个名额。我觉得不删是对的，David → Solomon、Ruth → Boaz 这种关系正是读者想顺着走的。
+
+#### 8. 词典：原来我有这个功能但一直没用上
+
+我读圣经的时候经常有单词不知道什么意思，就问能不能把 definition 放到右边。库里其实有 6,519 个 Dictionary node，但它们是孤立的，和任何东西都没有连线（这个我之前就想跟老师讨论）。
+
+查了一下发现它是一本圣经百科词典，不是古英语词典：*coney*、*ephod*、*publican* 都有，*verily*、*begotten* 没有。还有 1,143 个人名和 724 个地名在里面有条目，而人物 node 自己带简介的只有 121 个，所以词典正好补上。
+
+做了两件事：人物和地点的图上面显示简介；读经的时候**双击任何一个词**查词典。有一个细节我觉得处理得不错：同名的人很多（26 个 Zechariah），词典条目只给最有名的那一位，不然先知的介绍会被安到另外 25 个人身上。
+
+#### 9. 乱码字符：第一次只修了一半
+
+David 的简介里有"2�Samuel"这种乱码。Claude 第一次说修好了，我一看 Aaron 的页面还是有，就指出来了。
+
+第一次只在"简介"那一段的渲染里做了替换。第二次改成在**页面所有文字的统一出口**处理，然后又写了 script 把数据库里的源头也修掉（25 条简介，105 个坏字符）。
+
+**Takeaway**：同一个问题如果可能在多个地方出现，就要在唯一的出口修，或者在源头修，不要在某一个出现的地方打补丁。
+
+#### 10. 部署：今天最折腾的部分
+
+我的最终目的一直是全部放到线上。这一段花的时间比写功能还多，而且几乎全是环境问题，没有一个是代码问题。
+
+**(a) Aura 被暂停了。** 线上数据库两周没用，免费版自动 pause 了，要去 console 点 resume。
+
+**(b) 连不上，而且 Claude 第一次诊断错了。** 报错是 `Unable to retrieve routing information`，什么信息都没有。Claude 写了个诊断 script，看到是证书验证失败，又看到我的 IP 是学校的网段，就判断是**校园网在拦截加密连接**，让我换手机热点。
+
+我换了热点，**还是一样**。所以这个结论是错的。
+
+第二版诊断 script 直接把证书是谁签发的打印出来，才看到真相：证书是 SSL.com 签的，完全正规，是**我电脑的 Windows 里没有这张根证书**。Windows 的根证书是按需下载的，浏览器会自动补，Python 不会。和网络一点关系都没有。修法是让 Python 用 `certifi` 自带的证书列表，后来直接写进了 project 的 script 和 API 里，不用每次手动设置。
+
+**Takeaway**："换个网络试试"是一个很好的排除法，它一下就证伪了第一个假设。诊断的时候，能直接看证据（证书是谁签的）就不要靠推断（IP 是学校的所以是学校的问题）。
+
+**(c) 我把密码贴到了对话里。** 问"哪个是密码"的时候直接把整个 `.env.aura` 贴了出去。以后问这种问题要先把值换成 xxxx。这个库只是公开数据的副本，风险不大，但密码之后应该换掉。
+
+**(d) 选 Google Cloud 还是别的。** 我问过能不能全免费、不用别的系统。Render 是免费而且不用绑卡，但闲置后第一次打开要等一分钟左右；Cloud Run 要绑卡，但唤醒只要几秒。最后选了 Cloud Run。
+
+**(e) PowerShell 的 PATH 打架。** 装完 gcloud 之后，旧窗口不认识 `gcloud`。Claude 给了一条刷新 PATH 的命令，结果把 `.venv` 挤掉了（提示符还显示 `(.venv)`，但 python 已经变成系统的了，test 报找不到 fastapi）。重新 activate 之后又把 gcloud 挤掉了。来回两次。最干净的办法其实就是把 terminal 整个关掉重开。
+
+**(f) Cloud Run 第一次 deploy 报 `PERMISSION_DENIED`。** 新 project 的默认 service account 没有 build 权限，加一个 `roles/run.builder` 就好了。
+
+第二次 deploy 成功，拿到了网址。打开的那一刻还是挺有成就感的。
+
+#### 11. 上线之后马上发现的 bug：每卷书出现两次
+
+我在线上版点开书卷下拉框，Genesis、Genesis、Exodus、Exodus……每卷都是两个。
+
+这是 `/api/books` 里的一个老 bug，不是部署造成的。Testament 到 Book 有两条路径：直接连，和经过 Division（律法书、福音书这种分类）再连。查询两条都走了，所以每卷书返回两次，132 行而不是 66 行。
+
+它还有一个隐藏的副作用：读到一卷书最后一章点"下一章"，会回到同一卷的第 1 章，因为列表里下一项还是同一卷书。
+
+这个 bug 以前一直存在但没人注意，因为旧的 search page 不用书卷列表，arc diagram 里重复的书正好叠在一起看不出来。
+
+#### 12. 把验证从"20 个例子"扩大到"整本圣经"
+
+我说今天还没完，还有很多事要做。于是 Claude 把 5 票的门槛在**全部 31,102 节**上统计了一遍，结果很说明问题：全库一半的 cross-reference 只有 3 票或更少。硬性 5 票的话，5% 的经文什么都不显示，22% 只显示一两个 node。**超过四分之一的圣经点开几乎是空的。**
+
+这个是之前只看 20 个例子完全看不出来的，因为我们挑的例子都是名句。
+
+然后去看 3–4 票的引用到底好不好。不少是好的：约书亚记 6:20（耶利哥城墙倒塌）→ 士师记 7:22（基甸吹角）；马可福音 6:41（五饼二鱼）→ 马太福音 15:36（喂饱四千人）。也有牵强的。
+
+所以规则改成"先强后补"：5 票以上的永远优先；只有强引用不足 3 条的时候，才用 3–4 票的补到 3 条，而且**用虚线画、标明 weaker link**。这样既没有塞垃圾，也不会大面积空图。空图从 5% 降到 2%，只有一两个 node 的从 22% 降到 8.5%。
+
+**Takeaway**：这是今天我觉得最像"研究"的一步。先有一个猜的数字，然后在全量数据上量出它的后果，再去读样本判断质量，最后改规则并且把不确定性如实告诉用户（虚线）。
+
+#### 13. 晚上补齐的几样
+
+- **Trail**：图上面显示走过的路径，`John 3:16 › Jesus › Bethlehem`，可以点回去。没有这个走三步就迷路了。
+- **Search results**：搜索按回车，左边是完整结果，右边是最匹配那条的图。这才是老师说的"search → visualization"的完整流程。
+- **风格统一**：arc diagram 原来是深色的，reader 是浅色的，看起来像两个 project。改成同一套配色。
+- **诗篇分行、键盘翻页、手机布局、图例。**
+- **How it works**：一页说明，解释每种 node 怎么选。这里有一个我很喜欢的设计：说明里的数字（5 票、每卷 2 条……）不是写死在页面里的，而是从后端读 `focus.py` 里的常量。以后调规则，说明自动跟着变，不会出现文字和实际算法对不上。
+
+#### 14. 回头看：今天这个 project 是怎么长出来的
+
+- **方向是一层层被问出来的**。老师给了"要 filter"，我加了"要能读经"，然后是"每种 node 不一样""family 有必要吗""单词不认识怎么办"。几乎每一个功能都是从我用的时候觉得不对劲开始的。
+- **数据比我以为的脏**。死亡地点全错、乱码字符、配偶关系存了两遍、书卷查出来两次。这些都不是我们制造的，是一直在那里，只是以前没有功能去碰它们。
+- **"看起来对"和"对"差很远**。Key verses、David 消失、5 票门槛，三个都是"例子上看着对，放大一看不对"。
+- **环境问题比代码问题更耗时间**，而且最容易诊断错。
+
+#### 15. 半夜的最后一步：从"星形"变成真正的 graph
+
+我问 Claude 现在还有什么可以提升的，它给的第一条让我有点意外，因为是在说我们自己做的东西的短板：现在的图其实只是**星形**。中心连着 9 个点，但这 9 个点彼此之间没有任何线。严格说只是把一个列表画成了放射状，老师很可能会问"这和列表有什么区别"。
+
+这句话是对的。我一直说这个 project 是"用 graph 的方式呈现圣经"，但画出来的东西在结构上还不是 graph。
+
+改法其实不复杂：选完 9 个 node 之后，再问数据库一次"这 9 个之间互相有什么关系"，然后画成弧线。John 3:16 一下多出来 11 条：Romans 5:8 和 1 John 4:9 互相引用（92 票），Jesus 在 6 节里的 5 节被点名，Jesus 参与了 "Jesus and Nicodemus" 这个 event。一眼就能看出 1 John 4:9 是这一组经文的枢纽，这是列表完全给不了的信息。
+
+两个需要取舍的地方：
+
+- **God 不连线**。God 被 8,587 节经文提到，几乎每一节都会连到他，线会多到没有意义。这和之前"God 不显示 family"是同一个道理：太普遍的东西没有信息量。
+- **线多了会乱**。11 条弧线叠在一起确实有点密。解决办法是鼠标指到某个 node 上，其他的线变淡，只突出它自己的；图下面还有一个文字列表"Between these nodes"把每条线说清楚。
+
+**Takeaway**：做完一个东西之后，最有价值的问题是"老师看到会问什么"。这个短板我自己用了一晚上都没有注意到，因为我知道它背后是 graph database，就默认画出来的也是 graph。
+
+#### 16. 我知道还不够好的地方
+
+- 经文里没点名的人不会出现在图里（1 Samuel 17:49 写的是"那非利士人"，所以没有 Goliath）。
+- 前端没有自动测试，全靠手动点。
+- 手机上只在模拟的窄窗口里看过，没用真机试。
+- 选得"对不对"，目前人工看过的例子还是太少。这个只有我自己去读才知道。
 
 ---
 

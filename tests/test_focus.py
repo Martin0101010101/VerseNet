@@ -62,6 +62,36 @@ class CrossRefRules(unittest.TestCase):
         self.assertFalse(focus.is_adjacent("1Sam.17.49", "2Sam.17.50"))
 
 
+class LinksAmongNeighbours(unittest.TestCase):
+    @staticmethod
+    def row(a, b, kind, votes=None):
+        return {"source": a, "target": b, "type": kind, "votes": votes}
+
+    def test_one_link_per_pair_whatever_the_direction(self):
+        rows = [self.row("person:jesse", "person:david", "PARENT_OF"), self.row("person:david", "person:jesse", "CHILD_OF")]
+        links = focus.pick_links(rows)
+        self.assertEqual(len(links), 1)
+        self.assertEqual((links[0]["source"], links[0]["target"], links[0]["label"]), ("person:david", "person:jesse", "parent and child"))
+
+    def test_weak_cross_references_and_links_to_god_are_dropped(self):
+        rows = [self.row("verse:A.1.1", "verse:B.1.1", "CROSS_REF", 2), self.row("verse:A.1.1", "verse:C.1.1", "CROSS_REF", 3),
+                self.row("verse:A.1.1", "person:god_1324", "MENTIONS"), self.row("verse:A.1.1", "person:david_994", "MENTIONS")]
+        links = focus.pick_links(rows)
+        self.assertEqual([(l["source"], l["target"], l["label"]) for l in links], [
+            ("person:david_994", "verse:A.1.1", "named in the verse"),
+            ("verse:A.1.1", "verse:C.1.1", "cross-reference, 3 votes"),
+        ])
+
+    def test_unknown_relationship_types_are_ignored(self):
+        self.assertEqual(focus.pick_links([self.row("person:a", "group:b", "MEMBER_OF"), self.row("verse:a", "chapter:b", "CONTAINS")]), [])
+
+    def test_no_query_when_there_is_nothing_to_connect(self):
+        def run(*args, **kwargs):
+            raise AssertionError("no query expected")
+        self.assertEqual(focus.links_between(run, [{"type": "verse", "id": "John.3.16"}]), [])
+        self.assertEqual(focus.links_between(run, [{"type": "group", "id": "Tribe of Judah"}, {"type": "group", "id": "x"}]), [])
+
+
 class Allocation(unittest.TestCase):
     @staticmethod
     def nodes(kind, n, prefix):
@@ -176,6 +206,13 @@ def fake_verse_db(cypher, params=None):
     if "[r:CROSS_REF]-(o:Verse)" in cypher:
         return [ref_row("Rom.5.8", 956), ref_row("Rom.5.8", 900, outgoing=False), ref_row("John.3.15", 483),
                 ref_row("1John.4.9", 678), ref_row("Job.1.1", 2)]
+    if "elementId(a) < elementId(b)" in cypher:   # connections among the chosen nodes
+        assert sorted(params) == ["event", "person", "place", "verse"], params
+        return [
+            {"source": "verse:Rom.5.8", "target": "verse:1John.4.9", "type": "CROSS_REF", "votes": 92},
+            {"source": "verse:Rom.5.8", "target": "person:god_1324", "type": "MENTIONS", "votes": None},
+            {"source": "person:jesus_905", "target": "event:Jesus and Nicodemus", "type": "PARTICIPATED_IN", "votes": None},
+        ]
     if "[r:MENTIONS|DESCRIBES]->(n)" in cypher:
         return [
             {"type": "Event", "rel": "DESCRIBES", "id": "Jesus and Nicodemus", "label": "Jesus and Nicodemus", "verses": 21},
@@ -195,6 +232,11 @@ class FocusVerse(unittest.TestCase):
         self.assertEqual(result["meta"]["shown"], 5)
         self.assertEqual(result["meta"]["candidates"]["cross_ref"], 4)  # 4 distinct verses, 2 shown
         self.assertEqual(len(result["edges"]), 5)
+        # Links among the neighbours: the cross-reference and Jesus-event stay, the link to God is dropped.
+        self.assertEqual([(l["source"], l["target"], l["label"]) for l in result["links"]], [
+            ("event:Jesus and Nicodemus", "person:jesus_905", "took part in the event"),
+            ("verse:1John.4.9", "verse:Rom.5.8", "cross-reference, 92 votes"),
+        ])
         self.assertEqual(result["edges"][0], {"source": "verse:John.3.16", "target": "verse:Rom.5.8",
                                               "type": "CROSS_REF", "weight": 1434.0})
 

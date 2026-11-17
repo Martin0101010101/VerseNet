@@ -179,11 +179,83 @@ def allocate(groups: dict[str, list[dict[str, Any]]], quotas: list[tuple[str, in
     return chosen
 
 
+# How two chosen nodes can also be connected to each other, in the words shown on the page.
+LINK_LABELS = {
+    "CROSS_REF": "cross-reference", "MENTIONS": "named in the verse", "DESCRIBES": "the verse describes the event",
+    "PARTICIPATED_IN": "took part in the event", "CHILD_OF": "parent and child", "PARENT_OF": "parent and child",
+    "PARTNER_OF": "married", "BORN_IN": "born there", "DIED_IN": "died there", "PART_OF": "part of the larger event",
+}
+
+
+def pick_links(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Connections among the chosen nodes themselves, one per pair.
+
+    Without these the picture is only a star: a list drawn as spokes. With them
+    it shows which of the neighbours belong together.
+
+    rows: {source, target, type, votes}, keys such as 'verse:Rom.5.8'. Dropped:
+    cross-references under WEAK_VOTES, relationship types the page has no words
+    for, and links to the people in GENERIC_PEOPLE (God is named in so many
+    verses that the link would join nearly everything).
+    """
+    generic = {f"person:{slug}" for slug in GENERIC_PEOPLE}
+    best: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in rows:
+        kind = row.get("type")
+        source, target = row.get("source"), row.get("target")
+        if kind not in LINK_LABELS or not source or not target or source == target:
+            continue
+        if source in generic or target in generic:
+            continue
+        votes = row.get("votes")
+        if kind == "CROSS_REF" and int(votes or 0) < WEAK_VOTES:
+            continue
+        pair = (source, target) if source < target else (target, source)
+        link = {"source": pair[0], "target": pair[1], "type": kind, "label": LINK_LABELS[kind]}
+        if kind == "CROSS_REF":
+            link["votes"] = int(votes)
+            link["label"] = f"cross-reference, {_plural(int(votes), 'vote')}"
+        current = best.get(pair)
+        if current is None or (link.get("votes") or 0) > (current.get("votes") or 0):
+            best[pair] = link
+    return sorted(best.values(), key=lambda x: (x["source"], x["target"]))
+
+
+LINKS_QUERY = """
+CALL {
+  MATCH (a:Verse) WHERE a.osisRef IN $verse RETURN a, 'verse' AS t, a.osisRef AS id
+  UNION ALL
+  MATCH (a:Person) WHERE a.slug IN $person RETURN a, 'person' AS t, a.slug AS id
+  UNION ALL
+  MATCH (a:Place) WHERE a.slug IN $place RETURN a, 'place' AS t, a.slug AS id
+  UNION ALL
+  MATCH (a:Event) WHERE a.title IN $event RETURN a, 'event' AS t, a.title AS id
+}
+WITH collect({n: a, key: t + ':' + id}) AS items
+UNWIND items AS x UNWIND items AS y
+WITH x.n AS a, y.n AS b, x.key AS source, y.key AS target
+WHERE elementId(a) < elementId(b)
+MATCH (a)-[r]-(b)
+RETURN source, target, type(r) AS type, max(r.votes) AS votes
+"""
+
+
+def links_between(run: RunQuery, nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One query for every relationship among the chosen nodes (the centre is not included)."""
+    ids: dict[str, list[str]] = {"verse": [], "person": [], "place": [], "event": []}
+    for node in nodes:
+        if node["type"] in ids:
+            ids[node["type"]].append(str(node["id"]))
+    if sum(len(v) for v in ids.values()) < 2:
+        return []
+    return pick_links(run(LINKS_QUERY, ids))
+
+
 def _plural(n: int, word: str) -> str:
     return f"{n:,} {word}{'' if n == 1 else 's'}"
 
 
-def _response(center: dict[str, Any], groups: dict[str, list[dict[str, Any]]], k: int,
+def _response(run: RunQuery, center: dict[str, Any], groups: dict[str, list[dict[str, Any]]], k: int,
               candidates: dict[str, int]) -> dict[str, Any]:
     nodes = allocate(groups, QUOTAS[center["type"]], k)
     edges = [
@@ -196,6 +268,7 @@ def _response(center: dict[str, Any], groups: dict[str, list[dict[str, Any]]], k
         "center": center,
         "nodes": nodes,
         "edges": edges,
+        "links": links_between(run, nodes),   # connections among the neighbours themselves
         "meta": {"k": k, "shown": len(nodes), "candidates": candidates, "totalCandidates": total},
     }
 
@@ -301,7 +374,7 @@ def focus_verse(run: RunQuery, ref: str, k: int) -> dict[str, Any]:
 
     distinct_refs = len({r["ref"] for r in ref_rows})
     center = {"type": "verse", "id": ref, "label": ref, "text": found[0]["text"]}
-    return _response(center, groups, k, {
+    return _response(run, center, groups, k, {
         "cross_ref": distinct_refs,
         "event": len(groups["event"]), "person": len(groups["person"]), "place": len(groups["place"]),
     })
@@ -441,7 +514,7 @@ def focus_person(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
               "alsoCalled": person.get("alsoCalled"), "mentions": person["mentions"],
               "definition": center_definition(run, person.get("name"), person.get("description"), person.get("isPrimary"))}
     return _response(
-        center,
+        run, center,
         {"family": family, "event": event_nodes, "verse": verse_nodes, "place": places, "group": groups_nodes},
         k,
         {"family": len(family), "event": len(event_nodes), "verse": person["mentions"],
@@ -512,7 +585,7 @@ def focus_place(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
               "latitude": place.get("latitude"), "longitude": place.get("longitude"), "mentions": place["mentions"],
               "definition": center_definition(run, place.get("label"), place.get("description"), place.get("isPrimary"))}
     return _response(
-        center, {"born": born, "died": died, "person": together, "verse": verses}, k,
+        run, center, {"born": born, "died": died, "person": together, "verse": verses}, k,
         {"born": len(born), "died": len(died), "person": len(co_rows), "verse": place["mentions"]},
     )
 
@@ -569,7 +642,7 @@ def focus_event(run: RunQuery, title: str, k: int) -> dict[str, Any]:
     center = {"type": "event", "id": event["title"], "label": event["title"],
               "startDate": event.get("startDate"), "duration": event.get("duration"), "verses": event["verses"]}
     return _response(
-        center, {"person": people_nodes, "verse": verse_nodes, "event": related}, k,
+        run, center, {"person": people_nodes, "verse": verse_nodes, "event": related}, k,
         {"person": len(people_nodes), "verse": event["verses"], "event": len(related)},
     )
 

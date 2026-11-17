@@ -79,6 +79,13 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
 #graph { width:100%; height:auto; display:block; margin:6px 0 2px; }
 .edge { stroke:#cfc4ae; fill:none; }
 .edge.weak { stroke-dasharray:4 5; }   /* a weaker link: 3-4 votes, shown only to fill a sparse verse */
+/* A connection between two of the outer nodes. Pointing at a node picks out its own. */
+.link { stroke:#9c8f76; stroke-width:1.4; fill:none; opacity:.8; transition:opacity .15s, stroke .15s; }
+#graph.hover .link { opacity:.1; }
+#graph.hover .link.hot { opacity:1; stroke:var(--accent); stroke-width:2.2; }
+.legend i.arc { width:20px; height:0; border-radius:0; border-top:2px solid #9c8f76; vertical-align:middle; }
+.pair { font-size:13px; color:var(--ink2); padding:4px 10px; line-height:1.5; }
+.pair span { color:var(--muted); font-size:12px; }
 .node { cursor:pointer; }
 .node circle { stroke:var(--panel); stroke-width:2; transition:r .15s; }
 .node:hover circle { r:11; }
@@ -499,11 +506,13 @@ function drawFocus(data) {
   const maxScore = {};
   nodes.forEach((x) => { maxScore[x.group] = Math.max(maxScore[x.group] || 0, x.score || 0); });
   let edges = '', dots = '';
+  const pos = {};                       // 'verse:Rom.5.8' -> [x, y], to draw the links between outer nodes
   const narrow = isNarrow();
   const shortRef = (osis) => { const [b, ch, v] = String(osis).split('.'); return `${b} ${ch}:${v}`; };
   nodes.forEach((x, i) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
     const x1 = cx + rx * Math.cos(a), y1 = cy + ry * Math.sin(a);
+    pos[`${x.type}:${x.id}`] = [x1, y1];
     const w = 1 + 2.5 * (maxScore[x.group] ? (x.score || 0) / maxScore[x.group] : 0);
     edges += `<line class="edge fade${x.weak ? ' weak' : ''}" x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke-width="${w.toFixed(1)}" style="animation-delay:${i * 35}ms"/>`;
     const side = Math.cos(a) > 0.25 ? 'start' : Math.cos(a) < -0.25 ? 'end' : 'middle';
@@ -513,13 +522,30 @@ function drawFocus(data) {
     const maxLen = narrow ? 14 : 24;
     let text = narrow && x.type === 'verse' ? shortRef(x.id) : label(x);
     if (text.length > maxLen) text = text.slice(0, maxLen - 1) + '…';
-    dots += `<g class="node fade${x.type === 'group' ? ' static' : ''}" data-i="${i}" style="animation-delay:${i * 35}ms; transform-origin:${x1.toFixed(0)}px ${y1.toFixed(0)}px">` +
+    dots += `<g class="node fade${x.type === 'group' ? ' static' : ''}" data-i="${i}" data-key="${esc(x.type + ':' + x.id)}" style="animation-delay:${i * 35}ms; transform-origin:${x1.toFixed(0)}px ${y1.toFixed(0)}px">` +
       `<title>${esc(label(x))} — ${esc(x.reason)}</title>` +
       `<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="8.5" fill="${COLOR[x.type]}"/>` +
       `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${side}">${esc(text)}</text></g>`;
   });
   let ctext = label(c); if (ctext.length > 26) ctext = ctext.slice(0, 25) + '…';
-  svg.innerHTML = edges + dots +
+  // Links among the outer nodes: without them the picture is only a star.
+  const links = (data.links || []).filter((l) => pos[l.source] && pos[l.target]);
+  const nameOf = (key) => { const node = nodes.find((x) => `${x.type}:${x.id}` === key); return node ? label(node) : key; };
+  let arcs = '';
+  links.forEach((l, j) => {
+    const p = pos[l.source], q = pos[l.target];
+    const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+    let qx = mx + (cx - mx) * 0.45, qy = my + (cy - my) * 0.45;      // bend gently towards the middle
+    if (Math.hypot(mx - cx, my - cy) < 45) {                         // opposite nodes: curve round the centre, not through it
+      const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy) || 1;
+      qx = cx - (dy / len) * 75; qy = cy + (dx / len) * 75;
+    }
+    arcs += `<path class="link fade" data-a="${esc(l.source)}" data-b="${esc(l.target)}" style="animation-delay:${220 + j * 30}ms" ` +
+      `d="M${p[0].toFixed(1)},${p[1].toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${q[0].toFixed(1)},${q[1].toFixed(1)}">` +
+      `<title>${esc(nameOf(l.source))} and ${esc(nameOf(l.target))}: ${esc(l.label)}</title></path>`;
+  });
+  svg.classList.remove('hover');
+  svg.innerHTML = edges + arcs + dots +
     `<g class="node center static fade"><circle cx="${cx}" cy="${cy}" r="15" fill="${COLOR[c.type]}"/>` +
     `<text x="${cx}" y="${cy + 33}" text-anchor="middle">${esc(ctext)}</text></g>`;
 
@@ -530,7 +556,8 @@ function drawFocus(data) {
     : `Showing the ${meta.shown} strongest connections`;
   const kinds = [...new Set([c.type, ...nodes.map((x) => x.type)])];
   const legend = n ? `<div class="legend">` + kinds.map((k) => `<span><i style="background:${COLOR[k]}"></i>${KIND[k] || k}</span>`).join('') +
-    (nodes.some((x) => x.weak) ? `<span><i class="dash"></i>weaker link</span>` : '') + `</div>` : '';
+    (nodes.some((x) => x.weak) ? `<span><i class="dash"></i>weaker link</span>` : '') +
+    (links.length ? `<span><i class="arc"></i>also connected to each other</span>` : '') + `</div>` : '';
   let html = legend + `<div class="count"><span>${n ? showing : 'No strong connections recorded for this ' + c.type}</span>` +
     (more ? `<button id="more">Show more</button>` : state.k > K_DEFAULT ? `<button id="less">Show fewer</button>` : '') + `</div>`;
   let group = null;
@@ -540,7 +567,16 @@ function drawFocus(data) {
       `<b>${esc(label(x))}</b> <span class="why">&middot; ${esc(x.reason)}</span>` +
       (x.text ? `<div class="q">${esc(x.text)}</div>` : '') + `</div></div>`;
   });
+  if (links.length) {
+    html += `<div class="gtitle">Between these nodes</div>` + links.map((l) =>
+      `<div class="pair" data-a="${esc(l.source)}" data-b="${esc(l.target)}">${esc(nameOf(l.source))} and ${esc(nameOf(l.target))} <span>&middot; ${esc(l.label)}</span></div>`).join('');
+  }
   const list = $('f-list'); list.innerHTML = html;
+  // Pointing at a node (or its row) picks out the links that touch it.
+  const hot = (key, on) => {
+    svg.classList.toggle('hover', on && links.length > 0);
+    svg.querySelectorAll('.link').forEach((path) => path.classList.toggle('hot', on && (path.dataset.a === key || path.dataset.b === key)));
+  };
   if ($('more')) $('more').onclick = () => { state.k = K_MORE; loadFocus(); };
   if ($('less')) $('less').onclick = () => { state.k = K_DEFAULT; loadFocus(); };
 
@@ -548,10 +584,15 @@ function drawFocus(data) {
   const hl = (i, on) => { const el = list.querySelector(`.card[data-i="${i}"]`); if (el) el.classList.toggle('hl', on); };
   svg.querySelectorAll('.node[data-i]').forEach((g) => {
     g.onclick = () => open(+g.dataset.i);
-    g.onmouseenter = () => hl(+g.dataset.i, true);
-    g.onmouseleave = () => hl(+g.dataset.i, false);
+    g.onmouseenter = () => { hl(+g.dataset.i, true); hot(g.dataset.key, true); };
+    g.onmouseleave = () => { hl(+g.dataset.i, false); hot(g.dataset.key, false); };
   });
-  list.querySelectorAll('.card').forEach((el) => { el.onclick = () => open(+el.dataset.i); });
+  list.querySelectorAll('.card').forEach((el) => {
+    const node = nodes[+el.dataset.i], key = `${node.type}:${node.id}`;
+    el.onclick = () => open(+el.dataset.i);
+    el.onmouseenter = () => hot(key, true);
+    el.onmouseleave = () => hot(key, false);
+  });
   $('focus').scrollTop = 0;
 }
 
@@ -704,6 +745,7 @@ function aboutHtml(r) {
 <ul>
 <li>Colour shows the kind of node: ${dot('verse')}verse, ${dot('person')}person, ${dot('place')}place, ${dot('event')}event.</li>
 <li>A thicker line is a stronger connection within its group; a dashed line is a weaker link.</li>
+<li>A curved line between two outer nodes means those two are also connected to each other: two verses that cite one another, a person named in a verse, a person who took part in an event. Point at a node to pick out its own lines. This is what a list cannot show.</li>
 <li>&ldquo;Showing 9 of 83&rdquo; means 83 connections exist and these 9 ranked highest.</li>
 <li>Select any node to make it the centre. The trail above the title shows the way you came, and each step can be selected to go back.</li>
 </ul>
