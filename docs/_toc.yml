@@ -13,6 +13,7 @@ parts:
       - file: data/cross-references
   - caption: Features
     chapters:
+      - file: features/reader
       - file: features/search
       - file: features/qa
       - file: features/arc-diagram

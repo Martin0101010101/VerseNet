@@ -1,0 +1,154 @@
+# Reader and focus graph
+
+**Online at** <https://versenet-657723931017.us-central1.run.app>, and at <http://127.0.0.1:8000> when the API runs locally. This is the home page.
+
+Read the Bible on the left; on the right, see the few connections that matter most for whatever you select. This is the direction my professor and I agreed on: a search that leads to a visualization of the related nodes, but **filtered**, because a node can have hundreds of connections and showing all of them is useless. About seven to nine is enough.
+
+## The idea
+
+The Bible is usually read in order, front to back. The graph offers another way through it: from a verse to the verses it echoes, to the people in it, to where they were born, to what else happened there.
+
+| | Printed Bible or reading app | VerseNet reader |
+|---|---|---|
+| Names in the text | Plain text, or underlined for emphasis | Each is a node: select it to see that person or place |
+| Cross-references | A list in the margin, all equal | Ranked by readers' votes; only the strongest are shown |
+| Moving on | Turn the page | Select any node and it becomes the new centre |
+
+## How to use it
+
+| Do this | To get this |
+|---|---|
+| Choose a book and chapter, or use the `‹` `›` buttons or the left and right arrow keys | Read a chapter |
+| Select a verse | Its focus graph: cross-references, and the people, places and events in it |
+| Select an underlined name | The focus graph of that person or place |
+| Select a node in the graph | That node becomes the centre. A verse node also opens its chapter on the left |
+| Select a step in the trail above the title (`John 3:16 › Jesus › Bethlehem`) | Go back to that step |
+| Double-click any word | Its entry in the Bible dictionary |
+| Type in the search box and press Enter | Every result on the left, the best match's graph on the right |
+| **Show more** | Up to 15 connections instead of 9 |
+| **How it works** in the header | The rules below, in plain language |
+
+On a phone or a narrow window the text fills the screen and the connections slide up from the bottom.
+
+## Reading the graph
+
+- **Colour** shows the kind of node: blue for a verse, orange-red for a person, green for a place, ochre for an event.
+- **A thicker line** is a stronger connection within its group.
+- **A dashed line** is a weaker link, shown only when a verse has few strong ones.
+- **The list under the graph** repeats the nodes and says why each was chosen, for example "956 votes, cited both ways".
+- **"Showing 9 of 83 connections"** means 83 exist and these 9 ranked highest.
+
+## The filter: how the connections are chosen
+
+Each kind of node has its own rules, because each connects to different things. The Cypher queries only fetch candidates; the choosing is done in Python (`src/cross_reference/api/focus.py`), in small functions that are tested without a database.
+
+### A verse
+
+Cross-references come from [OpenBible.info](https://www.openbible.info/labs/cross-references/), where readers vote on whether two verses belong together.
+
+| Rule | Value | Why |
+|---|---|---|
+| Rank by votes | | The only human quality signal in the data |
+| Bonus when each verse cites the other | × 1.5 | A two-way link is less likely to be a loose association |
+| At most this many from one book | 2 | Otherwise John 3:16 shows four verses from John |
+| Skip references this close to the verse | 3 verses | The reader is already looking at them |
+| A strong reference has at least | 5 votes | Half of all cross-references have 3 votes or fewer |
+| Top up a sparse verse to | 3 references | See "Checked on every verse" below |
+| A weaker reference has at least | 3 votes | Nothing below this is ever shown |
+
+People, places and events in the verse are listed **rarest first**: a person named in 20 verses says more about this verse than one named in 8,000.
+
+### A person
+
+| Group | Chosen by |
+|---|---|
+| Events | The events they took part in, longest first |
+| Key verses | The most-cited verse, naming the person, from each of those events |
+| Family | Parents first, then the spouse or children named most often. Labelled Father, Mother, Son, Daughter, Husband or Wife |
+| Places | Where they were born and where they died |
+
+### A place
+
+| Group | Chosen by |
+|---|---|
+| Born here, died here | People linked to the place, most-named first |
+| People | Those most often named in the same verses as the place (at least 2 verses together) |
+| Key verses | The most-cited verses that name it |
+
+### An event
+
+Participants (by how often each is named in the event's verses), the most-cited verses that describe it, and the larger event it belongs to.
+
+### Sharing out the nine places
+
+Each group has a base quota, in priority order; places a group cannot fill are handed to the others. A verse starts from 4 cross-references, 2 events, 2 people and 1 place. So Psalm 23:1, which names only God, shows six cross-references instead of leaving the graph half empty, and a node that could appear in two groups is shown once.
+
+## Checked on real data
+
+| Centre | Candidates | Shown | Chosen |
+|---|---|---|---|
+| John 3:16 | 83 | 9 | Rom 5:8, 1 John 4:9, Rom 8:32, 1 John 4:19, John 11:25, 1 Tim 1:15; Jesus and Nicodemus; Jesus, God |
+| Psalm 23:1 | 38 | 7 | Phil 4:19, John 10:11 (the good shepherd), Isa 40:11, Rev 7:17, John 10:27, 1 Pet 2:25; God |
+| Leviticus 11:5 | 9 | 2 | Prov 30:26, and one weaker link, Ps 104:18 |
+| David | 932 | 9 | Reign of David, David Kills Goliath, Death of David; 2 Sam 7:18, 1 Sam 17:45, 1 Kgs 2:10; Jesse, Solomon; Jerusalem |
+| Bethlehem | 46 | 9 | Jesus, Elimelech, Mahlon; David, Asahel, Joab; Matt 2:6, Matt 2:1, Ruth 2:4 |
+| David Kills Goliath | 61 | 7 | David, Goliath; 1 Sam 17:45, 17:46, 17:37, 17:47; United Kingdom |
+
+### Checked on every verse
+
+Twenty examples are not the Bible. I measured the verse rules on all 31,102 verses.
+
+| Nodes shown for a verse | Hard floor of 5 votes | With the top-up rule |
+|---|---|---|
+| None | 1,549 verses (5%) | 639 (2%) |
+| 1 or 2 | 6,720 (22%) | 2,649 (8.5%) |
+| 3 to 6 | 46% | 59% |
+| 7 or more | 27% | 31% |
+
+With a hard floor, more than a quarter of the Bible gave an almost empty graph. I read a sample of the 3-4 vote references to see whether they were worth showing. Many are good (Joshua 6:20, the walls of Jericho → Judges 7:22, Gideon's trumpets; Mark 6:41, feeding the five thousand → Matthew 15:36, feeding the four thousand). Some are loose (2 Kings 5:14 → Proverbs 25:11). So they are used only to bring a sparse verse up to three references, and the page marks them as weaker. A verse with enough strong references gets none, and well-known verses are unchanged.
+
+## What did not work at first
+
+| First attempt | What went wrong | Fix |
+|---|---|---|
+| A person's key verses = the most-cited verses that mention them | David got 1 Samuel 23:16, a verse about Jonathan, and prophecies about "the house of David". Famous people are named in passing in many popular verses | Take the best verse of each event the person took part in |
+| Remove duplicates before sharing out the places | David both died in Jerusalem and is the person most often named with it, and vanished from both groups | Drop a duplicate only when it is about to be shown |
+| Family first, labelled "Child" | God was shown with Adam and Eve as children, and "Child" did not say whose | Family after events and verses, 2 places, real relation words, and none for God |
+| A hard floor of 5 votes | 27% of verses showed two nodes or fewer | The top-up rule above |
+
+## Limits
+
+- A little-cited verse has little to show. The filter shows fewer nodes rather than poor ones.
+- A verse's people come from the links in its text, so 1 Samuel 17:49, which says "the Philistine", is not linked to Goliath.
+- Events are uneven in the source data: Paul has 53, David has 3.
+- Dictionary entries are matched to people and places by name; they are not yet connected in the graph. An entry is attached only to the best-known bearer of a name, so a minor Zechariah is not given the prophet's entry.
+- The dictionary is a Bible dictionary. It has *coney* and *ephod*, not everyday old-English words such as *verily*.
+
+## Endpoints
+
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/api/chapter/{book}/{chapter}` | One chapter in one query: every verse with its text and its linked text |
+| GET | `/api/focus/{verse\|person\|place\|event}/{id}?k=9` | The centre, the chosen nodes with the reason for each, the edges, and how many candidates there were |
+| GET | `/api/focus-rules` | The numbers the rules use. The "How it works" panel reads them from here, so its text cannot drift from the code |
+| GET | `/api/define/{word}` | Dictionary entries for a word; plural and possessive forms are tried too |
+
+`id` is an OSIS reference for a verse (`John.3.16`), a slug or a name for a person or place (`david_994`, `David`), and the title for an event.
+
+```json
+{
+  "center": { "type": "verse", "id": "John.3.16", "text": "For God so loved the world..." },
+  "nodes": [
+    { "type": "verse", "id": "Rom.5.8", "group": "cross_ref", "votes": 956,
+      "reason": "956 votes, cited both ways", "weak": false, "text": "But God commendeth..." },
+    { "type": "event", "id": "Jesus and Nicodemus", "group": "event",
+      "reason": "Described in 21 verses" }
+  ],
+  "edges": [ { "source": "verse:John.3.16", "target": "verse:Rom.5.8", "type": "CROSS_REF", "weight": 1434.0 } ],
+  "meta": { "k": 9, "shown": 9, "totalCandidates": 83 }
+}
+```
+
+## Tuning the rules
+
+Every number above is a constant at the top of `focus.py` (`MIN_VOTES`, `WEAK_VOTES`, `MIN_CROSS_REFS`, `MAX_PER_BOOK`, `QUOTAS`...). Change one, run the tests, and the "How it works" panel shows the new value by itself.

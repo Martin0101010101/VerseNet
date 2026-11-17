@@ -1,6 +1,10 @@
 # Search engine
 
-**Live at** <http://127.0.0.1:8000> when the API is running.
+**Live at** <http://127.0.0.1:8000/search> when the API is running.
+
+:::{note}
+Since November 2026 the home page is the [reader](reader.md), which has this search built in: type in its search box and press Enter. The page described here is the earlier, separate search page, with entity profiles and the question-answering panel. It is still available at `/search`.
+:::
 
 Search for any person, place, event, book, dictionary term or verse text. Instead of a list of keyword matches, you get **connected entity profiles**: everything the graph knows about that subject.
 

@@ -91,6 +91,10 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - The numbers in the text (5 votes, 2 per book, topped up to 3...) are not typed into the page. They come from a new endpoint, `GET /api/focus-rules`, which reports the constants in `focus.py`. If a rule is tuned, the explanation changes with it and cannot go out of date
 - Tests: 58 -> 59
 
+**Documentation**
+- New page, [Reader and focus graph](features/reader.md): the idea, how to use it, every rule with its value and reason, the results on real data and on all 31,102 verses, what did not work at first, and the limits
+- The API reference lists the four new endpoints and the online address; the search page's doc notes that the reader now has search built in
+
 **Next**
 - Bring the question-answering panel into the reader, or retire it
 - Keep tuning the rules as I read with it
