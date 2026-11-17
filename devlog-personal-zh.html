@@ -1,0 +1,820 @@
+
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>个人笔记 · 中文原文 &#8212; VerseNet</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+
+  
+  <link href="_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" href="_static/styles/sphinx-book-theme.css?digest=14f4ca6b54d191a8c7657f6c759bf11a5fb86285" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css" />
+    <link rel="stylesheet" type="text/css" href="_static/design-style.4045f2051d55cab465a707391d5b2007.min.css" />
+  
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
+  <script src="_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+    <script src="_static/doctools.js"></script>
+    <script src="_static/clipboard.min.js"></script>
+    <script src="_static/copybutton.js"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?digest=5a5c038af52cf7bc1a1ec88eea08e6366ee68824"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="_static/design-tabs.js"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"
+const thebe_selector = ".thebe,.cell"
+const thebe_selector_input = "pre"
+const thebe_selector_output = ".output, .cell_output"
+</script>
+    <script async="async" src="_static/sphinx-thebe.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'devlog-personal-zh';</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Getting started" href="guide/getting-started.html" />
+    <link rel="prev" title="Personal log" href="devlog-personal.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-primary-sidebar-checkbox"/>
+  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-secondary-sidebar-checkbox"/>
+  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+  
+  <div class="search-button__wrapper">
+    <div class="search-button__overlay"></div>
+    <div class="search-button__search-container">
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         id="search-input"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+  </div>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <div class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">VerseNet</p>
+  
+</a></div>
+        <div class="sidebar-primary-item"><nav class="bd-links" id="bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    VerseNet
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="devlog.html">Dev log</a></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="devlog-personal.html">Personal log</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">个人笔记 · 中文原文</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/deployment.html">Deployment</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Data</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="data/data-model.html">Data model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data/cross-references.html">Cross-references</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Features</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="features/reader.html">Reader and focus graph</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/search.html">Search engine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/arc-diagram.html">Arc diagram</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/dictionary.html">Bible dictionary search</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Experiments</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="experiments/universe.html">3D verse universe (experiment)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Course project</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="report.html">Project Report</a></li>
+<li class="toctree-l1"><a class="reference internal" href="team.html">Team</a></li>
+<li class="toctree-l1"><a class="reference internal" href="resources.html">Resources</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+  
+  <div id="rtd-footer-container"></div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><label class="sidebar-toggle primary-toggle btn btn-sm" for="__primary" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</label></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/Martin0101010101/VerseNet" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Martin0101010101/VerseNet/issues/new?title=Issue%20on%20page%20%2Fdevlog-personal-zh.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/devlog-personal-zh.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script>
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+  </button>
+`);
+</script>
+<label class="sidebar-toggle secondary-toggle btn btn-sm" for="__secondary"title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</label>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>个人笔记 · 中文原文</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">2026-11-16 · 第一个完整的版本</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1. 起点：老师的一句话</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#top-k-filter">2. Top-K：我最担心的是 filter 出一堆垃圾</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pushback-node">3. 我提的一个 pushback：每种 node 应该不一样</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#key-verses">4. 第一个真的做错的地方：人物的 key verses</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">5. 意外发现：数据库里所有人的死亡地点都是错的</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bug-david-jerusalem">6. 第二个 bug：David 从 Jerusalem 的图里消失了</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#god-adam-eve">7. 我截图发现的问题：God 的孩子是 Adam 和 Eve</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">8. 词典：原来我有这个功能但一直没用上</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">9. 乱码字符：第一次只修了一半</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">10. 部署：今天最折腾的部分</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bug">11. 上线之后马上发现的 bug：每卷书出现两次</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">12. 把验证从”20 个例子”扩大到”整本圣经”</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">13. 晚上补齐的几样</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#project">14. 回头看：今天这个 project 是怎么长出来的</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#graph">15. 半夜的最后一步：从”星形”变成真正的 graph</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">16. 我知道还不够好的地方</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#filter">17. 还没完：修 filter 的两个已知弱点</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">18. 量了一遍，结论是”数据判断不了”</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#event">19. Event 图：加上”前一件、后一件”（已经过了午夜）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#event-bug">20. 在全部 395 个 event 上跑了一遍，立刻跑出一个 bug</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">21. 把每一个人、每一个地点都点一遍：今晚最大的发现</a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>个人笔记 · 中文原文<a class="headerlink" href="#id1" title="Permalink to this heading">#</a></h1>
+<p>我的个人笔记原文，中文为主，夹着英文，是我平时想事情的方式：做的时候哪里难、一开始哪里想错了、这个 project 是怎么一步步长出来的。英文翻译在 <a class="reference internal" href="devlog-personal.html"><span class="doc std std-doc">Personal log</span></a>，正式记录在 <a class="reference internal" href="devlog.html"><span class="doc std std-doc">Dev log</span></a>。新的在前。</p>
+<hr class="docutils" />
+<section id="id2">
+<h2>2026-11-16 · 第一个完整的版本<a class="headerlink" href="#id2" title="Permalink to this heading">#</a></h2>
+<p>今天是这个 project 到目前为止最长的一天，从下午四点做到半夜。早上它还只是一个跑在我 laptop 上的 search page，晚上已经是一个 online 的 reader，带 filter 过的 graph。整个过程是我和 Claude 一起做的：我定方向、挑毛病、在我电脑上跑命令，Claude 写代码、查数据库、在浏览器里测。下面按时间顺序记，重点记<strong>卡住的地方</strong>和<strong>一开始想错的地方</strong>，因为这些才是这个 project 真正怎么 iterate 出来的。</p>
+<section id="id3">
+<h3>1. 起点：老师的一句话<a class="headerlink" href="#id3" title="Permalink to this heading">#</a></h3>
+<p>上次 meeting 的结论其实就一句：要一个 search，搜出来是 visualization，把相关的 node 展示出来，<strong>但是必须 filter</strong>。因为一个 node 的 connection 可以有几百个，全画出来没有任何用，七八九个就够了。</p>
+<p>我自己另外加了一个想法：能不能做成像微读圣经那样可以读经的东西，但是背后是 graph database。我一开始的设想是”每一节经文 call 一次 node”。Claude 建议改成<strong>每一章 call 一次</strong>，点某一节的时候才去查它的 connection。理由很实际：一章平均二十多节，每节一个 request 的话，读一章要发几十个 request，放到线上会很慢。这个我接受了。</p>
+<p>还有一个意外的好消息：数据库里每节经文除了 <code class="docutils literal notranslate"><span class="pre">verseText</span></code> 还有一个 <code class="docutils literal notranslate"><span class="pre">mdText</span></code>，里面人名已经标成了 link。所以”人名可以点”这件事数据是现成的，不用自己做 NER。</p>
+</section>
+<section id="top-k-filter">
+<h3>2. Top-K：我最担心的是 filter 出一堆垃圾<a class="headerlink" href="#top-k-filter" title="Permalink to this heading">#</a></h3>
+<p>这是整个 project 的重中之重，我当时原话是”你不能给我 filter 一堆垃圾”。</p>
+<p>Claude 一开始讲概念我没听懂，后来是<strong>直接拿真实数据算给我看</strong>我才懂的。John 3:16 有 80 个候选 cross-reference，只按票数排，前 8 条里有 4 条都来自约翰福音，其中一条还就是上一节。这就是为什么光按 votes 排不够，要加规则：</p>
+<ul class="simple">
+<li><p>互相引用的加分（A 引 B，B 也引 A，说明不是单方面的牵强联想）</p></li>
+<li><p>同一卷书最多 2 条（不然一屏全是同一卷）</p></li>
+<li><p>跳过紧挨着的上下节（读者本来就看得到）</p></li>
+<li><p>票数太低的不显示，<strong>凑不够就少显示，不硬凑</strong></p></li>
+</ul>
+<p>最后一条是我最认同的。1 Samuel 17:49（大卫用石子打歌利亚）只有 16 个候选，最高才 6 票，硬凑 9 个的话后面 6 个就是垃圾。</p>
+</section>
+<section id="pushback-node">
+<h3>3. 我提的一个 pushback：每种 node 应该不一样<a class="headerlink" href="#pushback-node" title="Permalink to this heading">#</a></h3>
+<p>Claude 前面的例子全是 verse，我问了一句”你这个 Top-K 是只针对 verse 的吗”，又说”每一种不同的 node 它应该不一样啊”。</p>
+<p>这个问题问对了。数据库里有 11 种 node，真正需要自己的 focus graph 的是 4 种：Verse、Person、Place、Event。它们连的东西完全不同，规则也必须不同。比如 David 被 896 节经文提到，他的 graph 里该放哪几节？这和 verse 的 cross-reference 是完全不同的问题。</p>
+</section>
+<section id="key-verses">
+<h3>4. 第一个真的做错的地方：人物的 key verses<a class="headerlink" href="#key-verses" title="Permalink to this heading">#</a></h3>
+<p>人物的”关键经文”，第一版的做法是：在提到他的所有经文里，选被引用总票数最高的。听起来很合理。</p>
+<p>结果 David 选出来的是 1 Samuel 23:16（讲约拿单去见大卫，主角其实是约拿单）和几节”大卫家”的预言。Moses 选出来的是 Joshua 1:5。全是<strong>顺带提到名字</strong>的热门经文，不是关于这个人本人的。</p>
+<p>有意思的是冷门人物完全没问题：Melchisedec 选出来的 Psalm 110:4、Hebrews 6:20、Genesis 14:18 非常准。问题只出在名人身上，因为名人被太多热门经文顺带提到。</p>
+<p>修法：有 event 的人，从<strong>他参与的 event</strong> 里每个 event 选一节最高票且提到他的经文。David 就变成了 2 Samuel 7:18 和 1 Samuel 17:45（”我来攻击你是靠着万军之耶和华的名”）。这个才对。</p>
+<p><strong>Takeaway</strong>：一个打分方法在 20 个例子上看起来对，不代表它对。要专门找名人、冷门、家谱这种极端情况去试。</p>
+</section>
+<section id="id4">
+<h3>5. 意外发现：数据库里所有人的死亡地点都是错的<a class="headerlink" href="#id4" title="Permalink to this heading">#</a></h3>
+<p>这个不是在找 bug 的时候发现的，是在验证人物规则的时候看数据觉得不对劲：Moses 生于 Egypt，死于 Egypt？Jesus 死于 Bethlehem？</p>
+<p>查下去发现：73 个人的”死亡地点”和”出生地点”<strong>完全一样</strong>。是原始数据 import 的时候出的错。</p>
+<p>更妙的是真正的死亡地点其实还在库里，只是放错了位置：有 16 个空的 <code class="docutils literal notranslate"><span class="pre">Year</span></code> node，没有年份，只有一个 id，而这 16 个 id <strong>全部对应一个 Place</strong>。也就是说 import 的时候把死亡地点错当成年份存了。顺着这个把 45 个人的真实死亡地点还原了回来：Moses → Mount Nebo，Jesus → Jerusalem，Aaron → Mount Hor，Saul → Mount Gilboa。</p>
+<p>这里还有一个小插曲：Claude 想直接改数据库，被它自己的安全机制拦住了（因为是删除操作）。所以改成写一个 script 让我来跑，默认只 preview、先 backup、可以重复运行。回头看这样反而更好，因为线上库以后也能用同一个 script。</p>
+<p><strong>Takeaway</strong>：别人给的 database 不要默认它是对的。这个 bug 在库里应该很久了，一直没人发现，是因为之前没有哪个功能真的去用”死亡地点”这个字段。</p>
+</section>
+<section id="bug-david-jerusalem">
+<h3>6. 第二个 bug：David 从 Jerusalem 的图里消失了<a class="headerlink" href="#bug-david-jerusalem" title="Permalink to this heading">#</a></h3>
+<p>接口写完，45 个 test 全过。然后 Claude 去浏览器里看真实输出，发现 Jerusalem 的图里<strong>没有 David</strong>。</p>
+<p>原因很绕：David 既”死于耶路撒冷”，又是和耶路撒冷一起出现最多的人，所以他同时在两个组里。去重逻辑把他留在了”死于此地”那一组，但那一组只有 1 个名额，被 Jesus 占了。结果 David 两边都没上。</p>
+<p><strong>Takeaway</strong>：test 全过不代表功能对。这个 bug 是 mock 数据测不出来的，只有拿真实数据走完整条链路才看得到。之后每次改完我们都会在浏览器里实际点一遍。</p>
+</section>
+<section id="god-adam-eve">
+<h3>7. 我截图发现的问题：God 的孩子是 Adam 和 Eve<a class="headerlink" href="#god-adam-eve" title="Permalink to this heading">#</a></h3>
+<p>Reader 第一版出来之后我自己用，点了 God，family 那一栏写着”Adam · Child””Eve · Child”。我当时的感觉是：这个 family 真的有必要吗？有点多余，但我不知道怎么改。</p>
+<p>问题其实有三个叠在一起：数据上 God 确实被记成 Adam 的 parent，放在图里很怪；”Child”有歧义，看不出是谁的孩子；family 排在最前面占 3 个名额，但对多数人物来说 event 和经文更有用。</p>
+<p>最后没有删掉 family，而是改了：God 不显示 family；标签写成 Father / Son / Wife；顺序挪到 event 和经文后面；默认只占 2 个名额。我觉得不删是对的，David → Solomon、Ruth → Boaz 这种关系正是读者想顺着走的。</p>
+</section>
+<section id="id5">
+<h3>8. 词典：原来我有这个功能但一直没用上<a class="headerlink" href="#id5" title="Permalink to this heading">#</a></h3>
+<p>我读圣经的时候经常有单词不知道什么意思，就问能不能把 definition 放到右边。库里其实有 6,519 个 Dictionary node，但它们是孤立的，和任何东西都没有连线（这个我之前就想跟老师讨论）。</p>
+<p>查了一下发现它是一本圣经百科词典，不是古英语词典：<em>coney</em>、<em>ephod</em>、<em>publican</em> 都有，<em>verily</em>、<em>begotten</em> 没有。还有 1,143 个人名和 724 个地名在里面有条目，而人物 node 自己带简介的只有 121 个，所以词典正好补上。</p>
+<p>做了两件事：人物和地点的图上面显示简介；读经的时候<strong>双击任何一个词</strong>查词典。有一个细节我觉得处理得不错：同名的人很多（26 个 Zechariah），词典条目只给最有名的那一位，不然先知的介绍会被安到另外 25 个人身上。</p>
+</section>
+<section id="id6">
+<h3>9. 乱码字符：第一次只修了一半<a class="headerlink" href="#id6" title="Permalink to this heading">#</a></h3>
+<p>David 的简介里有”2�Samuel”这种乱码。Claude 第一次说修好了，我一看 Aaron 的页面还是有，就指出来了。</p>
+<p>第一次只在”简介”那一段的渲染里做了替换。第二次改成在<strong>页面所有文字的统一出口</strong>处理，然后又写了 script 把数据库里的源头也修掉（25 条简介，105 个坏字符）。</p>
+<p><strong>Takeaway</strong>：同一个问题如果可能在多个地方出现，就要在唯一的出口修，或者在源头修，不要在某一个出现的地方打补丁。</p>
+</section>
+<section id="id7">
+<h3>10. 部署：今天最折腾的部分<a class="headerlink" href="#id7" title="Permalink to this heading">#</a></h3>
+<p>我的最终目的一直是全部放到线上。这一段花的时间比写功能还多，而且几乎全是环境问题，没有一个是代码问题。</p>
+<p><strong>(a) Aura 被暂停了。</strong> 线上数据库两周没用，免费版自动 pause 了，要去 console 点 resume。</p>
+<p><strong>(b) 连不上，而且 Claude 第一次诊断错了。</strong> 报错是 <code class="docutils literal notranslate"><span class="pre">Unable</span> <span class="pre">to</span> <span class="pre">retrieve</span> <span class="pre">routing</span> <span class="pre">information</span></code>，什么信息都没有。Claude 写了个诊断 script，看到是证书验证失败，又看到我的 IP 是学校的网段，就判断是<strong>校园网在拦截加密连接</strong>，让我换手机热点。</p>
+<p>我换了热点，<strong>还是一样</strong>。所以这个结论是错的。</p>
+<p>第二版诊断 script 直接把证书是谁签发的打印出来，才看到真相：证书是 SSL.com 签的，完全正规，是<strong>我电脑的 Windows 里没有这张根证书</strong>。Windows 的根证书是按需下载的，浏览器会自动补，Python 不会。和网络一点关系都没有。修法是让 Python 用 <code class="docutils literal notranslate"><span class="pre">certifi</span></code> 自带的证书列表，后来直接写进了 project 的 script 和 API 里，不用每次手动设置。</p>
+<p><strong>Takeaway</strong>：”换个网络试试”是一个很好的排除法，它一下就证伪了第一个假设。诊断的时候，能直接看证据（证书是谁签的）就不要靠推断（IP 是学校的所以是学校的问题）。</p>
+<p><strong>(c) 我把密码贴到了对话里。</strong> 问”哪个是密码”的时候直接把整个 <code class="docutils literal notranslate"><span class="pre">.env.aura</span></code> 贴了出去。以后问这种问题要先把值换成 xxxx。这个库只是公开数据的副本，风险不大，但密码之后应该换掉。</p>
+<p><strong>(d) 选 Google Cloud 还是别的。</strong> 我问过能不能全免费、不用别的系统。Render 是免费而且不用绑卡，但闲置后第一次打开要等一分钟左右；Cloud Run 要绑卡，但唤醒只要几秒。最后选了 Cloud Run。</p>
+<p><strong>(e) PowerShell 的 PATH 打架。</strong> 装完 gcloud 之后，旧窗口不认识 <code class="docutils literal notranslate"><span class="pre">gcloud</span></code>。Claude 给了一条刷新 PATH 的命令，结果把 <code class="docutils literal notranslate"><span class="pre">.venv</span></code> 挤掉了（提示符还显示 <code class="docutils literal notranslate"><span class="pre">(.venv)</span></code>，但 python 已经变成系统的了，test 报找不到 fastapi）。重新 activate 之后又把 gcloud 挤掉了。来回两次。最干净的办法其实就是把 terminal 整个关掉重开。</p>
+<p><strong>(f) Cloud Run 第一次 deploy 报 <code class="docutils literal notranslate"><span class="pre">PERMISSION_DENIED</span></code>。</strong> 新 project 的默认 service account 没有 build 权限，加一个 <code class="docutils literal notranslate"><span class="pre">roles/run.builder</span></code> 就好了。</p>
+<p>第二次 deploy 成功，拿到了网址。打开的那一刻还是挺有成就感的。</p>
+</section>
+<section id="bug">
+<h3>11. 上线之后马上发现的 bug：每卷书出现两次<a class="headerlink" href="#bug" title="Permalink to this heading">#</a></h3>
+<p>我在线上版点开书卷下拉框，Genesis、Genesis、Exodus、Exodus……每卷都是两个。</p>
+<p>这是 <code class="docutils literal notranslate"><span class="pre">/api/books</span></code> 里的一个老 bug，不是部署造成的。Testament 到 Book 有两条路径：直接连，和经过 Division（律法书、福音书这种分类）再连。查询两条都走了，所以每卷书返回两次，132 行而不是 66 行。</p>
+<p>它还有一个隐藏的副作用：读到一卷书最后一章点”下一章”，会回到同一卷的第 1 章，因为列表里下一项还是同一卷书。</p>
+<p>这个 bug 以前一直存在但没人注意，因为旧的 search page 不用书卷列表，arc diagram 里重复的书正好叠在一起看不出来。</p>
+</section>
+<section id="id8">
+<h3>12. 把验证从”20 个例子”扩大到”整本圣经”<a class="headerlink" href="#id8" title="Permalink to this heading">#</a></h3>
+<p>我说今天还没完，还有很多事要做。于是 Claude 把 5 票的门槛在<strong>全部 31,102 节</strong>上统计了一遍，结果很说明问题：全库一半的 cross-reference 只有 3 票或更少。硬性 5 票的话，5% 的经文什么都不显示，22% 只显示一两个 node。<strong>超过四分之一的圣经点开几乎是空的。</strong></p>
+<p>这个是之前只看 20 个例子完全看不出来的，因为我们挑的例子都是名句。</p>
+<p>然后去看 3–4 票的引用到底好不好。不少是好的：约书亚记 6:20（耶利哥城墙倒塌）→ 士师记 7:22（基甸吹角）；马可福音 6:41（五饼二鱼）→ 马太福音 15:36（喂饱四千人）。也有牵强的。</p>
+<p>所以规则改成”先强后补”：5 票以上的永远优先；只有强引用不足 3 条的时候，才用 3–4 票的补到 3 条，而且<strong>用虚线画、标明 weaker link</strong>。这样既没有塞垃圾，也不会大面积空图。空图从 5% 降到 2%，只有一两个 node 的从 22% 降到 8.5%。</p>
+<p><strong>Takeaway</strong>：这是今天我觉得最像”研究”的一步。先有一个猜的数字，然后在全量数据上量出它的后果，再去读样本判断质量，最后改规则并且把不确定性如实告诉用户（虚线）。</p>
+</section>
+<section id="id9">
+<h3>13. 晚上补齐的几样<a class="headerlink" href="#id9" title="Permalink to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Trail</strong>：图上面显示走过的路径，<code class="docutils literal notranslate"><span class="pre">John</span> <span class="pre">3:16</span> <span class="pre">›</span> <span class="pre">Jesus</span> <span class="pre">›</span> <span class="pre">Bethlehem</span></code>，可以点回去。没有这个走三步就迷路了。</p></li>
+<li><p><strong>Search results</strong>：搜索按回车，左边是完整结果，右边是最匹配那条的图。这才是老师说的”search → visualization”的完整流程。</p></li>
+<li><p><strong>风格统一</strong>：arc diagram 原来是深色的，reader 是浅色的，看起来像两个 project。改成同一套配色。</p></li>
+<li><p><strong>诗篇分行、键盘翻页、手机布局、图例。</strong></p></li>
+<li><p><strong>How it works</strong>：一页说明，解释每种 node 怎么选。这里有一个我很喜欢的设计：说明里的数字（5 票、每卷 2 条……）不是写死在页面里的，而是从后端读 <code class="docutils literal notranslate"><span class="pre">focus.py</span></code> 里的常量。以后调规则，说明自动跟着变，不会出现文字和实际算法对不上。</p></li>
+</ul>
+</section>
+<section id="project">
+<h3>14. 回头看：今天这个 project 是怎么长出来的<a class="headerlink" href="#project" title="Permalink to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>方向是一层层被问出来的</strong>。老师给了”要 filter”，我加了”要能读经”，然后是”每种 node 不一样””family 有必要吗””单词不认识怎么办”。几乎每一个功能都是从我用的时候觉得不对劲开始的。</p></li>
+<li><p><strong>数据比我以为的脏</strong>。死亡地点全错、乱码字符、配偶关系存了两遍、书卷查出来两次。这些都不是我们制造的，是一直在那里，只是以前没有功能去碰它们。</p></li>
+<li><p><strong>“看起来对”和”对”差很远</strong>。Key verses、David 消失、5 票门槛，三个都是”例子上看着对，放大一看不对”。</p></li>
+<li><p><strong>环境问题比代码问题更耗时间</strong>，而且最容易诊断错。</p></li>
+</ul>
+</section>
+<section id="graph">
+<h3>15. 半夜的最后一步：从”星形”变成真正的 graph<a class="headerlink" href="#graph" title="Permalink to this heading">#</a></h3>
+<p>我问 Claude 现在还有什么可以提升的，它给的第一条让我有点意外，因为是在说我们自己做的东西的短板：现在的图其实只是<strong>星形</strong>。中心连着 9 个点，但这 9 个点彼此之间没有任何线。严格说只是把一个列表画成了放射状，老师很可能会问”这和列表有什么区别”。</p>
+<p>这句话是对的。我一直说这个 project 是”用 graph 的方式呈现圣经”，但画出来的东西在结构上还不是 graph。</p>
+<p>改法其实不复杂：选完 9 个 node 之后，再问数据库一次”这 9 个之间互相有什么关系”，然后画成弧线。John 3:16 一下多出来 11 条：Romans 5:8 和 1 John 4:9 互相引用（92 票），Jesus 在 6 节里的 5 节被点名，Jesus 参与了 “Jesus and Nicodemus” 这个 event。一眼就能看出 1 John 4:9 是这一组经文的枢纽，这是列表完全给不了的信息。</p>
+<p>两个需要取舍的地方：</p>
+<ul class="simple">
+<li><p><strong>God 不连线</strong>。God 被 8,587 节经文提到，几乎每一节都会连到他，线会多到没有意义。这和之前”God 不显示 family”是同一个道理：太普遍的东西没有信息量。</p></li>
+<li><p><strong>线多了会乱</strong>。11 条弧线叠在一起确实有点密。解决办法是鼠标指到某个 node 上，其他的线变淡，只突出它自己的；图下面还有一个文字列表”Between these nodes”把每条线说清楚。</p></li>
+</ul>
+<p><strong>Takeaway</strong>：做完一个东西之后，最有价值的问题是”老师看到会问什么”。这个短板我自己用了一晚上都没有注意到，因为我知道它背后是 graph database，就默认画出来的也是 graph。</p>
+</section>
+<section id="id10">
+<h3>16. 我知道还不够好的地方<a class="headerlink" href="#id10" title="Permalink to this heading">#</a></h3>
+<ul class="simple">
+<li><p>经文里没点名的人不会出现在图里（1 Samuel 17:49 写的是”那非利士人”，所以没有 Goliath）。<strong>→ 当晚就修了，见第 17 节。</strong></p></li>
+<li><p>前端没有自动测试，全靠手动点。</p></li>
+<li><p>手机上只在模拟的窄窗口里看过，没用真机试。</p></li>
+<li><p>选得”对不对”，目前人工看过的例子还是太少。这个只有我自己去读才知道。</p></li>
+</ul>
+</section>
+<section id="filter">
+<h3>17. 还没完：修 filter 的两个已知弱点<a class="headerlink" href="#filter" title="Permalink to this heading">#</a></h3>
+<p>我跟 Claude 说我还没打算给老师 demo，还在做。它就接着修了上面第 16 节里和 filter 质量有关的两条。</p>
+<p><strong>(a) 经文里没点名的人。</strong> 1 Samuel 17:49 整节讲的是大卫打死歌利亚，但 KJV 写的是 “the Philistine”，所以图里只有 David。修法是借 event：这节经文属于 “David Kills Goliath” 这个 event，event 的参与者里有 Goliath，那就把他补进来，用虚线画，写明 “Not named in this verse”。</p>
+<p>但直接这么做会出垃圾，这里有三个坑，都是先查数据才看到的：</p>
+<ul class="simple">
+<li><p>这节经文同时还属于 “Reign of Saul”（593 节）。如果所有 event 的参与者都补，Saul 会出现在他在位期间的每一节经文里。所以<strong>只用最小的那个 event</strong>。</p></li>
+<li><p>有些经文最小的 event 本身就很大（”Prophecies of Daniel” 357 节）。Claude 先统计了一下：能补人的 11,417 节里，有 8,021 节是从 100 节以上的大 event 补的。也就是说不设上限的话，大部分补进来的人都来自”一个时期”而不是”一个场景”。所以加了上限 200 节。</p></li>
+<li><p>数据里 “Creation of all things” 的参与者有 Jesus，但这个 event 没有一节经文提到他。所以要求这个人<strong>至少在 event 的某一节里被点名</strong>。</p></li>
+</ul>
+<p>结果：1 Sam 17:49 有了 Goliath；John 3:16 多了 Nicodemus（这节话本来就是对他说的）；Genesis 3:6 写的是 “the woman” 和 “her husband”，现在显示 Adam 和 Eve。</p>
+<p><strong>(b) 地点页偏向名人。</strong> 原来按”一起出现的经文数”排，Jericho 排出来 Moses 和 Israel 在 Rahab 前面，而 Moses 根本没进过耶利哥。</p>
+<p>第一反应是改成按<strong>比例</strong>排（这个人被提到的经文里，有多少是和这个地点一起的）。Claude 先在真实数据上试了，结果更糟：Jerusalem 排第一的变成 Hamutal、Shammua、Shobab，都是只被提到 3 次、3 次都和耶路撒冷一起的人。纯次数偏向名人，纯比例偏向无名小卒。</p>
+<p>最后用的是两个乘起来：<code class="docutils literal notranslate"><span class="pre">次数</span> <span class="pre">×</span> <span class="pre">比例的立方根</span></code>，再加一个平滑项。次数还是主导，比例只是把到处都出现的名字往下压一点。Jericho 变成 Moab、Joshua、<strong>Rahab</strong>、Moses、Israel。</p>
+<p>这一条 Claude 自己说得很直接：Jericho 变好了，Jerusalem 差不多，<strong>Bethlehem 不一定变好</strong>（Joab 换成了 Dodo，一个只被提到两次的人）。而且那个立方根和平滑项是看了五个地点调出来的，这和之前”5 票门槛只看了 20 个例子”是同一个错误，还没有在所有地点上量过。</p>
+<p><strong>Takeaway</strong>：</p>
+<ul class="simple">
+<li><p>改规则之前先查数据，三个坑里有两个是统计出来的，不是想出来的。</p></li>
+<li><p>一个”听起来更合理”的指标（比例）可以比原来的更差。两个极端都试过，才知道为什么要折中。</p></li>
+<li><p>一个 fix 不一定在所有例子上都变好。如实写下来，比只报好的例子有用。</p></li>
+<li><p>数据本身的错规则修不了：Jericho 的 “Moab” 其实是数据把 “plains of Moab” 连到了 Moab 这个人身上。</p></li>
+</ul>
+</section>
+<section id="id11">
+<h3>18. 量了一遍，结论是”数据判断不了”<a class="headerlink" href="#id11" title="Permalink to this heading">#</a></h3>
+<p>上一节最后说地点公式还没在所有地点上量过，我说可以，量。这次的结果和 5 票门槛那次很不一样，那次是数据给了一个很清楚的答案，这次是<strong>数据给不出答案</strong>。</p>
+<p>先是一个没想到的事实：这条规则影响的范围很小。1,274 个地点里，只有 219 个有”一起出现两次以上的人”，其中候选人超过 5 个的只有 32 个。其他地点候选人本来就全部显示，怎么排都一样。也就是说我们在调的东西只决定几十个地点的结果。</p>
+<p>然后是”怎么算排得对”。没有标准答案，Claude 找了一个库里现成的：生在这里或死在这里的人肯定属于这个地方，好的排法应该把他们排在前面。但能用来测的只有 7 个地点、38 个人，其中 26 个都在耶路撒冷，大多是犹大的王。</p>
+<p>结果：</p>
+<ul class="simple">
+<li><p>纯比例明显最差（top 5 命中 0.49，其他都是 0.77–0.80）。这个结论是站得住的。</p></li>
+<li><p>纯次数和现在用的公式之间，一个指标好一点（0.59 → 0.66），另一个指标差一点（0.80 → 0.77）。7 个地点的样本，这点差别就是噪音。</p></li>
+</ul>
+<p>Claude 的说法是：这个公式<strong>既没有被证明更好，也没有被证明更差</strong>。它建议保留，理由不是数字，而是它去掉了读者一眼就觉得错的情况（Moses 在 Jericho），而且每个 node 都显示次数和比例。但那个立方根是判断，不是量出来的最优值。要改回纯次数只是一行。</p>
+<p><strong>Takeaway</strong>：</p>
+<ul class="simple">
+<li><p>“量一遍”不保证有答案。有时候量完的结论就是样本太小、判断不了，这也是一个要如实写下来的结果。</p></li>
+<li><p>先问”这条规则影响多少东西”。32 个地点的事，不值得花太多时间调参数。</p></li>
+<li><p>真正能解决的办法是人工列一份”这 30 个地点谁属于这里”的名单。那是读经的工作，不是写代码的工作。</p></li>
+</ul>
+</section>
+<section id="event">
+<h3>19. Event 图：加上”前一件、后一件”（已经过了午夜）<a class="headerlink" href="#event" title="Permalink to this heading">#</a></h3>
+<p>四种 node 里 event 的图最单薄，只有参与者、经文和上级 event。Claude 提议加两样：发生地点，和时间线上的前一件、后一件。我说就这个。</p>
+<p>听起来只是”按时间排序取相邻的两个”，但数据里有两个坑：</p>
+<p><strong>坑一：场景和时期混在一起。</strong> 395 个 event 里有 124 个是”时期”（Reign of Saul 40 年、Lifetime of Adam 930 年），其余是一两天的”场景”。直接按时间排，”David Kills Goliath” 的前一件是 “Reign of Saul”，后一件是 “Reign of David”，这不是读者想要的”下一件事”。规则：场景接场景，时期接时期。</p>
+<p><strong>坑二：数据的排序字段在同一年内是错的。</strong> 这个是 Claude 看 “Birth of Jesus” 的前后时发现的：按 <code class="docutils literal notranslate"><span class="pre">sortKey</span></code> 排，”Herod slays male children”（希律杀婴儿）排在耶稣降生<strong>前面</strong>。查下去发现 <code class="docutils literal notranslate"><span class="pre">sortKey</span></code> 年份是对的（270 对相邻场景年份从不倒退），但同一年之内它是按<strong>书卷</strong>排的，不是按时间：马太福音的事件全排在路加福音前面。</p>
+<p>修法挺巧的：同一年之内，只用”讲这个 event 的那卷书”里的其他 event，按那卷书自己的章节顺序排。Birth of Jesus 主要在 Luke，所以后一件是 Luke 2:21 的割礼；希律杀婴儿在 Matthew，所以它的前后是逃往埃及和从埃及回来。代价是：同一年、不同书卷的两件事永远不会被排成前后，因为数据本身不知道谁先谁后。</p>
+<p>地点比较简单：event 和地点之间没有直接的线，就从它的经文里提到的地点取。扫罗归主 → Damascus，The Fall → Eden。</p>
+<p>还不够好的：</p>
+<ul class="simple">
+<li><p>只看了 10 个 event，没有在全部 395 个上跑过。<strong>→ 马上就跑了，见第 20 节。</strong></p></li>
+<li><p>David Kills Goliath 的地点显示的是 Gath（歌利亚的老家），不是以拉谷，因为经文里 Valley of Elah 没有被标成 link。</p></li>
+<li><p>Reign of David 前面没有显示 Reign of Saul，因为数据里 Reign of Saul 没有挂在 United Kingdom 下面。</p></li>
+</ul>
+<p><strong>Takeaway</strong>：”按时间排序”这种看起来最简单的事，也要先拿一个我确定知道答案的例子去验（耶稣降生前后是什么，谁都知道）。如果只看 David Kills Goliath，这个排序 bug 根本发现不了。</p>
+</section>
+<section id="event-bug">
+<h3>20. 在全部 395 个 event 上跑了一遍，立刻跑出一个 bug<a class="headerlink" href="#event-bug" title="Permalink to this heading">#</a></h3>
+<p>上一节我自己写了”只看了 10 个 event”。Claude 问要不要全部跑一遍，我说 ok。做法很直接：把 395 个 event 的图一个一个从本地 API 请求出来，然后数。</p>
+<p>第一遍结果：<strong>有 27 个场景完全没有前一件和后一件。</strong> 一看名单，全是使徒行传的（五旬节、保罗的宣教旅程）。原因是数据里的起始日期有两种写法：366 个 event 写的是 <code class="docutils literal notranslate"><span class="pre">-1066</span></code> 这种年份，另外 29 个写的是 <code class="docutils literal notranslate"><span class="pre">0033-05-15</span></code> 这种完整日期。代码只认第一种，所以这 29 个 event 直接被当成”没有年份”，既找不到邻居，别人也找不到它们。页面标题那里也有同样的问题，会显示成 “AD 0033-05-15”。</p>
+<p>我们看的那 10 个例子里<strong>一个都没有</strong>这种日期。这个 bug 如果不全量跑，会一直带到线上，直到有人点进使徒行传的 event 才发现。</p>
+<p>修完再跑一遍：</p>
+<ul class="simple">
+<li><p>271 个场景里 270 个有前一件、270 个有后一件（只有第一个和最后一个没有，这是对的）。</p></li>
+<li><p>没有一个”前一件”的年份比自己晚，没有一个”后一件”比自己早。</p></li>
+<li><p>124 个时期里只有 46 个有相邻的时期，78 个没有。因为大多数 Lifetime / Reign 在数据里没有上级 event，没法算”兄弟”。</p></li>
+<li><p><strong>24 步不对称</strong>：A 的后一件是 B，但 B 的前一件不是 A。都发生在换书卷或者换年份的地方。也就是往前走一步再往回走，可能回不到原地。这个没修，如实记下来。</p></li>
+</ul>
+<p>还有一个不是统计出来、是读 event 名单时看到的：<strong>数据里没有最后的晚餐、钉十字架、复活这几个 event。</strong> 福音书的 event 到 “Bread of Life Sermon” 就停了，下一个直接是使徒行传第 1 章。这是圣经里最核心的一段，居然是空的。这个要不要补、怎么补，应该跟老师讨论。</p>
+<p><strong>Takeaway</strong>：</p>
+<ul class="simple">
+<li><p>今晚第三次了：5 票门槛、地点公式、event 前后，三次都是”例子上对，全量上不对”。例子是我们挑的，挑的都是有名的，而有名的恰好都是数据最规整的那部分。</p></li>
+<li><p>全量跑一遍的成本很低（395 个请求，不到 20 秒），以后加规则应该先跑再说”做完了”。</p></li>
+<li><p>同一个字段在数据里可能有不止一种格式。写解析之前先看一眼这个字段有哪几种写法。</p></li>
+</ul>
+</section>
+<section id="id12">
+<h3>21. 把每一个人、每一个地点都点一遍：今晚最大的发现<a class="headerlink" href="#id12" title="Permalink to this heading">#</a></h3>
+<p>Claude 建议把同样的全量检查用在人物和地点上。我一开始没看懂它在说什么，它解释了一遍：就是让程序替我把经文里每一个能点的名字都点开一次，然后统计。一共 3,061 个人、1,223 个地点，几分钟跑完。</p>
+<p><strong>结果一：265 个地点点开是空的。</strong> 而且不是冷门地点：<strong>Zion、Samaria、Sodom、Sinai、Tyre、Sidon、Shiloh、Rome</strong>，全部显示 “named in 0 verses”。锡安在圣经里出现一百多次，我的数据库说是零次。</p>
+<p>原因查出来很干净：经文的 <code class="docutils literal notranslate"><span class="pre">mdText</span></code> 里这些地名都是 link，但 graph 里没有对应的 <code class="docutils literal notranslate"><span class="pre">MENTIONS</span></code> 连线。地点是按字母顺序编号的，编号 1000 以上的地点里 268 个没有连线，只有 8 个有。也就是说当初 import 的时候<strong>只处理了前 1,000 个地点就停了</strong>，从 “Ri” 开头到 “Z” 的地点全部漏掉。这个 bug 从第一天就在库里。</p>
+<p>为什么一直没发现？因为我们测过的地点是 Jerusalem、Bethlehem、Jericho、Egypt、Babylon、Hebron，<strong>首字母全在 R 之前</strong>。纯属运气不好（或者说运气太好）。</p>
+<p>修法和死亡地点那次一样：写一个 script（<code class="docutils literal notranslate"><span class="pre">tools/fix_missing_mentions.py</span></code>），从经文的 link 里把缺的 1,237 条连线补回来，默认只 preview，由我来跑。</p>
+<p>这个发现还有一个连带后果：今晚前面量的东西（地点公式、event 的地点）都是在缺了这 273 个地点的数据上量的，修完之后应该重新跑。</p>
+<p><strong>结果二：有名的人图几乎是空的。</strong> Elijah 被 92 节经文提到，他的图只有 2 个 node。Daniel（72 节）也是 2 个。一共 34 个这样的人。</p>
+<p>原因是今天下午我们自己定的规则（第 4 节）：key verses = 每个 event 选一节。David 有 3 个 event 所以没问题，但先知们都只有一个很长的 event（”Prophecies of Elijah”），所以只选出一节。当时改这个规则是为了修 David，修好了 David，顺手弄坏了 Elijah，而我们只回去看了 David。</p>
+<p>修法：每个 event 先各选一节，名额还有剩就继续从这些 event 里选次好的。Elijah 和 Daniel 现在都是 7 个 node，David 不变。</p>
+<p><strong>没问题的部分也要记</strong>：没有 node 指向自己，没有重复，没有报错。45% 的人只显示 1–2 个 node，听起来很糟，但查了一下，这些人几乎全是只被提到一两次的（家谱里的名字），他们有的东西全都显示了。这是数据如此，不是规则的问题。</p>
+<p><strong>Takeaway</strong>：</p>
+<ul class="simple">
+<li><p>这是今晚第四次全量检查，也是查出来最严重的一次。273 个地点丢了全部经文，其中有锡安和罗马，而我用这个库已经大半年了。</p></li>
+<li><p>测试用的例子如果有共同点（都有名、首字母都靠前），就会一起漏掉同一类问题。</p></li>
+<li><p>修一个例子（David）的时候，要回头看它有没有弄坏别的例子（Elijah）。最可靠的办法还是全量跑。</p></li>
+<li><p>“import 只处理了前 1,000 条”是很典型的错误，数据导完之后应该数一下每种连线的覆盖率。</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="devlog-personal.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Personal log</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="guide/getting-started.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Getting started</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">2026-11-16 · 第一个完整的版本</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1. 起点：老师的一句话</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#top-k-filter">2. Top-K：我最担心的是 filter 出一堆垃圾</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pushback-node">3. 我提的一个 pushback：每种 node 应该不一样</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#key-verses">4. 第一个真的做错的地方：人物的 key verses</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">5. 意外发现：数据库里所有人的死亡地点都是错的</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bug-david-jerusalem">6. 第二个 bug：David 从 Jerusalem 的图里消失了</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#god-adam-eve">7. 我截图发现的问题：God 的孩子是 Adam 和 Eve</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">8. 词典：原来我有这个功能但一直没用上</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">9. 乱码字符：第一次只修了一半</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">10. 部署：今天最折腾的部分</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bug">11. 上线之后马上发现的 bug：每卷书出现两次</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">12. 把验证从”20 个例子”扩大到”整本圣经”</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">13. 晚上补齐的几样</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#project">14. 回头看：今天这个 project 是怎么长出来的</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#graph">15. 半夜的最后一步：从”星形”变成真正的 graph</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">16. 我知道还不够好的地方</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#filter">17. 还没完：修 filter 的两个已知弱点</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">18. 量了一遍，结论是”数据判断不了”</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#event">19. Event 图：加上”前一件、后一件”（已经过了午夜）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#event-bug">20. 在全部 395 个 event 上跑了一遍，立刻跑出一个 bug</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">21. 把每一个人、每一个地点都点一遍：今晚最大的发现</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By CS Senior Project
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2022.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+<div class="extra_footer">
+  Built with <a href="https://jupyterbook.org">Jupyter Book</a> ·
+Inspired by <a href="https://viz.bible">viz.bible</a>
+
+</div>
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script src="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
