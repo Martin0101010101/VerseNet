@@ -13,7 +13,7 @@ Entries before October 2026 were reconstructed from project notes and file histo
 **What I did**
 - Direction from the meeting with my professor: a search that leads to a visualization of the related nodes, but filtered, because a node can have hundreds of connections and showing them all is useless. About 7-9 is enough
 - Wrote the filter as `GET /api/focus/{verse|person|place|event}/{id}`. The rules are in `src/cross_reference/api/focus.py`; each node type has its own:
-  - **Verse**: cross-references by votes (x1.5 if cited both ways, at most 2 per book, none within 3 verses, none under 5 votes), plus the people, places and events in the verse, rarest first
+  - **Verse**: cross-references by votes (x1.5 if cited both ways, at most 2 per book, none within 3 verses, 5 votes or more; a verse with too few is topped up with 3-4 vote ones, see "Checking the filter" below), plus the people, places and events in the verse, rarest first
   - **Person**: events, then key verses, then family (parents first), birth and death place
   - **Place**: people born or buried there, people most often named with it, most-cited verses
   - **Event**: participants, most-cited verses, parent and child events
@@ -29,7 +29,7 @@ Entries before October 2026 were reconstructed from project notes and file histo
 |---|---|---|---|
 | John 3:16 | 83 | 9 | Rom 5:8, 1 John 4:9, Rom 8:32... The neighbouring verse John 3:15 and a 3rd and 4th verse from John were dropped |
 | Ps 23:1 | 38 | 7 | Phil 4:19, John 10:11 (the good shepherd), Isa 40:11 |
-| Lev 11:5 | 9 | 1 | Only Prov 30:26 passes the 5-vote floor; nothing is padded |
+| Lev 11:5 | 9 | 2 | Prov 30:26 (5 votes) and one weaker link, Ps 104:18 (3 votes). The 2-vote references are never shown |
 | David | 932 | 9 | 3 events, 2 Sam 7:18, 1 Sam 17:45, Jesse, Solomon, Jerusalem |
 
 **What did not work at first**
@@ -38,8 +38,8 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - Family first, with the label "Child": God was shown with Adam and Eve as children. Family now comes after events and verses, takes 2 slots, says Father / Son / Wife, and is not shown for God
 
 **Data problems found**
-- Death places were wrong for everyone: the base import stored the real death place in an empty `Year` node and copied the birth place into `DIED_IN -> Place` (Moses "died in Egypt"). `tools/fix_death_places.py` restores 45 real death places, removes 73 wrong edges and 16 empty Year nodes (Year: 266 -> 250). Applied to the local database
-- 25 Person descriptions contain a broken space character ("1?Samuel"). The reader hides it; `tools/fix_broken_spaces.py` fixes it at the source
+- Death places were wrong for everyone: the base import stored the real death place in an empty `Year` node and copied the birth place into `DIED_IN -> Place` (Moses "died in Egypt"). `tools/fix_death_places.py` restores 45 real death places, removes 73 wrong edges and 16 empty Year nodes (Year: 266 -> 250). Applied locally, then synced to AuraDB
+- 25 Person descriptions contain a broken space character ("1?Samuel"). The reader hides it, and `tools/fix_broken_spaces.py` fixed it at the source (105 characters in 25 descriptions)
 - `PARTNER_OF` is stored in both directions, so spouses come back twice (deduplicated in code)
 - KJV spellings: the database has Melchisedec, and Peter is stored as Simon
 - Events are uneven: Paul has 53, David 3
@@ -50,10 +50,50 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - "Unable to retrieve routing information" on every network. I first blamed the campus network; a phone hotspot failed the same way. `tools/check_aura.py` showed the real cause: Windows lacked the root certificate that signs Aura (SSL.com TLS RSA Root CA 2022). The tools and the API now use the `certifi` list
 - First Cloud Run deploy failed with `PERMISSION_DENIED`: the project's default service account needed the `roles/run.builder` role
 
+**Bug found after going live: every book listed twice**
+- **What I saw**: in the reader's book list, Genesis, Exodus and every other book appeared twice
+- **Cause**: an old bug in `/api/books`, not something the deployment introduced. In the graph a Testament reaches each Book by two paths: directly (`Testament -> Book`) and through its Division (`Testament -> Division -> Book`, for example the Law or the Gospels). The query follows both (`CONTAINS*1..2`), so each book came back twice: 132 rows instead of 66
+- **A hidden second effect**: at the last chapter of a book, "next chapter" went back to chapter 1 of the same book instead of on to the next book, because the next entry in the list was the same book again
+- **Fix, in two places so one covers for the other**: the query now uses `RETURN DISTINCT` (checked on the database: 132 rows become 66), and the reader page also drops duplicates itself, so the list stays right even if the API ever returns repeats
+- **Lesson**: when two node types are connected by more than one path, a variable-length match returns one row per path. Count the rows a query returns against the number expected (66 books) before trusting it
+
+**Checking the filter on every verse, not just examples**
+- **Question**: the 5-vote floor was a first guess, tested on about 20 verses. What does it do across the whole Bible?
+- **Measured on all 31,102 verses**: half of all cross-references have 3 votes or fewer, so with a hard 5-vote floor 1,549 verses (5%) showed nothing at all and 6,720 (22%) showed only 1-2 nodes. More than a quarter of the Bible gave an almost empty graph
+- **Were the 3-4 vote references worth showing?** I read a sample. Many are good (Josh 6:20, the walls of Jericho -> Judg 7:22, Gideon's trumpets; Mark 6:41, feeding the 5,000 -> Matt 15:36, feeding the 4,000). Some are loose (2 Kgs 5:14 -> Prov 25:11). So: useful, but not as reliable as the strong ones
+- **New rule**: strong references (5+ votes) are always chosen first. Only when a verse has fewer than 3 of them is it topped up to 3 with 3-4 vote references. These are labelled "weaker link" and drawn with a dashed line, so the reader can tell. Nothing under 3 votes is ever shown, and a verse with enough strong references gets no weaker ones
+- **Result**: verses showing nothing fall from 5% to 2%, verses showing 1-2 nodes from 22% to 8.5%. 11,895 verses gain something. Well-known verses are unchanged (John 3:16 shows the same nine nodes)
+- Because the online database keeps references with 3+ votes, local and online still give identical results
+
+**Trail**
+- The focus panel now shows the path walked, for example `Leviticus 11:5 > John 3:16 > Jesus and Nicodemus`. Selecting an earlier step goes back to it and shortens the path
+- Tests: 55 -> 58
+
+**Search results inside the reader**
+- This is the flow my professor asked for: search, then see the related nodes. Pressing Enter in the search box now fills the left side with every result (people, places, events, dictionary, books, verses) and opens the best match in the focus graph on the right
+- Selecting another result re-centres the graph while the results stay in view, so several can be compared quickly. "Read in context" on a verse opens its chapter with the verse highlighted; "Back to reading" returns to the text
+- The verse group says how many it shows out of how many matched ("the 20 most relevant of 895"), and says so when no verse had all the words
+- The quick suggestions under the search box still work for jumping straight to one result
+
+**One look for the whole site**
+- The arc diagram was dark and the reader light, so they looked like two projects. The arc diagram now uses the reader's paper palette, has the same header, and each verse in a connection has an "Open in the reader" link
+- The reader's search now does everything the old search page did except the question-answering panel, so the link to the old page is gone from the header. The page itself is still at `/search`
+
+**Reader details**
+- Poetry (Job, Psalms, Proverbs, Song of Solomon, Lamentations) is set one verse per line
+- The text and the panel dim while something is loading, but only if it takes longer than a moment
+- A legend under the graph names the colours, and shows the dashed line when a weaker link is present
+- Keyboard: left and right arrows turn the chapter, `/` jumps to the search box, Escape closes what is open
+- Phones and narrow windows: the text fills the screen and the connections slide up from the bottom, with shorter labels in larger type
+
+**"How it works" panel**
+- A link in the header opens a plain-language explanation of how each kind of node chooses its connections. This is the answer to "why these nine?"
+- The numbers in the text (5 votes, 2 per book, topped up to 3...) are not typed into the page. They come from a new endpoint, `GET /api/focus-rules`, which reports the constants in `focus.py`. If a rule is tuned, the explanation changes with it and cannot go out of date
+- Tests: 58 -> 59
+
 **Next**
-- Search results page and a trail of visited nodes ("John 3:16 > Jesus > Bethlehem")
-- One visual style for the reader, search page and arc diagram
-- Tune the rules with more verses; the 5-vote floor is a first guess
+- Bring the question-answering panel into the reader, or retire it
+- Keep tuning the rules as I read with it
 - Decide with my professor how to connect the Dictionary nodes to the graph (today they are matched by name only)
 
 ---

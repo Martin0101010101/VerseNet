@@ -426,7 +426,7 @@ document.write(`
 <li><p>Direction from the meeting with my professor: a search that leads to a visualization of the related nodes, but filtered, because a node can have hundreds of connections and showing them all is useless. About 7-9 is enough</p></li>
 <li><p>Wrote the filter as <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/focus/{verse|person|place|event}/{id}</span></code>. The rules are in <code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/focus.py</span></code>; each node type has its own:</p>
 <ul>
-<li><p><strong>Verse</strong>: cross-references by votes (x1.5 if cited both ways, at most 2 per book, none within 3 verses, none under 5 votes), plus the people, places and events in the verse, rarest first</p></li>
+<li><p><strong>Verse</strong>: cross-references by votes (x1.5 if cited both ways, at most 2 per book, none within 3 verses, 5 votes or more; a verse with too few is topped up with 3-4 vote ones, see “Checking the filter” below), plus the people, places and events in the verse, rarest first</p></li>
 <li><p><strong>Person</strong>: events, then key verses, then family (parents first), birth and death place</p></li>
 <li><p><strong>Place</strong>: people born or buried there, people most often named with it, most-cited verses</p></li>
 <li><p><strong>Event</strong>: participants, most-cited verses, parent and child events</p></li>
@@ -460,8 +460,8 @@ document.write(`
 </tr>
 <tr class="row-even"><td><p>Lev 11:5</p></td>
 <td><p>9</p></td>
-<td><p>1</p></td>
-<td><p>Only Prov 30:26 passes the 5-vote floor; nothing is padded</p></td>
+<td><p>2</p></td>
+<td><p>Prov 30:26 (5 votes) and one weaker link, Ps 104:18 (3 votes). The 2-vote references are never shown</p></td>
 </tr>
 <tr class="row-odd"><td><p>David</p></td>
 <td><p>932</p></td>
@@ -479,8 +479,8 @@ document.write(`
 </ul>
 <p><strong>Data problems found</strong></p>
 <ul class="simple">
-<li><p>Death places were wrong for everyone: the base import stored the real death place in an empty <code class="docutils literal notranslate"><span class="pre">Year</span></code> node and copied the birth place into <code class="docutils literal notranslate"><span class="pre">DIED_IN</span> <span class="pre">-&gt;</span> <span class="pre">Place</span></code> (Moses “died in Egypt”). <code class="docutils literal notranslate"><span class="pre">tools/fix_death_places.py</span></code> restores 45 real death places, removes 73 wrong edges and 16 empty Year nodes (Year: 266 -&gt; 250). Applied to the local database</p></li>
-<li><p>25 Person descriptions contain a broken space character (“1?Samuel”). The reader hides it; <code class="docutils literal notranslate"><span class="pre">tools/fix_broken_spaces.py</span></code> fixes it at the source</p></li>
+<li><p>Death places were wrong for everyone: the base import stored the real death place in an empty <code class="docutils literal notranslate"><span class="pre">Year</span></code> node and copied the birth place into <code class="docutils literal notranslate"><span class="pre">DIED_IN</span> <span class="pre">-&gt;</span> <span class="pre">Place</span></code> (Moses “died in Egypt”). <code class="docutils literal notranslate"><span class="pre">tools/fix_death_places.py</span></code> restores 45 real death places, removes 73 wrong edges and 16 empty Year nodes (Year: 266 -&gt; 250). Applied locally, then synced to AuraDB</p></li>
+<li><p>25 Person descriptions contain a broken space character (“1?Samuel”). The reader hides it, and <code class="docutils literal notranslate"><span class="pre">tools/fix_broken_spaces.py</span></code> fixed it at the source (105 characters in 25 descriptions)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">PARTNER_OF</span></code> is stored in both directions, so spouses come back twice (deduplicated in code)</p></li>
 <li><p>KJV spellings: the database has Melchisedec, and Peter is stored as Simon</p></li>
 <li><p>Events are uneven: Paul has 53, David 3</p></li>
@@ -492,11 +492,58 @@ document.write(`
 <li><p>“Unable to retrieve routing information” on every network. I first blamed the campus network; a phone hotspot failed the same way. <code class="docutils literal notranslate"><span class="pre">tools/check_aura.py</span></code> showed the real cause: Windows lacked the root certificate that signs Aura (SSL.com TLS RSA Root CA 2022). The tools and the API now use the <code class="docutils literal notranslate"><span class="pre">certifi</span></code> list</p></li>
 <li><p>First Cloud Run deploy failed with <code class="docutils literal notranslate"><span class="pre">PERMISSION_DENIED</span></code>: the project’s default service account needed the <code class="docutils literal notranslate"><span class="pre">roles/run.builder</span></code> role</p></li>
 </ul>
+<p><strong>Bug found after going live: every book listed twice</strong></p>
+<ul class="simple">
+<li><p><strong>What I saw</strong>: in the reader’s book list, Genesis, Exodus and every other book appeared twice</p></li>
+<li><p><strong>Cause</strong>: an old bug in <code class="docutils literal notranslate"><span class="pre">/api/books</span></code>, not something the deployment introduced. In the graph a Testament reaches each Book by two paths: directly (<code class="docutils literal notranslate"><span class="pre">Testament</span> <span class="pre">-&gt;</span> <span class="pre">Book</span></code>) and through its Division (<code class="docutils literal notranslate"><span class="pre">Testament</span> <span class="pre">-&gt;</span> <span class="pre">Division</span> <span class="pre">-&gt;</span> <span class="pre">Book</span></code>, for example the Law or the Gospels). The query follows both (<code class="docutils literal notranslate"><span class="pre">CONTAINS*1..2</span></code>), so each book came back twice: 132 rows instead of 66</p></li>
+<li><p><strong>A hidden second effect</strong>: at the last chapter of a book, “next chapter” went back to chapter 1 of the same book instead of on to the next book, because the next entry in the list was the same book again</p></li>
+<li><p><strong>Fix, in two places so one covers for the other</strong>: the query now uses <code class="docutils literal notranslate"><span class="pre">RETURN</span> <span class="pre">DISTINCT</span></code> (checked on the database: 132 rows become 66), and the reader page also drops duplicates itself, so the list stays right even if the API ever returns repeats</p></li>
+<li><p><strong>Lesson</strong>: when two node types are connected by more than one path, a variable-length match returns one row per path. Count the rows a query returns against the number expected (66 books) before trusting it</p></li>
+</ul>
+<p><strong>Checking the filter on every verse, not just examples</strong></p>
+<ul class="simple">
+<li><p><strong>Question</strong>: the 5-vote floor was a first guess, tested on about 20 verses. What does it do across the whole Bible?</p></li>
+<li><p><strong>Measured on all 31,102 verses</strong>: half of all cross-references have 3 votes or fewer, so with a hard 5-vote floor 1,549 verses (5%) showed nothing at all and 6,720 (22%) showed only 1-2 nodes. More than a quarter of the Bible gave an almost empty graph</p></li>
+<li><p><strong>Were the 3-4 vote references worth showing?</strong> I read a sample. Many are good (Josh 6:20, the walls of Jericho -&gt; Judg 7:22, Gideon’s trumpets; Mark 6:41, feeding the 5,000 -&gt; Matt 15:36, feeding the 4,000). Some are loose (2 Kgs 5:14 -&gt; Prov 25:11). So: useful, but not as reliable as the strong ones</p></li>
+<li><p><strong>New rule</strong>: strong references (5+ votes) are always chosen first. Only when a verse has fewer than 3 of them is it topped up to 3 with 3-4 vote references. These are labelled “weaker link” and drawn with a dashed line, so the reader can tell. Nothing under 3 votes is ever shown, and a verse with enough strong references gets no weaker ones</p></li>
+<li><p><strong>Result</strong>: verses showing nothing fall from 5% to 2%, verses showing 1-2 nodes from 22% to 8.5%. 11,895 verses gain something. Well-known verses are unchanged (John 3:16 shows the same nine nodes)</p></li>
+<li><p>Because the online database keeps references with 3+ votes, local and online still give identical results</p></li>
+</ul>
+<p><strong>Trail</strong></p>
+<ul class="simple">
+<li><p>The focus panel now shows the path walked, for example <code class="docutils literal notranslate"><span class="pre">Leviticus</span> <span class="pre">11:5</span> <span class="pre">&gt;</span> <span class="pre">John</span> <span class="pre">3:16</span> <span class="pre">&gt;</span> <span class="pre">Jesus</span> <span class="pre">and</span> <span class="pre">Nicodemus</span></code>. Selecting an earlier step goes back to it and shortens the path</p></li>
+<li><p>Tests: 55 -&gt; 58</p></li>
+</ul>
+<p><strong>Search results inside the reader</strong></p>
+<ul class="simple">
+<li><p>This is the flow my professor asked for: search, then see the related nodes. Pressing Enter in the search box now fills the left side with every result (people, places, events, dictionary, books, verses) and opens the best match in the focus graph on the right</p></li>
+<li><p>Selecting another result re-centres the graph while the results stay in view, so several can be compared quickly. “Read in context” on a verse opens its chapter with the verse highlighted; “Back to reading” returns to the text</p></li>
+<li><p>The verse group says how many it shows out of how many matched (“the 20 most relevant of 895”), and says so when no verse had all the words</p></li>
+<li><p>The quick suggestions under the search box still work for jumping straight to one result</p></li>
+</ul>
+<p><strong>One look for the whole site</strong></p>
+<ul class="simple">
+<li><p>The arc diagram was dark and the reader light, so they looked like two projects. The arc diagram now uses the reader’s paper palette, has the same header, and each verse in a connection has an “Open in the reader” link</p></li>
+<li><p>The reader’s search now does everything the old search page did except the question-answering panel, so the link to the old page is gone from the header. The page itself is still at <code class="docutils literal notranslate"><span class="pre">/search</span></code></p></li>
+</ul>
+<p><strong>Reader details</strong></p>
+<ul class="simple">
+<li><p>Poetry (Job, Psalms, Proverbs, Song of Solomon, Lamentations) is set one verse per line</p></li>
+<li><p>The text and the panel dim while something is loading, but only if it takes longer than a moment</p></li>
+<li><p>A legend under the graph names the colours, and shows the dashed line when a weaker link is present</p></li>
+<li><p>Keyboard: left and right arrows turn the chapter, <code class="docutils literal notranslate"><span class="pre">/</span></code> jumps to the search box, Escape closes what is open</p></li>
+<li><p>Phones and narrow windows: the text fills the screen and the connections slide up from the bottom, with shorter labels in larger type</p></li>
+</ul>
+<p><strong>“How it works” panel</strong></p>
+<ul class="simple">
+<li><p>A link in the header opens a plain-language explanation of how each kind of node chooses its connections. This is the answer to “why these nine?”</p></li>
+<li><p>The numbers in the text (5 votes, 2 per book, topped up to 3…) are not typed into the page. They come from a new endpoint, <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/focus-rules</span></code>, which reports the constants in <code class="docutils literal notranslate"><span class="pre">focus.py</span></code>. If a rule is tuned, the explanation changes with it and cannot go out of date</p></li>
+<li><p>Tests: 58 -&gt; 59</p></li>
+</ul>
 <p><strong>Next</strong></p>
 <ul class="simple">
-<li><p>Search results page and a trail of visited nodes (“John 3:16 &gt; Jesus &gt; Bethlehem”)</p></li>
-<li><p>One visual style for the reader, search page and arc diagram</p></li>
-<li><p>Tune the rules with more verses; the 5-vote floor is a first guess</p></li>
+<li><p>Bring the question-answering panel into the reader, or retire it</p></li>
+<li><p>Keep tuning the rules as I read with it</p></li>
 <li><p>Decide with my professor how to connect the Dictionary nodes to the graph (today they are matched by name only)</p></li>
 </ul>
 </section>
