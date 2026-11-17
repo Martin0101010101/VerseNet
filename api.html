@@ -181,6 +181,7 @@ const thebe_selector_output = ".output, .cell_output"
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Features</span></p>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="features/reader.html">Reader and focus graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/search.html">Search engine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/arc-diagram.html">Arc diagram</a></li>
@@ -392,6 +393,7 @@ document.write(`
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pages">Pages</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reader-and-focus-graph">Reader and focus graph</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#search-and-entities">Search and entities</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verses-and-cross-references">Verses and cross-references</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#get-api-cross-refs-verse-osisref"><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/cross-refs/verse/{osisRef}</span></code></a></li>
@@ -412,7 +414,7 @@ document.write(`
                   
   <section class="tex2jax_ignore mathjax_ignore" id="api-reference">
 <h1>API reference<a class="headerlink" href="#api-reference" title="Permalink to this heading">#</a></h1>
-<p>FastAPI server at <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8000</span></code>. Interactive docs, where you can try every endpoint, are at <a class="reference external" href="http://127.0.0.1:8000/docs">http://127.0.0.1:8000/docs</a>.</p>
+<p>FastAPI server at <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8000</span></code> locally and <a class="reference external" href="https://versenet-657723931017.us-central1.run.app">https://versenet-657723931017.us-central1.run.app</a> online. Interactive docs, where you can try every endpoint, are at <code class="docutils literal notranslate"><span class="pre">/docs</span></code> on either.</p>
 <p>Verses are identified by <strong>OSIS references</strong> such as <code class="docutils literal notranslate"><span class="pre">John.3.16</span></code> or <code class="docutils literal notranslate"><span class="pre">1Kgs.22.17</span></code>.</p>
 <section id="pages">
 <h2>Pages<a class="headerlink" href="#pages" title="Permalink to this heading">#</a></h2>
@@ -426,11 +428,45 @@ document.write(`
 <tbody>
 <tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/</span></code></p></td>
-<td><p>Search engine (<code class="docutils literal notranslate"><span class="pre">search.html</span></code>)</p></td>
+<td><p>Reader with the focus graph (<code class="docutils literal notranslate"><span class="pre">read.html</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/search</span></code></p></td>
+<td><p>The earlier search page (<code class="docutils literal notranslate"><span class="pre">search.html</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/arc</span></code></p></td>
 <td><p>Arc diagram (<code class="docutils literal notranslate"><span class="pre">arc_diagram.html</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="reader-and-focus-graph">
+<h2>Reader and focus graph<a class="headerlink" href="#reader-and-focus-graph" title="Permalink to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Path</p></th>
+<th class="head"><p>Returns</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/chapter/{book}/{chapter}</span></code></p></td>
+<td><p>One chapter: every verse with its text and linked text</p></td>
+</tr>
+<tr class="row-odd"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/focus/{verse|person|place|event}/{id}?k=9</span></code></p></td>
+<td><p>The few most relevant neighbours of one node, with the reason for each (<a class="reference internal" href="features/reader.html"><span class="doc std std-doc">details</span></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/focus-rules</span></code></p></td>
+<td><p>The numbers the focus rules use</p></td>
+</tr>
+<tr class="row-odd"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/define/{word}</span></code></p></td>
+<td><p>Dictionary entries for a word</p></td>
 </tr>
 </tbody>
 </table>
@@ -655,6 +691,7 @@ document.write(`
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pages">Pages</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reader-and-focus-graph">Reader and focus graph</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#search-and-entities">Search and entities</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verses-and-cross-references">Verses and cross-references</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#get-api-cross-refs-verse-osisref"><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/cross-refs/verse/{osisRef}</span></code></a></li>

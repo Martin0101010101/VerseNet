@@ -1,0 +1,919 @@
+
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Reader and focus graph &#8212; VerseNet</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="../_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+
+  
+  <link href="../_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
+    <link rel="stylesheet" href="../_static/styles/sphinx-book-theme.css?digest=14f4ca6b54d191a8c7657f6c759bf11a5fb86285" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/design-style.4045f2051d55cab465a707391d5b2007.min.css" />
+  
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
+  <script src="../_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+    <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+    <script src="../_static/jquery.js"></script>
+    <script src="../_static/underscore.js"></script>
+    <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+    <script src="../_static/doctools.js"></script>
+    <script src="../_static/clipboard.min.js"></script>
+    <script src="../_static/copybutton.js"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?digest=5a5c038af52cf7bc1a1ec88eea08e6366ee68824"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"
+const thebe_selector = ".thebe,.cell"
+const thebe_selector_input = "pre"
+const thebe_selector_output = ".output, .cell_output"
+</script>
+    <script async="async" src="../_static/sphinx-thebe.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'features/reader';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Search engine" href="search.html" />
+    <link rel="prev" title="Cross-references" href="../data/cross-references.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-primary-sidebar-checkbox"/>
+  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-secondary-sidebar-checkbox"/>
+  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+  
+  <div class="search-button__wrapper">
+    <div class="search-button__overlay"></div>
+    <div class="search-button__search-container">
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         id="search-input"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+  </div>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <div class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">VerseNet</p>
+  
+</a></div>
+        <div class="sidebar-primary-item"><nav class="bd-links" id="bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../intro.html">
+                    VerseNet
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../devlog.html">Dev log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/deployment.html">Deployment</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Data</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../data/data-model.html">Data model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../data/cross-references.html">Cross-references</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Features</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Reader and focus graph</a></li>
+<li class="toctree-l1"><a class="reference internal" href="search.html">Search engine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qa.html">Graph-grounded Q&amp;A</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arc-diagram.html">Arc diagram</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dictionary.html">Bible dictionary search</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API reference</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Experiments</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../experiments/universe.html">3D verse universe (experiment)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Course project</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../report.html">Project Report</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../team.html">Team</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../resources.html">Resources</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+  
+  <div id="rtd-footer-container"></div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><label class="sidebar-toggle primary-toggle btn btn-sm" for="__primary" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</label></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/Martin0101010101/VerseNet" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Martin0101010101/VerseNet/issues/new?title=Issue%20on%20page%20%2Ffeatures/reader.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/features/reader.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script>
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+  </button>
+`);
+</script>
+<label class="sidebar-toggle secondary-toggle btn btn-sm" for="__secondary"title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</label>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Reader and focus graph</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-idea">The idea</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-to-use-it">How to use it</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-the-graph">Reading the graph</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-filter-how-the-connections-are-chosen">The filter: how the connections are chosen</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-verse">A verse</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-person">A person</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-place">A place</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#an-event">An event</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sharing-out-the-nine-places">Sharing out the nine places</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checked-on-real-data">Checked on real data</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#checked-on-every-verse">Checked on every verse</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-did-not-work-at-first">What did not work at first</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limits">Limits</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#endpoints">Endpoints</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tuning-the-rules">Tuning the rules</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="reader-and-focus-graph">
+<h1>Reader and focus graph<a class="headerlink" href="#reader-and-focus-graph" title="Permalink to this heading">#</a></h1>
+<p><strong>Online at</strong> <a class="reference external" href="https://versenet-657723931017.us-central1.run.app">https://versenet-657723931017.us-central1.run.app</a>, and at <a class="reference external" href="http://127.0.0.1:8000">http://127.0.0.1:8000</a> when the API runs locally. This is the home page.</p>
+<p>Read the Bible on the left; on the right, see the few connections that matter most for whatever you select. This is the direction my professor and I agreed on: a search that leads to a visualization of the related nodes, but <strong>filtered</strong>, because a node can have hundreds of connections and showing all of them is useless. About seven to nine is enough.</p>
+<section id="the-idea">
+<h2>The idea<a class="headerlink" href="#the-idea" title="Permalink to this heading">#</a></h2>
+<p>The Bible is usually read in order, front to back. The graph offers another way through it: from a verse to the verses it echoes, to the people in it, to where they were born, to what else happened there.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Printed Bible or reading app</p></th>
+<th class="head"><p>VerseNet reader</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Names in the text</p></td>
+<td><p>Plain text, or underlined for emphasis</p></td>
+<td><p>Each is a node: select it to see that person or place</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cross-references</p></td>
+<td><p>A list in the margin, all equal</p></td>
+<td><p>Ranked by readers’ votes; only the strongest are shown</p></td>
+</tr>
+<tr class="row-even"><td><p>Moving on</p></td>
+<td><p>Turn the page</p></td>
+<td><p>Select any node and it becomes the new centre</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="how-to-use-it">
+<h2>How to use it<a class="headerlink" href="#how-to-use-it" title="Permalink to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Do this</p></th>
+<th class="head"><p>To get this</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Choose a book and chapter, or use the <code class="docutils literal notranslate"><span class="pre">‹</span></code> <code class="docutils literal notranslate"><span class="pre">›</span></code> buttons or the left and right arrow keys</p></td>
+<td><p>Read a chapter</p></td>
+</tr>
+<tr class="row-odd"><td><p>Select a verse</p></td>
+<td><p>Its focus graph: cross-references, and the people, places and events in it</p></td>
+</tr>
+<tr class="row-even"><td><p>Select an underlined name</p></td>
+<td><p>The focus graph of that person or place</p></td>
+</tr>
+<tr class="row-odd"><td><p>Select a node in the graph</p></td>
+<td><p>That node becomes the centre. A verse node also opens its chapter on the left</p></td>
+</tr>
+<tr class="row-even"><td><p>Select a step in the trail above the title (<code class="docutils literal notranslate"><span class="pre">John</span> <span class="pre">3:16</span> <span class="pre">›</span> <span class="pre">Jesus</span> <span class="pre">›</span> <span class="pre">Bethlehem</span></code>)</p></td>
+<td><p>Go back to that step</p></td>
+</tr>
+<tr class="row-odd"><td><p>Double-click any word</p></td>
+<td><p>Its entry in the Bible dictionary</p></td>
+</tr>
+<tr class="row-even"><td><p>Type in the search box and press Enter</p></td>
+<td><p>Every result on the left, the best match’s graph on the right</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Show more</strong></p></td>
+<td><p>Up to 15 connections instead of 9</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>How it works</strong> in the header</p></td>
+<td><p>The rules below, in plain language</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>On a phone or a narrow window the text fills the screen and the connections slide up from the bottom.</p>
+</section>
+<section id="reading-the-graph">
+<h2>Reading the graph<a class="headerlink" href="#reading-the-graph" title="Permalink to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Colour</strong> shows the kind of node: blue for a verse, orange-red for a person, green for a place, ochre for an event.</p></li>
+<li><p><strong>A thicker line</strong> is a stronger connection within its group.</p></li>
+<li><p><strong>A dashed line</strong> is a weaker link, shown only when a verse has few strong ones.</p></li>
+<li><p><strong>The list under the graph</strong> repeats the nodes and says why each was chosen, for example “956 votes, cited both ways”.</p></li>
+<li><p><strong>“Showing 9 of 83 connections”</strong> means 83 exist and these 9 ranked highest.</p></li>
+</ul>
+</section>
+<section id="the-filter-how-the-connections-are-chosen">
+<h2>The filter: how the connections are chosen<a class="headerlink" href="#the-filter-how-the-connections-are-chosen" title="Permalink to this heading">#</a></h2>
+<p>Each kind of node has its own rules, because each connects to different things. The Cypher queries only fetch candidates; the choosing is done in Python (<code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/focus.py</span></code>), in small functions that are tested without a database.</p>
+<section id="a-verse">
+<h3>A verse<a class="headerlink" href="#a-verse" title="Permalink to this heading">#</a></h3>
+<p>Cross-references come from <a class="reference external" href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a>, where readers vote on whether two verses belong together.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Rule</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Why</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Rank by votes</p></td>
+<td><p></p></td>
+<td><p>The only human quality signal in the data</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bonus when each verse cites the other</p></td>
+<td><p>× 1.5</p></td>
+<td><p>A two-way link is less likely to be a loose association</p></td>
+</tr>
+<tr class="row-even"><td><p>At most this many from one book</p></td>
+<td><p>2</p></td>
+<td><p>Otherwise John 3:16 shows four verses from John</p></td>
+</tr>
+<tr class="row-odd"><td><p>Skip references this close to the verse</p></td>
+<td><p>3 verses</p></td>
+<td><p>The reader is already looking at them</p></td>
+</tr>
+<tr class="row-even"><td><p>A strong reference has at least</p></td>
+<td><p>5 votes</p></td>
+<td><p>Half of all cross-references have 3 votes or fewer</p></td>
+</tr>
+<tr class="row-odd"><td><p>Top up a sparse verse to</p></td>
+<td><p>3 references</p></td>
+<td><p>See “Checked on every verse” below</p></td>
+</tr>
+<tr class="row-even"><td><p>A weaker reference has at least</p></td>
+<td><p>3 votes</p></td>
+<td><p>Nothing below this is ever shown</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>People, places and events in the verse are listed <strong>rarest first</strong>: a person named in 20 verses says more about this verse than one named in 8,000.</p>
+</section>
+<section id="a-person">
+<h3>A person<a class="headerlink" href="#a-person" title="Permalink to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Group</p></th>
+<th class="head"><p>Chosen by</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Events</p></td>
+<td><p>The events they took part in, longest first</p></td>
+</tr>
+<tr class="row-odd"><td><p>Key verses</p></td>
+<td><p>The most-cited verse, naming the person, from each of those events</p></td>
+</tr>
+<tr class="row-even"><td><p>Family</p></td>
+<td><p>Parents first, then the spouse or children named most often. Labelled Father, Mother, Son, Daughter, Husband or Wife</p></td>
+</tr>
+<tr class="row-odd"><td><p>Places</p></td>
+<td><p>Where they were born and where they died</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="a-place">
+<h3>A place<a class="headerlink" href="#a-place" title="Permalink to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Group</p></th>
+<th class="head"><p>Chosen by</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Born here, died here</p></td>
+<td><p>People linked to the place, most-named first</p></td>
+</tr>
+<tr class="row-odd"><td><p>People</p></td>
+<td><p>Those most often named in the same verses as the place (at least 2 verses together)</p></td>
+</tr>
+<tr class="row-even"><td><p>Key verses</p></td>
+<td><p>The most-cited verses that name it</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="an-event">
+<h3>An event<a class="headerlink" href="#an-event" title="Permalink to this heading">#</a></h3>
+<p>Participants (by how often each is named in the event’s verses), the most-cited verses that describe it, and the larger event it belongs to.</p>
+</section>
+<section id="sharing-out-the-nine-places">
+<h3>Sharing out the nine places<a class="headerlink" href="#sharing-out-the-nine-places" title="Permalink to this heading">#</a></h3>
+<p>Each group has a base quota, in priority order; places a group cannot fill are handed to the others. A verse starts from 4 cross-references, 2 events, 2 people and 1 place. So Psalm 23:1, which names only God, shows six cross-references instead of leaving the graph half empty, and a node that could appear in two groups is shown once.</p>
+</section>
+</section>
+<section id="checked-on-real-data">
+<h2>Checked on real data<a class="headerlink" href="#checked-on-real-data" title="Permalink to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Centre</p></th>
+<th class="head"><p>Candidates</p></th>
+<th class="head"><p>Shown</p></th>
+<th class="head"><p>Chosen</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>John 3:16</p></td>
+<td><p>83</p></td>
+<td><p>9</p></td>
+<td><p>Rom 5:8, 1 John 4:9, Rom 8:32, 1 John 4:19, John 11:25, 1 Tim 1:15; Jesus and Nicodemus; Jesus, God</p></td>
+</tr>
+<tr class="row-odd"><td><p>Psalm 23:1</p></td>
+<td><p>38</p></td>
+<td><p>7</p></td>
+<td><p>Phil 4:19, John 10:11 (the good shepherd), Isa 40:11, Rev 7:17, John 10:27, 1 Pet 2:25; God</p></td>
+</tr>
+<tr class="row-even"><td><p>Leviticus 11:5</p></td>
+<td><p>9</p></td>
+<td><p>2</p></td>
+<td><p>Prov 30:26, and one weaker link, Ps 104:18</p></td>
+</tr>
+<tr class="row-odd"><td><p>David</p></td>
+<td><p>932</p></td>
+<td><p>9</p></td>
+<td><p>Reign of David, David Kills Goliath, Death of David; 2 Sam 7:18, 1 Sam 17:45, 1 Kgs 2:10; Jesse, Solomon; Jerusalem</p></td>
+</tr>
+<tr class="row-even"><td><p>Bethlehem</p></td>
+<td><p>46</p></td>
+<td><p>9</p></td>
+<td><p>Jesus, Elimelech, Mahlon; David, Asahel, Joab; Matt 2:6, Matt 2:1, Ruth 2:4</p></td>
+</tr>
+<tr class="row-odd"><td><p>David Kills Goliath</p></td>
+<td><p>61</p></td>
+<td><p>7</p></td>
+<td><p>David, Goliath; 1 Sam 17:45, 17:46, 17:37, 17:47; United Kingdom</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="checked-on-every-verse">
+<h3>Checked on every verse<a class="headerlink" href="#checked-on-every-verse" title="Permalink to this heading">#</a></h3>
+<p>Twenty examples are not the Bible. I measured the verse rules on all 31,102 verses.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Nodes shown for a verse</p></th>
+<th class="head"><p>Hard floor of 5 votes</p></th>
+<th class="head"><p>With the top-up rule</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>None</p></td>
+<td><p>1,549 verses (5%)</p></td>
+<td><p>639 (2%)</p></td>
+</tr>
+<tr class="row-odd"><td><p>1 or 2</p></td>
+<td><p>6,720 (22%)</p></td>
+<td><p>2,649 (8.5%)</p></td>
+</tr>
+<tr class="row-even"><td><p>3 to 6</p></td>
+<td><p>46%</p></td>
+<td><p>59%</p></td>
+</tr>
+<tr class="row-odd"><td><p>7 or more</p></td>
+<td><p>27%</p></td>
+<td><p>31%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>With a hard floor, more than a quarter of the Bible gave an almost empty graph. I read a sample of the 3-4 vote references to see whether they were worth showing. Many are good (Joshua 6:20, the walls of Jericho → Judges 7:22, Gideon’s trumpets; Mark 6:41, feeding the five thousand → Matthew 15:36, feeding the four thousand). Some are loose (2 Kings 5:14 → Proverbs 25:11). So they are used only to bring a sparse verse up to three references, and the page marks them as weaker. A verse with enough strong references gets none, and well-known verses are unchanged.</p>
+</section>
+</section>
+<section id="what-did-not-work-at-first">
+<h2>What did not work at first<a class="headerlink" href="#what-did-not-work-at-first" title="Permalink to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>First attempt</p></th>
+<th class="head"><p>What went wrong</p></th>
+<th class="head"><p>Fix</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A person’s key verses = the most-cited verses that mention them</p></td>
+<td><p>David got 1 Samuel 23:16, a verse about Jonathan, and prophecies about “the house of David”. Famous people are named in passing in many popular verses</p></td>
+<td><p>Take the best verse of each event the person took part in</p></td>
+</tr>
+<tr class="row-odd"><td><p>Remove duplicates before sharing out the places</p></td>
+<td><p>David both died in Jerusalem and is the person most often named with it, and vanished from both groups</p></td>
+<td><p>Drop a duplicate only when it is about to be shown</p></td>
+</tr>
+<tr class="row-even"><td><p>Family first, labelled “Child”</p></td>
+<td><p>God was shown with Adam and Eve as children, and “Child” did not say whose</p></td>
+<td><p>Family after events and verses, 2 places, real relation words, and none for God</p></td>
+</tr>
+<tr class="row-odd"><td><p>A hard floor of 5 votes</p></td>
+<td><p>27% of verses showed two nodes or fewer</p></td>
+<td><p>The top-up rule above</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="limits">
+<h2>Limits<a class="headerlink" href="#limits" title="Permalink to this heading">#</a></h2>
+<ul class="simple">
+<li><p>A little-cited verse has little to show. The filter shows fewer nodes rather than poor ones.</p></li>
+<li><p>A verse’s people come from the links in its text, so 1 Samuel 17:49, which says “the Philistine”, is not linked to Goliath.</p></li>
+<li><p>Events are uneven in the source data: Paul has 53, David has 3.</p></li>
+<li><p>Dictionary entries are matched to people and places by name; they are not yet connected in the graph. An entry is attached only to the best-known bearer of a name, so a minor Zechariah is not given the prophet’s entry.</p></li>
+<li><p>The dictionary is a Bible dictionary. It has <em>coney</em> and <em>ephod</em>, not everyday old-English words such as <em>verily</em>.</p></li>
+</ul>
+</section>
+<section id="endpoints">
+<h2>Endpoints<a class="headerlink" href="#endpoints" title="Permalink to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Path</p></th>
+<th class="head"><p>Returns</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/chapter/{book}/{chapter}</span></code></p></td>
+<td><p>One chapter in one query: every verse with its text and its linked text</p></td>
+</tr>
+<tr class="row-odd"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/focus/{verse|person|place|event}/{id}?k=9</span></code></p></td>
+<td><p>The centre, the chosen nodes with the reason for each, the edges, and how many candidates there were</p></td>
+</tr>
+<tr class="row-even"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/focus-rules</span></code></p></td>
+<td><p>The numbers the rules use. The “How it works” panel reads them from here, so its text cannot drift from the code</p></td>
+</tr>
+<tr class="row-odd"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/define/{word}</span></code></p></td>
+<td><p>Dictionary entries for a word; plural and possessive forms are tried too</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">id</span></code> is an OSIS reference for a verse (<code class="docutils literal notranslate"><span class="pre">John.3.16</span></code>), a slug or a name for a person or place (<code class="docutils literal notranslate"><span class="pre">david_994</span></code>, <code class="docutils literal notranslate"><span class="pre">David</span></code>), and the title for an event.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"center"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verse"</span><span class="p">,</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"John.3.16"</span><span class="p">,</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"For God so loved the world..."</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"nodes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verse"</span><span class="p">,</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Rom.5.8"</span><span class="p">,</span><span class="w"> </span><span class="nt">"group"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cross_ref"</span><span class="p">,</span><span class="w"> </span><span class="nt">"votes"</span><span class="p">:</span><span class="w"> </span><span class="mi">956</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"956 votes, cited both ways"</span><span class="p">,</span><span class="w"> </span><span class="nt">"weak"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"But God commendeth..."</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"event"</span><span class="p">,</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jesus and Nicodemus"</span><span class="p">,</span><span class="w"> </span><span class="nt">"group"</span><span class="p">:</span><span class="w"> </span><span class="s2">"event"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Described in 21 verses"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"edges"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verse:John.3.16"</span><span class="p">,</span><span class="w"> </span><span class="nt">"target"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verse:Rom.5.8"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CROSS_REF"</span><span class="p">,</span><span class="w"> </span><span class="nt">"weight"</span><span class="p">:</span><span class="w"> </span><span class="mf">1434.0</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"k"</span><span class="p">:</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="nt">"shown"</span><span class="p">:</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="nt">"totalCandidates"</span><span class="p">:</span><span class="w"> </span><span class="mi">83</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="tuning-the-rules">
+<h2>Tuning the rules<a class="headerlink" href="#tuning-the-rules" title="Permalink to this heading">#</a></h2>
+<p>Every number above is a constant at the top of <code class="docutils literal notranslate"><span class="pre">focus.py</span></code> (<code class="docutils literal notranslate"><span class="pre">MIN_VOTES</span></code>, <code class="docutils literal notranslate"><span class="pre">WEAK_VOTES</span></code>, <code class="docutils literal notranslate"><span class="pre">MIN_CROSS_REFS</span></code>, <code class="docutils literal notranslate"><span class="pre">MAX_PER_BOOK</span></code>, <code class="docutils literal notranslate"><span class="pre">QUOTAS</span></code>…). Change one, run the tests, and the “How it works” panel shows the new value by itself.</p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./features"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../data/cross-references.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Cross-references</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="search.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Search engine</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-idea">The idea</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-to-use-it">How to use it</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-the-graph">Reading the graph</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-filter-how-the-connections-are-chosen">The filter: how the connections are chosen</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-verse">A verse</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-person">A person</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-place">A place</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#an-event">An event</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sharing-out-the-nine-places">Sharing out the nine places</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checked-on-real-data">Checked on real data</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#checked-on-every-verse">Checked on every verse</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-did-not-work-at-first">What did not work at first</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limits">Limits</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#endpoints">Endpoints</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tuning-the-rules">Tuning the rules</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By CS Senior Project
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2022.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+<div class="extra_footer">
+  Built with <a href="https://jupyterbook.org">Jupyter Book</a> ·
+Inspired by <a href="https://viz.bible">viz.bible</a>
+
+</div>
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script src="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

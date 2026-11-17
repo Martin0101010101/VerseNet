@@ -181,6 +181,7 @@ const thebe_selector_output = ".output, .cell_output"
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Features</span></p>
 <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="features/reader.html">Reader and focus graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/search.html">Search engine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/arc-diagram.html">Arc diagram</a></li>
@@ -539,6 +540,11 @@ document.write(`
 <li><p>A link in the header opens a plain-language explanation of how each kind of node chooses its connections. This is the answer to “why these nine?”</p></li>
 <li><p>The numbers in the text (5 votes, 2 per book, topped up to 3…) are not typed into the page. They come from a new endpoint, <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/focus-rules</span></code>, which reports the constants in <code class="docutils literal notranslate"><span class="pre">focus.py</span></code>. If a rule is tuned, the explanation changes with it and cannot go out of date</p></li>
 <li><p>Tests: 58 -&gt; 59</p></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul class="simple">
+<li><p>New page, <a class="reference internal" href="features/reader.html"><span class="doc std std-doc">Reader and focus graph</span></a>: the idea, how to use it, every rule with its value and reason, the results on real data and on all 31,102 verses, what did not work at first, and the limits</p></li>
+<li><p>The API reference lists the four new endpoints and the online address; the search page’s doc notes that the reader now has search built in</p></li>
 </ul>
 <p><strong>Next</strong></p>
 <ul class="simple">

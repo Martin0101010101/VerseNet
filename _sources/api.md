@@ -1,6 +1,6 @@
 # API reference
 
-FastAPI server at `http://127.0.0.1:8000`. Interactive docs, where you can try every endpoint, are at <http://127.0.0.1:8000/docs>.
+FastAPI server at `http://127.0.0.1:8000` locally and <https://versenet-657723931017.us-central1.run.app> online. Interactive docs, where you can try every endpoint, are at `/docs` on either.
 
 Verses are identified by **OSIS references** such as `John.3.16` or `1Kgs.22.17`.
 
@@ -8,8 +8,18 @@ Verses are identified by **OSIS references** such as `John.3.16` or `1Kgs.22.17`
 
 | Method | Path | Returns |
 |---|---|---|
-| GET | `/` | Search engine (`search.html`) |
+| GET | `/` | Reader with the focus graph (`read.html`) |
+| GET | `/search` | The earlier search page (`search.html`) |
 | GET | `/arc` | Arc diagram (`arc_diagram.html`) |
+
+## Reader and focus graph
+
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/api/chapter/{book}/{chapter}` | One chapter: every verse with its text and linked text |
+| GET | `/api/focus/{verse\|person\|place\|event}/{id}?k=9` | The few most relevant neighbours of one node, with the reason for each ([details](features/reader.md)) |
+| GET | `/api/focus-rules` | The numbers the focus rules use |
+| GET | `/api/define/{word}` | Dictionary entries for a word |
 
 ## Search and entities
 
