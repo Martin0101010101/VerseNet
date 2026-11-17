@@ -8,6 +8,56 @@ Entries before October 2026 were reconstructed from project notes and file histo
 
 ---
 
+## 2026-11-16 · Focus graph, reader, dictionary
+
+**What I did**
+- Direction from the meeting with my professor: a search that leads to a visualization of the related nodes, but filtered, because a node can have hundreds of connections and showing them all is useless. About 7-9 is enough
+- Wrote the filter as `GET /api/focus/{verse|person|place|event}/{id}`. The rules are in `src/cross_reference/api/focus.py`; each node type has its own:
+  - **Verse**: cross-references by votes (x1.5 if cited both ways, at most 2 per book, none within 3 verses, none under 5 votes), plus the people, places and events in the verse, rarest first
+  - **Person**: events, then key verses, then family (parents first), birth and death place
+  - **Place**: people born or buried there, people most often named with it, most-cited verses
+  - **Event**: participants, most-cited verses, parent and child events
+- Built a reader at `/` (left: the chapter, right: the focus graph). Select a verse or an underlined name to centre the graph on it; select a node to walk on. The old search page moved to `/search`
+- Added `GET /api/chapter/{book}/{chapter}`: one query per chapter instead of one per verse
+- Dictionary: people and places show an introduction, and double-clicking a word in the text looks it up (`GET /api/define/{word}`, plural and possessive forms included)
+- Tests: 27 -> 55
+- **Put it online**: synced the repaired database to AuraDB (43,896 nodes, 298,045 relationships, every count verified) and deployed the API and pages to Google Cloud Run: <https://versenet-657723931017.us-central1.run.app>. All data now comes from the online API ([details](guide/deployment.md))
+
+**Checked against real data**
+
+| Centre | Candidates | Shown | Result |
+|---|---|---|---|
+| John 3:16 | 83 | 9 | Rom 5:8, 1 John 4:9, Rom 8:32... The neighbouring verse John 3:15 and a 3rd and 4th verse from John were dropped |
+| Ps 23:1 | 38 | 7 | Phil 4:19, John 10:11 (the good shepherd), Isa 40:11 |
+| Lev 11:5 | 9 | 1 | Only Prov 30:26 passes the 5-vote floor; nothing is padded |
+| David | 932 | 9 | 3 events, 2 Sam 7:18, 1 Sam 17:45, Jesse, Solomon, Jerusalem |
+
+**What did not work at first**
+- Key verses of a person by total cross-reference votes: David got 1 Sam 23:16 (a verse about Jonathan) and prophecies about the "house of David". Famous people are named in passing in many popular verses. Fix: take the best verse of each event the person took part in
+- A person listed in two groups could vanish: David both died in Jerusalem and is the person most named with it, and was dropped from both. Found in live testing; regression test added
+- Family first, with the label "Child": God was shown with Adam and Eve as children. Family now comes after events and verses, takes 2 slots, says Father / Son / Wife, and is not shown for God
+
+**Data problems found**
+- Death places were wrong for everyone: the base import stored the real death place in an empty `Year` node and copied the birth place into `DIED_IN -> Place` (Moses "died in Egypt"). `tools/fix_death_places.py` restores 45 real death places, removes 73 wrong edges and 16 empty Year nodes (Year: 266 -> 250). Applied to the local database
+- 25 Person descriptions contain a broken space character ("1?Samuel"). The reader hides it; `tools/fix_broken_spaces.py` fixes it at the source
+- `PARTNER_OF` is stored in both directions, so spouses come back twice (deduplicated in code)
+- KJV spellings: the database has Melchisedec, and Peter is stored as Simon
+- Events are uneven: Paul has 53, David 3
+- A verse's people come from the text links, so 1 Sam 17:49 ("the Philistine") is not linked to Goliath
+
+**Deployment problems and what fixed them**
+- Aura was paused after two idle weeks: resumed it in the console
+- "Unable to retrieve routing information" on every network. I first blamed the campus network; a phone hotspot failed the same way. `tools/check_aura.py` showed the real cause: Windows lacked the root certificate that signs Aura (SSL.com TLS RSA Root CA 2022). The tools and the API now use the `certifi` list
+- First Cloud Run deploy failed with `PERMISSION_DENIED`: the project's default service account needed the `roles/run.builder` role
+
+**Next**
+- Search results page and a trail of visited nodes ("John 3:16 > Jesus > Bethlehem")
+- One visual style for the reader, search page and arc diagram
+- Tune the rules with more verses; the 5-vote floor is a first guess
+- Decide with my professor how to connect the Dictionary nodes to the graph (today they are matched by name only)
+
+---
+
 ## 2026-11-04 · Search engine fixes
 
 **What I did**

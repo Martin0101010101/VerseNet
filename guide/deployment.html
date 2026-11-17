@@ -393,8 +393,16 @@ document.write(`
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#local-vs-online-database">Local vs. online database</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#credentials">Credentials</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#syncing-the-online-database">Syncing the online database</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next-step-the-api">Next step: the API</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#syncing-the-online-database">Syncing the online database</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#if-the-connection-to-aura-fails">If the connection to Aura fails</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-api-on-google-cloud-run">The API on Google Cloud Run</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deploying-a-new-version">Deploying a new version</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-time-setup-already-done">One-time setup (already done)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#local-and-online-give-the-same-focus-graph">Local and online give the same focus graph</a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -425,9 +433,9 @@ document.write(`
 <td><p><strong>Neo4j AuraDB Free</strong>, instance <code class="docutils literal notranslate"><span class="pre">VerseNet</span></code> (<code class="docutils literal notranslate"><span class="pre">2657bd1b</span></code>)</p></td>
 <td><p>Manually, with <code class="docutils literal notranslate"><span class="pre">tools/migrate_to_aura.py</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>API (FastAPI)</p></td>
-<td><p>Not deployed yet; planned for Google Cloud Run</p></td>
-<td><p>—</p></td>
+<tr class="row-even"><td><p>API (FastAPI) and the three pages</p></td>
+<td><p><strong>Google Cloud Run</strong>, service <code class="docutils literal notranslate"><span class="pre">versenet</span></code> in <code class="docutils literal notranslate"><span class="pre">us-central1</span></code>: <a class="reference external" href="https://versenet-657723931017.us-central1.run.app">https://versenet-657723931017.us-central1.run.app</a></p></td>
+<td><p>Manually, with <code class="docutils literal notranslate"><span class="pre">gcloud</span> <span class="pre">run</span> <span class="pre">deploy</span></code> (see below)</p></td>
 </tr>
 </tbody>
 </table>
@@ -447,12 +455,12 @@ document.write(`
 <td><p>Showroom: stable copy for others</p></td>
 </tr>
 <tr class="row-odd"><td><p>Nodes</p></td>
-<td><p>43,912</p></td>
-<td><p>43,912</p></td>
+<td><p>43,896</p></td>
+<td><p>43,896</p></td>
 </tr>
 <tr class="row-even"><td><p>Relationships</p></td>
-<td><p>431,547</p></td>
-<td><p>298,118</p></td>
+<td><p>431,474</p></td>
+<td><p>298,045</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CROSS_REF</span></code></p></td>
 <td><p>343,555 (all)</p></td>
@@ -505,10 +513,74 @@ document.write(`
 </pre></div>
 </div>
 <p>Good times to sync: after finishing a feature, before an advisor meeting, before a demo. Note each sync in the <a class="reference internal" href="../devlog.html"><span class="doc std std-doc">Dev log</span></a>.</p>
+<section id="if-the-connection-to-aura-fails">
+<h3>If the connection to Aura fails<a class="headerlink" href="#if-the-connection-to-aura-fails" title="Permalink to this heading">#</a></h3>
+<p>“Unable to retrieve routing information” hides the real reason. Run the diagnosis, which reads only:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">check_aura</span><span class="p">.</span><span class="n">py</span>
+</pre></div>
+</div>
+<p>Two causes met so far (2026-11-16):</p>
+<ul class="simple">
+<li><p><strong>The instance is paused.</strong> Free instances pause after a few idle days. Resume it in <a class="reference external" href="https://console.neo4j.io">https://console.neo4j.io</a> and wait until the status is RUNNING.</p></li>
+<li><p><strong>Windows lacks the root certificate.</strong> Aura’s certificate is signed by “SSL.com TLS RSA Root CA 2022”. Windows fetches root certificates only when a Windows program needs them, and Python does not trigger that, so verification fails on every network. The tools and the API now add the <code class="docutils literal notranslate"><span class="pre">certifi</span></code> certificate list (<code class="docutils literal notranslate"><span class="pre">tools/_certs.py</span></code>), so nothing needs to be set by hand.</p></li>
+</ul>
 </section>
-<section id="next-step-the-api">
-<h2>Next step: the API<a class="headerlink" href="#next-step-the-api" title="Permalink to this heading">#</a></h2>
-<p>The API can point at Aura by setting <code class="docutils literal notranslate"><span class="pre">NEO4J_URI</span></code>, <code class="docutils literal notranslate"><span class="pre">NEO4J_USERNAME</span></code> and <code class="docutils literal notranslate"><span class="pre">NEO4J_PASSWORD</span></code> to the values in <code class="docutils literal notranslate"><span class="pre">.env.aura</span></code>; no code changes are needed (<code class="docutils literal notranslate"><span class="pre">server.py</span></code> uses no plugins that Aura lacks). Planned hosting is Google Cloud Run, which runs the API only when it receives requests.</p>
+</section>
+<section id="the-api-on-google-cloud-run">
+<h2>The API on Google Cloud Run<a class="headerlink" href="#the-api-on-google-cloud-run" title="Permalink to this heading">#</a></h2>
+<p>The API and the three pages (reader, search, arc diagram) run as one container on Cloud Run, which starts it when a request arrives and stops it when idle. The first visit after a pause takes a few seconds.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Role</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code></p></td>
+<td><p>Builds the image: Python, the three runtime packages, <code class="docutils literal notranslate"><span class="pre">src/cross_reference/api</span></code> and <code class="docutils literal notranslate"><span class="pre">viz</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">requirements-api.txt</span></code></p></td>
+<td><p>Runtime packages only</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">.dockerignore</span></code></p></td>
+<td><p>Keeps credentials, virtual environments, docs and tests out of the image</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cloudrun.env.yaml</span></code></p></td>
+<td><p>The Aura connection values, in YAML. Not in git</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cloudrun.env.yaml</span></code> holds the same four values as <code class="docutils literal notranslate"><span class="pre">.env.aura</span></code>, written as <code class="docutils literal notranslate"><span class="pre">NAME:</span> <span class="pre">&quot;value&quot;</span></code>:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">NEO4J_URI</span><span class="p">:</span><span class="w"> </span><span class="s">"neo4j+s://&lt;instance&gt;.databases.neo4j.io"</span>
+<span class="nt">NEO4J_USERNAME</span><span class="p">:</span><span class="w"> </span><span class="s">"&lt;username&gt;"</span>
+<span class="nt">NEO4J_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="s">"&lt;password&gt;"</span>
+<span class="nt">NEO4J_DATABASE</span><span class="p">:</span><span class="w"> </span><span class="s">"&lt;database&gt;"</span>
+</pre></div>
+</div>
+<section id="deploying-a-new-version">
+<h3>Deploying a new version<a class="headerlink" href="#deploying-a-new-version" title="Permalink to this heading">#</a></h3>
+<p>From the project root (the <code class="docutils literal notranslate"><span class="pre">.</span></code> in the command means “this folder”):</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">gcloud</span> <span class="n">run</span> <span class="n">deploy</span> <span class="n">versenet</span> <span class="p">-</span><span class="n">-source</span> <span class="p">.</span> <span class="p">-</span><span class="n">-region</span> <span class="n">us-central1</span> <span class="p">-</span><span class="n">-allow-unauthenticated</span> <span class="p">-</span><span class="n">-env-vars</span><span class="o">-file</span> <span class="n">cloudrun</span><span class="p">.</span><span class="n">env</span><span class="p">.</span><span class="n">yaml</span>
+</pre></div>
+</div>
+<p>It uploads the folder, builds the image and switches traffic to it, in about four minutes. Deploy after the tests pass; if the data changed, sync Aura first.</p>
+</section>
+<section id="one-time-setup-already-done">
+<h3>One-time setup (already done)<a class="headerlink" href="#one-time-setup-already-done" title="Permalink to this heading">#</a></h3>
+<ol class="arabic">
+<li><p>Install the Google Cloud CLI and run <code class="docutils literal notranslate"><span class="pre">gcloud</span> <span class="pre">init</span></code>, choosing the <code class="docutils literal notranslate"><span class="pre">versenet</span></code> project. The Compute Engine error it prints can be ignored.</p></li>
+<li><p>Let the project’s default service account build for Cloud Run. Without this the first deploy fails with <code class="docutils literal notranslate"><span class="pre">PERMISSION_DENIED:</span> <span class="pre">Build</span> <span class="pre">failed</span> <span class="pre">because</span> <span class="pre">the</span> <span class="pre">default</span> <span class="pre">service</span> <span class="pre">account</span> <span class="pre">is</span> <span class="pre">missing</span> <span class="pre">required</span> <span class="pre">IAM</span> <span class="pre">permissions</span></code>:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">gcloud</span> <span class="n">projects</span> <span class="nb">add-iam</span><span class="n">-policy-binding</span> <span class="n">versenet</span> <span class="p">-</span><span class="n">-member</span><span class="p">=</span><span class="s2">"serviceAccount:657723931017-compute@developer.gserviceaccount.com"</span> <span class="p">-</span><span class="n">-role</span><span class="p">=</span><span class="s2">"roles/run.builder"</span>
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+<section id="local-and-online-give-the-same-focus-graph">
+<h3>Local and online give the same focus graph<a class="headerlink" href="#local-and-online-give-the-same-focus-graph" title="Permalink to this heading">#</a></h3>
+<p>The online database leaves out cross-references with 0-2 votes, and the focus rules never show one under 5 votes, so the chosen nodes are identical. Only the “of N connections” count differs (John 3:16: 83 locally, 67 online). Checked on 2026-11-16 for John 3:16, Ps 23:1, Lev 11:5, David, Moses, Bethlehem, Jerusalem and David Kills Goliath.</p>
+</section>
 </section>
 </section>
 
@@ -578,8 +650,16 @@ document.write(`
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#local-vs-online-database">Local vs. online database</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#credentials">Credentials</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#syncing-the-online-database">Syncing the online database</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next-step-the-api">Next step: the API</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#syncing-the-online-database">Syncing the online database</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#if-the-connection-to-aura-fails">If the connection to Aura fails</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-api-on-google-cloud-run">The API on Google Cloud Run</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deploying-a-new-version">Deploying a new version</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-time-setup-already-done">One-time setup (already done)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#local-and-online-give-the-same-focus-graph">Local and online give the same focus graph</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

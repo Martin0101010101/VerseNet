@@ -391,6 +391,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#focus-graph-reader-dictionary">2026-11-16 · Focus graph, reader, dictionary</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#search-engine-fixes">2026-11-04 · Search engine fixes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#database-deployed-online">2026-11-03 · Database deployed online</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cross-reference-rebuild-and-project-cleanup">2026-10-28 · Cross-reference rebuild and project cleanup</a></li>
@@ -417,6 +418,88 @@ document.write(`
 <p class="admonition-title">Note</p>
 <p>Entries before October 2026 were reconstructed from project notes and file history, so their dates are approximate.</p>
 </div>
+<hr class="docutils" />
+<section id="focus-graph-reader-dictionary">
+<h2>2026-11-16 · Focus graph, reader, dictionary<a class="headerlink" href="#focus-graph-reader-dictionary" title="Permalink to this heading">#</a></h2>
+<p><strong>What I did</strong></p>
+<ul class="simple">
+<li><p>Direction from the meeting with my professor: a search that leads to a visualization of the related nodes, but filtered, because a node can have hundreds of connections and showing them all is useless. About 7-9 is enough</p></li>
+<li><p>Wrote the filter as <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/focus/{verse|person|place|event}/{id}</span></code>. The rules are in <code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/focus.py</span></code>; each node type has its own:</p>
+<ul>
+<li><p><strong>Verse</strong>: cross-references by votes (x1.5 if cited both ways, at most 2 per book, none within 3 verses, none under 5 votes), plus the people, places and events in the verse, rarest first</p></li>
+<li><p><strong>Person</strong>: events, then key verses, then family (parents first), birth and death place</p></li>
+<li><p><strong>Place</strong>: people born or buried there, people most often named with it, most-cited verses</p></li>
+<li><p><strong>Event</strong>: participants, most-cited verses, parent and child events</p></li>
+</ul>
+</li>
+<li><p>Built a reader at <code class="docutils literal notranslate"><span class="pre">/</span></code> (left: the chapter, right: the focus graph). Select a verse or an underlined name to centre the graph on it; select a node to walk on. The old search page moved to <code class="docutils literal notranslate"><span class="pre">/search</span></code></p></li>
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/chapter/{book}/{chapter}</span></code>: one query per chapter instead of one per verse</p></li>
+<li><p>Dictionary: people and places show an introduction, and double-clicking a word in the text looks it up (<code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/define/{word}</span></code>, plural and possessive forms included)</p></li>
+<li><p>Tests: 27 -&gt; 55</p></li>
+<li><p><strong>Put it online</strong>: synced the repaired database to AuraDB (43,896 nodes, 298,045 relationships, every count verified) and deployed the API and pages to Google Cloud Run: <a class="reference external" href="https://versenet-657723931017.us-central1.run.app">https://versenet-657723931017.us-central1.run.app</a>. All data now comes from the online API (<a class="reference internal" href="guide/deployment.html"><span class="doc std std-doc">details</span></a>)</p></li>
+</ul>
+<p><strong>Checked against real data</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Centre</p></th>
+<th class="head"><p>Candidates</p></th>
+<th class="head"><p>Shown</p></th>
+<th class="head"><p>Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>John 3:16</p></td>
+<td><p>83</p></td>
+<td><p>9</p></td>
+<td><p>Rom 5:8, 1 John 4:9, Rom 8:32… The neighbouring verse John 3:15 and a 3rd and 4th verse from John were dropped</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ps 23:1</p></td>
+<td><p>38</p></td>
+<td><p>7</p></td>
+<td><p>Phil 4:19, John 10:11 (the good shepherd), Isa 40:11</p></td>
+</tr>
+<tr class="row-even"><td><p>Lev 11:5</p></td>
+<td><p>9</p></td>
+<td><p>1</p></td>
+<td><p>Only Prov 30:26 passes the 5-vote floor; nothing is padded</p></td>
+</tr>
+<tr class="row-odd"><td><p>David</p></td>
+<td><p>932</p></td>
+<td><p>9</p></td>
+<td><p>3 events, 2 Sam 7:18, 1 Sam 17:45, Jesse, Solomon, Jerusalem</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>What did not work at first</strong></p>
+<ul class="simple">
+<li><p>Key verses of a person by total cross-reference votes: David got 1 Sam 23:16 (a verse about Jonathan) and prophecies about the “house of David”. Famous people are named in passing in many popular verses. Fix: take the best verse of each event the person took part in</p></li>
+<li><p>A person listed in two groups could vanish: David both died in Jerusalem and is the person most named with it, and was dropped from both. Found in live testing; regression test added</p></li>
+<li><p>Family first, with the label “Child”: God was shown with Adam and Eve as children. Family now comes after events and verses, takes 2 slots, says Father / Son / Wife, and is not shown for God</p></li>
+</ul>
+<p><strong>Data problems found</strong></p>
+<ul class="simple">
+<li><p>Death places were wrong for everyone: the base import stored the real death place in an empty <code class="docutils literal notranslate"><span class="pre">Year</span></code> node and copied the birth place into <code class="docutils literal notranslate"><span class="pre">DIED_IN</span> <span class="pre">-&gt;</span> <span class="pre">Place</span></code> (Moses “died in Egypt”). <code class="docutils literal notranslate"><span class="pre">tools/fix_death_places.py</span></code> restores 45 real death places, removes 73 wrong edges and 16 empty Year nodes (Year: 266 -&gt; 250). Applied to the local database</p></li>
+<li><p>25 Person descriptions contain a broken space character (“1?Samuel”). The reader hides it; <code class="docutils literal notranslate"><span class="pre">tools/fix_broken_spaces.py</span></code> fixes it at the source</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PARTNER_OF</span></code> is stored in both directions, so spouses come back twice (deduplicated in code)</p></li>
+<li><p>KJV spellings: the database has Melchisedec, and Peter is stored as Simon</p></li>
+<li><p>Events are uneven: Paul has 53, David 3</p></li>
+<li><p>A verse’s people come from the text links, so 1 Sam 17:49 (“the Philistine”) is not linked to Goliath</p></li>
+</ul>
+<p><strong>Deployment problems and what fixed them</strong></p>
+<ul class="simple">
+<li><p>Aura was paused after two idle weeks: resumed it in the console</p></li>
+<li><p>“Unable to retrieve routing information” on every network. I first blamed the campus network; a phone hotspot failed the same way. <code class="docutils literal notranslate"><span class="pre">tools/check_aura.py</span></code> showed the real cause: Windows lacked the root certificate that signs Aura (SSL.com TLS RSA Root CA 2022). The tools and the API now use the <code class="docutils literal notranslate"><span class="pre">certifi</span></code> list</p></li>
+<li><p>First Cloud Run deploy failed with <code class="docutils literal notranslate"><span class="pre">PERMISSION_DENIED</span></code>: the project’s default service account needed the <code class="docutils literal notranslate"><span class="pre">roles/run.builder</span></code> role</p></li>
+</ul>
+<p><strong>Next</strong></p>
+<ul class="simple">
+<li><p>Search results page and a trail of visited nodes (“John 3:16 &gt; Jesus &gt; Bethlehem”)</p></li>
+<li><p>One visual style for the reader, search page and arc diagram</p></li>
+<li><p>Tune the rules with more verses; the 5-vote floor is a first guess</p></li>
+<li><p>Decide with my professor how to connect the Dictionary nodes to the graph (today they are matched by name only)</p></li>
+</ul>
+</section>
 <hr class="docutils" />
 <section id="search-engine-fixes">
 <h2>2026-11-04 · Search engine fixes<a class="headerlink" href="#search-engine-fixes" title="Permalink to this heading">#</a></h2>
@@ -683,6 +766,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#focus-graph-reader-dictionary">2026-11-16 · Focus graph, reader, dictionary</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#search-engine-fixes">2026-11-04 · Search engine fixes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#database-deployed-online">2026-11-03 · Database deployed online</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cross-reference-rebuild-and-project-cleanup">2026-10-28 · Cross-reference rebuild and project cleanup</a></li>
