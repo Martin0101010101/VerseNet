@@ -4,6 +4,7 @@ parts:
   - caption: Start here
     chapters:
       - file: devlog
+      - file: devlog-personal
       - file: guide/getting-started
       - file: guide/architecture
       - file: guide/deployment
