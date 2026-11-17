@@ -14,9 +14,26 @@ class CrossRefRules(unittest.TestCase):
         ranked = focus.rank_cross_refs("John.3.16", [ref_row("Rom.5.8", 50), ref_row("Gen.1.1", 90)])
         self.assertEqual([r["ref"] for r in ranked], ["Gen.1.1", "Rom.5.8"])
 
-    def test_drops_weak_references(self):
-        ranked = focus.rank_cross_refs("Lev.11.5", [ref_row("Prov.30.26", 5), ref_row("Ps.104.18", 4)])
+    def test_never_shows_references_under_three_votes(self):
+        ranked = focus.rank_cross_refs("Lev.11.5", [ref_row("Prov.30.26", 5), ref_row("Job.36.14", 2), ref_row("Rom.2.18", 2)])
         self.assertEqual([r["ref"] for r in ranked], ["Prov.30.26"])
+
+    def test_sparse_verse_is_topped_up_to_three_with_weaker_references(self):
+        rows = [ref_row("Prov.30.26", 5), ref_row("Ps.104.18", 3), ref_row("Isa.1.1", 4), ref_row("Jer.1.1", 4), ref_row("Job.36.14", 2)]
+        ranked = focus.rank_cross_refs("Lev.11.5", rows)
+        self.assertEqual([r["ref"] for r in ranked], ["Prov.30.26", "Isa.1.1", "Jer.1.1"])   # strong first, then best weaker
+        self.assertEqual([r["weak"] for r in ranked], [False, True, True])
+
+    def test_verse_with_enough_strong_references_gets_no_weaker_ones(self):
+        rows = [ref_row("Rom.5.8", 50), ref_row("Gen.1.1", 40), ref_row("Isa.1.1", 30), ref_row("Jer.1.1", 4)]
+        ranked = focus.rank_cross_refs("John.3.16", rows)
+        self.assertEqual([r["ref"] for r in ranked], ["Rom.5.8", "Gen.1.1", "Isa.1.1"])
+        self.assertFalse(any(r["weak"] for r in ranked))
+
+    def test_strong_reference_always_outranks_a_weaker_reciprocal_one(self):
+        rows = [ref_row("Rom.5.8", 5), ref_row("Gen.1.1", 4, True), ref_row("Gen.1.1", 4, False)]   # 4 x 1.5 = 6 > 5
+        ranked = focus.rank_cross_refs("John.3.16", rows)
+        self.assertEqual([r["ref"] for r in ranked], ["Rom.5.8", "Gen.1.1"])
 
     def test_reciprocal_reference_gets_bonus_and_is_merged(self):
         rows = [ref_row("Rom.5.8", 100), ref_row("Matt.20.28", 80, outgoing=True), ref_row("Matt.20.28", 60, outgoing=False)]
@@ -234,6 +251,15 @@ class FocusEndpoint(unittest.TestCase):
         search = self.client.get("/search")
         self.assertEqual(search.status_code, 200)
         self.assertIn("search-input", search.text)
+
+    def test_rules_endpoint_reports_the_numbers_the_code_uses(self):
+        rules = self.client.get("/api/focus-rules").json()
+        self.assertEqual(rules["minVotes"], focus.MIN_VOTES)
+        self.assertEqual(rules["weakVotes"], focus.WEAK_VOTES)
+        self.assertEqual(rules["minCrossRefs"], focus.MIN_CROSS_REFS)
+        self.assertEqual(rules["maxPerBook"], focus.MAX_PER_BOOK)
+        self.assertEqual(rules["defaultK"], focus.DEFAULT_K)
+        self.assertEqual(rules["quotas"]["verse"][0], ["cross_ref", 4])
 
     def test_endpoint_rejects_unknown_type(self):
         response = self.client.get("/api/focus/book/Gen")

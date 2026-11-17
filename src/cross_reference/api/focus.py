@@ -7,8 +7,10 @@ them is useless, so each node type has its own rules for choosing about
 (see the dev log entry of that date).
 
     Verse   cross-references by votes (x1.5 if cited both ways, at most 2 per
-            book, none within 3 verses of the centre, none under 5 votes),
-            plus the people, places and events in the verse, rarest first.
+            book, none within 3 verses of the centre, none under 5 votes;
+            a verse with fewer than 3 such references is topped up to 3 with
+            3-4 vote ones, marked as weaker), plus the people, places and
+            events in the verse, rarest first.
     Person  family, events, key verses (the best verse of each event the
             person took part in), birth and death place, tribe or group.
     Place   people born or buried there, people most often named with it,
@@ -29,7 +31,14 @@ DEFAULT_K = 9
 MIN_K, MAX_K = 3, 15
 
 # --- Tunable rules -----------------------------------------------------------
-MIN_VOTES = 5            # cross-references with fewer votes are never shown
+MIN_VOTES = 5            # a cross-reference with this many votes is a strong one
+# 27% of all verses have fewer than 3 strong references and would show an almost
+# empty graph. Those verses are topped up to MIN_CROSS_REFS with weaker references
+# (WEAK_VOTES to MIN_VOTES - 1 votes), which the page marks as weaker. Nothing under
+# WEAK_VOTES is ever shown. Measured on all 31,102 verses: verses showing 0-2 nodes
+# fall from 27% to 11%.
+WEAK_VOTES = 3
+MIN_CROSS_REFS = 3
 RECIPROCAL_BONUS = 1.5   # A cites B and B cites A
 MAX_PER_BOOK = 2         # variety: at most this many cross-references per book
 ADJACENT_VERSES = 3      # skip refs this close to the centre in the same chapter
@@ -54,6 +63,21 @@ class NotFound(Exception):
     pass
 
 
+def rules() -> dict[str, Any]:
+    """The numbers the rules use, for the "How it works" page.
+
+    The page reads them from here, so its explanation cannot drift from the code.
+    """
+    return {
+        "defaultK": DEFAULT_K, "maxK": MAX_K,
+        "minVotes": MIN_VOTES, "weakVotes": WEAK_VOTES, "minCrossRefs": MIN_CROSS_REFS,
+        "reciprocalBonus": RECIPROCAL_BONUS, "maxPerBook": MAX_PER_BOOK,
+        "adjacentVerses": ADJACENT_VERSES, "minCoMentions": MIN_CO_MENTIONS,
+        "quotas": {kind: [[group, n] for group, n in quota] for kind, quota in QUOTAS.items()},
+        "groupCaps": GROUP_CAPS,
+    }
+
+
 # --- Pure helpers ------------------------------------------------------------
 def parse_osis(ref: str) -> tuple[str, int, int]:
     """'1Sam.17.49' -> ('1Sam', 17, 49)."""
@@ -73,6 +97,9 @@ def is_adjacent(center: str, other: str, distance: int = ADJACENT_VERSES) -> boo
 def rank_cross_refs(center: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Every cross-reference worth showing, best first.
 
+    Strong references (MIN_VOTES or more) come first. Weaker ones are added only
+    while there are fewer than MIN_CROSS_REFS, and carry weak=True.
+
     rows: one per CROSS_REF edge, either direction: {ref, text, votes, outgoing}.
     """
     merged: dict[str, dict[str, Any]] = {}
@@ -84,24 +111,27 @@ def rank_cross_refs(center: str, rows: list[dict[str, Any]]) -> list[dict[str, A
 
     ranked = []
     for item in merged.values():
-        if item["votes"] < MIN_VOTES or is_adjacent(center, item["ref"]):
+        if item["votes"] < WEAK_VOTES or is_adjacent(center, item["ref"]):
             continue
         both = len(item["dirs"]) == 2
         ranked.append({
             "ref": item["ref"], "text": item["text"], "votes": item["votes"], "reciprocal": both,
             "score": item["votes"] * (RECIPROCAL_BONUS if both else 1.0),
+            "weak": item["votes"] < MIN_VOTES,
         })
-    ranked.sort(key=lambda x: (-x["score"], x["ref"]))
+    ranked.sort(key=lambda x: (x["weak"], -x["score"], x["ref"]))   # strong first
 
     per_book: dict[str, int] = {}
-    varied = []
+    chosen = []
     for item in ranked:
+        if item["weak"] and len(chosen) >= MIN_CROSS_REFS:
+            break   # weaker references only fill the gap, they never add to a full set
         book = item["ref"].split(".")[0]
         if per_book.get(book, 0) >= MAX_PER_BOOK:
             continue
         per_book[book] = per_book.get(book, 0) + 1
-        varied.append(item)
-    return varied
+        chosen.append(item)
+    return chosen
 
 
 def allocate(groups: dict[str, list[dict[str, Any]]], quotas: list[tuple[str, int]], k: int) -> list[dict[str, Any]]:
@@ -253,8 +283,9 @@ def focus_verse(run: RunQuery, ref: str, k: int) -> dict[str, Any]:
 
     cross = [
         {"type": "verse", "id": x["ref"], "label": x["ref"], "text": x["text"], "rel": "CROSS_REF",
-         "score": x["score"], "votes": x["votes"], "reciprocal": x["reciprocal"],
-         "reason": _plural(x["votes"], "vote") + (", cited both ways" if x["reciprocal"] else "")}
+         "score": x["score"], "votes": x["votes"], "reciprocal": x["reciprocal"], "weak": x["weak"],
+         "reason": _plural(x["votes"], "vote") + (", cited both ways" if x["reciprocal"] else "")
+                   + (", weaker link" if x["weak"] else "")}
         for x in rank_cross_refs(ref, ref_rows)
     ]
     groups: dict[str, list[dict[str, Any]]] = {"cross_ref": cross, "event": [], "person": [], "place": []}

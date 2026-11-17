@@ -17,6 +17,7 @@ API:
     GET /api/chapter/{book}/{chapter}
     GET /api/focus/{verse|person|place|event}/{id}?k=9
     GET /api/define/{word}
+    GET /api/focus-rules
     GET /api/health
     GET /api/search?q=Moses
     GET /api/entity/person/{name}
@@ -854,7 +855,8 @@ def get_books() -> list[dict[str, Any]]:
     MATCH (b:Book)-[:CONTAINS]->(c:Chapter)
     WITH b, count(c) AS chapterCount
     MATCH (t:Testament)-[:CONTAINS*1..2]->(b)
-    RETURN b.osisRef AS id, b.title AS title, b.shortName AS shortName,
+    // DISTINCT: a Testament reaches each Book twice, directly and through its Division.
+    RETURN DISTINCT b.osisRef AS id, b.title AS title, b.shortName AS shortName,
            b.bookOrder AS bookOrder, chapterCount, t.title AS testament
     ORDER BY b.bookOrder
     """
@@ -963,6 +965,12 @@ def get_focus(
         return focus.build_focus(run_query, node_type, node_id, k)
     except focus.NotFound as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/focus-rules")
+def get_focus_rules() -> dict[str, Any]:
+    """The numbers behind the focus graph, shown on the reader's "How it works" panel."""
+    return focus.rules()
 
 
 @app.get("/api/define/{word}")
