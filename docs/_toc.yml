@@ -5,6 +5,8 @@ parts:
     chapters:
       - file: devlog
       - file: devlog-personal
+        sections:
+          - file: devlog-personal-zh
       - file: guide/getting-started
       - file: guide/architecture
       - file: guide/deployment

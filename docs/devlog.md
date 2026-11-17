@@ -2,7 +2,7 @@
 
 What changed, why, and what's next. Newest first.
 
-This is the formal record: what was built, the numbers, and what went wrong. A more personal account, written the way I actually think (Chinese with English mixed in), is kept separately in the [personal log](devlog-personal.md).
+This is the formal record: what was built, the numbers, and what went wrong. A more personal account, of what was hard and what I got wrong first, is kept separately in the [personal log](devlog-personal.md) (in English, with my original notes in Chinese).
 
 :::{note}
 Entries before October 2026 were reconstructed from project notes and file history, so their dates are approximate.
@@ -206,7 +206,7 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - Keep tuning the rules as I read with it
 - Decide with my professor how to connect the Dictionary nodes to the graph (today they are matched by name only)
 
-The story of this day in my own words, with what was hard and what I got wrong first, is in the [personal log](devlog-personal.md#2026-11-16).
+The story of this day in my own words, with what was hard and what I got wrong first, is in the [personal log](devlog-personal.md).
 
 ---
 

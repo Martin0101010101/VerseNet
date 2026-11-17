@@ -1,300 +1,301 @@
-# Personal log · 个人笔记
+# Personal log
 
-My own notes on the project, written the way I actually think: Chinese with English mixed in. Where the [dev log](devlog.md) records what was built and the numbers, this page records what was hard, what I got wrong first, and how the project got from one idea to the next. Newest first.
+My own notes on the project: what was hard, what I got wrong first, and how the project got from one idea to the next. The [dev log](devlog.md) is the formal record, with the numbers.
+
+I write these notes in Chinese mixed with English, the way I actually think. This page is an English translation; the original is the [Chinese version](devlog-personal-zh.md). Newest first.
 
 ---
 
-(2026-11-16)=
-## 2026-11-16 · 第一个完整的版本
+## 2026-11-16 · The first complete version
 
-今天是这个 project 到目前为止最长的一天，从下午四点做到半夜。早上它还只是一个跑在我 laptop 上的 search page，晚上已经是一个 online 的 reader，带 filter 过的 graph。整个过程是我和 Claude 一起做的：我定方向、挑毛病、在我电脑上跑命令，Claude 写代码、查数据库、在浏览器里测。下面按时间顺序记，重点记**卡住的地方**和**一开始想错的地方**，因为这些才是这个 project 真正怎么 iterate 出来的。
+Today was the longest day of the project so far, from four in the afternoon until past midnight. In the morning it was still a search page running on my laptop; by night it was an online reader with a filtered graph. I did it together with Claude: I set the direction, found the problems and ran the commands on my computer; Claude wrote the code, queried the database and tested in the browser. The notes below are in time order and focus on **where I got stuck** and **what I first got wrong**, because that is how the project really iterated.
 
-### 1. 起点：老师的一句话
+### 1. The starting point: one sentence from my professor
 
-上次 meeting 的结论其实就一句：要一个 search，搜出来是 visualization，把相关的 node 展示出来，**但是必须 filter**。因为一个 node 的 connection 可以有几百个，全画出来没有任何用，七八九个就够了。
+The conclusion of our last meeting was really one sentence: build a search whose results are a visualization of the related nodes, **but it must be filtered**. A node can have hundreds of connections, and drawing them all is useless. Seven, eight or nine is enough.
 
-我自己另外加了一个想法：能不能做成像微读圣经那样可以读经的东西，但是背后是 graph database。我一开始的设想是"每一节经文 call 一次 node"。Claude 建议改成**每一章 call 一次**，点某一节的时候才去查它的 connection。理由很实际：一章平均二十多节，每节一个 request 的话，读一章要发几十个 request，放到线上会很慢。这个我接受了。
+I added an idea of my own: could it be a Bible reader like WeDevote (微读圣经), but with a graph database behind it? My first plan was to "call the nodes once for every verse". Claude suggested **once per chapter** instead, and querying a verse's connections only when it is selected. The reason was practical: a chapter has twenty-some verses on average, so one request per verse means dozens of requests to read one chapter, which would be slow online. I accepted that.
 
-还有一个意外的好消息：数据库里每节经文除了 `verseText` 还有一个 `mdText`，里面人名已经标成了 link。所以"人名可以点"这件事数据是现成的，不用自己做 NER。
+There was also a pleasant surprise: besides `verseText`, every verse in the database has an `mdText` in which the names are already marked as links. So the data for "names you can click" already existed, and I did not need to do NER myself.
 
-### 2. Top-K：我最担心的是 filter 出一堆垃圾
+### 2. Top-K: my biggest worry was a filter that returns a pile of junk
 
-这是整个 project 的重中之重，我当时原话是"你不能给我 filter 一堆垃圾"。
+This is the most important part of the whole project. What I actually said at the time was "you can't give me a filter that returns a pile of junk".
 
-Claude 一开始讲概念我没听懂，后来是**直接拿真实数据算给我看**我才懂的。John 3:16 有 80 个候选 cross-reference，只按票数排，前 8 条里有 4 条都来自约翰福音，其中一条还就是上一节。这就是为什么光按 votes 排不够，要加规则：
+At first I didn't follow Claude's explanation of the idea. I only understood when it **calculated it on real data** for me. John 3:16 has 80 candidate cross-references. Ranked by votes alone, 4 of the top 8 come from John's Gospel, and one of them is the verse just before. That is why votes alone are not enough and rules are needed:
 
-- 互相引用的加分（A 引 B，B 也引 A，说明不是单方面的牵强联想）
-- 同一卷书最多 2 条（不然一屏全是同一卷）
-- 跳过紧挨着的上下节（读者本来就看得到）
-- 票数太低的不显示，**凑不够就少显示，不硬凑**
+- a bonus when two verses cite each other (A cites B and B cites A, so it is not a one-sided, loose association)
+- at most 2 from the same book (otherwise a whole screen comes from one book)
+- skip the verses right next to it (the reader can already see them)
+- don't show references with too few votes; **if there aren't enough, show fewer rather than padding**
 
-最后一条是我最认同的。1 Samuel 17:49（大卫用石子打歌利亚）只有 16 个候选，最高才 6 票，硬凑 9 个的话后面 6 个就是垃圾。
+The last one is the rule I agree with most. 1 Samuel 17:49 (David strikes Goliath with a stone) has only 16 candidates, and the best has only 6 votes. Forcing it up to 9 would make the last 6 junk.
 
-### 3. 我提的一个 pushback：每种 node 应该不一样
+### 3. A pushback of mine: each kind of node should be different
 
-Claude 前面的例子全是 verse，我问了一句"你这个 Top-K 是只针对 verse 的吗"，又说"每一种不同的 node 它应该不一样啊"。
+All of Claude's examples were verses. I asked "is this Top-K only for verses?", and then said "each kind of node should be different, shouldn't it?"
 
-这个问题问对了。数据库里有 11 种 node，真正需要自己的 focus graph 的是 4 种：Verse、Person、Place、Event。它们连的东西完全不同，规则也必须不同。比如 David 被 896 节经文提到，他的 graph 里该放哪几节？这和 verse 的 cross-reference 是完全不同的问题。
+That was the right question. The database has 11 kinds of node, and the 4 that really need their own focus graph are Verse, Person, Place and Event. They connect to completely different things, so the rules have to differ too. For example, David is named in 896 verses: which few should his graph show? That is a completely different problem from a verse's cross-references.
 
-### 4. 第一个真的做错的地方：人物的 key verses
+### 4. The first thing we really got wrong: a person's key verses
 
-人物的"关键经文"，第一版的做法是：在提到他的所有经文里，选被引用总票数最高的。听起来很合理。
+For a person's "key verses", the first version took, among all the verses naming them, the ones whose cross-references had the most votes in total. That sounds reasonable.
 
-结果 David 选出来的是 1 Samuel 23:16（讲约拿单去见大卫，主角其实是约拿单）和几节"大卫家"的预言。Moses 选出来的是 Joshua 1:5。全是**顺带提到名字**的热门经文，不是关于这个人本人的。
+David got 1 Samuel 23:16 (Jonathan going to see David; the main character is really Jonathan) and several prophecies about "the house of David". Moses got Joshua 1:5. All of them popular verses that **mention the name in passing**, not verses about the person.
 
-有意思的是冷门人物完全没问题：Melchisedec 选出来的 Psalm 110:4、Hebrews 6:20、Genesis 14:18 非常准。问题只出在名人身上，因为名人被太多热门经文顺带提到。
+Interestingly, lesser-known people were fine: Melchisedec got Psalm 110:4, Hebrews 6:20 and Genesis 14:18, which are spot on. The problem was only with famous people, because so many popular verses mention them in passing.
 
-修法：有 event 的人，从**他参与的 event** 里每个 event 选一节最高票且提到他的经文。David 就变成了 2 Samuel 7:18 和 1 Samuel 17:45（"我来攻击你是靠着万军之耶和华的名"）。这个才对。
+The fix: for people with events, take from **each event they took part in** the highest-voted verse that names them. David then got 2 Samuel 7:18 and 1 Samuel 17:45 ("I come to thee in the name of the LORD of hosts"). That is right.
 
-**Takeaway**：一个打分方法在 20 个例子上看起来对，不代表它对。要专门找名人、冷门、家谱这种极端情况去试。
+**Takeaway**: a scoring method that looks right on 20 examples is not necessarily right. Try it on purpose on the extreme cases: famous people, obscure people, genealogies.
 
-### 5. 意外发现：数据库里所有人的死亡地点都是错的
+### 5. A surprise: every death place in the database was wrong
 
-这个不是在找 bug 的时候发现的，是在验证人物规则的时候看数据觉得不对劲：Moses 生于 Egypt，死于 Egypt？Jesus 死于 Bethlehem？
+We didn't find this while looking for bugs. While checking the person rules, the data just looked wrong: Moses born in Egypt and died in Egypt? Jesus died in Bethlehem?
 
-查下去发现：73 个人的"死亡地点"和"出生地点"**完全一样**。是原始数据 import 的时候出的错。
+Digging in: for 73 people the "death place" was **exactly the same** as the birth place. It was an error from the original data import.
 
-更妙的是真正的死亡地点其实还在库里，只是放错了位置：有 16 个空的 `Year` node，没有年份，只有一个 id，而这 16 个 id **全部对应一个 Place**。也就是说 import 的时候把死亡地点错当成年份存了。顺着这个把 45 个人的真实死亡地点还原了回来：Moses → Mount Nebo，Jesus → Jerusalem，Aaron → Mount Hor，Saul → Mount Gilboa。
+Better still, the real death places were still in the database, only in the wrong place: there were 16 empty `Year` nodes with no year, only an id, and **every one of those 16 ids matches a Place**. In other words, the import had stored the death places as years by mistake. Following that, we restored the real death places of 45 people: Moses → Mount Nebo, Jesus → Jerusalem, Aaron → Mount Hor, Saul → Mount Gilboa.
 
-这里还有一个小插曲：Claude 想直接改数据库，被它自己的安全机制拦住了（因为是删除操作）。所以改成写一个 script 让我来跑，默认只 preview、先 backup、可以重复运行。回头看这样反而更好，因为线上库以后也能用同一个 script。
+A small episode: Claude wanted to change the database directly, but its own safety mechanism stopped it (because it was a delete). So instead it wrote a script for me to run: preview only by default, backup first, safe to run again. Looking back, that was better, because the online database can use the same script later.
 
-**Takeaway**：别人给的 database 不要默认它是对的。这个 bug 在库里应该很久了，一直没人发现，是因为之前没有哪个功能真的去用"死亡地点"这个字段。
+**Takeaway**: don't assume a database someone else gave you is correct. This bug must have been there a long time; nobody noticed because no feature had ever actually used the "death place" field.
 
-### 6. 第二个 bug：David 从 Jerusalem 的图里消失了
+### 6. A second bug: David disappeared from Jerusalem's graph
 
-接口写完，45 个 test 全过。然后 Claude 去浏览器里看真实输出，发现 Jerusalem 的图里**没有 David**。
+When the endpoint was written, all 45 tests passed. Then Claude looked at the real output in the browser and found **no David** in Jerusalem's graph.
 
-原因很绕：David 既"死于耶路撒冷"，又是和耶路撒冷一起出现最多的人，所以他同时在两个组里。去重逻辑把他留在了"死于此地"那一组，但那一组只有 1 个名额，被 Jesus 占了。结果 David 两边都没上。
+The reason is convoluted: David both "died in Jerusalem" and is the person most often named with Jerusalem, so he was in two groups at once. The de-duplication kept him in the "died here" group, but that group has only one slot, and Jesus took it. So David appeared in neither.
 
-**Takeaway**：test 全过不代表功能对。这个 bug 是 mock 数据测不出来的，只有拿真实数据走完整条链路才看得到。之后每次改完我们都会在浏览器里实际点一遍。
+**Takeaway**: all tests passing does not mean the feature is right. Mock data could not catch this bug; it only shows when real data goes through the whole chain. Since then we actually click through it in the browser after every change.
 
-### 7. 我截图发现的问题：God 的孩子是 Adam 和 Eve
+### 7. A problem I found from a screenshot: God's children are Adam and Eve
 
-Reader 第一版出来之后我自己用，点了 God，family 那一栏写着"Adam · Child""Eve · Child"。我当时的感觉是：这个 family 真的有必要吗？有点多余，但我不知道怎么改。
+After the first version of the reader I used it myself, selected God, and the family list said "Adam · Child", "Eve · Child". My feeling at the time: is this family part really necessary? It seemed a bit pointless, but I didn't know how to change it.
 
-问题其实有三个叠在一起：数据上 God 确实被记成 Adam 的 parent，放在图里很怪；"Child"有歧义，看不出是谁的孩子；family 排在最前面占 3 个名额，但对多数人物来说 event 和经文更有用。
+There were really three problems stacked together: in the data God is indeed recorded as Adam's parent, which looks strange in the graph; "Child" is ambiguous and doesn't say whose child; and family came first and took 3 slots, while for most people events and verses are more useful.
 
-最后没有删掉 family，而是改了：God 不显示 family；标签写成 Father / Son / Wife；顺序挪到 event 和经文后面；默认只占 2 个名额。我觉得不删是对的，David → Solomon、Ruth → Boaz 这种关系正是读者想顺着走的。
+In the end we didn't remove family, we changed it: no family for God; labels say Father / Son / Wife; it moves after events and verses; and it takes only 2 slots by default. I think keeping it was right: David → Solomon and Ruth → Boaz are exactly the relationships a reader wants to follow.
 
-### 8. 词典：原来我有这个功能但一直没用上
+### 8. The dictionary: I had this all along and never used it
 
-我读圣经的时候经常有单词不知道什么意思，就问能不能把 definition 放到右边。库里其实有 6,519 个 Dictionary node，但它们是孤立的，和任何东西都没有连线（这个我之前就想跟老师讨论）。
+When I read the Bible I often don't know what a word means, so I asked whether its definition could go on the right. The database actually has 6,519 Dictionary nodes, but they are isolated and connected to nothing (I had already wanted to discuss this with my professor).
 
-查了一下发现它是一本圣经百科词典，不是古英语词典：*coney*、*ephod*、*publican* 都有，*verily*、*begotten* 没有。还有 1,143 个人名和 724 个地名在里面有条目，而人物 node 自己带简介的只有 121 个，所以词典正好补上。
+Looking into it, it is a Bible encyclopedia, not an old-English dictionary: *coney*, *ephod* and *publican* are in it; *verily* and *begotten* are not. It also has entries for 1,143 people and 724 places, while only 121 Person nodes have their own description, so the dictionary fills that gap.
 
-做了两件事：人物和地点的图上面显示简介；读经的时候**双击任何一个词**查词典。有一个细节我觉得处理得不错：同名的人很多（26 个 Zechariah），词典条目只给最有名的那一位，不然先知的介绍会被安到另外 25 个人身上。
+We did two things: people and places show an introduction above the graph, and while reading you can **double-click any word** to look it up. One detail I think was handled well: many people share a name (26 Zechariahs), and the dictionary entry goes only to the best-known one; otherwise the prophet's description would be attached to the other 25.
 
-### 9. 乱码字符：第一次只修了一半
+### 9. Garbled characters: only half fixed the first time
 
-David 的简介里有"2�Samuel"这种乱码。Claude 第一次说修好了，我一看 Aaron 的页面还是有，就指出来了。
+David's description had garbled text like "2�Samuel". Claude said it was fixed the first time; I looked at Aaron's page, it was still there, and I pointed it out.
 
-第一次只在"简介"那一段的渲染里做了替换。第二次改成在**页面所有文字的统一出口**处理，然后又写了 script 把数据库里的源头也修掉（25 条简介，105 个坏字符）。
+The first fix only replaced it when rendering the "description" section. The second time it was handled at **the single exit that every piece of text on the page passes through**, and then a script fixed the source in the database as well (25 descriptions, 105 bad characters).
 
-**Takeaway**：同一个问题如果可能在多个地方出现，就要在唯一的出口修，或者在源头修，不要在某一个出现的地方打补丁。
+**Takeaway**: if a problem can appear in several places, fix it at the single exit or at the source, not by patching one of the places where it shows up.
 
-### 10. 部署：今天最折腾的部分
+### 10. Deployment: the most painful part of the day
 
-我的最终目的一直是全部放到线上。这一段花的时间比写功能还多，而且几乎全是环境问题，没有一个是代码问题。
+My goal all along was to put everything online. This part took longer than writing the features, and almost all of it was environment problems; not one was a code problem.
 
-**(a) Aura 被暂停了。** 线上数据库两周没用，免费版自动 pause 了，要去 console 点 resume。
+**(a) Aura had been paused.** The online database had not been used for two weeks and the free tier pauses automatically, so I had to click Resume in the console.
 
-**(b) 连不上，而且 Claude 第一次诊断错了。** 报错是 `Unable to retrieve routing information`，什么信息都没有。Claude 写了个诊断 script，看到是证书验证失败，又看到我的 IP 是学校的网段，就判断是**校园网在拦截加密连接**，让我换手机热点。
+**(b) It wouldn't connect, and Claude's first diagnosis was wrong.** The error was `Unable to retrieve routing information`, with nothing else. Claude wrote a diagnostic script, saw that certificate verification failed, saw that my IP was in the school's range, and concluded that **the campus network was intercepting encrypted connections**. It told me to switch to my phone's hotspot.
 
-我换了热点，**还是一样**。所以这个结论是错的。
+I switched to the hotspot and **it was the same**. So that conclusion was wrong.
 
-第二版诊断 script 直接把证书是谁签发的打印出来，才看到真相：证书是 SSL.com 签的，完全正规，是**我电脑的 Windows 里没有这张根证书**。Windows 的根证书是按需下载的，浏览器会自动补，Python 不会。和网络一点关系都没有。修法是让 Python 用 `certifi` 自带的证书列表，后来直接写进了 project 的 script 和 API 里，不用每次手动设置。
+A second version of the script printed who had issued the certificate, and only then did the truth show: the certificate was signed by SSL.com and entirely legitimate; **the Windows on my computer didn't have that root certificate**. Windows downloads root certificates on demand; browsers fill them in automatically, Python doesn't. It had nothing to do with the network. The fix was to make Python use the certificate list that comes with `certifi`, which was later built into the project's scripts and API so it doesn't need setting by hand each time.
 
-**Takeaway**："换个网络试试"是一个很好的排除法，它一下就证伪了第一个假设。诊断的时候，能直接看证据（证书是谁签的）就不要靠推断（IP 是学校的所以是学校的问题）。
+**Takeaway**: "try another network" is a very good way to rule things out; it disproved the first hypothesis at once. When diagnosing, if you can look at the evidence directly (who signed the certificate), don't rely on inference (the IP is the school's, so it must be the school's problem).
 
-**(c) 我把密码贴到了对话里。** 问"哪个是密码"的时候直接把整个 `.env.aura` 贴了出去。以后问这种问题要先把值换成 xxxx。这个库只是公开数据的副本，风险不大，但密码之后应该换掉。
+**(c) I pasted the password into the conversation.** When asking "which one is the password", I pasted the whole `.env.aura`. Next time I ask something like that I should replace the values with xxxx first. The database is only a copy of public data, so the risk is small, but the password should be changed afterwards.
 
-**(d) 选 Google Cloud 还是别的。** 我问过能不能全免费、不用别的系统。Render 是免费而且不用绑卡，但闲置后第一次打开要等一分钟左右；Cloud Run 要绑卡，但唤醒只要几秒。最后选了 Cloud Run。
+**(d) Google Cloud or something else.** I had asked whether it could be completely free, without another system. Render is free and needs no card, but after being idle the first visit takes about a minute; Cloud Run needs a card but wakes up in a few seconds. In the end I chose Cloud Run.
 
-**(e) PowerShell 的 PATH 打架。** 装完 gcloud 之后，旧窗口不认识 `gcloud`。Claude 给了一条刷新 PATH 的命令，结果把 `.venv` 挤掉了（提示符还显示 `(.venv)`，但 python 已经变成系统的了，test 报找不到 fastapi）。重新 activate 之后又把 gcloud 挤掉了。来回两次。最干净的办法其实就是把 terminal 整个关掉重开。
+**(e) PATH fights in PowerShell.** After installing gcloud, the old window didn't recognise `gcloud`. Claude gave a command to refresh PATH, which pushed out `.venv` (the prompt still showed `(.venv)`, but python had become the system one, and the tests said fastapi was missing). Activating again pushed gcloud out. Back and forth twice. The cleanest fix is really just to close the terminal and open a new one.
 
-**(f) Cloud Run 第一次 deploy 报 `PERMISSION_DENIED`。** 新 project 的默认 service account 没有 build 权限，加一个 `roles/run.builder` 就好了。
+**(f) Cloud Run's first deploy gave `PERMISSION_DENIED`.** The new project's default service account had no build permission; adding `roles/run.builder` fixed it.
 
-第二次 deploy 成功，拿到了网址。打开的那一刻还是挺有成就感的。
+The second deploy succeeded and I got the address. Opening it was quite a moment.
 
-### 11. 上线之后马上发现的 bug：每卷书出现两次
+### 11. A bug found right after going live: every book appeared twice
 
-我在线上版点开书卷下拉框，Genesis、Genesis、Exodus、Exodus……每卷都是两个。
+On the online version I opened the book list: Genesis, Genesis, Exodus, Exodus… every book twice.
 
-这是 `/api/books` 里的一个老 bug，不是部署造成的。Testament 到 Book 有两条路径：直接连，和经过 Division（律法书、福音书这种分类）再连。查询两条都走了，所以每卷书返回两次，132 行而不是 66 行。
+This was an old bug in `/api/books`, not something the deployment caused. A Testament reaches a Book by two paths: directly, and through a Division (groups such as the Law or the Gospels). The query followed both, so each book came back twice: 132 rows instead of 66.
 
-它还有一个隐藏的副作用：读到一卷书最后一章点"下一章"，会回到同一卷的第 1 章，因为列表里下一项还是同一卷书。
+It had a hidden side effect too: at the last chapter of a book, "next chapter" went back to chapter 1 of the same book, because the next item in the list was the same book again.
 
-这个 bug 以前一直存在但没人注意，因为旧的 search page 不用书卷列表，arc diagram 里重复的书正好叠在一起看不出来。
+The bug had always been there, but nobody noticed, because the old search page didn't use the book list, and in the arc diagram the duplicate books happened to sit on top of each other.
 
-### 12. 把验证从"20 个例子"扩大到"整本圣经"
+### 12. From "20 examples" to "the whole Bible"
 
-我说今天还没完，还有很多事要做。于是 Claude 把 5 票的门槛在**全部 31,102 节**上统计了一遍，结果很说明问题：全库一半的 cross-reference 只有 3 票或更少。硬性 5 票的话，5% 的经文什么都不显示，22% 只显示一两个 node。**超过四分之一的圣经点开几乎是空的。**
+I said the day wasn't over and there was still a lot to do. So Claude measured the 5-vote floor across **all 31,102 verses**, and the result was telling: half of all cross-references in the database have 3 votes or fewer. With a hard 5-vote floor, 5% of verses showed nothing and 22% showed only one or two nodes. **More than a quarter of the Bible opened almost empty.**
 
-这个是之前只看 20 个例子完全看不出来的，因为我们挑的例子都是名句。
+There was no way to see that from 20 examples, because the examples we had picked were all famous verses.
 
-然后去看 3–4 票的引用到底好不好。不少是好的：约书亚记 6:20（耶利哥城墙倒塌）→ 士师记 7:22（基甸吹角）；马可福音 6:41（五饼二鱼）→ 马太福音 15:36（喂饱四千人）。也有牵强的。
+Then we looked at whether the 3–4 vote references were any good. Many are: Joshua 6:20 (the walls of Jericho fall) → Judges 7:22 (Gideon's trumpets); Mark 6:41 (five loaves and two fish) → Matthew 15:36 (feeding the four thousand). Some are loose.
 
-所以规则改成"先强后补"：5 票以上的永远优先；只有强引用不足 3 条的时候，才用 3–4 票的补到 3 条，而且**用虚线画、标明 weaker link**。这样既没有塞垃圾，也不会大面积空图。空图从 5% 降到 2%，只有一两个 node 的从 22% 降到 8.5%。
+So the rule became "strong first, then fill": references with 5 or more votes always come first; only when a verse has fewer than 3 strong ones is it topped up to 3 with 3–4 vote ones, and those are **drawn with a dashed line and labelled weaker link**. That way no junk is added and there are no large areas of empty graphs. Empty graphs fell from 5% to 2%, and graphs with only one or two nodes from 22% to 8.5%.
 
-**Takeaway**：这是今天我觉得最像"研究"的一步。先有一个猜的数字，然后在全量数据上量出它的后果，再去读样本判断质量，最后改规则并且把不确定性如实告诉用户（虚线）。
+**Takeaway**: of everything today, this is the step that felt most like "research" to me. Start from a guessed number, measure its consequences on the full data, read samples to judge quality, and finally change the rule while telling the user honestly about the uncertainty (the dashed line).
 
-### 13. 晚上补齐的几样
+### 13. What got filled in during the evening
 
-- **Trail**：图上面显示走过的路径，`John 3:16 › Jesus › Bethlehem`，可以点回去。没有这个走三步就迷路了。
-- **Search results**：搜索按回车，左边是完整结果，右边是最匹配那条的图。这才是老师说的"search → visualization"的完整流程。
-- **风格统一**：arc diagram 原来是深色的，reader 是浅色的，看起来像两个 project。改成同一套配色。
-- **诗篇分行、键盘翻页、手机布局、图例。**
-- **How it works**：一页说明，解释每种 node 怎么选。这里有一个我很喜欢的设计：说明里的数字（5 票、每卷 2 条……）不是写死在页面里的，而是从后端读 `focus.py` 里的常量。以后调规则，说明自动跟着变，不会出现文字和实际算法对不上。
+- **Trail**: above the graph, the path walked so far, `John 3:16 › Jesus › Bethlehem`, and you can click back along it. Without it you get lost after three steps.
+- **Search results**: press Enter in the search box and the left side shows all the results, the right side the graph of the best match. This is the complete "search → visualization" flow my professor described.
+- **One style**: the arc diagram was dark and the reader light, so they looked like two projects. They now share one palette.
+- **Psalms set line by line, arrow keys to turn the page, a phone layout, a legend.**
+- **How it works**: a page explaining how each kind of node chooses its connections. There's one design here I really like: the numbers in the explanation (5 votes, 2 per book…) aren't typed into the page; they are read from the constants in `focus.py` on the backend. If a rule is tuned later, the explanation changes with it, and the text can never disagree with the actual algorithm.
 
-### 14. 回头看：今天这个 project 是怎么长出来的
+### 14. Looking back: how the project grew today
 
-- **方向是一层层被问出来的**。老师给了"要 filter"，我加了"要能读经"，然后是"每种 node 不一样""family 有必要吗""单词不认识怎么办"。几乎每一个功能都是从我用的时候觉得不对劲开始的。
-- **数据比我以为的脏**。死亡地点全错、乱码字符、配偶关系存了两遍、书卷查出来两次。这些都不是我们制造的，是一直在那里，只是以前没有功能去碰它们。
-- **"看起来对"和"对"差很远**。Key verses、David 消失、5 票门槛，三个都是"例子上看着对，放大一看不对"。
-- **环境问题比代码问题更耗时间**，而且最容易诊断错。
+- **The direction was drawn out one question at a time.** My professor gave "it must filter", I added "it should be a reader", and then came "each kind of node is different", "is family necessary?", "what if I don't know a word?". Almost every feature started from something feeling wrong while I was using it.
+- **The data is dirtier than I thought.** Death places all wrong, garbled characters, spouse relationships stored twice, books returned twice. None of these were made by us; they were always there, only no feature had touched them before.
+- **"Looks right" and "is right" are far apart.** Key verses, David disappearing, the 5-vote floor: all three looked right on the examples and were wrong when we zoomed out.
+- **Environment problems cost more time than code problems**, and they are the easiest to misdiagnose.
 
-### 15. 半夜的最后一步：从"星形"变成真正的 graph
+### 15. The last step of the night: from a "star" to a real graph
 
-我问 Claude 现在还有什么可以提升的，它给的第一条让我有点意外，因为是在说我们自己做的东西的短板：现在的图其实只是**星形**。中心连着 9 个点，但这 9 个点彼此之间没有任何线。严格说只是把一个列表画成了放射状，老师很可能会问"这和列表有什么区别"。
+I asked Claude what could still be improved, and its first answer surprised me a little, because it was about a weakness in what we had built: the graph was really only a **star**. The centre was connected to 9 nodes, but the 9 had no lines between them. Strictly speaking it was a list drawn radially, and my professor would quite likely ask "how is this different from a list?"
 
-这句话是对的。我一直说这个 project 是"用 graph 的方式呈现圣经"，但画出来的东西在结构上还不是 graph。
+That is right. I keep saying this project "presents the Bible as a graph", but what was drawn was not yet a graph in its structure.
 
-改法其实不复杂：选完 9 个 node 之后，再问数据库一次"这 9 个之间互相有什么关系"，然后画成弧线。John 3:16 一下多出来 11 条：Romans 5:8 和 1 John 4:9 互相引用（92 票），Jesus 在 6 节里的 5 节被点名，Jesus 参与了 "Jesus and Nicodemus" 这个 event。一眼就能看出 1 John 4:9 是这一组经文的枢纽，这是列表完全给不了的信息。
+The change wasn't complicated: after choosing the 9 nodes, ask the database once more what relationships those 9 have among themselves, and draw them as arcs. John 3:16 suddenly gained 11: Romans 5:8 and 1 John 4:9 cite each other (92 votes), Jesus is named in 5 of the 6 verses, and Jesus took part in the event "Jesus and Nicodemus". You can see at a glance that 1 John 4:9 is the hub of that group of verses, which is something a list can't tell you at all.
 
-两个需要取舍的地方：
+Two trade-offs:
 
-- **God 不连线**。God 被 8,587 节经文提到，几乎每一节都会连到他，线会多到没有意义。这和之前"God 不显示 family"是同一个道理：太普遍的东西没有信息量。
-- **线多了会乱**。11 条弧线叠在一起确实有点密。解决办法是鼠标指到某个 node 上，其他的线变淡，只突出它自己的；图下面还有一个文字列表"Between these nodes"把每条线说清楚。
+- **No lines to God.** God is named in 8,587 verses and would connect to nearly every one; there would be so many lines they would mean nothing. Same reasoning as "no family for God": something that common carries no information.
+- **More lines get messy.** Eleven arcs on top of each other are a bit dense. The answer: pointing at a node fades the other lines and highlights its own, and below the graph a text list, "Between these nodes", says what each line is.
 
-**Takeaway**：做完一个东西之后，最有价值的问题是"老师看到会问什么"。这个短板我自己用了一晚上都没有注意到，因为我知道它背后是 graph database，就默认画出来的也是 graph。
+**Takeaway**: after building something, the most valuable question is "what will my professor ask when he sees it?" I used it all evening without noticing this weakness, because I knew there was a graph database behind it and assumed what was drawn was a graph too.
 
-### 16. 我知道还不够好的地方
+### 16. What I know is not good enough yet
 
-- 经文里没点名的人不会出现在图里（1 Samuel 17:49 写的是"那非利士人"，所以没有 Goliath）。**→ 当晚就修了，见第 17 节。**
-- 前端没有自动测试，全靠手动点。
-- 手机上只在模拟的窄窗口里看过，没用真机试。
-- 选得"对不对"，目前人工看过的例子还是太少。这个只有我自己去读才知道。
+- People not named in a verse don't appear in its graph (1 Samuel 17:49 says "the Philistine", so there's no Goliath). **→ Fixed the same night, see section 17.**
+- There are no automated front-end tests; it all relies on clicking by hand.
+- On a phone it has only been checked in a simulated narrow window, never on a real device.
+- Whether the choices are "right": still too few examples have been checked by a person. Only I can find that out, by reading with it.
 
-### 17. 还没完：修 filter 的两个已知弱点
+### 17. Not done yet: fixing two known weaknesses of the filter
 
-我跟 Claude 说我还没打算给老师 demo，还在做。它就接着修了上面第 16 节里和 filter 质量有关的两条。
+I told Claude I wasn't planning to demo it to my professor yet; I was still building. So it went on to fix the two items in section 16 that concern the quality of the filter.
 
-**(a) 经文里没点名的人。** 1 Samuel 17:49 整节讲的是大卫打死歌利亚，但 KJV 写的是 "the Philistine"，所以图里只有 David。修法是借 event：这节经文属于 "David Kills Goliath" 这个 event，event 的参与者里有 Goliath，那就把他补进来，用虚线画，写明 "Not named in this verse"。
+**(a) People a verse doesn't name.** 1 Samuel 17:49 is entirely about David killing Goliath, but the KJV says "the Philistine", so the graph had only David. The fix borrows from the event: this verse belongs to the event "David Kills Goliath", whose participants include Goliath, so he is added, drawn with a dashed line and labelled "Not named in this verse".
 
-但直接这么做会出垃圾，这里有三个坑，都是先查数据才看到的：
+But doing that directly produces junk. There were three traps, all seen only after checking the data first:
 
-- 这节经文同时还属于 "Reign of Saul"（593 节）。如果所有 event 的参与者都补，Saul 会出现在他在位期间的每一节经文里。所以**只用最小的那个 event**。
-- 有些经文最小的 event 本身就很大（"Prophecies of Daniel" 357 节）。Claude 先统计了一下：能补人的 11,417 节里，有 8,021 节是从 100 节以上的大 event 补的。也就是说不设上限的话，大部分补进来的人都来自"一个时期"而不是"一个场景"。所以加了上限 200 节。
-- 数据里 "Creation of all things" 的参与者有 Jesus，但这个 event 没有一节经文提到他。所以要求这个人**至少在 event 的某一节里被点名**。
+- The verse also belongs to "Reign of Saul" (593 verses). Adding the participants of every event would put Saul in every verse of his reign. So **only the smallest event** is used.
+- For some verses the smallest event is itself large ("Prophecies of Daniel", 357 verses). Claude counted first: of the 11,417 verses that could gain someone, 8,021 would gain them from an event of more than 100 verses. Without a limit, most of the people added would come from "a period", not "a scene". So a limit of 200 verses was added.
+- In the data, "Creation of all things" lists Jesus as a participant, but no verse of that event names him. So a person must **be named in at least one verse of the event**.
 
-结果：1 Sam 17:49 有了 Goliath；John 3:16 多了 Nicodemus（这节话本来就是对他说的）；Genesis 3:6 写的是 "the woman" 和 "her husband"，现在显示 Adam 和 Eve。
+Result: 1 Sam 17:49 has Goliath; John 3:16 gains Nicodemus (the words were spoken to him); Genesis 3:6 says "the woman" and "her husband", and now shows Adam and Eve.
 
-**(b) 地点页偏向名人。** 原来按"一起出现的经文数"排，Jericho 排出来 Moses 和 Israel 在 Rahab 前面，而 Moses 根本没进过耶利哥。
+**(b) Place pages favouring famous people.** Ranking by "number of verses together" put Moses and Israel ahead of Rahab at Jericho, and Moses never even entered Jericho.
 
-第一反应是改成按**比例**排（这个人被提到的经文里，有多少是和这个地点一起的）。Claude 先在真实数据上试了，结果更糟：Jerusalem 排第一的变成 Hamutal、Shammua、Shobab，都是只被提到 3 次、3 次都和耶路撒冷一起的人。纯次数偏向名人，纯比例偏向无名小卒。
+My first reaction was to rank by **share** instead (of the verses naming the person, how many are with this place). Claude tried it on real data first, and it was worse: the top of Jerusalem became Hamutal, Shammua and Shobab, people named only 3 times, all 3 with Jerusalem. Pure count favours the famous; pure share favours nobodies.
 
-最后用的是两个乘起来：`次数 × 比例的立方根`，再加一个平滑项。次数还是主导，比例只是把到处都出现的名字往下压一点。Jericho 变成 Moab、Joshua、**Rahab**、Moses、Israel。
+In the end the two are multiplied: `count × cube root of share`, plus a smoothing term. The count still leads; the share only pushes down a little the names that appear everywhere. Jericho becomes Moab, Joshua, **Rahab**, Moses, Israel.
 
-这一条 Claude 自己说得很直接：Jericho 变好了，Jerusalem 差不多，**Bethlehem 不一定变好**（Joab 换成了 Dodo，一个只被提到两次的人）。而且那个立方根和平滑项是看了五个地点调出来的，这和之前"5 票门槛只看了 20 个例子"是同一个错误，还没有在所有地点上量过。
+Claude was very direct about this one: Jericho got better, Jerusalem stayed about the same, and **Bethlehem did not necessarily get better** (Joab was replaced by Dodo, someone named only twice). And the cube root and the smoothing were tuned by looking at five places, which is the same mistake as "the 5-vote floor was checked on only 20 examples"; it had not been measured on every place.
 
-**Takeaway**：
+**Takeaway**:
 
-- 改规则之前先查数据，三个坑里有两个是统计出来的，不是想出来的。
-- 一个"听起来更合理"的指标（比例）可以比原来的更差。两个极端都试过，才知道为什么要折中。
-- 一个 fix 不一定在所有例子上都变好。如实写下来，比只报好的例子有用。
-- 数据本身的错规则修不了：Jericho 的 "Moab" 其实是数据把 "plains of Moab" 连到了 Moab 这个人身上。
+- Check the data before changing a rule: two of the three traps were found by counting, not by thinking.
+- A measure that "sounds more reasonable" (share) can be worse than the original. Only after trying both extremes do you know why a compromise is needed.
+- A fix doesn't necessarily improve every example. Writing that down honestly is more useful than reporting only the good examples.
+- Rules can't fix errors in the data itself: Jericho's "Moab" is really the data linking "the plains of Moab" to the person Moab.
 
-### 18. 量了一遍，结论是"数据判断不了"
+### 18. Measured it, and the conclusion was "the data can't decide"
 
-上一节最后说地点公式还没在所有地点上量过，我说可以，量。这次的结果和 5 票门槛那次很不一样，那次是数据给了一个很清楚的答案，这次是**数据给不出答案**。
+The last section ended by saying the place formula hadn't been measured on every place. I said fine, measure it. The result was very different from the 5-vote floor: that time the data gave a very clear answer; this time **the data couldn't give one**.
 
-先是一个没想到的事实：这条规则影响的范围很小。1,274 个地点里，只有 219 个有"一起出现两次以上的人"，其中候选人超过 5 个的只有 32 个。其他地点候选人本来就全部显示，怎么排都一样。也就是说我们在调的东西只决定几十个地点的结果。
+First, an unexpected fact: the rule affects very little. Of 1,274 places, only 219 have "people named with them twice or more", and only 32 have more than 5 such candidates. For every other place all the candidates are shown anyway, whatever the order. So what we were tuning decides the result for only a few dozen places.
 
-然后是"怎么算排得对"。没有标准答案，Claude 找了一个库里现成的：生在这里或死在这里的人肯定属于这个地方，好的排法应该把他们排在前面。但能用来测的只有 7 个地点、38 个人，其中 26 个都在耶路撒冷，大多是犹大的王。
+Then, what counts as "ranked right"? There's no answer key, so Claude used one already in the database: people born at a place or who died there certainly belong to it, and a good ranking should put them first. But only 7 places and 38 people could be used for this test, and 26 of the 38 are at Jerusalem, mostly kings of Judah.
 
-结果：
+Results:
 
-- 纯比例明显最差（top 5 命中 0.49，其他都是 0.77–0.80）。这个结论是站得住的。
-- 纯次数和现在用的公式之间，一个指标好一点（0.59 → 0.66），另一个指标差一点（0.80 → 0.77）。7 个地点的样本，这点差别就是噪音。
+- Share alone is clearly the worst (top-5 hit rate 0.49, the others 0.77–0.80). That conclusion holds.
+- Between pure count and the formula now used, one measure is a little better (0.59 → 0.66) and the other a little worse (0.80 → 0.77). With a sample of 7 places, that difference is noise.
 
-Claude 的说法是：这个公式**既没有被证明更好，也没有被证明更差**。它建议保留，理由不是数字，而是它去掉了读者一眼就觉得错的情况（Moses 在 Jericho），而且每个 node 都显示次数和比例。但那个立方根是判断，不是量出来的最优值。要改回纯次数只是一行。
+Claude's verdict: the formula **is proven neither better nor worse**. It recommended keeping it, not because of the numbers, but because it removes the cases a reader sees at once as wrong (Moses at Jericho), and every node shows its count and share. But the cube root is a judgement, not a measured optimum. Going back to pure count is one line.
 
-**Takeaway**：
+**Takeaway**:
 
-- "量一遍"不保证有答案。有时候量完的结论就是样本太小、判断不了，这也是一个要如实写下来的结果。
-- 先问"这条规则影响多少东西"。32 个地点的事，不值得花太多时间调参数。
-- 真正能解决的办法是人工列一份"这 30 个地点谁属于这里"的名单。那是读经的工作，不是写代码的工作。
+- "Measure it" doesn't guarantee an answer. Sometimes the conclusion is that the sample is too small to decide, and that is also a result to write down honestly.
+- First ask "how much does this rule affect?" Something that concerns 32 places isn't worth much time spent tuning parameters.
+- What would really settle it is a hand-made list of "who belongs to these 30 places". That is reading work, not coding work.
 
-### 19. Event 图：加上"前一件、后一件"（已经过了午夜）
+### 19. The event graph: adding "the event before, the event after" (already past midnight)
 
-四种 node 里 event 的图最单薄，只有参与者、经文和上级 event。Claude 提议加两样：发生地点，和时间线上的前一件、后一件。我说就这个。
+Of the four kinds of node, the event graph was the thinnest: participants, verses and the larger event. Claude proposed adding two things: places, and the events just before and just after on the timeline. I said do that.
 
-听起来只是"按时间排序取相邻的两个"，但数据里有两个坑：
+It sounds like just "sort by time and take the two neighbours", but the data had two traps:
 
-**坑一：场景和时期混在一起。** 395 个 event 里有 124 个是"时期"（Reign of Saul 40 年、Lifetime of Adam 930 年），其余是一两天的"场景"。直接按时间排，"David Kills Goliath" 的前一件是 "Reign of Saul"，后一件是 "Reign of David"，这不是读者想要的"下一件事"。规则：场景接场景，时期接时期。
+**Trap one: scenes and periods mixed together.** Of 395 events, 124 are "periods" (Reign of Saul, 40 years; Lifetime of Adam, 930 years); the rest are "scenes" of a day or two. Sorting by time directly, "David Kills Goliath" is preceded by "Reign of Saul" and followed by "Reign of David", which is not the "next thing that happened" a reader wants. The rule: scenes next to scenes, periods next to periods.
 
-**坑二：数据的排序字段在同一年内是错的。** 这个是 Claude 看 "Birth of Jesus" 的前后时发现的：按 `sortKey` 排，"Herod slays male children"（希律杀婴儿）排在耶稣降生**前面**。查下去发现 `sortKey` 年份是对的（270 对相邻场景年份从不倒退），但同一年之内它是按**书卷**排的，不是按时间：马太福音的事件全排在路加福音前面。
+**Trap two: the data's sort field is wrong within a year.** Claude found this while looking at what comes before and after "Birth of Jesus": by `sortKey`, "Herod slays male children" came **before** the birth of Jesus. Digging in: the years in `sortKey` are right (in 270 pairs of neighbouring scenes the year never goes backwards), but within one year it sorts by **book**, not by time: all of Matthew's events come before Luke's.
 
-修法挺巧的：同一年之内，只用"讲这个 event 的那卷书"里的其他 event，按那卷书自己的章节顺序排。Birth of Jesus 主要在 Luke，所以后一件是 Luke 2:21 的割礼；希律杀婴儿在 Matthew，所以它的前后是逃往埃及和从埃及回来。代价是：同一年、不同书卷的两件事永远不会被排成前后，因为数据本身不知道谁先谁后。
+The fix is quite neat: within one year, use only the other events from the book that tells this event, in that book's own chapter order. Birth of Jesus is mainly in Luke, so the next one is the circumcision in Luke 2:21; Herod's massacre is in Matthew, so it sits between the flight to Egypt and the return from Egypt. The cost: two events of the same year told in different books are never put before and after each other, because the data itself doesn't know which came first.
 
-地点比较简单：event 和地点之间没有直接的线，就从它的经文里提到的地点取。扫罗归主 → Damascus，The Fall → Eden。
+Places were simpler: there are no direct lines between events and places, so they come from the places named in the event's verses. Saul's conversion → Damascus; The Fall → Eden.
 
-还不够好的：
+Not good enough yet:
 
-- 只看了 10 个 event，没有在全部 395 个上跑过。**→ 马上就跑了，见第 20 节。**
-- David Kills Goliath 的地点显示的是 Gath（歌利亚的老家），不是以拉谷，因为经文里 Valley of Elah 没有被标成 link。
-- Reign of David 前面没有显示 Reign of Saul，因为数据里 Reign of Saul 没有挂在 United Kingdom 下面。
+- Only 10 events looked at, not run on all 395. **→ Ran it right away, see section 20.**
+- David Kills Goliath shows Gath (Goliath's home town) as its place, not the Valley of Elah, because the Valley of Elah isn't marked as a link in those verses.
+- Reign of David shows no Reign of Saul before it, because in the data Reign of Saul isn't placed under United Kingdom.
 
-**Takeaway**："按时间排序"这种看起来最简单的事，也要先拿一个我确定知道答案的例子去验（耶稣降生前后是什么，谁都知道）。如果只看 David Kills Goliath，这个排序 bug 根本发现不了。
+**Takeaway**: even something that looks as simple as "sort by time" should first be checked on an example whose answer I know for sure (everyone knows what comes before and after the birth of Jesus). Looking only at David Kills Goliath, this sorting bug would never have been found.
 
-### 20. 在全部 395 个 event 上跑了一遍，立刻跑出一个 bug
+### 20. Ran it on all 395 events, and it found a bug straight away
 
-上一节我自己写了"只看了 10 个 event"。Claude 问要不要全部跑一遍，我说 ok。做法很直接：把 395 个 event 的图一个一个从本地 API 请求出来，然后数。
+In the last section I wrote "only 10 events looked at". Claude asked whether to run all of them, and I said ok. The method was simple: request the graph of each of the 395 events from the local API, one by one, and count.
 
-第一遍结果：**有 27 个场景完全没有前一件和后一件。** 一看名单，全是使徒行传的（五旬节、保罗的宣教旅程）。原因是数据里的起始日期有两种写法：366 个 event 写的是 `-1066` 这种年份，另外 29 个写的是 `0033-05-15` 这种完整日期。代码只认第一种，所以这 29 个 event 直接被当成"没有年份"，既找不到邻居，别人也找不到它们。页面标题那里也有同样的问题，会显示成 "AD 0033-05-15"。
+First run: **27 scenes had no event before or after at all.** The list was all from Acts (Pentecost, Paul's missionary journeys). The cause: start dates in the data are written in two ways, 366 events as a year like `-1066` and the other 29 as a full date like `0033-05-15`. The code only understood the first, so those 29 events were treated as having no year: they couldn't find neighbours, and nothing could find them. The page title had the same problem and would have shown "AD 0033-05-15".
 
-我们看的那 10 个例子里**一个都没有**这种日期。这个 bug 如果不全量跑，会一直带到线上，直到有人点进使徒行传的 event 才发现。
+**Not one** of the 10 examples we had looked at had a date like that. Without a full run this bug would have gone online and stayed there until someone opened an event in Acts.
 
-修完再跑一遍：
+After the fix, a second run:
 
-- 271 个场景里 270 个有前一件、270 个有后一件（只有第一个和最后一个没有，这是对的）。
-- 没有一个"前一件"的年份比自己晚，没有一个"后一件"比自己早。
-- 124 个时期里只有 46 个有相邻的时期，78 个没有。因为大多数 Lifetime / Reign 在数据里没有上级 event，没法算"兄弟"。
-- **24 步不对称**：A 的后一件是 B，但 B 的前一件不是 A。都发生在换书卷或者换年份的地方。也就是往前走一步再往回走，可能回不到原地。这个没修，如实记下来。
+- Of 271 scenes, 270 have an event before and 270 one after (only the first and the last don't, which is correct).
+- No "before" is later than its event, and no "after" is earlier.
+- Of 124 periods, only 46 have a neighbouring period and 78 don't. Most Lifetimes and Reigns have no parent event in the data, so there are no "siblings" to work from.
+- **24 steps are not symmetric**: A's next is B, but B's previous isn't A. All of them are where the book or the year changes. So one step forward and one step back may not bring you back where you were. Not fixed; written down as it is.
 
-还有一个不是统计出来、是读 event 名单时看到的：**数据里没有最后的晚餐、钉十字架、复活这几个 event。** 福音书的 event 到 "Bread of Life Sermon" 就停了，下一个直接是使徒行传第 1 章。这是圣经里最核心的一段，居然是空的。这个要不要补、怎么补，应该跟老师讨论。
+And one more thing, not counted but seen while reading the list of events: **the data has no events for the Last Supper, the crucifixion or the resurrection.** The gospel events stop at "Bread of Life Sermon", and the next one is Acts chapter 1. The most central part of the Bible is empty. Whether and how to fill it should be discussed with my professor.
 
-**Takeaway**：
+**Takeaway**:
 
-- 今晚第三次了：5 票门槛、地点公式、event 前后，三次都是"例子上对，全量上不对"。例子是我们挑的，挑的都是有名的，而有名的恰好都是数据最规整的那部分。
-- 全量跑一遍的成本很低（395 个请求，不到 20 秒），以后加规则应该先跑再说"做完了"。
-- 同一个字段在数据里可能有不止一种格式。写解析之前先看一眼这个字段有哪几种写法。
+- The third time tonight: the 5-vote floor, the place formula, events before and after; all three were right on the examples and wrong on the full data. We pick the examples, we pick famous ones, and the famous ones happen to be the tidiest part of the data.
+- A full run costs very little (395 requests, under 20 seconds). From now on, run it before calling a new rule "done".
+- One field can have more than one format in the data. Before writing a parser, look at the forms the field actually takes.
 
-### 21. 把每一个人、每一个地点都点一遍：今晚最大的发现
+### 21. Clicking every person and every place: the biggest discovery of the night
 
-Claude 建议把同样的全量检查用在人物和地点上。我一开始没看懂它在说什么，它解释了一遍：就是让程序替我把经文里每一个能点的名字都点开一次，然后统计。一共 3,061 个人、1,223 个地点，几分钟跑完。
+Claude suggested using the same full check on people and places. At first I didn't understand what it meant, so it explained again: let a program click every clickable name in the text once for me, and count. 3,061 people and 1,223 places in all, done in a few minutes.
 
-**结果一：265 个地点点开是空的。** 而且不是冷门地点：**Zion、Samaria、Sodom、Sinai、Tyre、Sidon、Shiloh、Rome**，全部显示 "named in 0 verses"。锡安在圣经里出现一百多次，我的数据库说是零次。
+**Result one: 265 places opened empty.** And not obscure ones: **Zion, Samaria, Sodom, Sinai, Tyre, Sidon, Shiloh and Rome** all showed "named in 0 verses". Zion appears more than a hundred times in the Bible; my database said zero.
 
-原因查出来很干净：经文的 `mdText` 里这些地名都是 link，但 graph 里没有对应的 `MENTIONS` 连线。地点是按字母顺序编号的，编号 1000 以上的地点里 268 个没有连线，只有 8 个有。也就是说当初 import 的时候**只处理了前 1,000 个地点就停了**，从 "Ri" 开头到 "Z" 的地点全部漏掉。这个 bug 从第一天就在库里。
+The cause was clean: in the verses' `mdText` these place names are links, but the graph has no matching `MENTIONS` relationship. Places are numbered alphabetically, and of the places numbered 1000 and up, 268 have no relationship and only 8 have one. So the original import **handled only the first 1,000 places and stopped**, and every place from "Ri" to "Z" was left out. This bug had been in the database from day one.
 
-为什么一直没发现？因为我们测过的地点是 Jerusalem、Bethlehem、Jericho、Egypt、Babylon、Hebron，**首字母全在 R 之前**。纯属运气不好（或者说运气太好）。
+Why was it never found? Because the places we had tested were Jerusalem, Bethlehem, Jericho, Egypt, Babylon and Hebron, **all starting with letters before R**. Pure bad luck (or rather, too much good luck).
 
-修法和死亡地点那次一样：写一个 script（`tools/fix_missing_mentions.py`），从经文的 link 里把缺的 1,237 条连线补回来，默认只 preview，由我来跑。
+The fix is like the one for death places: a script (`tools/fix_missing_mentions.py`) that restores the 1,237 missing relationships from the links in the text, preview-only by default, run by me.
 
-这个发现还有一个连带后果：今晚前面量的东西（地点公式、event 的地点）都是在缺了这 273 个地点的数据上量的，修完之后应该重新跑。
+The finding has a knock-on effect: what we measured earlier tonight (the place formula, the places of events) was measured on data missing these 273 places, and should be run again after the fix.
 
-**结果二：有名的人图几乎是空的。** Elijah 被 92 节经文提到，他的图只有 2 个 node。Daniel（72 节）也是 2 个。一共 34 个这样的人。
+**Result two: famous people with almost empty graphs.** Elijah is named in 92 verses, and his graph had only 2 nodes. Daniel (72 verses) also had 2. 34 people like that in all.
 
-原因是今天下午我们自己定的规则（第 4 节）：key verses = 每个 event 选一节。David 有 3 个 event 所以没问题，但先知们都只有一个很长的 event（"Prophecies of Elijah"），所以只选出一节。当时改这个规则是为了修 David，修好了 David，顺手弄坏了 Elijah，而我们只回去看了 David。
+The cause was the rule we had set ourselves that afternoon (section 4): key verses = one verse per event. David has 3 events, so he was fine, but the prophets each have only one long event ("Prophecies of Elijah"), so only one verse was chosen. We changed that rule to fix David; it fixed David and broke Elijah, and we only went back to look at David.
 
-修法：每个 event 先各选一节，名额还有剩就继续从这些 event 里选次好的。Elijah 和 Daniel 现在都是 7 个 node，David 不变。
+The fix: first one verse from each event, then, if slots remain, the next-best verses from those events. Elijah and Daniel now show 7 nodes, and David is unchanged.
 
-**没问题的部分也要记**：没有 node 指向自己，没有重复，没有报错。45% 的人只显示 1–2 个 node，听起来很糟，但查了一下，这些人几乎全是只被提到一两次的（家谱里的名字），他们有的东西全都显示了。这是数据如此，不是规则的问题。
+**What was fine should be written down too**: no node pointing at itself, no duplicates, no errors. 45% of people show only 1–2 nodes, which sounds terrible, but on checking, nearly all of them are named only once or twice (names in genealogies), and everything they have is shown. That is the data, not the rule.
 
-**Takeaway**：
+**Takeaway**:
 
-- 这是今晚第四次全量检查，也是查出来最严重的一次。273 个地点丢了全部经文，其中有锡安和罗马，而我用这个库已经大半年了。
-- 测试用的例子如果有共同点（都有名、首字母都靠前），就会一起漏掉同一类问题。
-- 修一个例子（David）的时候，要回头看它有没有弄坏别的例子（Elijah）。最可靠的办法还是全量跑。
-- "import 只处理了前 1,000 条"是很典型的错误，数据导完之后应该数一下每种连线的覆盖率。
+- This was the fourth full check of the night, and it found the most serious problem. 273 places had lost all their verses, Zion and Rome among them, and I had been using this database for most of a year.
+- If the test examples share something (all famous, all early in the alphabet), they will all miss the same kind of problem together.
+- When fixing one example (David), go back and check whether it broke another (Elijah). The most reliable way is still a full run.
+- "The import handled only the first 1,000" is a very typical mistake. After importing data, count how much each kind of relationship actually covers.
