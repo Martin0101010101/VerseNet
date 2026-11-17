@@ -100,6 +100,51 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - **Cost**: one extra query per view (John 3:16 still answers in about 50 ms locally)
 - Tests: 59 -> 63
 
+**People the verse does not name**
+- **The weakness**: a verse's people came only from the names linked in its text. 1 Samuel 17:49 is David killing Goliath, but it says "the Philistine", so Goliath was missing. John 3:16 is spoken to Nicodemus and did not show him
+- **Rule**: take the smallest event the verse belongs to and add its participants who are not named in the verse, after the named ones, with a dashed line and the reason "Not named in this verse, took part in David Kills Goliath"
+- **Three guards, each from a real case**:
+  - Only the smallest event: 1 Sam 17:49 is also in "Reign of Saul" (593 verses), which would add Saul to every verse of his reign
+  - Only if that event has at most 200 verses. Measured first: of the 11,417 verses that could gain someone, 8,021 would gain them from an event of more than 100 verses, so without a limit most additions would come from periods, not scenes
+  - The person must be named in at least one verse of the event (the data lists Jesus in "Creation of all things" with none), and God is never added
+- **Result**: 1 Sam 17:49 shows Goliath, John 3:16 shows Nicodemus, Genesis 3:6 ("the woman... her husband") shows Adam and Eve, Acts 9:4 shows Ananias
+- **Side effect, accepted**: Nicodemus takes the place of John 3:16's sixth cross-reference (1 Tim 1:15), so it now has 9 links among its nodes instead of 11
+- **Limit**: 17,714 of the 31,102 verses belong to no event, so nothing can be added to them
+
+**People at a place: count weighed by share**
+- **The weakness**: people at a place were ranked by how many verses name both. The most-named people won everywhere: at Jericho, Moses and Israel (8 verses each) ranked above Rahab (3)
+- **Tried and rejected**: ranking by share alone (verses together / all verses naming the person). At Jerusalem that put Hamutal, Shammua and Shobab first: each is named 3 times, always with the city
+- **Rule**: `together x (together / (total + 5)) ^ (1/3)`. The count stays in charge, the cube root of the share breaks the hold of names that appear everywhere, and the `+ 5` stops a person with two mentions from counting as 100%
+
+| Place | Before | After |
+|---|---|---|
+| Jericho | Moab, Joshua, Israel, Moses, Rahab | Moab, Joshua, **Rahab**, Moses, Israel |
+| Jerusalem | David, Solomon, Jesus, Nebuchadnezzar, Hezekiah | David, Solomon, Nebuchadnezzar, Hezekiah, Jesus |
+| Bethlehem | David, Asahel, Joab | David, Asahel, Dodo |
+
+- Each node now says both numbers: "Named together in 3 verses, 43% of all their mentions"
+- **Honest assessment**: Jericho is better, Jerusalem about the same, Bethlehem arguably not (Dodo is named twice, both times with the town; Rachel or Naomi would mean more). The exponent and the smoothing were chosen by looking at five places, which is the same mistake as the 5-vote floor before it was measured. So it was measured next (below)
+- "Moab" and "Israel" at Jericho are a data problem the ranking cannot fix: the source links "the plains of Moab" to the patriarch's person node
+- Tests: 63 -> 70
+
+**Measuring the place score: the data cannot decide**
+- **Question**: is count x share^(1/3) really better than the plain count, or did it only look better on five places?
+- **How much it matters at all**: of 1,274 places, only 219 have anyone named with them in 2 or more verses. Only 59 have more than 3 such people and 32 more than 5. For every other place all candidates are shown anyway, so the order changes nothing. The rule decides what is shown for a few dozen places
+- **A ground truth**: the graph records who was born or died at a place. Those people belong to it, so a good ranking should put them near the top. Only 7 places have such people among more than 3 candidates (Jerusalem, Egypt, Babylon, Hebron, Haran, Mamre, Mount Hor), 38 people in all
+- **Measured** (share of local / non-local pairs ranked the right way round, 0.5 = chance, averaged over the 7 places; and how many of the top 5 are local):
+
+| Ranking | Pairs in the right order | Top 5 |
+|---|---|---|
+| Count only | 0.59 | 0.80 |
+| Share only | 0.58 | 0.49 |
+| Count x share^(1/3), +5 (the one used) | 0.66 | 0.77 |
+| Count x share^(1/2), +5 | 0.67 | 0.77 |
+| Count x share, +5 | 0.70 | 0.77 |
+
+- **Reading it honestly**: share alone is clearly worse, which confirms rejecting it. Between the plain count and the combined score the difference is small and goes both ways (a little better on one measure, a little worse on the other). With 7 places and 38 people that is inside the noise. The test is also lopsided: 26 of the 38 people are at Jerusalem, most of them kings of Judah
+- **Decision**: keep the combined score, for a reason the numbers do not give: it removes the cases that are plainly wrong to a reader (Moses at Jericho) and every node shows its count and share. But the exponent is a judgement, not a measured optimum, and this entry should not be read as proof
+- **What would settle it**: a hand-made list of who belongs to perhaps 30 well-known places. That is reading work, not code
+
 **Documentation**
 - New page, [Reader and focus graph](features/reader.md): the idea, how to use it, every rule with its value and reason, the results on real data and on all 31,102 verses, what did not work at first, and the limits
 - The API reference lists the four new endpoints and the online address; the search page's doc notes that the reader now has search built in
@@ -274,10 +319,60 @@ David 的简介里有"2�Samuel"这种乱码。Claude 第一次说修好了，�
 
 #### 16. 我知道还不够好的地方
 
-- 经文里没点名的人不会出现在图里（1 Samuel 17:49 写的是"那非利士人"，所以没有 Goliath）。
+- 经文里没点名的人不会出现在图里（1 Samuel 17:49 写的是"那非利士人"，所以没有 Goliath）。**→ 当晚就修了，见第 17 节。**
 - 前端没有自动测试，全靠手动点。
 - 手机上只在模拟的窄窗口里看过，没用真机试。
 - 选得"对不对"，目前人工看过的例子还是太少。这个只有我自己去读才知道。
+
+#### 17. 还没完：修 filter 的两个已知弱点
+
+我跟 Claude 说我还没打算给老师 demo，还在做。它就接着修了上面第 16 节里和 filter 质量有关的两条。
+
+**(a) 经文里没点名的人。** 1 Samuel 17:49 整节讲的是大卫打死歌利亚，但 KJV 写的是 "the Philistine"，所以图里只有 David。修法是借 event：这节经文属于 "David Kills Goliath" 这个 event，event 的参与者里有 Goliath，那就把他补进来，用虚线画，写明 "Not named in this verse"。
+
+但直接这么做会出垃圾，这里有三个坑，都是先查数据才看到的：
+
+- 这节经文同时还属于 "Reign of Saul"（593 节）。如果所有 event 的参与者都补，Saul 会出现在他在位期间的每一节经文里。所以**只用最小的那个 event**。
+- 有些经文最小的 event 本身就很大（"Prophecies of Daniel" 357 节）。Claude 先统计了一下：能补人的 11,417 节里，有 8,021 节是从 100 节以上的大 event 补的。也就是说不设上限的话，大部分补进来的人都来自"一个时期"而不是"一个场景"。所以加了上限 200 节。
+- 数据里 "Creation of all things" 的参与者有 Jesus，但这个 event 没有一节经文提到他。所以要求这个人**至少在 event 的某一节里被点名**。
+
+结果：1 Sam 17:49 有了 Goliath；John 3:16 多了 Nicodemus（这节话本来就是对他说的）；Genesis 3:6 写的是 "the woman" 和 "her husband"，现在显示 Adam 和 Eve。
+
+**(b) 地点页偏向名人。** 原来按"一起出现的经文数"排，Jericho 排出来 Moses 和 Israel 在 Rahab 前面，而 Moses 根本没进过耶利哥。
+
+第一反应是改成按**比例**排（这个人被提到的经文里，有多少是和这个地点一起的）。Claude 先在真实数据上试了，结果更糟：Jerusalem 排第一的变成 Hamutal、Shammua、Shobab，都是只被提到 3 次、3 次都和耶路撒冷一起的人。纯次数偏向名人，纯比例偏向无名小卒。
+
+最后用的是两个乘起来：`次数 × 比例的立方根`，再加一个平滑项。次数还是主导，比例只是把到处都出现的名字往下压一点。Jericho 变成 Moab、Joshua、**Rahab**、Moses、Israel。
+
+这一条 Claude 自己说得很直接：Jericho 变好了，Jerusalem 差不多，**Bethlehem 不一定变好**（Joab 换成了 Dodo，一个只被提到两次的人）。而且那个立方根和平滑项是看了五个地点调出来的，这和之前"5 票门槛只看了 20 个例子"是同一个错误，还没有在所有地点上量过。
+
+**Takeaway**：
+
+- 改规则之前先查数据，三个坑里有两个是统计出来的，不是想出来的。
+- 一个"听起来更合理"的指标（比例）可以比原来的更差。两个极端都试过，才知道为什么要折中。
+- 一个 fix 不一定在所有例子上都变好。如实写下来，比只报好的例子有用。
+- 数据本身的错规则修不了：Jericho 的 "Moab" 其实是数据把 "plains of Moab" 连到了 Moab 这个人身上。
+
+#### 18. 量了一遍，结论是"数据判断不了"
+
+上一节最后说地点公式还没在所有地点上量过，我说可以，量。这次的结果和 5 票门槛那次很不一样，那次是数据给了一个很清楚的答案，这次是**数据给不出答案**。
+
+先是一个没想到的事实：这条规则影响的范围很小。1,274 个地点里，只有 219 个有"一起出现两次以上的人"，其中候选人超过 5 个的只有 32 个。其他地点候选人本来就全部显示，怎么排都一样。也就是说我们在调的东西只决定几十个地点的结果。
+
+然后是"怎么算排得对"。没有标准答案，Claude 找了一个库里现成的：生在这里或死在这里的人肯定属于这个地方，好的排法应该把他们排在前面。但能用来测的只有 7 个地点、38 个人，其中 26 个都在耶路撒冷，大多是犹大的王。
+
+结果：
+
+- 纯比例明显最差（top 5 命中 0.49，其他都是 0.77–0.80）。这个结论是站得住的。
+- 纯次数和现在用的公式之间，一个指标好一点（0.59 → 0.66），另一个指标差一点（0.80 → 0.77）。7 个地点的样本，这点差别就是噪音。
+
+Claude 的说法是：这个公式**既没有被证明更好，也没有被证明更差**。它建议保留，理由不是数字，而是它去掉了读者一眼就觉得错的情况（Moses 在 Jericho），而且每个 node 都显示次数和比例。但那个立方根是判断，不是量出来的最优值。要改回纯次数只是一行。
+
+**Takeaway**：
+
+- "量一遍"不保证有答案。有时候量完的结论就是样本太小、判断不了，这也是一个要如实写下来的结果。
+- 先问"这条规则影响多少东西"。32 个地点的事，不值得花太多时间调参数。
+- 真正能解决的办法是人工列一份"这 30 个地点谁属于这里"的名单。那是读经的工作，不是写代码的工作。
 
 ---
 

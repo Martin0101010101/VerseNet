@@ -552,6 +552,34 @@ document.write(`
 </table>
 </div>
 <p>People, places and events in the verse are listed <strong>rarest first</strong>: a person named in 20 verses says more about this verse than one named in 8,000.</p>
+<p><strong>People in the scene who are not named.</strong> A verse often leaves a name out: 1 Samuel 17:49 says “the Philistine”, never “Goliath”, and John 3:16 is spoken to Nicodemus without naming him. So the people who took part in the verse’s event are added after the named ones, drawn with a dashed line and labelled “Not named in this verse, took part in David Kills Goliath”.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Rule</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Why</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Which event</p></td>
+<td><p>The smallest one the verse belongs to</p></td>
+<td><p>1 Samuel 17:49 is in “David Kills Goliath” (58 verses) and in “Reign of Saul” (593). The small one says who is in the scene</p></td>
+</tr>
+<tr class="row-odd"><td><p>That event has at most</p></td>
+<td><p>200 verses</p></td>
+<td><p>A long event is a period, not a scene: it would add Saul to every verse of his reign</p></td>
+</tr>
+<tr class="row-even"><td><p>The person is named in the event’s verses at least</p></td>
+<td><p>once</p></td>
+<td><p>The data lists Jesus as a participant in “Creation of all things” with no verse naming him there</p></td>
+</tr>
+<tr class="row-odd"><td><p>Never added</p></td>
+<td><p>God</p></td>
+<td><p>Named in 8,587 verses</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </section>
 <section id="a-person">
 <h3>A person<a class="headerlink" href="#a-person" title="Permalink to this heading">#</a></h3>
@@ -591,7 +619,7 @@ document.write(`
 <td><p>People linked to the place, most-named first</p></td>
 </tr>
 <tr class="row-odd"><td><p>People</p></td>
-<td><p>Those most often named in the same verses as the place (at least 2 verses together)</p></td>
+<td><p>Those who belong to the place: named in the same verses at least twice, ranked by the score below</p></td>
 </tr>
 <tr class="row-even"><td><p>Key verses</p></td>
 <td><p>The most-cited verses that name it</p></td>
@@ -599,6 +627,35 @@ document.write(`
 </tbody>
 </table>
 </div>
+<p><strong>The score for people at a place.</strong> <code class="docutils literal notranslate"><span class="pre">together</span> <span class="pre">×</span> <span class="pre">(together</span> <span class="pre">÷</span> <span class="pre">(total</span> <span class="pre">+</span> <span class="pre">5))^(1/3)</span></code>, where <em>together</em> is the number of verses naming both and <em>total</em> is every verse naming the person.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Ranking by</p></th>
+<th class="head"><p>Jericho</p></th>
+<th class="head"><p>Jerusalem</p></th>
+<th class="head"><p>Problem</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Count only (first version)</p></td>
+<td><p>Moab, Joshua, <strong>Israel, Moses</strong>, Rahab</p></td>
+<td><p>David, Solomon, Jesus, Nebuchadnezzar, Hezekiah</p></td>
+<td><p>The most-named people win everywhere. Moses never entered Jericho</p></td>
+</tr>
+<tr class="row-odd"><td><p>Share only</p></td>
+<td><p>Rahab, Moab, Nun</p></td>
+<td><p><strong>Hamutal, Shammua, Shobab</strong></p></td>
+<td><p>Someone named 3 times, all 3 with the city, scores 100%</p></td>
+</tr>
+<tr class="row-even"><td><p>Count × cube root of share</p></td>
+<td><p>Moab, Joshua, <strong>Rahab</strong>, Moses, Israel</p></td>
+<td><p>David, Solomon, Nebuchadnezzar, Hezekiah, Jesus</p></td>
+<td><p>The one used</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The count stays in charge; the share only breaks the hold of names that appear everywhere. The <code class="docutils literal notranslate"><span class="pre">+</span> <span class="pre">5</span></code> stops a person with two mentions from counting as 100%. Each node shows both numbers: “Named together in 3 verses, 43% of all their mentions”.</p>
 </section>
 <section id="an-event">
 <h3>An event<a class="headerlink" href="#an-event" title="Permalink to this heading">#</a></h3>
@@ -606,7 +663,7 @@ document.write(`
 </section>
 <section id="links-among-the-chosen-nodes">
 <h3>Links among the chosen nodes<a class="headerlink" href="#links-among-the-chosen-nodes" title="Permalink to this heading">#</a></h3>
-<p>A centre with nine spokes is only a list drawn in a circle. So after the nodes are chosen, one more query asks for every relationship among them, and those are drawn too. For John 3:16 that adds eleven: Romans 5:8 and 1 John 4:9 cite each other (92 votes), Jesus is named in five of the six verses, and Jesus took part in “Jesus and Nicodemus”. At a glance, 1 John 4:9 is the hub of that group of verses.</p>
+<p>A centre with nine spokes is only a list drawn in a circle. So after the nodes are chosen, one more query asks for every relationship among them, and those are drawn too. For John 3:16 that adds nine: Romans 5:8 and 1 John 4:9 cite each other (92 votes), Jesus is named in four of the five verses, and Jesus and Nicodemus both took part in “Jesus and Nicodemus”. At a glance, 1 John 4:9 is the hub of that group of verses.</p>
 <p>To keep it readable there is one line per pair, cross-references under 3 votes are left out, and nothing is linked to God, who is named in 8,587 verses and would be joined to nearly everything.</p>
 </section>
 <section id="sharing-out-the-nine-places">
@@ -626,9 +683,19 @@ document.write(`
 </thead>
 <tbody>
 <tr class="row-even"><td><p>John 3:16</p></td>
-<td><p>83</p></td>
+<td><p>84</p></td>
 <td><p>9</p></td>
-<td><p>Rom 5:8, 1 John 4:9, Rom 8:32, 1 John 4:19, John 11:25, 1 Tim 1:15; Jesus and Nicodemus; Jesus, God</p></td>
+<td><p>Rom 5:8, 1 John 4:9, Rom 8:32, 1 John 4:19, John 11:25; Jesus and Nicodemus; Jesus, God, and Nicodemus (not named in the verse)</p></td>
+</tr>
+<tr class="row-odd"><td><p>1 Samuel 17:49</p></td>
+<td><p></p></td>
+<td><p>7</p></td>
+<td><p>Judg 15:15, 1 Cor 1:27, Ps 18:29; David Kills Goliath, Reign of Saul; David, and Goliath (not named in the verse)</p></td>
+</tr>
+<tr class="row-even"><td><p>Genesis 3:6</p></td>
+<td><p></p></td>
+<td><p>9</p></td>
+<td><p>Six cross-references; The Fall; Adam and Eve (the verse says “the woman” and “her husband”)</p></td>
 </tr>
 <tr class="row-odd"><td><p>Psalm 23:1</p></td>
 <td><p>38</p></td>
@@ -646,11 +713,16 @@ document.write(`
 <td><p>Reign of David, David Kills Goliath, Death of David; 2 Sam 7:18, 1 Sam 17:45, 1 Kgs 2:10; Jesse, Solomon; Jerusalem</p></td>
 </tr>
 <tr class="row-even"><td><p>Bethlehem</p></td>
-<td><p>46</p></td>
+<td><p></p></td>
 <td><p>9</p></td>
-<td><p>Jesus, Elimelech, Mahlon; David, Asahel, Joab; Matt 2:6, Matt 2:1, Ruth 2:4</p></td>
+<td><p>Jesus, Elimelech, Mahlon; David, Asahel, Dodo; Matt 2:6, Matt 2:1, Ruth 2:4</p></td>
 </tr>
-<tr class="row-odd"><td><p>David Kills Goliath</p></td>
+<tr class="row-odd"><td><p>Jericho</p></td>
+<td><p></p></td>
+<td><p>9</p></td>
+<td><p>Moab, Joshua, Rahab, Moses, Israel; Josh 6:26, Josh 5:13, Josh 3:16, 1 Kgs 16:34</p></td>
+</tr>
+<tr class="row-even"><td><p>David Kills Goliath</p></td>
 <td><p>61</p></td>
 <td><p>7</p></td>
 <td><p>David, Goliath; 1 Sam 17:45, 17:46, 17:37, 17:47; United Kingdom</p></td>
@@ -721,6 +793,14 @@ document.write(`
 <td><p>The picture was a star: nothing showed which neighbours belong together</p></td>
 <td><p>Also draw the links among the chosen nodes</p></td>
 </tr>
+<tr class="row-odd"><td><p>A verse’s people = the names linked in its text</p></td>
+<td><p>1 Samuel 17:49 is David killing Goliath, and Goliath was missing</p></td>
+<td><p>Add the participants of the verse’s smallest event</p></td>
+</tr>
+<tr class="row-even"><td><p>People at a place by how many verses name both</p></td>
+<td><p>Moses and Israel ranked above Rahab at Jericho</p></td>
+<td><p>Weigh the count by the share of the person’s own mentions</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -729,7 +809,9 @@ document.write(`
 <h2>Limits<a class="headerlink" href="#limits" title="Permalink to this heading">#</a></h2>
 <ul class="simple">
 <li><p>A little-cited verse has little to show. The filter shows fewer nodes rather than poor ones.</p></li>
-<li><p>A verse’s people come from the links in its text, so 1 Samuel 17:49, which says “the Philistine”, is not linked to Goliath.</p></li>
+<li><p>Unnamed people are found only through an event. A verse with no event (Genesis 22:10, Ruth 1:16) still shows only the names in its text, and 17,714 of the 31,102 verses have no event at all.</p></li>
+<li><p>The place score is a compromise, not a proof. It was tested against the people the graph records as born or buried at a place: ranking by share alone is clearly worse, but the combined score and the plain count cannot be told apart on that test (7 places, 38 people; see the dev log). It decides the result for only about 32 of 1,274 places. At Bethlehem it now shows Dodo (named twice, both times with the town) where Rachel or Naomi would mean more to a reader. Each node shows its count and its share so the choice can be judged.</p></li>
+<li><p>“Moab” and “Israel” at Jericho are the patriarchs’ person nodes: the source data links “the plains of Moab” to the man. The ranking cannot fix a wrong link.</p></li>
 <li><p>Events are uneven in the source data: Paul has 53, David has 3.</p></li>
 <li><p>Dictionary entries are matched to people and places by name; they are not yet connected in the graph. An entry is attached only to the best-known bearer of a name, so a minor Zechariah is not given the prophet’s entry.</p></li>
 <li><p>The dictionary is a Bible dictionary. It has <em>coney</em> and <em>ephod</em>, not everyday old-English words such as <em>verily</em>.</p></li>
