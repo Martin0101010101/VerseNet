@@ -18,7 +18,8 @@ them is useless, so each node type has its own rules for choosing about
     Place   people born or buried there, the people who belong to it (named
             with it often, and for a large share of their own mentions), and
             its most-cited verses.
-    Event   participants, parent and child events, most-cited verses.
+    Event   participants, the event before and the event after, most-cited
+            verses, the places named in its verses, parent and child events.
 
 The Cypher only fetches candidates. The choosing is done in Python, in
 small pure functions, so it can be tested without a database.
@@ -70,7 +71,7 @@ QUOTAS: dict[str, list[tuple[str, int]]] = {
     "verse": [("cross_ref", 4), ("event", 2), ("person", 2), ("place", 1)],
     "person": [("event", 3), ("verse", 2), ("family", 2), ("place", 1), ("group", 0)],
     "place": [("born", 2), ("died", 1), ("person", 3), ("verse", 3)],
-    "event": [("person", 4), ("verse", 3), ("event", 2)],
+    "event": [("person", 3), ("sequence", 2), ("verse", 2), ("place", 1), ("event", 1)],
 }
 # A group never grows past this, however many slots are free.
 GROUP_CAPS = {"cross_ref": 6, "verse": 4, "event": 4, "family": 5, "person": 5}
@@ -683,12 +684,105 @@ def focus_place(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
 
 
 # --- Event -------------------------------------------------------------------
+def is_period(duration: Any) -> bool:
+    """'40Y' is a period (a reign, a lifetime); '1D' or '3M' is a scene."""
+    return str(duration or "").strip().upper().endswith("Y")
+
+
+def event_year(start: Any) -> int | None:
+    try:
+        return int(float(start))
+    except (TypeError, ValueError):
+        return None
+
+
+def year_label(start: Any) -> str:
+    """'-1066' -> '1066 BC', '30' -> 'AD 30'."""
+    year = event_year(start)
+    if year is None:
+        return ""
+    return f"{-year} BC" if year < 0 else f"AD {year}"
+
+
+def first_in_book(refs: list[str]) -> dict[str, tuple[int, int]]:
+    """The earliest (chapter, verse) of an event in each book it is told in."""
+    first: dict[str, tuple[int, int]] = {}
+    for ref in refs or []:
+        try:
+            book, chapter, verse = parse_osis(ref)
+        except (ValueError, TypeError, AttributeError):
+            continue
+        if book not in first or (chapter, verse) < first[book]:
+            first[book] = (chapter, verse)
+    return first
+
+
+def main_book(refs: list[str]) -> str | None:
+    """The book that tells most of the event."""
+    counts: dict[str, int] = {}
+    for ref in refs or []:
+        book = str(ref).split(".")[0]
+        counts[book] = counts.get(book, 0) + 1
+    return min(counts, key=lambda b: (-counts[b], b)) if counts else None
+
+
+def pick_sequence(center: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    """The event before and the event after: (before, after), either may be None.
+
+    center and rows: {title, startDate, sortKey, duration, parents, refs}.
+
+    A scene is followed by a scene and a period by a period: "David Kills Goliath"
+    (1 day) is not followed by "Reign of David" (40 years), and "Reign of David" is
+    preceded by "Reign of Saul", its neighbour under the same parent.
+
+    The data's sortKey orders years correctly, but inside one year it orders by
+    book, not by time: it puts "Herod slays male children" (Matthew) before "Birth
+    of Jesus" (Luke). So inside the centre's year only events told in the centre's
+    main book are used, in the order that book tells them. Each result carries
+    sameYear=True when it was chosen that way.
+    """
+    def key(row: dict[str, Any]) -> float:
+        return float(row.get("sortKey") or 0)
+
+    others = [r for r in rows if r.get("title") and r["title"] != center.get("title")]
+    if is_period(center.get("duration")):
+        parents = set(center.get("parents") or [])
+        peers = [r for r in others if is_period(r.get("duration")) and parents & set(r.get("parents") or [])]
+        earlier = [r for r in peers if key(r) < key(center)]
+        later = [r for r in peers if key(r) > key(center)]
+        return (max(earlier, key=key) if earlier else None, min(later, key=key) if later else None)
+
+    year = event_year(center.get("startDate"))
+    book = main_book(center.get("refs") or [])
+    here = first_in_book(center.get("refs") or []).get(book) if book else None
+    same_before, same_after, earlier, later = [], [], [], []
+    for row in others:
+        if is_period(row.get("duration")):
+            continue
+        row_year = event_year(row.get("startDate"))
+        if year is None or row_year is None:
+            continue
+        if row_year < year:
+            earlier.append(row)
+        elif row_year > year:
+            later.append(row)
+        elif here is not None:
+            there = first_in_book(row.get("refs") or []).get(book)
+            if there is None or there == here:
+                continue   # told in another book: the order within the year is unknown
+            (same_before if there < here else same_after).append({**row, "sameYear": True, "_at": there})
+    before = max(same_before, key=lambda r: r["_at"]) if same_before else (max(earlier, key=key) if earlier else None)
+    after = min(same_after, key=lambda r: r["_at"]) if same_after else (min(later, key=key) if later else None)
+    return before, after
+
+
 def focus_event(run: RunQuery, title: str, k: int) -> dict[str, Any]:
     found = run(
         """
         MATCH (e:Event) WHERE e.title = $title OR toLower(e.title) = toLower($title)
         WITH e ORDER BY CASE WHEN e.title = $title THEN 0 ELSE 1 END LIMIT 1
-        RETURN e.title AS title, e.startDate AS startDate, e.duration AS duration,
+        RETURN e.title AS title, e.startDate AS startDate, e.duration AS duration, e.sortKey AS sortKey,
+               [(e)<-[:DESCRIBES]-(v:Verse) | v.osisRef] AS refs,
                COUNT { (e)<-[:DESCRIBES]-(:Verse) } AS verses,
                [(e)<-[:PARTICIPATED_IN]-(p:Person) | {id: p.slug, label: p.name,
                     inEvent: COUNT { (e)<-[:DESCRIBES]-(:Verse)-[:MENTIONS]->(p) }}] AS people,
@@ -715,6 +809,48 @@ def focus_event(run: RunQuery, title: str, k: int) -> dict[str, Any]:
         {"title": event["title"]},
     )
 
+    # Every other event, to find the one before and the one after. Verse references
+    # are only needed for events in the same year (see pick_sequence).
+    timeline_rows = run(
+        """
+        MATCH (c:Event {title: $title})
+        MATCH (e:Event) WHERE e <> c
+        RETURN e.title AS title, e.startDate AS startDate, e.sortKey AS sortKey, e.duration AS duration,
+               [(e)-[:PART_OF]->(x:Event) | x.title] AS parents,
+               CASE WHEN e.startDate = c.startDate
+                    THEN [(e)<-[:DESCRIBES]-(v:Verse) | v.osisRef] ELSE [] END AS refs
+        """,
+        {"title": event["title"]},
+    )
+    place_rows = run(
+        """
+        MATCH (e:Event {title: $title})<-[:DESCRIBES]-(v:Verse)-[:MENTIONS]->(pl:Place)
+        WITH pl, count(DISTINCT v) AS inEvent
+        RETURN pl.slug AS id, pl.name AS label, inEvent,
+               COUNT { (pl)<-[:MENTIONS]-(:Verse) } AS total
+        ORDER BY inEvent DESC, total ASC, label
+        LIMIT 6
+        """,
+        {"title": event["title"]},
+    )
+    period = is_period(event.get("duration"))
+    before, after = pick_sequence(
+        {**event, "parents": [x["id"] for x in event["parents"]]}, timeline_rows)
+    sequence_nodes = []
+    for row, rel, word in ((before, "BEFORE", "before"), (after, "AFTER", "after")):
+        if not row:
+            continue
+        how = "in the same year" if row.get("sameYear") else year_label(row.get("startDate"))
+        sequence_nodes.append({
+            "type": "event", "id": row["title"], "label": row["title"], "rel": rel, "score": 1,
+            "startDate": row.get("startDate"),
+            "reason": f"The {'period' if period else 'event'} {word} this one" + (f", {how}" if how else ""),
+        })
+    place_nodes = [{"type": "place", "id": r["id"], "label": r["label"], "rel": "TOOK_PLACE_AT",
+                    "score": r.get("inEvent") or 0,
+                    "reason": "Named in " + _plural(r.get("inEvent") or 0, "verse") + " of this event"}
+                   for r in place_rows if r.get("id")]
+
     people = sorted(event["people"], key=lambda p: (-(p.get("inEvent") or 0), p["label"] or ""))
     people_nodes = [{"type": "person", "id": p["id"], "label": p["label"], "rel": "PARTICIPATED_IN",
                      "score": p.get("inEvent") or 0,
@@ -734,8 +870,11 @@ def focus_event(run: RunQuery, title: str, k: int) -> dict[str, Any]:
     center = {"type": "event", "id": event["title"], "label": event["title"],
               "startDate": event.get("startDate"), "duration": event.get("duration"), "verses": event["verses"]}
     return _response(
-        run, center, {"person": people_nodes, "verse": verse_nodes, "event": related}, k,
-        {"person": len(people_nodes), "verse": event["verses"], "event": len(related)},
+        run, center,
+        {"person": people_nodes, "sequence": sequence_nodes, "verse": verse_nodes, "place": place_nodes, "event": related},
+        k,
+        {"person": len(people_nodes), "sequence": len(sequence_nodes), "verse": event["verses"],
+         "place": len(place_nodes), "event": len(related)},
     )
 
 

@@ -145,6 +145,20 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - **Decision**: keep the combined score, for a reason the numbers do not give: it removes the cases that are plainly wrong to a reader (Moses at Jericho) and every node shows its count and share. But the exponent is a judgement, not a measured optimum, and this entry should not be read as proof
 - **What would settle it**: a hand-made list of who belongs to perhaps 30 well-known places. That is reading work, not code
 
+**Events: before and after, and places**
+- **The weakness**: an event was the thinnest of the four views: participants, verses and the larger event it belongs to. Nothing led from one event to the next, so the story could not be walked
+- **What the data has**: all 395 events have a start year and a `sortKey`; none is linked to a place or to another event except through `PART_OF`
+- **Before and after**: the event just before and the one just after, as two nodes in a new group
+  - A scene is followed by a scene, a period by a period. 124 events are periods of years (reigns, lifetimes). Without this rule "David Kills Goliath" (1 day) sat between "Reign of Saul" (40 years) and "Reign of David" (40 years). Now: Samson destroys the temple of Dagon (1101 BC) before, Death of Saul (1054 BC) after
+  - A period's neighbours are the periods under the same parent: Reign of David is followed by Reign of Solomon
+- **A data problem found on the way**: `sortKey` orders years correctly (checked on all 270 neighbouring pairs of scenes: the year never goes backwards), but inside one year it orders by book, not by time. It put "Herod slays male children" (Matthew) before "Birth of Jesus" (Luke), both 3 BC
+  - **Fix**: inside the centre's year, only events told in the centre's main book are used, in the order that book tells them. Birth of Jesus is now followed by "Jesus Circumsized" (Luke 2:21), and Herod's massacre sits between the flight to Egypt and the return, as Matthew tells it
+  - **Cost of the fix**: two events of the same year told in different books are never put next to each other, because the data cannot say which came first
+- **Places**: the places named in the event's verses, by how many of its verses name them (Saul's conversion: Damascus; The Fall: Eden; Birth of Jesus: Bethlehem, Nazareth). 220 of the 395 events have at least one
+- **The nine places are now shared out** as 3 people, 2 before/after, 2 verses, 1 place, 1 larger or smaller event (was 4 people, 3 verses, 2 events)
+- **Not checked on every event yet**: I looked at ten. Known gaps: "Reign of Saul" has no parent in the data, so Reign of David shows no period before it; and the place linked for David Kills Goliath is Gath (Goliath's home town), because the Valley of Elah is not linked in those verses
+- Tests: 70 -> 74
+
 **Documentation**
 - New page, [Reader and focus graph](features/reader.md): the idea, how to use it, every rule with its value and reason, the results on real data and on all 31,102 verses, what did not work at first, and the limits
 - The API reference lists the four new endpoints and the online address; the search page's doc notes that the reader now has search built in
@@ -373,6 +387,28 @@ Claude 的说法是：这个公式**既没有被证明更好，也没有被证�
 - "量一遍"不保证有答案。有时候量完的结论就是样本太小、判断不了，这也是一个要如实写下来的结果。
 - 先问"这条规则影响多少东西"。32 个地点的事，不值得花太多时间调参数。
 - 真正能解决的办法是人工列一份"这 30 个地点谁属于这里"的名单。那是读经的工作，不是写代码的工作。
+
+#### 19. Event 图：加上"前一件、后一件"（已经过了午夜）
+
+四种 node 里 event 的图最单薄，只有参与者、经文和上级 event。Claude 提议加两样：发生地点，和时间线上的前一件、后一件。我说就这个。
+
+听起来只是"按时间排序取相邻的两个"，但数据里有两个坑：
+
+**坑一：场景和时期混在一起。** 395 个 event 里有 124 个是"时期"（Reign of Saul 40 年、Lifetime of Adam 930 年），其余是一两天的"场景"。直接按时间排，"David Kills Goliath" 的前一件是 "Reign of Saul"，后一件是 "Reign of David"，这不是读者想要的"下一件事"。规则：场景接场景，时期接时期。
+
+**坑二：数据的排序字段在同一年内是错的。** 这个是 Claude 看 "Birth of Jesus" 的前后时发现的：按 `sortKey` 排，"Herod slays male children"（希律杀婴儿）排在耶稣降生**前面**。查下去发现 `sortKey` 年份是对的（270 对相邻场景年份从不倒退），但同一年之内它是按**书卷**排的，不是按时间：马太福音的事件全排在路加福音前面。
+
+修法挺巧的：同一年之内，只用"讲这个 event 的那卷书"里的其他 event，按那卷书自己的章节顺序排。Birth of Jesus 主要在 Luke，所以后一件是 Luke 2:21 的割礼；希律杀婴儿在 Matthew，所以它的前后是逃往埃及和从埃及回来。代价是：同一年、不同书卷的两件事永远不会被排成前后，因为数据本身不知道谁先谁后。
+
+地点比较简单：event 和地点之间没有直接的线，就从它的经文里提到的地点取。扫罗归主 → Damascus，The Fall → Eden。
+
+还不够好的：
+
+- 只看了 10 个 event，没有在全部 395 个上跑过。
+- David Kills Goliath 的地点显示的是 Gath（歌利亚的老家），不是以拉谷，因为经文里 Valley of Elah 没有被标成 link。
+- Reign of David 前面没有显示 Reign of Saul，因为数据里 Reign of Saul 没有挂在 United Kingdom 下面。
+
+**Takeaway**："按时间排序"这种看起来最简单的事，也要先拿一个我确定知道答案的例子去验（耶稣降生前后是什么，谁都知道）。如果只看 David Kills Goliath，这个排序 bug 根本发现不了。
 
 ---
 

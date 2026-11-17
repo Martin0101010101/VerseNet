@@ -210,6 +210,7 @@ const COLOR = { verse:'var(--verse)', person:'var(--person)', place:'var(--place
 const GROUP_TITLE = {
   cross_ref:'Cross-references', event:'Events', person:'People', place:'Places', family:'Family',
   verse:'Key verses', group:'Tribe or group', born:'Born here', died:'Died here',
+  sequence:'Before and after',
 };
 const KIND = { verse:'Verse', person:'Person', place:'Place', event:'Event', group:'Tribe or group' };
 const K_DEFAULT = 9, K_MORE = 15;
@@ -741,7 +742,9 @@ function aboutHtml(r) {
 </ul>
 <h3>${dot('event')}When you select an event</h3>
 <ul>
-<li>The people who took part, the most-cited verses that describe it, and the larger event it belongs to.</li>
+<li>The people who took part, and the most-cited verses that describe it.</li>
+<li><b>Before and after</b>: the event just before and the one just after, so you can walk along the story. A single scene is followed by a scene, and a period (a reign, a lifetime) by the next period.</li>
+<li>The places named in its verses, and the larger event it belongs to.</li>
 </ul>
 <h3>Reading the picture</h3>
 <ul>

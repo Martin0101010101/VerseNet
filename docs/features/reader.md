@@ -97,7 +97,21 @@ The count stays in charge; the share only breaks the hold of names that appear e
 
 ### An event
 
-Participants (by how often each is named in the event's verses), the most-cited verses that describe it, and the larger event it belongs to.
+| Group | Chosen by |
+|---|---|
+| People | Participants, by how often each is named in the event's verses |
+| Before and after | The event just before and the one just after (rules below) |
+| Key verses | The most-cited verses that describe it |
+| Places | The places named in its verses, by how many of its verses name them |
+| Events | The larger event it belongs to, and the smaller ones inside it |
+
+**Before and after** lets you walk along the story, one event to the next.
+
+| Rule | Why |
+|---|---|
+| A scene is followed by a scene, a period by a period | 124 of the 395 events last years (reigns, lifetimes). Otherwise "David Kills Goliath" (1 day) sits between "Reign of Saul" and "Reign of David" |
+| A period's neighbours are the periods under the same parent | Reign of David is followed by Reign of Solomon, not by someone's lifetime |
+| Inside one year, use only events told in the same book, in that book's order | The data's sort key is right between years but orders by book inside a year: it put Herod's massacre (Matthew) before the birth of Jesus (Luke) |
 
 ### Links among the chosen nodes
 
@@ -121,7 +135,8 @@ Each group has a base quota, in priority order; places a group cannot fill are h
 | David | 932 | 9 | Reign of David, David Kills Goliath, Death of David; 2 Sam 7:18, 1 Sam 17:45, 1 Kgs 2:10; Jesse, Solomon; Jerusalem |
 | Bethlehem | | 9 | Jesus, Elimelech, Mahlon; David, Asahel, Dodo; Matt 2:6, Matt 2:1, Ruth 2:4 |
 | Jericho | | 9 | Moab, Joshua, Rahab, Moses, Israel; Josh 6:26, Josh 5:13, Josh 3:16, 1 Kgs 16:34 |
-| David Kills Goliath | 61 | 7 | David, Goliath; 1 Sam 17:45, 17:46, 17:37, 17:47; United Kingdom |
+| David Kills Goliath | | 9 | David, Goliath; before: Samson destroys the temple of Dagon (1101 BC), after: Death of Saul (1054 BC); 1 Sam 17:45, 17:46, 17:37; Gath; United Kingdom |
+| Birth of Jesus | | 9 | Jesus; before: Birth of John the Baptist, after: Jesus circumcised; Luke 2:14, 2:11, 2:10, 2:7; Bethlehem, Nazareth |
 
 ### Checked on every verse
 
@@ -147,6 +162,7 @@ With a hard floor, more than a quarter of the Bible gave an almost empty graph. 
 | Draw only the centre's own connections | The picture was a star: nothing showed which neighbours belong together | Also draw the links among the chosen nodes |
 | A verse's people = the names linked in its text | 1 Samuel 17:49 is David killing Goliath, and Goliath was missing | Add the participants of the verse's smallest event |
 | People at a place by how many verses name both | Moses and Israel ranked above Rahab at Jericho | Weigh the count by the share of the person's own mentions |
+| The event before and after = neighbours by the data's sort key | A one-day scene sat between two forty-year reigns, and Herod's massacre came before the birth of Jesus | Scenes with scenes, periods with periods; inside a year, the order of the book that tells it |
 
 ## Limits
 
@@ -155,6 +171,7 @@ With a hard floor, more than a quarter of the Bible gave an almost empty graph. 
 - The place score is a compromise, not a proof. It was tested against the people the graph records as born or buried at a place: ranking by share alone is clearly worse, but the combined score and the plain count cannot be told apart on that test (7 places, 38 people; see the dev log). It decides the result for only about 32 of 1,274 places. At Bethlehem it now shows Dodo (named twice, both times with the town) where Rachel or Naomi would mean more to a reader. Each node shows its count and its share so the choice can be judged.
 - "Moab" and "Israel" at Jericho are the patriarchs' person nodes: the source data links "the plains of Moab" to the man. The ranking cannot fix a wrong link.
 - Events are uneven in the source data: Paul has 53, David has 3.
+- Two events of the same year told in different books are never shown as before and after: the data cannot say which came first. An event's places come from its verses, so David Kills Goliath shows Gath, not the Valley of Elah, which is not linked in the text. The before/after rule has been looked at on ten events, not yet on all 395.
 - Dictionary entries are matched to people and places by name; they are not yet connected in the graph. An entry is attached only to the best-known bearer of a name, so a minor Zechariah is not given the prophet's entry.
 - The dictionary is a Bible dictionary. It has *coney* and *ephod*, not everyday old-English words such as *verily*.
 

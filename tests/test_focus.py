@@ -143,6 +143,53 @@ class PlacePeople(unittest.TestCase):
         self.assertEqual(focus.rank_place_people([self.row("Once", 1, 1)]), [])
 
 
+class EventSequence(unittest.TestCase):
+    @staticmethod
+    def ev(title, start, key, duration="1D", refs=(), parents=()):
+        return {"title": title, "startDate": str(start), "sortKey": key, "duration": duration,
+                "refs": list(refs), "parents": list(parents)}
+
+    def test_a_scene_is_followed_by_a_scene_not_by_a_reign(self):
+        center = self.ev("David Kills Goliath", -1066, -1065.9, refs=["1Sam.17.4"])
+        rows = [self.ev("Reign of Saul", -1095, -1094.9, "40Y"), self.ev("Sampson destroys Temple of Dagon", -1101, -1100.9),
+                self.ev("Reign of David", -1055, -1054.5, "40Y"), self.ev("Death of Saul", -1054, -1053.9),
+                self.ev("Death of David", -1015, -1014.9)]
+        before, after = focus.pick_sequence(center, rows)
+        self.assertEqual((before["title"], after["title"]), ("Sampson destroys Temple of Dagon", "Death of Saul"))
+        self.assertNotIn("sameYear", before)
+
+    def test_inside_one_year_the_books_own_order_wins_over_sort_key(self):
+        # The data sorts Matthew's events of 3 BC before Luke's, so Herod's massacre comes before the birth.
+        center = self.ev("Birth of Jesus", -3, -2.5799, refs=["Luke.2.1", "Luke.2.7", "Matt.1.25"])
+        rows = [self.ev("Herod slays male children", -3, -2.5999, refs=["Matt.2.16"]),
+                self.ev("Jesus Circumsized", -3, -2.5797, refs=["Luke.2.21"]),
+                self.ev("Temple Presentation of Jesus", -3, -2.5796, refs=["Luke.2.22"]),
+                self.ev("Birth of John the Baptist", -4, -3.5799, refs=[])]
+        before, after = focus.pick_sequence(center, rows)
+        self.assertEqual(before["title"], "Birth of John the Baptist")   # nothing earlier in Luke that year
+        self.assertEqual(after["title"], "Jesus Circumsized")
+        self.assertTrue(after["sameYear"])
+
+    def test_a_period_is_followed_by_the_next_period_under_the_same_parent(self):
+        center = self.ev("Reign of David", -1055, -1054.5, "40Y", parents=["United Kingdom"])
+        rows = [self.ev("Reign of Solomon", -1015, -1014.5, "40Y", parents=["United Kingdom"]),
+                self.ev("Lifetime of Somebody", -1050, -1049.5, "70Y"),
+                self.ev("Death of Saul", -1054, -1053.9, parents=["United Kingdom"])]
+        before, after = focus.pick_sequence(center, rows)
+        self.assertIsNone(before)
+        self.assertEqual(after["title"], "Reign of Solomon")
+
+    def test_helpers(self):
+        self.assertEqual(focus.year_label("-1066"), "1066 BC")
+        self.assertEqual(focus.year_label("30"), "AD 30")
+        self.assertEqual(focus.year_label(None), "")
+        self.assertTrue(focus.is_period("40Y"))
+        self.assertFalse(focus.is_period("3M"))
+        self.assertEqual(focus.main_book(["Luke.2.1", "Luke.2.7", "Matt.1.25"]), "Luke")
+        self.assertEqual(focus.first_in_book(["Luke.2.7", "Luke.2.1", "Matt.1.25"]), {"Luke": (2, 1), "Matt": (1, 25)})
+        self.assertEqual(focus.pick_sequence(self.ev("Alone", -5, -4.5), []), (None, None))
+
+
 class Allocation(unittest.TestCase):
     @staticmethod
     def nodes(kind, n, prefix):
