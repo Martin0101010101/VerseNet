@@ -156,8 +156,30 @@ Entries before October 2026 were reconstructed from project notes and file histo
   - **Cost of the fix**: two events of the same year told in different books are never put next to each other, because the data cannot say which came first
 - **Places**: the places named in the event's verses, by how many of its verses name them (Saul's conversion: Damascus; The Fall: Eden; Birth of Jesus: Bethlehem, Nazareth). 220 of the 395 events have at least one
 - **The nine places are now shared out** as 3 people, 2 before/after, 2 verses, 1 place, 1 larger or smaller event (was 4 people, 3 verses, 2 events)
-- **Not checked on every event yet**: I looked at ten. Known gaps: "Reign of Saul" has no parent in the data, so Reign of David shows no period before it; and the place linked for David Kills Goliath is Gath (Goliath's home town), because the Valley of Elah is not linked in those verses
+- Known gaps: "Reign of Saul" has no parent in the data, so Reign of David shows no period before it; and the place linked for David Kills Goliath is Gath (Goliath's home town), because the Valley of Elah is not linked in those verses
 - Tests: 70 -> 74
+
+**Running the event rules on all 395 events: a bug the ten examples missed**
+- **Why**: the rule had been looked at on ten events. So every event's focus graph was requested from the running API (395 requests, no errors) and the answers counted
+- **First run: 27 scenes had no event before or after at all.** All 27 were in Acts. Cause: the data writes a start date in two forms, `-1066` for 366 events and `0033-05-15` for 29, and the code only read the first. Those 29 had no year, so they found no neighbours, and no other event could find them either. None of the ten examples was one of them
+- **Fix**: read the year from either form. The page header had the same fault and would have shown "AD 0033-05-15"; the API now sends the year already formatted
+- **Second run**:
+
+| | Result |
+|---|---|
+| Scenes (271) with an event before / after | 270 / 270: every one except the first and the last |
+| Chosen by the same-year, same-book rule | 252 of those 540 |
+| Before later than the centre, or after earlier | 0 |
+| Periods (124) with a neighbouring period | 46 have one; 78 have none |
+| Events with at least one place | 220 of 395 |
+| Events showing 7 or more nodes / 3 to 6 / 2 or fewer | 276 / 118 / 1 |
+
+- **What is still wrong, measured**:
+  - 24 of the 270 steps are not symmetric: A's next is B, but B's previous is not A. It happens where the story changes book (Matthew's order and Luke's order of the same year) or changes year. Walking forward and then back can land somewhere else
+  - 78 periods have no neighbour, because most lifetimes and reigns have no parent event in the data to make them siblings
+  - "Reign of Jeconiah" (3 months, so a scene) is followed by "Espousal of Mary", 592 years later: between them the data has only periods (the prophets)
+- **A gap in the source data found by reading the list**: there are no events for the last supper, the crucifixion or the resurrection. The gospel events stop at the Bread of Life sermon and the next event is in Acts 1. So the passion chapters have no event, and their verses cannot gain unnamed people from one
+- **Lesson**: this is the third time tonight that "it works on the examples" was wrong on the full data (the 5-vote floor, the place score, and now this). The ten examples were chosen because they are well known, and the well-known events all use the common date form
 
 **Documentation**
 - New page, [Reader and focus graph](features/reader.md): the idea, how to use it, every rule with its value and reason, the results on real data and on all 31,102 verses, what did not work at first, and the limits
@@ -404,11 +426,34 @@ Claude 的说法是：这个公式**既没有被证明更好，也没有被证�
 
 还不够好的：
 
-- 只看了 10 个 event，没有在全部 395 个上跑过。
+- 只看了 10 个 event，没有在全部 395 个上跑过。**→ 马上就跑了，见第 20 节。**
 - David Kills Goliath 的地点显示的是 Gath（歌利亚的老家），不是以拉谷，因为经文里 Valley of Elah 没有被标成 link。
 - Reign of David 前面没有显示 Reign of Saul，因为数据里 Reign of Saul 没有挂在 United Kingdom 下面。
 
 **Takeaway**："按时间排序"这种看起来最简单的事，也要先拿一个我确定知道答案的例子去验（耶稣降生前后是什么，谁都知道）。如果只看 David Kills Goliath，这个排序 bug 根本发现不了。
+
+#### 20. 在全部 395 个 event 上跑了一遍，立刻跑出一个 bug
+
+上一节我自己写了"只看了 10 个 event"。Claude 问要不要全部跑一遍，我说 ok。做法很直接：把 395 个 event 的图一个一个从本地 API 请求出来，然后数。
+
+第一遍结果：**有 27 个场景完全没有前一件和后一件。** 一看名单，全是使徒行传的（五旬节、保罗的宣教旅程）。原因是数据里的起始日期有两种写法：366 个 event 写的是 `-1066` 这种年份，另外 29 个写的是 `0033-05-15` 这种完整日期。代码只认第一种，所以这 29 个 event 直接被当成"没有年份"，既找不到邻居，别人也找不到它们。页面标题那里也有同样的问题，会显示成 "AD 0033-05-15"。
+
+我们看的那 10 个例子里**一个都没有**这种日期。这个 bug 如果不全量跑，会一直带到线上，直到有人点进使徒行传的 event 才发现。
+
+修完再跑一遍：
+
+- 271 个场景里 270 个有前一件、270 个有后一件（只有第一个和最后一个没有，这是对的）。
+- 没有一个"前一件"的年份比自己晚，没有一个"后一件"比自己早。
+- 124 个时期里只有 46 个有相邻的时期，78 个没有。因为大多数 Lifetime / Reign 在数据里没有上级 event，没法算"兄弟"。
+- **24 步不对称**：A 的后一件是 B，但 B 的前一件不是 A。都发生在换书卷或者换年份的地方。也就是往前走一步再往回走，可能回不到原地。这个没修，如实记下来。
+
+还有一个不是统计出来、是读 event 名单时看到的：**数据里没有最后的晚餐、钉十字架、复活这几个 event。** 福音书的 event 到 "Bread of Life Sermon" 就停了，下一个直接是使徒行传第 1 章。这是圣经里最核心的一段，居然是空的。这个要不要补、怎么补，应该跟老师讨论。
+
+**Takeaway**：
+
+- 今晚第三次了：5 票门槛、地点公式、event 前后，三次都是"例子上对，全量上不对"。例子是我们挑的，挑的都是有名的，而有名的恰好都是数据最规整的那部分。
+- 全量跑一遍的成本很低（395 个请求，不到 20 秒），以后加规则应该先跑再说"做完了"。
+- 同一个字段在数据里可能有不止一种格式。写解析之前先看一眼这个字段有哪几种写法。
 
 ---
 

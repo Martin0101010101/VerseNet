@@ -474,7 +474,7 @@ function centerSubtitle(c) {
   if (c.type === 'verse') return esc(c.text);
   if (c.type === 'person') return `Named in ${Number(c.mentions).toLocaleString()} verses` + (c.alsoCalled ? ` &middot; also called ${esc(c.alsoCalled.split(',').join(', '))}` : '');
   if (c.type === 'place') return `${esc(c.featureType || 'Place')} &middot; named in ${Number(c.mentions).toLocaleString()} verses`;
-  if (c.type === 'event') return `${Number(c.verses).toLocaleString()} verses` + (c.startDate ? ` &middot; ${c.startDate < 0 ? Math.abs(c.startDate) + ' BC' : 'AD ' + c.startDate}` : '');
+  if (c.type === 'event') return `${Number(c.verses).toLocaleString()} verses` + (c.when ? ` &middot; ${esc(c.when)}` : '');   // the API formats the year: dates come as -1066 or 0033-05-15
   return '';
 }
 

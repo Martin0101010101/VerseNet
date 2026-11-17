@@ -690,10 +690,15 @@ def is_period(duration: Any) -> bool:
 
 
 def event_year(start: Any) -> int | None:
-    try:
-        return int(float(start))
-    except (TypeError, ValueError):
-        return None
+    """The year of a start date. The data has two forms: '-1066' and '0033-05-15'."""
+    text = str(start if start is not None else "").strip()
+    sign = -1 if text.startswith("-") else 1
+    digits = ""
+    for ch in text.lstrip("+-"):
+        if not ch.isdigit():
+            break
+        digits += ch
+    return sign * int(digits) if digits else None
 
 
 def year_label(start: Any) -> str:
@@ -810,14 +815,15 @@ def focus_event(run: RunQuery, title: str, k: int) -> dict[str, Any]:
     )
 
     # Every other event, to find the one before and the one after. Verse references
-    # are only needed for events in the same year (see pick_sequence).
+    # are only needed for events in the same year (see pick_sequence); the sort key
+    # is a decimal year, so anything in the same year is within 1.5 of the centre.
     timeline_rows = run(
         """
         MATCH (c:Event {title: $title})
         MATCH (e:Event) WHERE e <> c
         RETURN e.title AS title, e.startDate AS startDate, e.sortKey AS sortKey, e.duration AS duration,
                [(e)-[:PART_OF]->(x:Event) | x.title] AS parents,
-               CASE WHEN e.startDate = c.startDate
+               CASE WHEN abs(e.sortKey - c.sortKey) < 1.5
                     THEN [(e)<-[:DESCRIBES]-(v:Verse) | v.osisRef] ELSE [] END AS refs
         """,
         {"title": event["title"]},
@@ -868,7 +874,8 @@ def focus_event(run: RunQuery, title: str, k: int) -> dict[str, Any]:
     )
 
     center = {"type": "event", "id": event["title"], "label": event["title"],
-              "startDate": event.get("startDate"), "duration": event.get("duration"), "verses": event["verses"]}
+              "startDate": event.get("startDate"), "when": year_label(event.get("startDate")),
+              "duration": event.get("duration"), "verses": event["verses"]}
     return _response(
         run, center,
         {"person": people_nodes, "sequence": sequence_nodes, "verse": verse_nodes, "place": place_nodes, "event": related},

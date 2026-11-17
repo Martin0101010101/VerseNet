@@ -183,6 +183,9 @@ class EventSequence(unittest.TestCase):
         self.assertEqual(focus.year_label("-1066"), "1066 BC")
         self.assertEqual(focus.year_label("30"), "AD 30")
         self.assertEqual(focus.year_label(None), "")
+        self.assertEqual(focus.event_year("0033-05-15"), 33)   # the data's second date form
+        self.assertEqual(focus.year_label("0048-04-01"), "AD 48")
+        self.assertIsNone(focus.event_year("unknown"))
         self.assertTrue(focus.is_period("40Y"))
         self.assertFalse(focus.is_period("3M"))
         self.assertEqual(focus.main_book(["Luke.2.1", "Luke.2.7", "Matt.1.25"]), "Luke")
