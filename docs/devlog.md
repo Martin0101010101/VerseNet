@@ -21,6 +21,7 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - Added `GET /api/chapter/{book}/{chapter}`: one query per chapter instead of one per verse
 - Dictionary: people and places show an introduction, and double-clicking a word in the text looks it up (`GET /api/define/{word}`, plural and possessive forms included)
 - Tests: 27 -> 55
+- **Put it online**: synced the repaired database to AuraDB (43,896 nodes, 298,045 relationships, every count verified) and deployed the API and pages to Google Cloud Run: <https://versenet-657723931017.us-central1.run.app>. All data now comes from the online API ([details](guide/deployment.md))
 
 **Checked against real data**
 
@@ -44,9 +45,14 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - Events are uneven: Paul has 53, David 3
 - A verse's people come from the text links, so 1 Sam 17:49 ("the Philistine") is not linked to Goliath
 
+**Deployment problems and what fixed them**
+- Aura was paused after two idle weeks: resumed it in the console
+- "Unable to retrieve routing information" on every network. I first blamed the campus network; a phone hotspot failed the same way. `tools/check_aura.py` showed the real cause: Windows lacked the root certificate that signs Aura (SSL.com TLS RSA Root CA 2022). The tools and the API now use the `certifi` list
+- First Cloud Run deploy failed with `PERMISSION_DENIED`: the project's default service account needed the `roles/run.builder` role
+
 **Next**
-- Apply both data fixes to AuraDB (`--aura --apply`)
-- Deploy the API to Google Cloud Run and point it at Aura, so all data comes from the online API
+- Search results page and a trail of visited nodes ("John 3:16 > Jesus > Bethlehem")
+- One visual style for the reader, search page and arc diagram
 - Tune the rules with more verses; the 5-vote floor is a first guess
 - Decide with my professor how to connect the Dictionary nodes to the graph (today they are matched by name only)
 

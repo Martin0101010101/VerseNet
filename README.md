@@ -8,7 +8,8 @@
 
 | | Link |
 |---|---|
-| Reader with focus graph (live) | http://127.0.0.1:8000 |
+| **Online** (reader, search, arc diagram) | https://versenet-657723931017.us-central1.run.app |
+| Reader with focus graph (local) | http://127.0.0.1:8000 |
 | Search engine (live) | http://127.0.0.1:8000/search |
 | Arc diagram (live) | http://127.0.0.1:8000/arc |
 | API health check | http://127.0.0.1:8000/api/health |
