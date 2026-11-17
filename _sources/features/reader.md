@@ -35,6 +35,7 @@ On a phone or a narrow window the text fills the screen and the connections slid
 - **Colour** shows the kind of node: blue for a verse, orange-red for a person, green for a place, ochre for an event.
 - **A thicker line** is a stronger connection within its group.
 - **A dashed line** is a weaker link, shown only when a verse has few strong ones.
+- **A curved line between two outer nodes** means those two are also connected to each other: two verses that cite one another, a person named in a verse, a person who took part in an event. Point at a node to pick out its own lines. This is what a list cannot show.
 - **The list under the graph** repeats the nodes and says why each was chosen, for example "956 votes, cited both ways".
 - **"Showing 9 of 83 connections"** means 83 exist and these 9 ranked highest.
 
@@ -79,6 +80,12 @@ People, places and events in the verse are listed **rarest first**: a person nam
 
 Participants (by how often each is named in the event's verses), the most-cited verses that describe it, and the larger event it belongs to.
 
+### Links among the chosen nodes
+
+A centre with nine spokes is only a list drawn in a circle. So after the nodes are chosen, one more query asks for every relationship among them, and those are drawn too. For John 3:16 that adds eleven: Romans 5:8 and 1 John 4:9 cite each other (92 votes), Jesus is named in five of the six verses, and Jesus took part in "Jesus and Nicodemus". At a glance, 1 John 4:9 is the hub of that group of verses.
+
+To keep it readable there is one line per pair, cross-references under 3 votes are left out, and nothing is linked to God, who is named in 8,587 verses and would be joined to nearly everything.
+
 ### Sharing out the nine places
 
 Each group has a base quota, in priority order; places a group cannot fill are handed to the others. A verse starts from 4 cross-references, 2 events, 2 people and 1 place. So Psalm 23:1, which names only God, shows six cross-references instead of leaving the graph half empty, and a node that could appear in two groups is shown once.
@@ -115,6 +122,7 @@ With a hard floor, more than a quarter of the Bible gave an almost empty graph. 
 | Remove duplicates before sharing out the places | David both died in Jerusalem and is the person most often named with it, and vanished from both groups | Drop a duplicate only when it is about to be shown |
 | Family first, labelled "Child" | God was shown with Adam and Eve as children, and "Child" did not say whose | Family after events and verses, 2 places, real relation words, and none for God |
 | A hard floor of 5 votes | 27% of verses showed two nodes or fewer | The top-up rule above |
+| Draw only the centre's own connections | The picture was a star: nothing showed which neighbours belong together | Also draw the links among the chosen nodes |
 
 ## Limits
 
@@ -129,7 +137,7 @@ With a hard floor, more than a quarter of the Bible gave an almost empty graph. 
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/api/chapter/{book}/{chapter}` | One chapter in one query: every verse with its text and its linked text |
-| GET | `/api/focus/{verse\|person\|place\|event}/{id}?k=9` | The centre, the chosen nodes with the reason for each, the edges, and how many candidates there were |
+| GET | `/api/focus/{verse\|person\|place\|event}/{id}?k=9` | The centre, the chosen nodes with the reason for each, the edges from the centre, the links among the chosen nodes, and how many candidates there were |
 | GET | `/api/focus-rules` | The numbers the rules use. The "How it works" panel reads them from here, so its text cannot drift from the code |
 | GET | `/api/define/{word}` | Dictionary entries for a word; plural and possessive forms are tried too |
 
@@ -145,6 +153,8 @@ With a hard floor, more than a quarter of the Bible gave an almost empty graph. 
       "reason": "Described in 21 verses" }
   ],
   "edges": [ { "source": "verse:John.3.16", "target": "verse:Rom.5.8", "type": "CROSS_REF", "weight": 1434.0 } ],
+  "links": [ { "source": "verse:1John.4.9", "target": "verse:Rom.5.8", "type": "CROSS_REF",
+               "votes": 92, "label": "cross-reference, 92 votes" } ],
   "meta": { "k": 9, "shown": 9, "totalCandidates": 83 }
 }
 ```
