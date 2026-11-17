@@ -73,7 +73,7 @@ People, places and events in the verse are listed **rarest first**: a person nam
 | Group | Chosen by |
 |---|---|
 | Events | The events they took part in, longest first |
-| Key verses | The most-cited verse, naming the person, from each of those events |
+| Key verses | The most-cited verse, naming the person, from each of those events; then the same events' next-best verses. Elijah has one long event, and with one verse per event his view was almost empty |
 | Family | Parents first, then the spouse or children named most often. Labelled Father, Mother, Son, Daughter, Husband or Wife |
 | Places | Where they were born and where they died |
 
@@ -162,10 +162,12 @@ With a hard floor, more than a quarter of the Bible gave an almost empty graph. 
 | Draw only the centre's own connections | The picture was a star: nothing showed which neighbours belong together | Also draw the links among the chosen nodes |
 | A verse's people = the names linked in its text | 1 Samuel 17:49 is David killing Goliath, and Goliath was missing | Add the participants of the verse's smallest event |
 | People at a place by how many verses name both | Moses and Israel ranked above Rahab at Jericho | Weigh the count by the share of the person's own mentions |
+| One key verse per event for a person | Elijah (92 verses, one long event) showed one event and one verse | After the best verse of each event, take those events' next-best verses |
 | The event before and after = neighbours by the data's sort key | A one-day scene sat between two forty-year reigns, and Herod's massacre came before the birth of Jesus | Scenes with scenes, periods with periods; inside a year, the order of the book that tells it |
 
 ## Limits
 
+- **Until `tools/fix_missing_mentions.py` has been run on a database**, 273 places whose names run from "Ri" to "Z" (Zion, Samaria, Sodom, Sinai, Rome...) have no verses in the graph and open empty: the base import linked only the first 1,000 places. The script adds the 1,237 missing relationships from the links in the verse text.
 - A little-cited verse has little to show. The filter shows fewer nodes rather than poor ones.
 - Unnamed people are found only through an event. A verse with no event (Genesis 22:10, Ruth 1:16) still shows only the names in its text, and 17,714 of the 31,102 verses have no event at all.
 - The place score is a compromise, not a proof. It was tested against the people the graph records as born or buried at a place: ranking by share alone is clearly worse, but the combined score and the plain count cannot be told apart on that test (7 places, 38 people; see the dev log). It decides the result for only about 32 of 1,274 places. At Bethlehem it now shows Dodo (named twice, both times with the town) where Rachel or Naomi would mean more to a reader. Each node shows its count and its share so the choice can be judged.

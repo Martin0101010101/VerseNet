@@ -1,0 +1,7682 @@
+[
+ {
+  "ref": "Judg.9.53",
+  "kind": "person",
+  "slug": "abimelech_40",
+  "name": "Abimelech"
+ },
+ {
+  "ref": "Ps.106.28",
+  "kind": "person",
+  "slug": "baal_573",
+  "name": "Baal"
+ },
+ {
+  "ref": "Acts.19.35",
+  "kind": "person",
+  "slug": "barnabas_1722",
+  "name": "Barnabas"
+ },
+ {
+  "ref": "Gen.12.5",
+  "kind": "person",
+  "slug": "canaan_914",
+  "name": "Canaan"
+ },
+ {
+  "ref": "Gen.13.12",
+  "kind": "person",
+  "slug": "canaan_914",
+  "name": "Canaan"
+ },
+ {
+  "ref": "Ps.105.11",
+  "kind": "person",
+  "slug": "canaan_914",
+  "name": "Canaan"
+ },
+ {
+  "ref": "Ps.106.38",
+  "kind": "person",
+  "slug": "canaan_914",
+  "name": "Canaan"
+ },
+ {
+  "ref": "Ps.135.11",
+  "kind": "person",
+  "slug": "canaan_914",
+  "name": "Canaan"
+ },
+ {
+  "ref": "Ps.132.6",
+  "kind": "person",
+  "slug": "ephratah_1207",
+  "name": "Ephratah"
+ },
+ {
+  "ref": "1Chr.1.43",
+  "kind": "person",
+  "slug": "esau_1216",
+  "name": "Esau"
+ },
+ {
+  "ref": "Obad.1.1",
+  "kind": "person",
+  "slug": "esau_1216",
+  "name": "Esau"
+ },
+ {
+  "ref": "Ps.108.10",
+  "kind": "person",
+  "slug": "esau_1216",
+  "name": "Esau"
+ },
+ {
+  "ref": "Ps.108.9",
+  "kind": "person",
+  "slug": "esau_1216",
+  "name": "Esau"
+ },
+ {
+  "ref": "Ps.60.8",
+  "kind": "person",
+  "slug": "esau_1216",
+  "name": "Esau"
+ },
+ {
+  "ref": "Ps.60.9",
+  "kind": "person",
+  "slug": "esau_1216",
+  "name": "Esau"
+ },
+ {
+  "ref": "Ps.83.6",
+  "kind": "person",
+  "slug": "esau_1216",
+  "name": "Esau"
+ },
+ {
+  "ref": "Gen.18.25",
+  "kind": "person",
+  "slug": "god_1324",
+  "name": "God"
+ },
+ {
+  "ref": "Isa.48.12",
+  "kind": "person",
+  "slug": "god_1324",
+  "name": "God"
+ },
+ {
+  "ref": "Jas.4.12",
+  "kind": "person",
+  "slug": "god_1324",
+  "name": "God"
+ },
+ {
+  "ref": "Rev.1.11",
+  "kind": "person",
+  "slug": "god_1324",
+  "name": "God"
+ },
+ {
+  "ref": "Rev.1.17",
+  "kind": "person",
+  "slug": "god_1324",
+  "name": "God"
+ },
+ {
+  "ref": "Rev.2.8",
+  "kind": "person",
+  "slug": "god_1324",
+  "name": "God"
+ },
+ {
+  "ref": "Rev.22.13",
+  "kind": "person",
+  "slug": "god_1324",
+  "name": "God"
+ },
+ {
+  "ref": "Rev.1.4",
+  "kind": "person",
+  "slug": "holy_spirit_7400",
+  "name": "Holy Spirit"
+ },
+ {
+  "ref": "Rev.3.1",
+  "kind": "person",
+  "slug": "holy_spirit_7400",
+  "name": "Holy Spirit"
+ },
+ {
+  "ref": "Rev.4.5",
+  "kind": "person",
+  "slug": "holy_spirit_7400",
+  "name": "Holy Spirit"
+ },
+ {
+  "ref": "Rev.5.6",
+  "kind": "person",
+  "slug": "holy_spirit_7400",
+  "name": "Holy Spirit"
+ },
+ {
+  "ref": "Acts.10.42",
+  "kind": "person",
+  "slug": "jesus_905",
+  "name": "Jesus"
+ },
+ {
+  "ref": "Ps.120.5",
+  "kind": "person",
+  "slug": "kedar_1769",
+  "name": "Kedar"
+ },
+ {
+  "ref": "1Kgs.20.7",
+  "kind": "person",
+  "slug": "mark_1679",
+  "name": "John"
+ },
+ {
+  "ref": "2Sam.13.28",
+  "kind": "person",
+  "slug": "mark_1679",
+  "name": "John"
+ },
+ {
+  "ref": "Job.21.5",
+  "kind": "person",
+  "slug": "mark_1679",
+  "name": "John"
+ },
+ {
+  "ref": "Job.33.31",
+  "kind": "person",
+  "slug": "mark_1679",
+  "name": "John"
+ },
+ {
+  "ref": "Ps.37.37",
+  "kind": "person",
+  "slug": "mark_1679",
+  "name": "John"
+ },
+ {
+  "ref": "Ps.48.13",
+  "kind": "person",
+  "slug": "mark_1679",
+  "name": "John"
+ },
+ {
+  "ref": "Ps.120.5",
+  "kind": "person",
+  "slug": "meshech_2012",
+  "name": "Meshech"
+ },
+ {
+  "ref": "Ps.108.9",
+  "kind": "person",
+  "slug": "moab_2103",
+  "name": "Moab"
+ },
+ {
+  "ref": "Ps.60.8",
+  "kind": "person",
+  "slug": "moab_2103",
+  "name": "Moab"
+ },
+ {
+  "ref": "Acts.10.17",
+  "kind": "person",
+  "slug": "simon_2750",
+  "name": "Simon"
+ },
+ {
+  "ref": "Acts.8.13",
+  "kind": "person",
+  "slug": "simon_2753",
+  "name": "Simon"
+ },
+ {
+  "ref": "Gen.36.22",
+  "kind": "person",
+  "slug": "timna_2860",
+  "name": "Timna"
+ },
+ {
+  "ref": "Gen.14.2",
+  "kind": "person",
+  "slug": "zoar_3099",
+  "name": "Zoar"
+ },
+ {
+  "ref": "Gen.14.8",
+  "kind": "person",
+  "slug": "zoar_3099",
+  "name": "Zoar"
+ },
+ {
+  "ref": "Ps.83.7",
+  "kind": "place",
+  "slug": "amalek_53",
+  "name": "Amalek"
+ },
+ {
+  "ref": "Ps.83.7",
+  "kind": "place",
+  "slug": "ammon_58",
+  "name": "Ammon"
+ },
+ {
+  "ref": "Zeph.2.4",
+  "kind": "place",
+  "slug": "ashdods_102",
+  "name": "Ashdod's"
+ },
+ {
+  "ref": "Ezek.30.9",
+  "kind": "place",
+  "slug": "egypts_363",
+  "name": "Egypt's"
+ },
+ {
+  "ref": "Isa.19.6",
+  "kind": "place",
+  "slug": "egypts_363",
+  "name": "Egypt's"
+ },
+ {
+  "ref": "Isa.30.7",
+  "kind": "place",
+  "slug": "egypts_363",
+  "name": "Egypt's"
+ },
+ {
+  "ref": "Ps.132.6",
+  "kind": "place",
+  "slug": "jaar_608",
+  "name": "Jaar"
+ },
+ {
+  "ref": "Isa.62.1",
+  "kind": "place",
+  "slug": "jerusalems_637",
+  "name": "Jerusalem's"
+ },
+ {
+  "ref": "Ps.106.32",
+  "kind": "place",
+  "slug": "meribah_782",
+  "name": "Meribah (of Kadesh)"
+ },
+ {
+  "ref": "Ps.95.8",
+  "kind": "place",
+  "slug": "meribah_783",
+  "name": "Meribah (of Horeb)"
+ },
+ {
+  "ref": "Ps.126.4",
+  "kind": "place",
+  "slug": "negeb_885",
+  "name": "Negeb"
+ },
+ {
+  "ref": "2Kgs.23.33",
+  "kind": "place",
+  "slug": "riblah_1001",
+  "name": "Riblah"
+ },
+ {
+  "ref": "2Kgs.25.20",
+  "kind": "place",
+  "slug": "riblah_1001",
+  "name": "Riblah"
+ },
+ {
+  "ref": "2Kgs.25.21",
+  "kind": "place",
+  "slug": "riblah_1001",
+  "name": "Riblah"
+ },
+ {
+  "ref": "2Kgs.25.6",
+  "kind": "place",
+  "slug": "riblah_1001",
+  "name": "Riblah"
+ },
+ {
+  "ref": "Ezek.6.14",
+  "kind": "place",
+  "slug": "riblah_1001",
+  "name": "Riblah"
+ },
+ {
+  "ref": "Jer.39.5",
+  "kind": "place",
+  "slug": "riblah_1001",
+  "name": "Riblah"
+ },
+ {
+  "ref": "Jer.39.6",
+  "kind": "place",
+  "slug": "riblah_1001",
+  "name": "Riblah"
+ },
+ {
+  "ref": "Jer.52.10",
+  "kind": "place",
+  "slug": "riblah_1001",
+  "name": "Riblah"
+ },
+ {
+  "ref": "Jer.52.26",
+  "kind": "place",
+  "slug": "riblah_1001",
+  "name": "Riblah"
+ },
+ {
+  "ref": "Jer.52.27",
+  "kind": "place",
+  "slug": "riblah_1001",
+  "name": "Riblah"
+ },
+ {
+  "ref": "Jer.52.9",
+  "kind": "place",
+  "slug": "riblah_1001",
+  "name": "Riblah"
+ },
+ {
+  "ref": "Num.34.11",
+  "kind": "place",
+  "slug": "riblah_1002",
+  "name": "Riblah"
+ },
+ {
+  "ref": "Num.33.19",
+  "kind": "place",
+  "slug": "rimmon-perez_1007",
+  "name": "Rimmon-perez"
+ },
+ {
+  "ref": "Num.33.20",
+  "kind": "place",
+  "slug": "rimmon-perez_1007",
+  "name": "Rimmon-perez"
+ },
+ {
+  "ref": "Judg.20.45",
+  "kind": "place",
+  "slug": "rimmon_1003",
+  "name": "Rimmon"
+ },
+ {
+  "ref": "Judg.20.47",
+  "kind": "place",
+  "slug": "rimmon_1003",
+  "name": "Rimmon"
+ },
+ {
+  "ref": "Judg.21.13",
+  "kind": "place",
+  "slug": "rimmon_1003",
+  "name": "Rimmon"
+ },
+ {
+  "ref": "1Chr.4.32",
+  "kind": "place",
+  "slug": "rimmon_1004",
+  "name": "Rimmon"
+ },
+ {
+  "ref": "Josh.15.32",
+  "kind": "place",
+  "slug": "rimmon_1004",
+  "name": "Rimmon"
+ },
+ {
+  "ref": "Josh.19.7",
+  "kind": "place",
+  "slug": "rimmon_1004",
+  "name": "Rimmon"
+ },
+ {
+  "ref": "Zech.14.10",
+  "kind": "place",
+  "slug": "rimmon_1004",
+  "name": "Rimmon"
+ },
+ {
+  "ref": "1Chr.6.77",
+  "kind": "place",
+  "slug": "rimmono_1006",
+  "name": "Rimmono"
+ },
+ {
+  "ref": "Num.33.21",
+  "kind": "place",
+  "slug": "rissah_1008",
+  "name": "Rissah"
+ },
+ {
+  "ref": "Num.33.22",
+  "kind": "place",
+  "slug": "rissah_1008",
+  "name": "Rissah"
+ },
+ {
+  "ref": "Num.33.18",
+  "kind": "place",
+  "slug": "rithmah_1009",
+  "name": "Rithmah"
+ },
+ {
+  "ref": "Num.33.19",
+  "kind": "place",
+  "slug": "rithmah_1009",
+  "name": "Rithmah"
+ },
+ {
+  "ref": "Deut.11.24",
+  "kind": "place",
+  "slug": "river_1010",
+  "name": "River"
+ },
+ {
+  "ref": "Isa.11.15",
+  "kind": "place",
+  "slug": "river_1010",
+  "name": "River"
+ },
+ {
+  "ref": "Isa.7.20",
+  "kind": "place",
+  "slug": "river_1010",
+  "name": "River"
+ },
+ {
+  "ref": "Isa.8.7",
+  "kind": "place",
+  "slug": "river_1010",
+  "name": "River"
+ },
+ {
+  "ref": "Josh.24.14",
+  "kind": "place",
+  "slug": "river_1010",
+  "name": "River"
+ },
+ {
+  "ref": "Josh.24.15",
+  "kind": "place",
+  "slug": "river_1010",
+  "name": "River"
+ },
+ {
+  "ref": "Josh.24.3",
+  "kind": "place",
+  "slug": "river_1010",
+  "name": "River"
+ },
+ {
+  "ref": "Mic.7.12",
+  "kind": "place",
+  "slug": "river_1010",
+  "name": "River"
+ },
+ {
+  "ref": "Num.22.5",
+  "kind": "place",
+  "slug": "river_1010",
+  "name": "River"
+ },
+ {
+  "ref": "Ps.72.8",
+  "kind": "place",
+  "slug": "river_1010",
+  "name": "River"
+ },
+ {
+  "ref": "Ps.80.11",
+  "kind": "place",
+  "slug": "river_1010",
+  "name": "River"
+ },
+ {
+  "ref": "Zech.9.10",
+  "kind": "place",
+  "slug": "river_1010",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.4.10",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.4.11",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.4.16",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.4.17",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.4.20",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.5.3",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.5.6",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.6.13",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.6.6",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.6.8",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.7.21",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.7.25",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Ezra.8.36",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Neh.2.7",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Neh.2.9",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "Neh.3.7",
+  "kind": "place",
+  "slug": "river_244",
+  "name": "River"
+ },
+ {
+  "ref": "2Kgs.10.33",
+  "kind": "place",
+  "slug": "river_of_arnon_1225",
+  "name": "River of Arnon"
+ },
+ {
+  "ref": "Deut.2.24",
+  "kind": "place",
+  "slug": "river_of_arnon_1225",
+  "name": "River of Arnon"
+ },
+ {
+  "ref": "Deut.2.36",
+  "kind": "place",
+  "slug": "river_of_arnon_1225",
+  "name": "River of Arnon"
+ },
+ {
+  "ref": "Deut.3.12",
+  "kind": "place",
+  "slug": "river_of_arnon_1225",
+  "name": "River of Arnon"
+ },
+ {
+  "ref": "Deut.3.16",
+  "kind": "place",
+  "slug": "river_of_arnon_1225",
+  "name": "River of Arnon"
+ },
+ {
+  "ref": "Deut.3.8",
+  "kind": "place",
+  "slug": "river_of_arnon_1225",
+  "name": "River of Arnon"
+ },
+ {
+  "ref": "Deut.4.48",
+  "kind": "place",
+  "slug": "river_of_arnon_1225",
+  "name": "River of Arnon"
+ },
+ {
+  "ref": "Josh.12.1",
+  "kind": "place",
+  "slug": "river_of_arnon_1225",
+  "name": "River of Arnon"
+ },
+ {
+  "ref": "Josh.12.2",
+  "kind": "place",
+  "slug": "river_of_arnon_1225",
+  "name": "River of Arnon"
+ },
+ {
+  "ref": "Josh.13.16",
+  "kind": "place",
+  "slug": "river_of_arnon_1225",
+  "name": "River of Arnon"
+ },
+ {
+  "ref": "Josh.13.9",
+  "kind": "place",
+  "slug": "river_of_arnon_1225",
+  "name": "River of Arnon"
+ },
+ {
+  "ref": "1Sam.24.2",
+  "kind": "place",
+  "slug": "rocks_1232",
+  "name": "Rocks"
+ },
+ {
+  "ref": "2Sam.17.27",
+  "kind": "place",
+  "slug": "rogelim_1012",
+  "name": "Rogelim"
+ },
+ {
+  "ref": "2Sam.19.31",
+  "kind": "place",
+  "slug": "rogelim_1012",
+  "name": "Rogelim"
+ },
+ {
+  "ref": "2Tim.1.17",
+  "kind": "place",
+  "slug": "rome_1013",
+  "name": "Rome"
+ },
+ {
+  "ref": "Acts.18.2",
+  "kind": "place",
+  "slug": "rome_1013",
+  "name": "Rome"
+ },
+ {
+  "ref": "Acts.19.21",
+  "kind": "place",
+  "slug": "rome_1013",
+  "name": "Rome"
+ },
+ {
+  "ref": "Acts.2.10",
+  "kind": "place",
+  "slug": "rome_1013",
+  "name": "Rome"
+ },
+ {
+  "ref": "Acts.23.11",
+  "kind": "place",
+  "slug": "rome_1013",
+  "name": "Rome"
+ },
+ {
+  "ref": "Acts.28.14",
+  "kind": "place",
+  "slug": "rome_1013",
+  "name": "Rome"
+ },
+ {
+  "ref": "Acts.28.16",
+  "kind": "place",
+  "slug": "rome_1013",
+  "name": "Rome"
+ },
+ {
+  "ref": "Rom.1.15",
+  "kind": "place",
+  "slug": "rome_1013",
+  "name": "Rome"
+ },
+ {
+  "ref": "Rom.1.7",
+  "kind": "place",
+  "slug": "rome_1013",
+  "name": "Rome"
+ },
+ {
+  "ref": "2Kgs.23.36",
+  "kind": "place",
+  "slug": "rumah_1014",
+  "name": "Rumah"
+ },
+ {
+  "ref": "Acts.13.5",
+  "kind": "place",
+  "slug": "salamis_1016",
+  "name": "Salamis"
+ },
+ {
+  "ref": "1Chr.5.11",
+  "kind": "place",
+  "slug": "salecah_1017",
+  "name": "Salecah"
+ },
+ {
+  "ref": "Deut.3.10",
+  "kind": "place",
+  "slug": "salecah_1017",
+  "name": "Salecah"
+ },
+ {
+  "ref": "Josh.12.5",
+  "kind": "place",
+  "slug": "salecah_1017",
+  "name": "Salecah"
+ },
+ {
+  "ref": "Josh.13.11",
+  "kind": "place",
+  "slug": "salecah_1017",
+  "name": "Salecah"
+ },
+ {
+  "ref": "Gen.14.18",
+  "kind": "place",
+  "slug": "salem_1018",
+  "name": "Salem"
+ },
+ {
+  "ref": "Heb.7.1",
+  "kind": "place",
+  "slug": "salem_1018",
+  "name": "Salem"
+ },
+ {
+  "ref": "Heb.7.2",
+  "kind": "place",
+  "slug": "salem_1018",
+  "name": "Salem"
+ },
+ {
+  "ref": "Ps.76.2",
+  "kind": "place",
+  "slug": "salem_1018",
+  "name": "Salem"
+ },
+ {
+  "ref": "John.3.23",
+  "kind": "place",
+  "slug": "salim_1019",
+  "name": "Salim"
+ },
+ {
+  "ref": "Acts.27.7",
+  "kind": "place",
+  "slug": "salmone_1020",
+  "name": "Salmone"
+ },
+ {
+  "ref": "Josh.15.62",
+  "kind": "place",
+  "slug": "salt_302",
+  "name": "Salt"
+ },
+ {
+  "ref": "Deut.3.17",
+  "kind": "place",
+  "slug": "salt_sea_1021",
+  "name": "Salt Sea"
+ },
+ {
+  "ref": "Gen.14.3",
+  "kind": "place",
+  "slug": "salt_sea_1021",
+  "name": "Salt Sea"
+ },
+ {
+  "ref": "Josh.12.3",
+  "kind": "place",
+  "slug": "salt_sea_1021",
+  "name": "Salt Sea"
+ },
+ {
+  "ref": "Josh.15.2",
+  "kind": "place",
+  "slug": "salt_sea_1021",
+  "name": "Salt Sea"
+ },
+ {
+  "ref": "Josh.15.5",
+  "kind": "place",
+  "slug": "salt_sea_1021",
+  "name": "Salt Sea"
+ },
+ {
+  "ref": "Josh.18.19",
+  "kind": "place",
+  "slug": "salt_sea_1021",
+  "name": "Salt Sea"
+ },
+ {
+  "ref": "Josh.3.16",
+  "kind": "place",
+  "slug": "salt_sea_1021",
+  "name": "Salt Sea"
+ },
+ {
+  "ref": "Num.34.12",
+  "kind": "place",
+  "slug": "salt_sea_1021",
+  "name": "Salt Sea"
+ },
+ {
+  "ref": "Num.34.3",
+  "kind": "place",
+  "slug": "salt_sea_1021",
+  "name": "Salt Sea"
+ },
+ {
+  "ref": "1Kgs.13.32",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.16.24",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.16.28",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.16.29",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.16.32",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.18.2",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.20.1",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.20.10",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.20.17",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.20.34",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.20.43",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.21.1",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.21.18",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.22.10",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.22.37",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.22.38",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "1Kgs.22.51",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Chr.18.2",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Chr.18.9",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Chr.22.9",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Chr.25.13",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Chr.25.24",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Chr.28.15",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Chr.28.8",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Chr.28.9",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.1.2",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.1.3",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.10.1",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.10.12",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.10.17",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.10.35",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.10.36",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.13.1",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.13.10",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.13.13",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.13.6",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.13.9",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.14.14",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.14.16",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.14.23",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.15.13",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.15.14",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.15.17",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.15.23",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.15.25",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.15.27",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.15.8",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.17.1",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.17.24",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.17.26",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.17.28",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.17.5",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.17.6",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.18.10",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.18.34",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.18.9",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.2.25",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.21.13",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.23.18",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.23.19",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.3.1",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.3.6",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.5.3",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.6.19",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.6.20",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.6.24",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.6.25",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.7.1",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "2Kgs.7.18",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Acts.1.8",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Acts.15.3",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Acts.8.1",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Acts.8.14",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Acts.8.5",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Acts.8.9",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Acts.9.31",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Amos.3.12",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Amos.3.9",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Amos.4.1",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Amos.6.1",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Ezek.16.46",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Ezek.16.51",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Ezek.16.53",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Ezek.16.55",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Ezek.23.33",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Ezek.23.4",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Ezra.4.10",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Ezra.4.17",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Hos.10.5",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Hos.13.16",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Hos.7.1",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Hos.8.5",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Hos.8.6",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Isa.10.10",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Isa.10.11",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Isa.10.9",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Isa.36.19",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Isa.7.9",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Isa.8.4",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Isa.9.9",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Jer.23.13",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Jer.31.5",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Jer.41.5",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "John.4.4",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "John.4.5",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "John.4.7",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "John.4.9",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Luke.17.11",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Mic.1.1",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Mic.1.5",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Mic.1.6",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Neh.4.2",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Obad.1.19",
+  "kind": "place",
+  "slug": "samaria_1022",
+  "name": "Samaria"
+ },
+ {
+  "ref": "Hos.10.7",
+  "kind": "place",
+  "slug": "samarias_1023",
+  "name": "Samaria's"
+ },
+ {
+  "ref": "Acts.20.15",
+  "kind": "place",
+  "slug": "samos_1024",
+  "name": "Samos"
+ },
+ {
+  "ref": "Acts.16.11",
+  "kind": "place",
+  "slug": "samothrace_1025",
+  "name": "Samothrace"
+ },
+ {
+  "ref": "Josh.15.31",
+  "kind": "place",
+  "slug": "sansannah_1026",
+  "name": "Sansannah"
+ },
+ {
+  "ref": "Rev.1.11",
+  "kind": "place",
+  "slug": "sardis_1027",
+  "name": "Sardis"
+ },
+ {
+  "ref": "Rev.3.1",
+  "kind": "place",
+  "slug": "sardis_1027",
+  "name": "Sardis"
+ },
+ {
+  "ref": "Rev.3.4",
+  "kind": "place",
+  "slug": "sardis_1027",
+  "name": "Sardis"
+ },
+ {
+  "ref": "Josh.19.10",
+  "kind": "place",
+  "slug": "sarid_1028",
+  "name": "Sarid"
+ },
+ {
+  "ref": "Josh.19.12",
+  "kind": "place",
+  "slug": "sarid_1028",
+  "name": "Sarid"
+ },
+ {
+  "ref": "1Chr.27.29",
+  "kind": "place",
+  "slug": "saron_1063",
+  "name": "Saron"
+ },
+ {
+  "ref": "Acts.9.35",
+  "kind": "place",
+  "slug": "saron_1063",
+  "name": "Saron"
+ },
+ {
+  "ref": "Isa.33.9",
+  "kind": "place",
+  "slug": "saron_1063",
+  "name": "Saron"
+ },
+ {
+  "ref": "Isa.35.2",
+  "kind": "place",
+  "slug": "saron_1063",
+  "name": "Saron"
+ },
+ {
+  "ref": "Isa.65.10",
+  "kind": "place",
+  "slug": "saron_1063",
+  "name": "Saron"
+ },
+ {
+  "ref": "Song.2.1",
+  "kind": "place",
+  "slug": "saron_1063",
+  "name": "Saron"
+ },
+ {
+  "ref": "Josh.13.27",
+  "kind": "place",
+  "slug": "sea_of_chinnereth_1029",
+  "name": "Sea of Chinnereth"
+ },
+ {
+  "ref": "Num.34.11",
+  "kind": "place",
+  "slug": "sea_of_chinnereth_1029",
+  "name": "Sea of Chinnereth"
+ },
+ {
+  "ref": "Josh.12.3",
+  "kind": "place",
+  "slug": "sea_of_chinneroth_1030",
+  "name": "Sea of Chinneroth"
+ },
+ {
+  "ref": "John.6.1",
+  "kind": "place",
+  "slug": "sea_of_galilee_1032",
+  "name": "Sea of Galilee"
+ },
+ {
+  "ref": "Mark.1.16",
+  "kind": "place",
+  "slug": "sea_of_galilee_1032",
+  "name": "Sea of Galilee"
+ },
+ {
+  "ref": "Mark.7.31",
+  "kind": "place",
+  "slug": "sea_of_galilee_1032",
+  "name": "Sea of Galilee"
+ },
+ {
+  "ref": "Matt.15.29",
+  "kind": "place",
+  "slug": "sea_of_galilee_1032",
+  "name": "Sea of Galilee"
+ },
+ {
+  "ref": "Matt.4.18",
+  "kind": "place",
+  "slug": "sea_of_galilee_1032",
+  "name": "Sea of Galilee"
+ },
+ {
+  "ref": "Exod.23.31",
+  "kind": "place",
+  "slug": "sea_of_the_philistines_1036",
+  "name": "Sea of the Philistines"
+ },
+ {
+  "ref": "2Kgs.14.25",
+  "kind": "place",
+  "slug": "sea_of_the_plain_1035",
+  "name": "Sea of the Plain"
+ },
+ {
+  "ref": "Josh.3.16",
+  "kind": "place",
+  "slug": "sea_of_the_plain_1035",
+  "name": "Sea of the Plain"
+ },
+ {
+  "ref": "John.21.1",
+  "kind": "place",
+  "slug": "sea_of_tiberias_1034",
+  "name": "Sea of Tiberias"
+ },
+ {
+  "ref": "John.6.1",
+  "kind": "place",
+  "slug": "sea_of_tiberias_1034",
+  "name": "Sea of Tiberias"
+ },
+ {
+  "ref": "Isa.43.3",
+  "kind": "place",
+  "slug": "seba_1037",
+  "name": "Seba"
+ },
+ {
+  "ref": "Ps.72.10",
+  "kind": "place",
+  "slug": "seba_1037",
+  "name": "Seba"
+ },
+ {
+  "ref": "Num.32.3",
+  "kind": "place",
+  "slug": "sebam_1038",
+  "name": "Sebam"
+ },
+ {
+  "ref": "Josh.15.61",
+  "kind": "place",
+  "slug": "secacah_1039",
+  "name": "Secacah"
+ },
+ {
+  "ref": "2Chr.34.22",
+  "kind": "place",
+  "slug": "second_quarter_1040",
+  "name": "Second Quarter"
+ },
+ {
+  "ref": "2Kgs.22.14",
+  "kind": "place",
+  "slug": "second_quarter_1040",
+  "name": "Second Quarter"
+ },
+ {
+  "ref": "1Sam.19.22",
+  "kind": "place",
+  "slug": "secu_1041",
+  "name": "Secu"
+ },
+ {
+  "ref": "2Chr.20.23",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "2Chr.25.11",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "2Chr.25.14",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Deut.1.44",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Deut.2.12",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Deut.2.22",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Deut.2.29",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Deut.2.4",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Deut.2.8",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Deut.33.2",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Ezek.25.8",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Gen.14.6",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Gen.32.3",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Gen.33.14",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Gen.33.16",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Gen.36.8",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Gen.36.9",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Isa.21.11",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Josh.11.17",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Josh.12.7",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Josh.24.4",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Judg.5.4",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Num.24.18",
+  "kind": "place",
+  "slug": "seir_1042",
+  "name": "Seir"
+ },
+ {
+  "ref": "Judg.3.26",
+  "kind": "place",
+  "slug": "seirah_1043",
+  "name": "Seirah"
+ },
+ {
+  "ref": "Isa.16.1",
+  "kind": "place",
+  "slug": "sela_1044",
+  "name": "Sela"
+ },
+ {
+  "ref": "Isa.42.11",
+  "kind": "place",
+  "slug": "sela_1044",
+  "name": "Sela"
+ },
+ {
+  "ref": "Judg.1.36",
+  "kind": "place",
+  "slug": "sela_1044",
+  "name": "Sela"
+ },
+ {
+  "ref": "Acts.13.4",
+  "kind": "place",
+  "slug": "seleucia_1045",
+  "name": "Seleucia"
+ },
+ {
+  "ref": "1Sam.14.4",
+  "kind": "place",
+  "slug": "seneh_1046",
+  "name": "Seneh"
+ },
+ {
+  "ref": "1Chr.5.23",
+  "kind": "place",
+  "slug": "senir_1047",
+  "name": "Senir"
+ },
+ {
+  "ref": "Deut.3.9",
+  "kind": "place",
+  "slug": "senir_1047",
+  "name": "Senir"
+ },
+ {
+  "ref": "Ezek.27.5",
+  "kind": "place",
+  "slug": "senir_1047",
+  "name": "Senir"
+ },
+ {
+  "ref": "Song.4.8",
+  "kind": "place",
+  "slug": "senir_1047",
+  "name": "Senir"
+ },
+ {
+  "ref": "Gen.10.30",
+  "kind": "place",
+  "slug": "sephar_1048",
+  "name": "Sephar"
+ },
+ {
+  "ref": "Obad.1.20",
+  "kind": "place",
+  "slug": "sepharad_1049",
+  "name": "Sepharad"
+ },
+ {
+  "ref": "2Kgs.17.24",
+  "kind": "place",
+  "slug": "sepharvaim_1050",
+  "name": "Sepharvaim"
+ },
+ {
+  "ref": "2Kgs.17.31",
+  "kind": "place",
+  "slug": "sepharvaim_1050",
+  "name": "Sepharvaim"
+ },
+ {
+  "ref": "2Kgs.18.34",
+  "kind": "place",
+  "slug": "sepharvaim_1050",
+  "name": "Sepharvaim"
+ },
+ {
+  "ref": "2Kgs.19.13",
+  "kind": "place",
+  "slug": "sepharvaim_1050",
+  "name": "Sepharvaim"
+ },
+ {
+  "ref": "Isa.36.19",
+  "kind": "place",
+  "slug": "sepharvaim_1050",
+  "name": "Sepharvaim"
+ },
+ {
+  "ref": "Isa.37.13",
+  "kind": "place",
+  "slug": "sepharvaim_1050",
+  "name": "Sepharvaim"
+ },
+ {
+  "ref": "1Kgs.1.9",
+  "kind": "place",
+  "slug": "serpents_stone_1051",
+  "name": "Serpent's Stone"
+ },
+ {
+  "ref": "Josh.19.42",
+  "kind": "place",
+  "slug": "shaalabbin_1052",
+  "name": "Shaalabbin"
+ },
+ {
+  "ref": "1Kgs.4.9",
+  "kind": "place",
+  "slug": "shaalbim_1053",
+  "name": "Shaalbim"
+ },
+ {
+  "ref": "Judg.1.35",
+  "kind": "place",
+  "slug": "shaalbim_1053",
+  "name": "Shaalbim"
+ },
+ {
+  "ref": "1Sam.9.4",
+  "kind": "place",
+  "slug": "shaalim_1054",
+  "name": "Shaalim"
+ },
+ {
+  "ref": "1Sam.17.52",
+  "kind": "place",
+  "slug": "shaaraim_1055",
+  "name": "Shaaraim"
+ },
+ {
+  "ref": "Josh.15.36",
+  "kind": "place",
+  "slug": "shaaraim_1055",
+  "name": "Shaaraim"
+ },
+ {
+  "ref": "1Chr.4.31",
+  "kind": "place",
+  "slug": "shaaraim_1056",
+  "name": "Shaaraim"
+ },
+ {
+  "ref": "Josh.19.22",
+  "kind": "place",
+  "slug": "shahazumah_1057",
+  "name": "Shahazumah"
+ },
+ {
+  "ref": "1Sam.9.4",
+  "kind": "place",
+  "slug": "shalishah_1058",
+  "name": "Shalishah"
+ },
+ {
+  "ref": "1Chr.26.16",
+  "kind": "place",
+  "slug": "shallecheth_1059",
+  "name": "Shallecheth"
+ },
+ {
+  "ref": "Josh.15.48",
+  "kind": "place",
+  "slug": "shamir_1060",
+  "name": "Shamir"
+ },
+ {
+  "ref": "Judg.10.1",
+  "kind": "place",
+  "slug": "shamir_1061",
+  "name": "Shamir"
+ },
+ {
+  "ref": "Judg.10.2",
+  "kind": "place",
+  "slug": "shamir_1061",
+  "name": "Shamir"
+ },
+ {
+  "ref": "Mic.1.11",
+  "kind": "place",
+  "slug": "shaphir_1062",
+  "name": "Shaphir"
+ },
+ {
+  "ref": "1Chr.5.16",
+  "kind": "place",
+  "slug": "sharon_1064",
+  "name": "Sharon"
+ },
+ {
+  "ref": "Josh.19.6",
+  "kind": "place",
+  "slug": "sharuhen_1065",
+  "name": "Sharuhen"
+ },
+ {
+  "ref": "Gen.14.5",
+  "kind": "place",
+  "slug": "shaveh-kiriathaim_1066",
+  "name": "Shaveh-kiriathaim"
+ },
+ {
+  "ref": "1Kgs.10.1",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "1Kgs.10.10",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "1Kgs.10.13",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "1Kgs.10.4",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "2Chr.9.1",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "2Chr.9.12",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "2Chr.9.3",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "2Chr.9.9",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "Ezek.27.22",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "Ezek.27.23",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "Ezek.38.13",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "Isa.60.6",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "Jer.6.20",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "Job.6.19",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "Josh.19.2",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "Ps.72.10",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "Ps.72.15",
+  "kind": "place",
+  "slug": "sheba_1067",
+  "name": "Sheba"
+ },
+ {
+  "ref": "Josh.7.5",
+  "kind": "place",
+  "slug": "shebarim_1068",
+  "name": "Shebarim"
+ },
+ {
+  "ref": "1Chr.6.67",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "1Chr.7.28",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "1Kgs.12.1",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "1Kgs.12.25",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "2Chr.10.1",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Gen.12.6",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Gen.35.4",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Gen.37.12",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Gen.37.13",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Gen.37.14",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Jer.41.5",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Josh.17.7",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Josh.20.7",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Josh.21.21",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Josh.24.1",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Josh.24.25",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.21.19",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.8.31",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.1",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.18",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.2",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.20",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.23",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.24",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.25",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.26",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.3",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.31",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.34",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.39",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.41",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.57",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.6",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.7",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Ps.108.7",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Ps.60.6",
+  "kind": "place",
+  "slug": "shechem_1069",
+  "name": "Shechem"
+ },
+ {
+  "ref": "Judg.9.46",
+  "kind": "place",
+  "slug": "shechem_1178",
+  "name": "Shechem (tower)"
+ },
+ {
+  "ref": "Judg.9.47",
+  "kind": "place",
+  "slug": "shechem_1178",
+  "name": "Shechem (tower)"
+ },
+ {
+  "ref": "Judg.9.49",
+  "kind": "place",
+  "slug": "shechem_1178",
+  "name": "Shechem (tower)"
+ },
+ {
+  "ref": "John.5.2",
+  "kind": "place",
+  "slug": "sheep_gate_1070",
+  "name": "Sheep Gate"
+ },
+ {
+  "ref": "Neh.12.39",
+  "kind": "place",
+  "slug": "sheep_gate_1070",
+  "name": "Sheep Gate"
+ },
+ {
+  "ref": "Neh.3.1",
+  "kind": "place",
+  "slug": "sheep_gate_1070",
+  "name": "Sheep Gate"
+ },
+ {
+  "ref": "Neh.3.32",
+  "kind": "place",
+  "slug": "sheep_gate_1070",
+  "name": "Sheep Gate"
+ },
+ {
+  "ref": "Josh.15.26",
+  "kind": "place",
+  "slug": "shema_1071",
+  "name": "Shema"
+ },
+ {
+  "ref": "1Sam.7.12",
+  "kind": "place",
+  "slug": "shen_1072",
+  "name": "Shen"
+ },
+ {
+  "ref": "Num.34.10",
+  "kind": "place",
+  "slug": "shepham_1073",
+  "name": "Shepham"
+ },
+ {
+  "ref": "Num.34.11",
+  "kind": "place",
+  "slug": "shepham_1073",
+  "name": "Shepham"
+ },
+ {
+  "ref": "1Chr.27.28",
+  "kind": "place",
+  "slug": "shephelah_1074",
+  "name": "Shephelah"
+ },
+ {
+  "ref": "1Kgs.10.27",
+  "kind": "place",
+  "slug": "shephelah_1074",
+  "name": "Shephelah"
+ },
+ {
+  "ref": "2Chr.1.15",
+  "kind": "place",
+  "slug": "shephelah_1074",
+  "name": "Shephelah"
+ },
+ {
+  "ref": "2Chr.26.10",
+  "kind": "place",
+  "slug": "shephelah_1074",
+  "name": "Shephelah"
+ },
+ {
+  "ref": "2Chr.28.18",
+  "kind": "place",
+  "slug": "shephelah_1074",
+  "name": "Shephelah"
+ },
+ {
+  "ref": "2Chr.9.27",
+  "kind": "place",
+  "slug": "shephelah_1074",
+  "name": "Shephelah"
+ },
+ {
+  "ref": "Gen.26.33",
+  "kind": "place",
+  "slug": "shibah_1075",
+  "name": "Shibah"
+ },
+ {
+  "ref": "Josh.19.26",
+  "kind": "place",
+  "slug": "shihor-libnath_1077",
+  "name": "Shihor-libnath"
+ },
+ {
+  "ref": "Isa.23.3",
+  "kind": "place",
+  "slug": "shihor_1076",
+  "name": "Shihor"
+ },
+ {
+  "ref": "Josh.13.3",
+  "kind": "place",
+  "slug": "shihor_1076",
+  "name": "Shihor"
+ },
+ {
+  "ref": "Josh.15.11",
+  "kind": "place",
+  "slug": "shikkeron_1078",
+  "name": "Shikkeron"
+ },
+ {
+  "ref": "Josh.15.32",
+  "kind": "place",
+  "slug": "shilhim_1079",
+  "name": "Shilhim"
+ },
+ {
+  "ref": "Isa.8.6",
+  "kind": "place",
+  "slug": "shiloah_1080",
+  "name": "Shiloah"
+ },
+ {
+  "ref": "1Kgs.14.2",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "1Kgs.14.4",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "1Kgs.2.27",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "1Sam.1.24",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "1Sam.1.3",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "1Sam.1.9",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "1Sam.14.3",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "1Sam.2.14",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "1Sam.3.21",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "1Sam.4.12",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "1Sam.4.3",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "1Sam.4.4",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Jer.26.6",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Jer.26.9",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Jer.41.5",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Jer.7.12",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Jer.7.14",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Josh.18.1",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Josh.18.10",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Josh.18.8",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Josh.18.9",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Josh.19.51",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Josh.21.2",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Josh.22.12",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Josh.22.9",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Judg.18.31",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Judg.21.12",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Judg.21.19",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Judg.21.21",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Ps.78.60",
+  "kind": "place",
+  "slug": "shiloh_1081",
+  "name": "Shiloh"
+ },
+ {
+  "ref": "Josh.12.20",
+  "kind": "place",
+  "slug": "shimron-meron_1083",
+  "name": "Shimron-meron"
+ },
+ {
+  "ref": "Josh.11.1",
+  "kind": "place",
+  "slug": "shimron_1082",
+  "name": "Shimron"
+ },
+ {
+  "ref": "Josh.19.15",
+  "kind": "place",
+  "slug": "shimron_1082",
+  "name": "Shimron"
+ },
+ {
+  "ref": "Dan.1.2",
+  "kind": "place",
+  "slug": "shinar_1084",
+  "name": "Shinar"
+ },
+ {
+  "ref": "Gen.10.10",
+  "kind": "place",
+  "slug": "shinar_1084",
+  "name": "Shinar"
+ },
+ {
+  "ref": "Gen.11.2",
+  "kind": "place",
+  "slug": "shinar_1084",
+  "name": "Shinar"
+ },
+ {
+  "ref": "Gen.14.1",
+  "kind": "place",
+  "slug": "shinar_1084",
+  "name": "Shinar"
+ },
+ {
+  "ref": "Gen.14.9",
+  "kind": "place",
+  "slug": "shinar_1084",
+  "name": "Shinar"
+ },
+ {
+  "ref": "Isa.11.11",
+  "kind": "place",
+  "slug": "shinar_1084",
+  "name": "Shinar"
+ },
+ {
+  "ref": "Josh.7.21",
+  "kind": "place",
+  "slug": "shinar_1084",
+  "name": "Shinar"
+ },
+ {
+  "ref": "Zech.5.11",
+  "kind": "place",
+  "slug": "shinar_1084",
+  "name": "Shinar"
+ },
+ {
+  "ref": "Josh.19.19",
+  "kind": "place",
+  "slug": "shion_1085",
+  "name": "Shion"
+ },
+ {
+  "ref": "Josh.2.1",
+  "kind": "place",
+  "slug": "shittim_1086",
+  "name": "Shittim"
+ },
+ {
+  "ref": "Josh.3.1",
+  "kind": "place",
+  "slug": "shittim_1086",
+  "name": "Shittim"
+ },
+ {
+  "ref": "Mic.6.5",
+  "kind": "place",
+  "slug": "shittim_1086",
+  "name": "Shittim"
+ },
+ {
+  "ref": "Num.25.1",
+  "kind": "place",
+  "slug": "shittim_1086",
+  "name": "Shittim"
+ },
+ {
+  "ref": "Ezek.23.23",
+  "kind": "place",
+  "slug": "shoa_1087",
+  "name": "Shoa"
+ },
+ {
+  "ref": "1Sam.13.17",
+  "kind": "place",
+  "slug": "shual_1088",
+  "name": "Shual"
+ },
+ {
+  "ref": "1Sam.28.4",
+  "kind": "place",
+  "slug": "shunem_1089",
+  "name": "Shunem"
+ },
+ {
+  "ref": "2Kgs.4.8",
+  "kind": "place",
+  "slug": "shunem_1089",
+  "name": "Shunem"
+ },
+ {
+  "ref": "Josh.19.18",
+  "kind": "place",
+  "slug": "shunem_1089",
+  "name": "Shunem"
+ },
+ {
+  "ref": "1Sam.15.7",
+  "kind": "place",
+  "slug": "shur_1090",
+  "name": "Shur"
+ },
+ {
+  "ref": "1Sam.27.8",
+  "kind": "place",
+  "slug": "shur_1090",
+  "name": "Shur"
+ },
+ {
+  "ref": "Exod.15.22",
+  "kind": "place",
+  "slug": "shur_1090",
+  "name": "Shur"
+ },
+ {
+  "ref": "Gen.16.7",
+  "kind": "place",
+  "slug": "shur_1090",
+  "name": "Shur"
+ },
+ {
+  "ref": "Gen.20.1",
+  "kind": "place",
+  "slug": "shur_1090",
+  "name": "Shur"
+ },
+ {
+  "ref": "Gen.25.18",
+  "kind": "place",
+  "slug": "shur_1090",
+  "name": "Shur"
+ },
+ {
+  "ref": "Isa.16.8",
+  "kind": "place",
+  "slug": "sibmah_1091",
+  "name": "Sibmah"
+ },
+ {
+  "ref": "Isa.16.9",
+  "kind": "place",
+  "slug": "sibmah_1091",
+  "name": "Sibmah"
+ },
+ {
+  "ref": "Jer.48.32",
+  "kind": "place",
+  "slug": "sibmah_1091",
+  "name": "Sibmah"
+ },
+ {
+  "ref": "Josh.13.19",
+  "kind": "place",
+  "slug": "sibmah_1091",
+  "name": "Sibmah"
+ },
+ {
+  "ref": "Num.32.38",
+  "kind": "place",
+  "slug": "sibmah_1091",
+  "name": "Sibmah"
+ },
+ {
+  "ref": "Ezek.47.16",
+  "kind": "place",
+  "slug": "sibraim_1092",
+  "name": "Sibraim"
+ },
+ {
+  "ref": "1Kgs.17.9",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "2Sam.24.6",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Acts.12.20",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Acts.27.3",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Ezek.27.8",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Ezek.28.21",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Ezek.28.22",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Gen.10.19",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Gen.49.13",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Isa.23.12",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Isa.23.2",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Isa.23.4",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Jer.25.22",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Jer.27.3",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Jer.47.4",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Joel.3.4",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Judg.1.31",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Judg.10.6",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Judg.18.28",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Luke.10.13",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Luke.10.14",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Luke.4.26",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Luke.6.17",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Mark.3.8",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Mark.7.24",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Mark.7.31",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Matt.11.21",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Matt.11.22",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Matt.15.21",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Zech.9.2",
+  "kind": "place",
+  "slug": "sidon_1093",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Josh.19.28",
+  "kind": "place",
+  "slug": "sidon_1094",
+  "name": "Sidon"
+ },
+ {
+  "ref": "Josh.11.8",
+  "kind": "place",
+  "slug": "sidon_494",
+  "name": "Sidon"
+ },
+ {
+  "ref": "2Kgs.12.20",
+  "kind": "place",
+  "slug": "silla_1095",
+  "name": "Silla"
+ },
+ {
+  "ref": "John.9.11",
+  "kind": "place",
+  "slug": "siloam_1096",
+  "name": "Siloam"
+ },
+ {
+  "ref": "John.9.7",
+  "kind": "place",
+  "slug": "siloam_1096",
+  "name": "Siloam"
+ },
+ {
+  "ref": "Luke.13.4",
+  "kind": "place",
+  "slug": "siloam_1096",
+  "name": "Siloam"
+ },
+ {
+  "ref": "Exod.16.1",
+  "kind": "place",
+  "slug": "sin_1097",
+  "name": "Sin"
+ },
+ {
+  "ref": "Exod.17.1",
+  "kind": "place",
+  "slug": "sin_1097",
+  "name": "Sin"
+ },
+ {
+  "ref": "Num.33.11",
+  "kind": "place",
+  "slug": "sin_1097",
+  "name": "Sin"
+ },
+ {
+  "ref": "Num.33.12",
+  "kind": "place",
+  "slug": "sin_1097",
+  "name": "Sin"
+ },
+ {
+  "ref": "Deut.33.2",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Exod.16.1",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Exod.19.1",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Exod.19.2",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Judg.5.5",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Lev.7.38",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Num.1.1",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Num.1.19",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Num.10.12",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Num.26.64",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Num.3.14",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Num.3.4",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Num.33.15",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Num.33.16",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Num.9.1",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Num.9.5",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "Ps.68.17",
+  "kind": "place",
+  "slug": "sinai_1098",
+  "name": "Sinai"
+ },
+ {
+  "ref": "1Sam.30.28",
+  "kind": "place",
+  "slug": "siphmoth_1099",
+  "name": "Siphmoth"
+ },
+ {
+  "ref": "2Sam.3.26",
+  "kind": "place",
+  "slug": "sirah_1100",
+  "name": "Sirah"
+ },
+ {
+  "ref": "Deut.3.9",
+  "kind": "place",
+  "slug": "sirion_1101",
+  "name": "Sirion"
+ },
+ {
+  "ref": "Jer.18.14",
+  "kind": "place",
+  "slug": "sirion_1101",
+  "name": "Sirion"
+ },
+ {
+  "ref": "Ps.29.6",
+  "kind": "place",
+  "slug": "sirion_1101",
+  "name": "Sirion"
+ },
+ {
+  "ref": "Gen.26.21",
+  "kind": "place",
+  "slug": "sitnah_1102",
+  "name": "Sitnah"
+ },
+ {
+  "ref": "Luke.23.33",
+  "kind": "place",
+  "slug": "skull_1154",
+  "name": "Skull"
+ },
+ {
+  "ref": "Rev.1.11",
+  "kind": "place",
+  "slug": "smyrna_1103",
+  "name": "Smyrna"
+ },
+ {
+  "ref": "Rev.2.8",
+  "kind": "place",
+  "slug": "smyrna_1103",
+  "name": "Smyrna"
+ },
+ {
+  "ref": "2Chr.11.7",
+  "kind": "place",
+  "slug": "soco_1104",
+  "name": "Soco"
+ },
+ {
+  "ref": "Josh.15.35",
+  "kind": "place",
+  "slug": "socoh_1105",
+  "name": "Socoh"
+ },
+ {
+  "ref": "Josh.15.48",
+  "kind": "place",
+  "slug": "socoh_1106",
+  "name": "Socoh"
+ },
+ {
+  "ref": "2Pet.2.6",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Amos.4.11",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Deut.29.23",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Deut.32.32",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Ezek.16.46",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Ezek.16.48",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Ezek.16.49",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Ezek.16.53",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Ezek.16.55",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Ezek.16.56",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.10.19",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.13.10",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.13.12",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.13.13",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.14.10",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.14.11",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.14.12",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.14.17",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.14.2",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.14.21",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.14.22",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.14.8",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.18.16",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.18.20",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.18.22",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.18.26",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.19.1",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.19.24",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.19.28",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Gen.19.4",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Isa.1.10",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Isa.1.9",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Isa.13.19",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Isa.3.9",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Jer.23.14",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Jer.49.18",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Jer.50.40",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Jude.1.7",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Lam.4.6",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Luke.10.12",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Luke.17.29",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Matt.10.15",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Matt.11.23",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Matt.11.24",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Rev.11.8",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Rom.9.29",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Zeph.2.9",
+  "kind": "place",
+  "slug": "sodom_1107",
+  "name": "Sodom"
+ },
+ {
+  "ref": "Acts.5.12",
+  "kind": "place",
+  "slug": "solomons_portico_1109",
+  "name": "Solomon's Portico"
+ },
+ {
+  "ref": "Luke.11.31",
+  "kind": "place",
+  "slug": "south_1110",
+  "name": "South"
+ },
+ {
+  "ref": "Matt.12.42",
+  "kind": "place",
+  "slug": "south_1110",
+  "name": "South"
+ },
+ {
+  "ref": "Zech.7.7",
+  "kind": "place",
+  "slug": "south_1110",
+  "name": "South"
+ },
+ {
+  "ref": "Rom.15.24",
+  "kind": "place",
+  "slug": "spain_1111",
+  "name": "Spain"
+ },
+ {
+  "ref": "Rom.15.28",
+  "kind": "place",
+  "slug": "spain_1111",
+  "name": "Spain"
+ },
+ {
+  "ref": "Acts.9.11",
+  "kind": "place",
+  "slug": "straight_1112",
+  "name": "Straight Gate"
+ },
+ {
+  "ref": "1Kgs.7.46",
+  "kind": "place",
+  "slug": "succoth_1113",
+  "name": "Succoth"
+ },
+ {
+  "ref": "2Chr.4.17",
+  "kind": "place",
+  "slug": "succoth_1113",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Gen.33.17",
+  "kind": "place",
+  "slug": "succoth_1113",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Josh.13.27",
+  "kind": "place",
+  "slug": "succoth_1113",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Judg.8.14",
+  "kind": "place",
+  "slug": "succoth_1113",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Judg.8.15",
+  "kind": "place",
+  "slug": "succoth_1113",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Judg.8.16",
+  "kind": "place",
+  "slug": "succoth_1113",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Judg.8.5",
+  "kind": "place",
+  "slug": "succoth_1113",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Judg.8.6",
+  "kind": "place",
+  "slug": "succoth_1113",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Judg.8.8",
+  "kind": "place",
+  "slug": "succoth_1113",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Exod.12.37",
+  "kind": "place",
+  "slug": "succoth_1114",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Exod.13.20",
+  "kind": "place",
+  "slug": "succoth_1114",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Num.33.5",
+  "kind": "place",
+  "slug": "succoth_1114",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Num.33.6",
+  "kind": "place",
+  "slug": "succoth_1114",
+  "name": "Succoth"
+ },
+ {
+  "ref": "Deut.1.1",
+  "kind": "place",
+  "slug": "suph_1115",
+  "name": "Suph"
+ },
+ {
+  "ref": "2Kgs.11.6",
+  "kind": "place",
+  "slug": "sur_1117",
+  "name": "Sur"
+ },
+ {
+  "ref": "Dan.8.2",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.1.2",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.1.5",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.2.3",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.2.5",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.2.8",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.3.15",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.4.16",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.4.8",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.8.14",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.8.15",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.9.11",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.9.12",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.9.13",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.9.14",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.9.15",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.9.18",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Esth.9.6",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Ezra.4.9",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "Neh.1.1",
+  "kind": "place",
+  "slug": "susa_1118",
+  "name": "Susa"
+ },
+ {
+  "ref": "John.4.5",
+  "kind": "place",
+  "slug": "sychar_1119",
+  "name": "Sychar"
+ },
+ {
+  "ref": "Ezek.29.10",
+  "kind": "place",
+  "slug": "syene_1120",
+  "name": "Syene"
+ },
+ {
+  "ref": "Ezek.30.6",
+  "kind": "place",
+  "slug": "syene_1120",
+  "name": "Syene"
+ },
+ {
+  "ref": "Isa.49.12",
+  "kind": "place",
+  "slug": "syene_1120",
+  "name": "Syene"
+ },
+ {
+  "ref": "Acts.28.12",
+  "kind": "place",
+  "slug": "syracuse_1121",
+  "name": "Syracuse"
+ },
+ {
+  "ref": "1Kgs.10.29",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "1Kgs.11.25",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "1Kgs.15.18",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "1Kgs.19.15",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "1Kgs.20.1",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "1Kgs.20.20",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "1Kgs.20.22",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "1Kgs.20.23",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "1Kgs.20.27",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "1Kgs.20.29",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "1Kgs.22.1",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "1Kgs.22.3",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "1Kgs.22.31",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Chr.1.17",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Chr.16.2",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Chr.16.7",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Chr.18.30",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Chr.22.5",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Chr.22.6",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Chr.28.23",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Chr.28.5",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.12.17",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.12.18",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.13.17",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.13.19",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.13.22",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.13.24",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.13.3",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.13.4",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.13.7",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.15.37",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.16.5",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.16.6",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.16.7",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.5.1",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.5.5",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.6.11",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.6.24",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.6.8",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.8.13",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.8.28",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.8.29",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.8.7",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.8.9",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.9.14",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "2Kgs.9.15",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Acts.15.23",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Acts.15.41",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Acts.18.18",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Acts.20.3",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Acts.21.3",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Amos.1.5",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Ezek.16.57",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Ezek.27.16",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Gal.1.21",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Isa.17.3",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Isa.7.1",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Isa.7.2",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Isa.7.4",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Isa.7.5",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Isa.7.8",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Judg.10.6",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Luke.2.2",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Matt.4.24",
+  "kind": "place",
+  "slug": "syria_1122",
+  "name": "Syria"
+ },
+ {
+  "ref": "Acts.27.17",
+  "kind": "place",
+  "slug": "syrtis_1123",
+  "name": "Syrtis"
+ },
+ {
+  "ref": "1Chr.7.29",
+  "kind": "place",
+  "slug": "taanach_1124",
+  "name": "Taanach"
+ },
+ {
+  "ref": "1Kgs.4.12",
+  "kind": "place",
+  "slug": "taanach_1124",
+  "name": "Taanach"
+ },
+ {
+  "ref": "Josh.12.21",
+  "kind": "place",
+  "slug": "taanach_1124",
+  "name": "Taanach"
+ },
+ {
+  "ref": "Josh.17.11",
+  "kind": "place",
+  "slug": "taanach_1124",
+  "name": "Taanach"
+ },
+ {
+  "ref": "Josh.21.25",
+  "kind": "place",
+  "slug": "taanach_1124",
+  "name": "Taanach"
+ },
+ {
+  "ref": "Judg.1.27",
+  "kind": "place",
+  "slug": "taanach_1124",
+  "name": "Taanach"
+ },
+ {
+  "ref": "Judg.5.19",
+  "kind": "place",
+  "slug": "taanach_1124",
+  "name": "Taanach"
+ },
+ {
+  "ref": "Josh.16.6",
+  "kind": "place",
+  "slug": "taanath-shiloh_1125",
+  "name": "Taanath-shiloh"
+ },
+ {
+  "ref": "Judg.7.22",
+  "kind": "place",
+  "slug": "tabbath_1126",
+  "name": "Tabbath"
+ },
+ {
+  "ref": "Deut.9.22",
+  "kind": "place",
+  "slug": "taberah_1127",
+  "name": "Taberah"
+ },
+ {
+  "ref": "Num.11.3",
+  "kind": "place",
+  "slug": "taberah_1127",
+  "name": "Taberah"
+ },
+ {
+  "ref": "Hos.5.1",
+  "kind": "place",
+  "slug": "tabor_1128",
+  "name": "Tabor (Mountain)"
+ },
+ {
+  "ref": "Jer.46.18",
+  "kind": "place",
+  "slug": "tabor_1128",
+  "name": "Tabor (Mountain)"
+ },
+ {
+  "ref": "Josh.19.22",
+  "kind": "place",
+  "slug": "tabor_1128",
+  "name": "Tabor (Mountain)"
+ },
+ {
+  "ref": "Judg.8.18",
+  "kind": "place",
+  "slug": "tabor_1128",
+  "name": "Tabor (Mountain)"
+ },
+ {
+  "ref": "Ps.89.12",
+  "kind": "place",
+  "slug": "tabor_1128",
+  "name": "Tabor (Mountain)"
+ },
+ {
+  "ref": "1Chr.6.77",
+  "kind": "place",
+  "slug": "tabor_1129",
+  "name": "Tabor (town)"
+ },
+ {
+  "ref": "1Sam.10.3",
+  "kind": "place",
+  "slug": "tabor_1130",
+  "name": "Tabor (Plain)"
+ },
+ {
+  "ref": "2Chr.8.4",
+  "kind": "place",
+  "slug": "tadmor_1131",
+  "name": "Tadmor"
+ },
+ {
+  "ref": "Num.33.26",
+  "kind": "place",
+  "slug": "tahath_1132",
+  "name": "Tahath"
+ },
+ {
+  "ref": "Num.33.27",
+  "kind": "place",
+  "slug": "tahath_1132",
+  "name": "Tahath"
+ },
+ {
+  "ref": "Jer.43.7",
+  "kind": "place",
+  "slug": "tahpanhes_1133",
+  "name": "Tahpanhes"
+ },
+ {
+  "ref": "Jer.43.8",
+  "kind": "place",
+  "slug": "tahpanhes_1133",
+  "name": "Tahpanhes"
+ },
+ {
+  "ref": "Jer.43.9",
+  "kind": "place",
+  "slug": "tahpanhes_1133",
+  "name": "Tahpanhes"
+ },
+ {
+  "ref": "Jer.44.1",
+  "kind": "place",
+  "slug": "tahpanhes_1133",
+  "name": "Tahpanhes"
+ },
+ {
+  "ref": "Jer.46.14",
+  "kind": "place",
+  "slug": "tahpanhes_1133",
+  "name": "Tahpanhes"
+ },
+ {
+  "ref": "1Kgs.9.18",
+  "kind": "place",
+  "slug": "tamar_1134",
+  "name": "Tamar"
+ },
+ {
+  "ref": "Ezek.47.19",
+  "kind": "place",
+  "slug": "tamar_1135",
+  "name": "Tamar"
+ },
+ {
+  "ref": "Ezek.48.28",
+  "kind": "place",
+  "slug": "tamar_1135",
+  "name": "Tamar"
+ },
+ {
+  "ref": "Josh.12.17",
+  "kind": "place",
+  "slug": "tappuah_1136",
+  "name": "Tappuah"
+ },
+ {
+  "ref": "Josh.16.8",
+  "kind": "place",
+  "slug": "tappuah_1136",
+  "name": "Tappuah"
+ },
+ {
+  "ref": "Josh.17.8",
+  "kind": "place",
+  "slug": "tappuah_1136",
+  "name": "Tappuah"
+ },
+ {
+  "ref": "Josh.15.34",
+  "kind": "place",
+  "slug": "tappuah_1137",
+  "name": "Tappuah"
+ },
+ {
+  "ref": "Josh.18.27",
+  "kind": "place",
+  "slug": "taralah_1138",
+  "name": "Taralah"
+ },
+ {
+  "ref": "1Kgs.10.22",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "1Kgs.22.48",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "2Chr.20.36",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "2Chr.20.37",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "2Chr.9.21",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Ezek.27.12",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Ezek.27.25",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Ezek.38.13",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Isa.2.16",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Isa.23.1",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Isa.23.10",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Isa.23.14",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Isa.23.6",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Isa.60.9",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Isa.66.19",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Jer.10.9",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Jonah.1.3",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Jonah.4.2",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Ps.48.7",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Ps.72.10",
+  "kind": "place",
+  "slug": "tarshish_1139",
+  "name": "Tarshish"
+ },
+ {
+  "ref": "Acts.11.25",
+  "kind": "place",
+  "slug": "tarsus_1140",
+  "name": "Tarsus"
+ },
+ {
+  "ref": "Acts.21.39",
+  "kind": "place",
+  "slug": "tarsus_1140",
+  "name": "Tarsus"
+ },
+ {
+  "ref": "Acts.22.3",
+  "kind": "place",
+  "slug": "tarsus_1140",
+  "name": "Tarsus"
+ },
+ {
+  "ref": "Acts.9.11",
+  "kind": "place",
+  "slug": "tarsus_1140",
+  "name": "Tarsus"
+ },
+ {
+  "ref": "Acts.9.30",
+  "kind": "place",
+  "slug": "tarsus_1140",
+  "name": "Tarsus"
+ },
+ {
+  "ref": "Ezek.30.18",
+  "kind": "place",
+  "slug": "tehaphnehes_1141",
+  "name": "Tehaphnehes"
+ },
+ {
+  "ref": "2Chr.11.6",
+  "kind": "place",
+  "slug": "tekoa_1142",
+  "name": "Tekoa"
+ },
+ {
+  "ref": "2Chr.20.20",
+  "kind": "place",
+  "slug": "tekoa_1142",
+  "name": "Tekoa"
+ },
+ {
+  "ref": "2Sam.14.2",
+  "kind": "place",
+  "slug": "tekoa_1142",
+  "name": "Tekoa"
+ },
+ {
+  "ref": "2Sam.14.4",
+  "kind": "place",
+  "slug": "tekoa_1142",
+  "name": "Tekoa"
+ },
+ {
+  "ref": "2Sam.14.9",
+  "kind": "place",
+  "slug": "tekoa_1142",
+  "name": "Tekoa"
+ },
+ {
+  "ref": "Amos.1.1",
+  "kind": "place",
+  "slug": "tekoa_1142",
+  "name": "Tekoa"
+ },
+ {
+  "ref": "Jer.6.1",
+  "kind": "place",
+  "slug": "tekoa_1142",
+  "name": "Tekoa"
+ },
+ {
+  "ref": "Ezek.3.15",
+  "kind": "place",
+  "slug": "tel-abib_1143",
+  "name": "Tel-abib"
+ },
+ {
+  "ref": "Ezra.2.59",
+  "kind": "place",
+  "slug": "tel-harsha_1147",
+  "name": "Tel-harsha"
+ },
+ {
+  "ref": "Neh.7.61",
+  "kind": "place",
+  "slug": "tel-harsha_1147",
+  "name": "Tel-harsha"
+ },
+ {
+  "ref": "Ezra.2.59",
+  "kind": "place",
+  "slug": "tel-melah_1148",
+  "name": "Tel-melah"
+ },
+ {
+  "ref": "Neh.7.61",
+  "kind": "place",
+  "slug": "tel-melah_1148",
+  "name": "Tel-melah"
+ },
+ {
+  "ref": "1Sam.15.4",
+  "kind": "place",
+  "slug": "telaim_1144",
+  "name": "Telaim"
+ },
+ {
+  "ref": "2Kgs.19.12",
+  "kind": "place",
+  "slug": "telassar_1145",
+  "name": "Telassar"
+ },
+ {
+  "ref": "Isa.37.12",
+  "kind": "place",
+  "slug": "telassar_1145",
+  "name": "Telassar"
+ },
+ {
+  "ref": "Josh.15.24",
+  "kind": "place",
+  "slug": "telem_1146",
+  "name": "Telem"
+ },
+ {
+  "ref": "Isa.21.14",
+  "kind": "place",
+  "slug": "tema_1149",
+  "name": "Tema"
+ },
+ {
+  "ref": "Jer.25.23",
+  "kind": "place",
+  "slug": "tema_1149",
+  "name": "Tema"
+ },
+ {
+  "ref": "Job.6.19",
+  "kind": "place",
+  "slug": "tema_1149",
+  "name": "Tema"
+ },
+ {
+  "ref": "Amos.1.12",
+  "kind": "place",
+  "slug": "teman_1150",
+  "name": "Teman"
+ },
+ {
+  "ref": "Ezek.25.13",
+  "kind": "place",
+  "slug": "teman_1150",
+  "name": "Teman"
+ },
+ {
+  "ref": "Hab.3.3",
+  "kind": "place",
+  "slug": "teman_1150",
+  "name": "Teman"
+ },
+ {
+  "ref": "Jer.49.20",
+  "kind": "place",
+  "slug": "teman_1150",
+  "name": "Teman"
+ },
+ {
+  "ref": "Jer.49.7",
+  "kind": "place",
+  "slug": "teman_1150",
+  "name": "Teman"
+ },
+ {
+  "ref": "Obad.1.9",
+  "kind": "place",
+  "slug": "teman_1150",
+  "name": "Teman"
+ },
+ {
+  "ref": "Num.33.27",
+  "kind": "place",
+  "slug": "terah_1151",
+  "name": "Terah"
+ },
+ {
+  "ref": "Num.33.28",
+  "kind": "place",
+  "slug": "terah_1151",
+  "name": "Terah"
+ },
+ {
+  "ref": "Ezek.30.14",
+  "kind": "place",
+  "slug": "thebes_1156",
+  "name": "Thebes"
+ },
+ {
+  "ref": "Ezek.30.15",
+  "kind": "place",
+  "slug": "thebes_1156",
+  "name": "Thebes"
+ },
+ {
+  "ref": "Ezek.30.16",
+  "kind": "place",
+  "slug": "thebes_1156",
+  "name": "Thebes"
+ },
+ {
+  "ref": "Jer.46.25",
+  "kind": "place",
+  "slug": "thebes_1156",
+  "name": "Thebes"
+ },
+ {
+  "ref": "Nah.3.8",
+  "kind": "place",
+  "slug": "thebes_1156",
+  "name": "Thebes"
+ },
+ {
+  "ref": "2Sam.11.21",
+  "kind": "place",
+  "slug": "thebez_1157",
+  "name": "Thebez"
+ },
+ {
+  "ref": "Judg.9.50",
+  "kind": "place",
+  "slug": "thebez_1157",
+  "name": "Thebez"
+ },
+ {
+  "ref": "Ezek.48.35",
+  "kind": "place",
+  "slug": "there_1152",
+  "name": "There"
+ },
+ {
+  "ref": "2Tim.4.10",
+  "kind": "place",
+  "slug": "thessalonica_1158",
+  "name": "Thessalonica"
+ },
+ {
+  "ref": "Acts.17.1",
+  "kind": "place",
+  "slug": "thessalonica_1158",
+  "name": "Thessalonica"
+ },
+ {
+  "ref": "Acts.17.11",
+  "kind": "place",
+  "slug": "thessalonica_1158",
+  "name": "Thessalonica"
+ },
+ {
+  "ref": "Acts.17.13",
+  "kind": "place",
+  "slug": "thessalonica_1158",
+  "name": "Thessalonica"
+ },
+ {
+  "ref": "Acts.27.2",
+  "kind": "place",
+  "slug": "thessalonica_1158",
+  "name": "Thessalonica"
+ },
+ {
+  "ref": "Phil.4.16",
+  "kind": "place",
+  "slug": "thessalonica_1158",
+  "name": "Thessalonica"
+ },
+ {
+  "ref": "Acts.28.15",
+  "kind": "place",
+  "slug": "three_taverns_1159",
+  "name": "Three Taverns"
+ },
+ {
+  "ref": "1Kgs.7.7",
+  "kind": "place",
+  "slug": "throne_513",
+  "name": "Throne"
+ },
+ {
+  "ref": "Acts.16.14",
+  "kind": "place",
+  "slug": "thyatira_1160",
+  "name": "Thyatira"
+ },
+ {
+  "ref": "Rev.1.11",
+  "kind": "place",
+  "slug": "thyatira_1160",
+  "name": "Thyatira"
+ },
+ {
+  "ref": "Rev.2.18",
+  "kind": "place",
+  "slug": "thyatira_1160",
+  "name": "Thyatira"
+ },
+ {
+  "ref": "Rev.2.24",
+  "kind": "place",
+  "slug": "thyatira_1160",
+  "name": "Thyatira"
+ },
+ {
+  "ref": "John.6.23",
+  "kind": "place",
+  "slug": "tiberias_1161",
+  "name": "Tiberias"
+ },
+ {
+  "ref": "1Chr.18.8",
+  "kind": "place",
+  "slug": "tibhath_1162",
+  "name": "Tibhath"
+ },
+ {
+  "ref": "Dan.10.4",
+  "kind": "place",
+  "slug": "tigris_1163",
+  "name": "Hiddekel"
+ },
+ {
+  "ref": "2Chr.28.18",
+  "kind": "place",
+  "slug": "timnah_1164",
+  "name": "Timnah"
+ },
+ {
+  "ref": "Gen.38.12",
+  "kind": "place",
+  "slug": "timnah_1164",
+  "name": "Timnah"
+ },
+ {
+  "ref": "Gen.38.13",
+  "kind": "place",
+  "slug": "timnah_1164",
+  "name": "Timnah"
+ },
+ {
+  "ref": "Gen.38.14",
+  "kind": "place",
+  "slug": "timnah_1164",
+  "name": "Timnah"
+ },
+ {
+  "ref": "Josh.15.10",
+  "kind": "place",
+  "slug": "timnah_1164",
+  "name": "Timnah"
+ },
+ {
+  "ref": "Judg.14.1",
+  "kind": "place",
+  "slug": "timnah_1164",
+  "name": "Timnah"
+ },
+ {
+  "ref": "Judg.14.2",
+  "kind": "place",
+  "slug": "timnah_1164",
+  "name": "Timnah"
+ },
+ {
+  "ref": "Judg.14.5",
+  "kind": "place",
+  "slug": "timnah_1164",
+  "name": "Timnah"
+ },
+ {
+  "ref": "Josh.15.57",
+  "kind": "place",
+  "slug": "timnah_1165",
+  "name": "Timnah"
+ },
+ {
+  "ref": "Judg.2.9",
+  "kind": "place",
+  "slug": "timnath-heres_1166",
+  "name": "Timnath-heres"
+ },
+ {
+  "ref": "Josh.19.50",
+  "kind": "place",
+  "slug": "timnath-serah_1167",
+  "name": "Timnath-serah"
+ },
+ {
+  "ref": "Josh.24.30",
+  "kind": "place",
+  "slug": "timnath-serah_1167",
+  "name": "Timnath-serah"
+ },
+ {
+  "ref": "1Kgs.4.24",
+  "kind": "place",
+  "slug": "tiphsah_1168",
+  "name": "Tiphsah"
+ },
+ {
+  "ref": "2Kgs.15.16",
+  "kind": "place",
+  "slug": "tiphsah_1169",
+  "name": "Tiphsah"
+ },
+ {
+  "ref": "1Kgs.14.17",
+  "kind": "place",
+  "slug": "tirzah_1170",
+  "name": "Tirzah"
+ },
+ {
+  "ref": "1Kgs.15.21",
+  "kind": "place",
+  "slug": "tirzah_1170",
+  "name": "Tirzah"
+ },
+ {
+  "ref": "1Kgs.16.15",
+  "kind": "place",
+  "slug": "tirzah_1170",
+  "name": "Tirzah"
+ },
+ {
+  "ref": "1Kgs.16.17",
+  "kind": "place",
+  "slug": "tirzah_1170",
+  "name": "Tirzah"
+ },
+ {
+  "ref": "1Kgs.16.23",
+  "kind": "place",
+  "slug": "tirzah_1170",
+  "name": "Tirzah"
+ },
+ {
+  "ref": "1Kgs.16.6",
+  "kind": "place",
+  "slug": "tirzah_1170",
+  "name": "Tirzah"
+ },
+ {
+  "ref": "1Kgs.16.8",
+  "kind": "place",
+  "slug": "tirzah_1170",
+  "name": "Tirzah"
+ },
+ {
+  "ref": "1Kgs.16.9",
+  "kind": "place",
+  "slug": "tirzah_1170",
+  "name": "Tirzah"
+ },
+ {
+  "ref": "2Kgs.15.14",
+  "kind": "place",
+  "slug": "tirzah_1170",
+  "name": "Tirzah"
+ },
+ {
+  "ref": "2Kgs.15.16",
+  "kind": "place",
+  "slug": "tirzah_1170",
+  "name": "Tirzah"
+ },
+ {
+  "ref": "Josh.12.24",
+  "kind": "place",
+  "slug": "tirzah_1170",
+  "name": "Tirzah"
+ },
+ {
+  "ref": "Song.6.4",
+  "kind": "place",
+  "slug": "tirzah_1170",
+  "name": "Tirzah"
+ },
+ {
+  "ref": "1Kgs.17.1",
+  "kind": "place",
+  "slug": "tishbe_1171",
+  "name": "Tishbe"
+ },
+ {
+  "ref": "Judg.11.3",
+  "kind": "place",
+  "slug": "tob_1172",
+  "name": "Tob"
+ },
+ {
+  "ref": "Judg.11.5",
+  "kind": "place",
+  "slug": "tob_1172",
+  "name": "Tob"
+ },
+ {
+  "ref": "1Chr.4.32",
+  "kind": "place",
+  "slug": "tochen_1173",
+  "name": "Tochen"
+ },
+ {
+  "ref": "1Chr.4.29",
+  "kind": "place",
+  "slug": "tolad_1174",
+  "name": "Tolad"
+ },
+ {
+  "ref": "Deut.1.1",
+  "kind": "place",
+  "slug": "tophel_1175",
+  "name": "Tophel"
+ },
+ {
+  "ref": "2Kgs.23.10",
+  "kind": "place",
+  "slug": "topheth_1176",
+  "name": "Topheth"
+ },
+ {
+  "ref": "Jer.19.11",
+  "kind": "place",
+  "slug": "topheth_1176",
+  "name": "Topheth"
+ },
+ {
+  "ref": "Jer.19.12",
+  "kind": "place",
+  "slug": "topheth_1176",
+  "name": "Topheth"
+ },
+ {
+  "ref": "Jer.19.13",
+  "kind": "place",
+  "slug": "topheth_1176",
+  "name": "Topheth"
+ },
+ {
+  "ref": "Jer.19.14",
+  "kind": "place",
+  "slug": "topheth_1176",
+  "name": "Topheth"
+ },
+ {
+  "ref": "Jer.19.6",
+  "kind": "place",
+  "slug": "topheth_1176",
+  "name": "Topheth"
+ },
+ {
+  "ref": "Jer.7.31",
+  "kind": "place",
+  "slug": "topheth_1176",
+  "name": "Topheth"
+ },
+ {
+  "ref": "Jer.7.32",
+  "kind": "place",
+  "slug": "topheth_1176",
+  "name": "Topheth"
+ },
+ {
+  "ref": "Jer.31.38",
+  "kind": "place",
+  "slug": "tower_1177",
+  "name": "Tower"
+ },
+ {
+  "ref": "Neh.12.39",
+  "kind": "place",
+  "slug": "tower_1177",
+  "name": "Tower"
+ },
+ {
+  "ref": "Neh.3.1",
+  "kind": "place",
+  "slug": "tower_1177",
+  "name": "Tower"
+ },
+ {
+  "ref": "Zech.14.10",
+  "kind": "place",
+  "slug": "tower_1177",
+  "name": "Tower"
+ },
+ {
+  "ref": "Neh.12.39",
+  "kind": "place",
+  "slug": "tower_1179",
+  "name": "Tower"
+ },
+ {
+  "ref": "Neh.3.1",
+  "kind": "place",
+  "slug": "tower_1179",
+  "name": "Tower"
+ },
+ {
+  "ref": "Neh.12.38",
+  "kind": "place",
+  "slug": "tower_1180",
+  "name": "Tower"
+ },
+ {
+  "ref": "Neh.3.11",
+  "kind": "place",
+  "slug": "tower_1180",
+  "name": "Tower"
+ },
+ {
+  "ref": "Luke.3.1",
+  "kind": "place",
+  "slug": "trachonitis_1181",
+  "name": "Trachonitis"
+ },
+ {
+  "ref": "2Cor.2.12",
+  "kind": "place",
+  "slug": "troas_1182",
+  "name": "Troas"
+ },
+ {
+  "ref": "2Tim.4.13",
+  "kind": "place",
+  "slug": "troas_1182",
+  "name": "Troas"
+ },
+ {
+  "ref": "Acts.16.11",
+  "kind": "place",
+  "slug": "troas_1182",
+  "name": "Troas"
+ },
+ {
+  "ref": "Acts.16.8",
+  "kind": "place",
+  "slug": "troas_1182",
+  "name": "Troas"
+ },
+ {
+  "ref": "Acts.20.5",
+  "kind": "place",
+  "slug": "troas_1182",
+  "name": "Troas"
+ },
+ {
+  "ref": "Acts.20.6",
+  "kind": "place",
+  "slug": "troas_1182",
+  "name": "Troas"
+ },
+ {
+  "ref": "1Chr.14.1",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "1Kgs.5.1",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "1Kgs.7.13",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "1Kgs.7.14",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "1Kgs.9.11",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "1Kgs.9.12",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "2Chr.2.11",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "2Chr.2.14",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "2Chr.2.3",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "2Sam.24.7",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "2Sam.5.11",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Acts.12.20",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Acts.21.3",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Acts.21.7",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Amos.1.10",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Amos.1.9",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ezek.26.15",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ezek.26.2",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ezek.26.3",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ezek.26.4",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ezek.26.7",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ezek.27.2",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ezek.27.3",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ezek.27.32",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ezek.27.8",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ezek.28.12",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ezek.28.2",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ezek.29.18",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Isa.23.1",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Isa.23.15",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Isa.23.17",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Isa.23.5",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Isa.23.8",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Jer.25.22",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Jer.27.3",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Jer.47.4",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Joel.3.4",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Josh.19.29",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Luke.10.13",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Luke.10.14",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Luke.6.17",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Mark.3.8",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Mark.7.24",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Mark.7.31",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Matt.11.21",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Matt.11.22",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Matt.15.21",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ps.45.12",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ps.83.7",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Ps.87.4",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Zech.9.2",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Zech.9.3",
+  "kind": "place",
+  "slug": "tyre_1184",
+  "name": "Tyre"
+ },
+ {
+  "ref": "Dan.8.16",
+  "kind": "place",
+  "slug": "ulai_1185",
+  "name": "Ulai"
+ },
+ {
+  "ref": "Dan.8.2",
+  "kind": "place",
+  "slug": "ulai_1185",
+  "name": "Ulai"
+ },
+ {
+  "ref": "Josh.19.30",
+  "kind": "place",
+  "slug": "ummah_1186",
+  "name": "Ummah"
+ },
+ {
+  "ref": "Dan.10.5",
+  "kind": "place",
+  "slug": "uphaz_1187",
+  "name": "Uphaz"
+ },
+ {
+  "ref": "Jer.10.9",
+  "kind": "place",
+  "slug": "uphaz_1187",
+  "name": "Uphaz"
+ },
+ {
+  "ref": "Josh.16.5",
+  "kind": "place",
+  "slug": "upper_beth-horon_1188",
+  "name": "Upper Beth-horon"
+ },
+ {
+  "ref": "Gen.11.28",
+  "kind": "place",
+  "slug": "ur_1189",
+  "name": "Ur of the Chaldees"
+ },
+ {
+  "ref": "Gen.11.31",
+  "kind": "place",
+  "slug": "ur_1189",
+  "name": "Ur of the Chaldees"
+ },
+ {
+  "ref": "Gen.15.7",
+  "kind": "place",
+  "slug": "ur_1189",
+  "name": "Ur of the Chaldees"
+ },
+ {
+  "ref": "Neh.9.7",
+  "kind": "place",
+  "slug": "ur_1189",
+  "name": "Ur of the Chaldees"
+ },
+ {
+  "ref": "Jer.25.20",
+  "kind": "place",
+  "slug": "uz_1190",
+  "name": "Uz"
+ },
+ {
+  "ref": "Job.1.1",
+  "kind": "place",
+  "slug": "uz_1190",
+  "name": "Uz"
+ },
+ {
+  "ref": "Lam.4.21",
+  "kind": "place",
+  "slug": "uz_1190",
+  "name": "Uz"
+ },
+ {
+  "ref": "1Chr.7.24",
+  "kind": "place",
+  "slug": "uzzen-sheerah_1193",
+  "name": "Uzzen-sheerah"
+ },
+ {
+  "ref": "Gen.37.14",
+  "kind": "place",
+  "slug": "vale_of_hebron_1206",
+  "name": "Vale of Hebron"
+ },
+ {
+  "ref": "Gen.14.10",
+  "kind": "place",
+  "slug": "vale_of_siddim_1218",
+  "name": "Vale of Siddim"
+ },
+ {
+  "ref": "Gen.14.3",
+  "kind": "place",
+  "slug": "vale_of_siddim_1218",
+  "name": "Vale of Siddim"
+ },
+ {
+  "ref": "Gen.14.8",
+  "kind": "place",
+  "slug": "vale_of_siddim_1218",
+  "name": "Vale of Siddim"
+ },
+ {
+  "ref": "Hos.2.15",
+  "kind": "place",
+  "slug": "valley_of_achor_1196",
+  "name": "Valley of Achor"
+ },
+ {
+  "ref": "Isa.65.10",
+  "kind": "place",
+  "slug": "valley_of_achor_1196",
+  "name": "Valley of Achor"
+ },
+ {
+  "ref": "Josh.15.7",
+  "kind": "place",
+  "slug": "valley_of_achor_1196",
+  "name": "Valley of Achor"
+ },
+ {
+  "ref": "Josh.7.24",
+  "kind": "place",
+  "slug": "valley_of_achor_1196",
+  "name": "Valley of Achor"
+ },
+ {
+  "ref": "Josh.7.26",
+  "kind": "place",
+  "slug": "valley_of_achor_1196",
+  "name": "Valley of Achor"
+ },
+ {
+  "ref": "Josh.10.12",
+  "kind": "place",
+  "slug": "valley_of_aijalon_1197",
+  "name": "Valley of Aijalon"
+ },
+ {
+  "ref": "Ps.84.6",
+  "kind": "place",
+  "slug": "valley_of_baca_1199",
+  "name": "Valley of Baca"
+ },
+ {
+  "ref": "2Chr.20.26",
+  "kind": "place",
+  "slug": "valley_of_beracah_1200",
+  "name": "Valley of Beracah"
+ },
+ {
+  "ref": "1Sam.17.19",
+  "kind": "place",
+  "slug": "valley_of_elah_1201",
+  "name": "Valley of Elah"
+ },
+ {
+  "ref": "1Sam.17.2",
+  "kind": "place",
+  "slug": "valley_of_elah_1201",
+  "name": "Valley of Elah"
+ },
+ {
+  "ref": "1Sam.21.9",
+  "kind": "place",
+  "slug": "valley_of_elah_1201",
+  "name": "Valley of Elah"
+ },
+ {
+  "ref": "Gen.26.17",
+  "kind": "place",
+  "slug": "valley_of_gerar_1203",
+  "name": "Valley of Gerar"
+ },
+ {
+  "ref": "Isa.28.21",
+  "kind": "place",
+  "slug": "valley_of_gibeon_1204",
+  "name": "Valley of Gibeon"
+ },
+ {
+  "ref": "Ezek.39.11",
+  "kind": "place",
+  "slug": "valley_of_hamongog_1205",
+  "name": "Valley of Hamongog"
+ },
+ {
+  "ref": "Ezek.39.15",
+  "kind": "place",
+  "slug": "valley_of_hamongog_1205",
+  "name": "Valley of Hamongog"
+ },
+ {
+  "ref": "Josh.15.8",
+  "kind": "place",
+  "slug": "valley_of_hinnom_1207",
+  "name": "Valley of Hinnom"
+ },
+ {
+  "ref": "Josh.18.16",
+  "kind": "place",
+  "slug": "valley_of_hinnom_1207",
+  "name": "Valley of Hinnom"
+ },
+ {
+  "ref": "Neh.11.30",
+  "kind": "place",
+  "slug": "valley_of_hinnom_1207",
+  "name": "Valley of Hinnom"
+ },
+ {
+  "ref": "Deut.34.3",
+  "kind": "place",
+  "slug": "valley_of_jericho_1210",
+  "name": "Valley of Jericho"
+ },
+ {
+  "ref": "Josh.17.16",
+  "kind": "place",
+  "slug": "valley_of_jezreel_1211",
+  "name": "Valley of Jezreel"
+ },
+ {
+  "ref": "Judg.6.33",
+  "kind": "place",
+  "slug": "valley_of_jezreel_1211",
+  "name": "Valley of Jezreel"
+ },
+ {
+  "ref": "Josh.19.14",
+  "kind": "place",
+  "slug": "valley_of_jiphthahel_1208",
+  "name": "Valley of Jiphthahel"
+ },
+ {
+  "ref": "Josh.19.27",
+  "kind": "place",
+  "slug": "valley_of_jiphthahel_1208",
+  "name": "Valley of Jiphthahel"
+ },
+ {
+  "ref": "Josh.11.17",
+  "kind": "place",
+  "slug": "valley_of_lebanon_1212",
+  "name": "Valley of Lebanon"
+ },
+ {
+  "ref": "Josh.12.7",
+  "kind": "place",
+  "slug": "valley_of_lebanon_1212",
+  "name": "Valley of Lebanon"
+ },
+ {
+  "ref": "Josh.11.8",
+  "kind": "place",
+  "slug": "valley_of_mizpeh_1213",
+  "name": "Valley of Mizpeh"
+ },
+ {
+  "ref": "1Chr.11.15",
+  "kind": "place",
+  "slug": "valley_of_rephaim_1214",
+  "name": "Valley of Rephaim"
+ },
+ {
+  "ref": "1Chr.14.9",
+  "kind": "place",
+  "slug": "valley_of_rephaim_1214",
+  "name": "Valley of Rephaim"
+ },
+ {
+  "ref": "2Sam.23.13",
+  "kind": "place",
+  "slug": "valley_of_rephaim_1214",
+  "name": "Valley of Rephaim"
+ },
+ {
+  "ref": "2Sam.5.18",
+  "kind": "place",
+  "slug": "valley_of_rephaim_1214",
+  "name": "Valley of Rephaim"
+ },
+ {
+  "ref": "2Sam.5.22",
+  "kind": "place",
+  "slug": "valley_of_rephaim_1214",
+  "name": "Valley of Rephaim"
+ },
+ {
+  "ref": "Isa.17.5",
+  "kind": "place",
+  "slug": "valley_of_rephaim_1214",
+  "name": "Valley of Rephaim"
+ },
+ {
+  "ref": "Josh.15.8",
+  "kind": "place",
+  "slug": "valley_of_rephaim_1214",
+  "name": "Valley of Rephaim"
+ },
+ {
+  "ref": "Josh.18.16",
+  "kind": "place",
+  "slug": "valley_of_rephaim_1214",
+  "name": "Valley of Rephaim"
+ },
+ {
+  "ref": "1Chr.18.12",
+  "kind": "place",
+  "slug": "valley_of_salt_1215",
+  "name": "Valley of Salt"
+ },
+ {
+  "ref": "2Chr.25.11",
+  "kind": "place",
+  "slug": "valley_of_salt_1215",
+  "name": "Valley of Salt"
+ },
+ {
+  "ref": "2Kgs.14.7",
+  "kind": "place",
+  "slug": "valley_of_salt_1215",
+  "name": "Valley of Salt"
+ },
+ {
+  "ref": "2Sam.8.13",
+  "kind": "place",
+  "slug": "valley_of_salt_1215",
+  "name": "Valley of Salt"
+ },
+ {
+  "ref": "Gen.14.17",
+  "kind": "place",
+  "slug": "valley_of_shaveh_1216",
+  "name": "Valley of Shaveh"
+ },
+ {
+  "ref": "2Sam.18.18",
+  "kind": "place",
+  "slug": "valley_of_shaveh_692",
+  "name": "Valley of Shaveh"
+ },
+ {
+  "ref": "Gen.14.17",
+  "kind": "place",
+  "slug": "valley_of_shaveh_692",
+  "name": "Valley of Shaveh"
+ },
+ {
+  "ref": "Joel.3.18",
+  "kind": "place",
+  "slug": "valley_of_shittim_1217",
+  "name": "Valley of Shittim"
+ },
+ {
+  "ref": "Jer.19.6",
+  "kind": "place",
+  "slug": "valley_of_slaughter_1219",
+  "name": "Valley of Slaughter"
+ },
+ {
+  "ref": "Jer.7.32",
+  "kind": "place",
+  "slug": "valley_of_slaughter_1219",
+  "name": "Valley of Slaughter"
+ },
+ {
+  "ref": "Judg.16.4",
+  "kind": "place",
+  "slug": "valley_of_sorek_1220",
+  "name": "Valley of Sorek"
+ },
+ {
+  "ref": "Ps.108.7",
+  "kind": "place",
+  "slug": "valley_of_succoth_1221",
+  "name": "Valley of Succoth"
+ },
+ {
+  "ref": "Ezek.39.11",
+  "kind": "place",
+  "slug": "valley_of_the_passengers_1227",
+  "name": "Valley of the Passengers"
+ },
+ {
+  "ref": "2Chr.28.3",
+  "kind": "place",
+  "slug": "valley_of_the_son_of_hinnom_1226",
+  "name": "Valley of the Son of Hinnom"
+ },
+ {
+  "ref": "2Chr.33.6",
+  "kind": "place",
+  "slug": "valley_of_the_son_of_hinnom_1226",
+  "name": "Valley of the Son of Hinnom"
+ },
+ {
+  "ref": "2Kgs.23.10",
+  "kind": "place",
+  "slug": "valley_of_the_son_of_hinnom_1226",
+  "name": "Valley of the Son of Hinnom"
+ },
+ {
+  "ref": "Jer.19.2",
+  "kind": "place",
+  "slug": "valley_of_the_son_of_hinnom_1226",
+  "name": "Valley of the Son of Hinnom"
+ },
+ {
+  "ref": "Jer.19.6",
+  "kind": "place",
+  "slug": "valley_of_the_son_of_hinnom_1226",
+  "name": "Valley of the Son of Hinnom"
+ },
+ {
+  "ref": "Jer.32.35",
+  "kind": "place",
+  "slug": "valley_of_the_son_of_hinnom_1226",
+  "name": "Valley of the Son of Hinnom"
+ },
+ {
+  "ref": "Jer.7.31",
+  "kind": "place",
+  "slug": "valley_of_the_son_of_hinnom_1226",
+  "name": "Valley of the Son of Hinnom"
+ },
+ {
+  "ref": "Jer.7.32",
+  "kind": "place",
+  "slug": "valley_of_the_son_of_hinnom_1226",
+  "name": "Valley of the Son of Hinnom"
+ },
+ {
+  "ref": "1Sam.13.18",
+  "kind": "place",
+  "slug": "valley_of_zeboim_1222",
+  "name": "Valley of Zeboim"
+ },
+ {
+  "ref": "2Chr.14.10",
+  "kind": "place",
+  "slug": "valley_of_zephathah_1223",
+  "name": "Valley of Zephathah"
+ },
+ {
+  "ref": "Num.21.12",
+  "kind": "place",
+  "slug": "valley_of_zered_1224",
+  "name": "Valley of Zered"
+ },
+ {
+  "ref": "Num.21.14",
+  "kind": "place",
+  "slug": "waheb_1228",
+  "name": "Waheb"
+ },
+ {
+  "ref": "Neh.3.26",
+  "kind": "place",
+  "slug": "water_gate_1230",
+  "name": "Water Gate"
+ },
+ {
+  "ref": "Neh.8.1",
+  "kind": "place",
+  "slug": "water_gate_1230",
+  "name": "Water Gate"
+ },
+ {
+  "ref": "Neh.8.16",
+  "kind": "place",
+  "slug": "water_gate_1230",
+  "name": "Water Gate"
+ },
+ {
+  "ref": "Neh.8.3",
+  "kind": "place",
+  "slug": "water_gate_1230",
+  "name": "Water Gate"
+ },
+ {
+  "ref": "Isa.35.8",
+  "kind": "place",
+  "slug": "way_of_holiness_1231",
+  "name": "Way of Holiness"
+ },
+ {
+  "ref": "Isa.15.7",
+  "kind": "place",
+  "slug": "willows_261",
+  "name": "Willows"
+ },
+ {
+  "ref": "Josh.19.38",
+  "kind": "place",
+  "slug": "yiron_1233",
+  "name": "Yiron"
+ },
+ {
+  "ref": "Mic.1.11",
+  "kind": "place",
+  "slug": "zaanan_1234",
+  "name": "Zaanan"
+ },
+ {
+  "ref": "Josh.19.33",
+  "kind": "place",
+  "slug": "zaanannim_1235",
+  "name": "Zaanannim"
+ },
+ {
+  "ref": "Judg.4.11",
+  "kind": "place",
+  "slug": "zaanannim_1235",
+  "name": "Zaanannim"
+ },
+ {
+  "ref": "2Kgs.8.21",
+  "kind": "place",
+  "slug": "zair_1236",
+  "name": "Zair"
+ },
+ {
+  "ref": "Ps.68.14",
+  "kind": "place",
+  "slug": "zalmon_1237",
+  "name": "Zalmon"
+ },
+ {
+  "ref": "Num.33.41",
+  "kind": "place",
+  "slug": "zalmonah_1238",
+  "name": "Zalmonah"
+ },
+ {
+  "ref": "Num.33.42",
+  "kind": "place",
+  "slug": "zalmonah_1238",
+  "name": "Zalmonah"
+ },
+ {
+  "ref": "Josh.15.34",
+  "kind": "place",
+  "slug": "zanoah_1239",
+  "name": "Zanoah"
+ },
+ {
+  "ref": "Neh.11.30",
+  "kind": "place",
+  "slug": "zanoah_1239",
+  "name": "Zanoah"
+ },
+ {
+  "ref": "Neh.3.13",
+  "kind": "place",
+  "slug": "zanoah_1239",
+  "name": "Zanoah"
+ },
+ {
+  "ref": "Josh.15.56",
+  "kind": "place",
+  "slug": "zanoah_1240",
+  "name": "Zanoah"
+ },
+ {
+  "ref": "Josh.13.27",
+  "kind": "place",
+  "slug": "zaphon_1241",
+  "name": "Zaphon"
+ },
+ {
+  "ref": "Judg.12.1",
+  "kind": "place",
+  "slug": "zaphon_1241",
+  "name": "Zaphon"
+ },
+ {
+  "ref": "1Kgs.17.10",
+  "kind": "place",
+  "slug": "zarephath_1242",
+  "name": "Zarephath"
+ },
+ {
+  "ref": "1Kgs.17.9",
+  "kind": "place",
+  "slug": "zarephath_1242",
+  "name": "Zarephath"
+ },
+ {
+  "ref": "Luke.4.26",
+  "kind": "place",
+  "slug": "zarephath_1242",
+  "name": "Zarephath"
+ },
+ {
+  "ref": "Obad.1.20",
+  "kind": "place",
+  "slug": "zarephath_1242",
+  "name": "Zarephath"
+ },
+ {
+  "ref": "1Kgs.4.12",
+  "kind": "place",
+  "slug": "zarethan_1243",
+  "name": "Zarethan"
+ },
+ {
+  "ref": "Josh.3.16",
+  "kind": "place",
+  "slug": "zarethan_1243",
+  "name": "Zarethan"
+ },
+ {
+  "ref": "Deut.29.23",
+  "kind": "place",
+  "slug": "zeboiim_1244",
+  "name": "Zeboiim"
+ },
+ {
+  "ref": "Gen.10.19",
+  "kind": "place",
+  "slug": "zeboiim_1244",
+  "name": "Zeboiim"
+ },
+ {
+  "ref": "Gen.14.2",
+  "kind": "place",
+  "slug": "zeboiim_1244",
+  "name": "Zeboiim"
+ },
+ {
+  "ref": "Gen.14.8",
+  "kind": "place",
+  "slug": "zeboiim_1244",
+  "name": "Zeboiim"
+ },
+ {
+  "ref": "Hos.11.8",
+  "kind": "place",
+  "slug": "zeboiim_1244",
+  "name": "Zeboiim"
+ },
+ {
+  "ref": "Neh.11.34",
+  "kind": "place",
+  "slug": "zeboim_1245",
+  "name": "Zeboim"
+ },
+ {
+  "ref": "Ezek.47.15",
+  "kind": "place",
+  "slug": "zedad_1246",
+  "name": "Zedad"
+ },
+ {
+  "ref": "Num.34.8",
+  "kind": "place",
+  "slug": "zedad_1246",
+  "name": "Zedad"
+ },
+ {
+  "ref": "2Sam.21.14",
+  "kind": "place",
+  "slug": "zela_1247",
+  "name": "Zela"
+ },
+ {
+  "ref": "Josh.18.28",
+  "kind": "place",
+  "slug": "zela_1247",
+  "name": "Zela"
+ },
+ {
+  "ref": "1Sam.10.2",
+  "kind": "place",
+  "slug": "zelzah_1248",
+  "name": "Zelzah"
+ },
+ {
+  "ref": "Josh.18.22",
+  "kind": "place",
+  "slug": "zemaraim_1249",
+  "name": "Zemaraim"
+ },
+ {
+  "ref": "Josh.15.37",
+  "kind": "place",
+  "slug": "zenan_1250",
+  "name": "Zenan"
+ },
+ {
+  "ref": "Judg.1.17",
+  "kind": "place",
+  "slug": "zephath_1251",
+  "name": "Zephath"
+ },
+ {
+  "ref": "Josh.19.35",
+  "kind": "place",
+  "slug": "zer_1252",
+  "name": "Zer"
+ },
+ {
+  "ref": "Deut.2.13",
+  "kind": "place",
+  "slug": "zered_1253",
+  "name": "Zered"
+ },
+ {
+  "ref": "Deut.2.14",
+  "kind": "place",
+  "slug": "zered_1253",
+  "name": "Zered"
+ },
+ {
+  "ref": "1Kgs.11.26",
+  "kind": "place",
+  "slug": "zeredah_1254",
+  "name": "Zeredah"
+ },
+ {
+  "ref": "2Chr.4.17",
+  "kind": "place",
+  "slug": "zeredah_1255",
+  "name": "Zeredah"
+ },
+ {
+  "ref": "Judg.7.22",
+  "kind": "place",
+  "slug": "zererah_1256",
+  "name": "Zererah"
+ },
+ {
+  "ref": "Josh.13.19",
+  "kind": "place",
+  "slug": "zereth-shahar_1257",
+  "name": "Zereth-shahar"
+ },
+ {
+  "ref": "Josh.19.35",
+  "kind": "place",
+  "slug": "ziddim_1258",
+  "name": "Ziddim"
+ },
+ {
+  "ref": "1Chr.12.1",
+  "kind": "place",
+  "slug": "ziklag_1259",
+  "name": "Ziklag"
+ },
+ {
+  "ref": "1Chr.12.20",
+  "kind": "place",
+  "slug": "ziklag_1259",
+  "name": "Ziklag"
+ },
+ {
+  "ref": "1Chr.4.30",
+  "kind": "place",
+  "slug": "ziklag_1259",
+  "name": "Ziklag"
+ },
+ {
+  "ref": "1Sam.27.6",
+  "kind": "place",
+  "slug": "ziklag_1259",
+  "name": "Ziklag"
+ },
+ {
+  "ref": "1Sam.30.1",
+  "kind": "place",
+  "slug": "ziklag_1259",
+  "name": "Ziklag"
+ },
+ {
+  "ref": "1Sam.30.14",
+  "kind": "place",
+  "slug": "ziklag_1259",
+  "name": "Ziklag"
+ },
+ {
+  "ref": "1Sam.30.26",
+  "kind": "place",
+  "slug": "ziklag_1259",
+  "name": "Ziklag"
+ },
+ {
+  "ref": "2Sam.1.1",
+  "kind": "place",
+  "slug": "ziklag_1259",
+  "name": "Ziklag"
+ },
+ {
+  "ref": "2Sam.4.10",
+  "kind": "place",
+  "slug": "ziklag_1259",
+  "name": "Ziklag"
+ },
+ {
+  "ref": "Josh.15.31",
+  "kind": "place",
+  "slug": "ziklag_1259",
+  "name": "Ziklag"
+ },
+ {
+  "ref": "Josh.19.5",
+  "kind": "place",
+  "slug": "ziklag_1259",
+  "name": "Ziklag"
+ },
+ {
+  "ref": "Neh.11.28",
+  "kind": "place",
+  "slug": "ziklag_1259",
+  "name": "Ziklag"
+ },
+ {
+  "ref": "Jer.25.25",
+  "kind": "place",
+  "slug": "zimri_1260",
+  "name": "Zimri"
+ },
+ {
+  "ref": "Deut.32.51",
+  "kind": "place",
+  "slug": "zin_1261",
+  "name": "Zin"
+ },
+ {
+  "ref": "Josh.15.1",
+  "kind": "place",
+  "slug": "zin_1261",
+  "name": "Zin"
+ },
+ {
+  "ref": "Num.13.21",
+  "kind": "place",
+  "slug": "zin_1261",
+  "name": "Zin"
+ },
+ {
+  "ref": "Num.20.1",
+  "kind": "place",
+  "slug": "zin_1261",
+  "name": "Zin"
+ },
+ {
+  "ref": "Num.27.14",
+  "kind": "place",
+  "slug": "zin_1261",
+  "name": "Zin"
+ },
+ {
+  "ref": "Num.33.36",
+  "kind": "place",
+  "slug": "zin_1261",
+  "name": "Zin"
+ },
+ {
+  "ref": "Num.34.3",
+  "kind": "place",
+  "slug": "zin_1261",
+  "name": "Zin"
+ },
+ {
+  "ref": "Josh.15.3",
+  "kind": "place",
+  "slug": "zin_1262",
+  "name": "Zin"
+ },
+ {
+  "ref": "Num.34.4",
+  "kind": "place",
+  "slug": "zin_1262",
+  "name": "Zin"
+ },
+ {
+  "ref": "1Chr.11.5",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "1Kgs.8.1",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "1Pet.2.6",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "2Chr.5.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "2Kgs.19.21",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "2Sam.5.7",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Amos.1.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Amos.6.1",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.1.27",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.1.8",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.10.24",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.10.32",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.12.6",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.14.32",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.16.1",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.2.3",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.28.16",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.3.16",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.3.17",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.30.19",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.31.9",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.33.14",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.33.20",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.33.5",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.34.8",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.35.10",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.37.22",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.4.3",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.4.4",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.40.9",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.41.27",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.46.13",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.49.14",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.51.11",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.51.16",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.51.3",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.52.1",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.52.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.52.7",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.52.8",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.59.20",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.60.14",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.61.3",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.62.11",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.64.10",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.66.8",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.14.19",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.26.18",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.3.14",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.30.17",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.31.12",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.31.6",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.4.31",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.4.6",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.50.28",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.50.5",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.51.10",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.51.24",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.51.35",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.6.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.6.23",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.8.19",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Jer.9.19",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Joel.2.1",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Joel.2.15",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Joel.2.23",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Joel.3.16",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Joel.3.17",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Joel.3.21",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "John.12.15",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.1.17",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.1.4",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.1.6",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.2.1",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.2.10",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.2.13",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.2.18",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.2.4",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.2.6",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.2.8",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.4.11",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.4.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.4.22",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Lam.5.11",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Matt.21.5",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Mic.1.13",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Mic.3.10",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Mic.3.12",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Mic.4.10",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Mic.4.11",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Mic.4.13",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Mic.4.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Mic.4.8",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.102.13",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.102.16",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.102.21",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.110.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.126.1",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.128.5",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.129.5",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.132.13",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.133.3",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.134.3",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.135.21",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.137.1",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.137.3",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.14.7",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.146.10",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.147.12",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.149.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.2.6",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.20.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.48.12",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.50.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.51.18",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.53.6",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.65.1",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.69.35",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.76.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.84.7",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.87.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.87.5",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.9.11",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.9.14",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.97.8",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Ps.99.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Rom.11.26",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Rom.9.33",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Song.3.11",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Zech.1.14",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Zech.1.17",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Zech.2.10",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Zech.2.7",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Zech.8.2",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Zech.8.3",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Zech.9.13",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Zech.9.9",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Zeph.3.14",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Zeph.3.16",
+  "kind": "place",
+  "slug": "zion_1263",
+  "name": "Zion"
+ },
+ {
+  "ref": "Isa.62.1",
+  "kind": "place",
+  "slug": "zions_1264",
+  "name": "Zion's"
+ },
+ {
+  "ref": "Josh.15.54",
+  "kind": "place",
+  "slug": "zior_1265",
+  "name": "Zior"
+ },
+ {
+  "ref": "1Sam.23.14",
+  "kind": "place",
+  "slug": "ziph_1266",
+  "name": "Ziph"
+ },
+ {
+  "ref": "1Sam.23.15",
+  "kind": "place",
+  "slug": "ziph_1266",
+  "name": "Ziph"
+ },
+ {
+  "ref": "1Sam.23.24",
+  "kind": "place",
+  "slug": "ziph_1266",
+  "name": "Ziph"
+ },
+ {
+  "ref": "2Chr.11.8",
+  "kind": "place",
+  "slug": "ziph_1266",
+  "name": "Ziph"
+ },
+ {
+  "ref": "Josh.15.55",
+  "kind": "place",
+  "slug": "ziph_1266",
+  "name": "Ziph"
+ },
+ {
+  "ref": "Josh.15.24",
+  "kind": "place",
+  "slug": "ziph_1267",
+  "name": "Ziph"
+ },
+ {
+  "ref": "Num.34.9",
+  "kind": "place",
+  "slug": "ziphron_1268",
+  "name": "Ziphron"
+ },
+ {
+  "ref": "2Chr.20.16",
+  "kind": "place",
+  "slug": "ziz_1269",
+  "name": "Ziz"
+ },
+ {
+  "ref": "Ezek.30.14",
+  "kind": "place",
+  "slug": "zoan_1270",
+  "name": "Zoan"
+ },
+ {
+  "ref": "Isa.19.11",
+  "kind": "place",
+  "slug": "zoan_1270",
+  "name": "Zoan"
+ },
+ {
+  "ref": "Isa.19.13",
+  "kind": "place",
+  "slug": "zoan_1270",
+  "name": "Zoan"
+ },
+ {
+  "ref": "Isa.30.4",
+  "kind": "place",
+  "slug": "zoan_1270",
+  "name": "Zoan"
+ },
+ {
+  "ref": "Num.13.22",
+  "kind": "place",
+  "slug": "zoan_1270",
+  "name": "Zoan"
+ },
+ {
+  "ref": "Ps.78.12",
+  "kind": "place",
+  "slug": "zoan_1270",
+  "name": "Zoan"
+ },
+ {
+  "ref": "Ps.78.43",
+  "kind": "place",
+  "slug": "zoan_1270",
+  "name": "Zoan"
+ },
+ {
+  "ref": "Deut.34.3",
+  "kind": "place",
+  "slug": "zoar_1271",
+  "name": "Zoar"
+ },
+ {
+  "ref": "Gen.13.10",
+  "kind": "place",
+  "slug": "zoar_1271",
+  "name": "Zoar"
+ },
+ {
+  "ref": "Gen.19.22",
+  "kind": "place",
+  "slug": "zoar_1271",
+  "name": "Zoar"
+ },
+ {
+  "ref": "Gen.19.23",
+  "kind": "place",
+  "slug": "zoar_1271",
+  "name": "Zoar"
+ },
+ {
+  "ref": "Gen.19.30",
+  "kind": "place",
+  "slug": "zoar_1271",
+  "name": "Zoar"
+ },
+ {
+  "ref": "Isa.15.5",
+  "kind": "place",
+  "slug": "zoar_1271",
+  "name": "Zoar"
+ },
+ {
+  "ref": "Jer.48.34",
+  "kind": "place",
+  "slug": "zoar_1271",
+  "name": "Zoar"
+ },
+ {
+  "ref": "1Chr.18.3",
+  "kind": "place",
+  "slug": "zobah-hamath_1273",
+  "name": "Zobah-Hamath"
+ },
+ {
+  "ref": "1Chr.18.5",
+  "kind": "place",
+  "slug": "zobah_1272",
+  "name": "Zobah"
+ },
+ {
+  "ref": "1Chr.18.9",
+  "kind": "place",
+  "slug": "zobah_1272",
+  "name": "Zobah"
+ },
+ {
+  "ref": "1Chr.19.6",
+  "kind": "place",
+  "slug": "zobah_1272",
+  "name": "Zobah"
+ },
+ {
+  "ref": "1Kgs.11.23",
+  "kind": "place",
+  "slug": "zobah_1272",
+  "name": "Zobah"
+ },
+ {
+  "ref": "1Sam.14.47",
+  "kind": "place",
+  "slug": "zobah_1272",
+  "name": "Zobah"
+ },
+ {
+  "ref": "2Sam.10.6",
+  "kind": "place",
+  "slug": "zobah_1272",
+  "name": "Zobah"
+ },
+ {
+  "ref": "2Sam.10.8",
+  "kind": "place",
+  "slug": "zobah_1272",
+  "name": "Zobah"
+ },
+ {
+  "ref": "2Sam.23.36",
+  "kind": "place",
+  "slug": "zobah_1272",
+  "name": "Zobah"
+ },
+ {
+  "ref": "2Sam.8.12",
+  "kind": "place",
+  "slug": "zobah_1272",
+  "name": "Zobah"
+ },
+ {
+  "ref": "2Sam.8.3",
+  "kind": "place",
+  "slug": "zobah_1272",
+  "name": "Zobah"
+ },
+ {
+  "ref": "2Sam.8.5",
+  "kind": "place",
+  "slug": "zobah_1272",
+  "name": "Zobah"
+ },
+ {
+  "ref": "Num.23.14",
+  "kind": "place",
+  "slug": "zophim_1274",
+  "name": "Zophim"
+ },
+ {
+  "ref": "2Chr.11.10",
+  "kind": "place",
+  "slug": "zorah_1275",
+  "name": "Zorah"
+ },
+ {
+  "ref": "Josh.15.33",
+  "kind": "place",
+  "slug": "zorah_1275",
+  "name": "Zorah"
+ },
+ {
+  "ref": "Josh.19.41",
+  "kind": "place",
+  "slug": "zorah_1275",
+  "name": "Zorah"
+ },
+ {
+  "ref": "Judg.13.2",
+  "kind": "place",
+  "slug": "zorah_1275",
+  "name": "Zorah"
+ },
+ {
+  "ref": "Judg.13.25",
+  "kind": "place",
+  "slug": "zorah_1275",
+  "name": "Zorah"
+ },
+ {
+  "ref": "Judg.16.31",
+  "kind": "place",
+  "slug": "zorah_1275",
+  "name": "Zorah"
+ },
+ {
+  "ref": "Judg.18.11",
+  "kind": "place",
+  "slug": "zorah_1275",
+  "name": "Zorah"
+ },
+ {
+  "ref": "Judg.18.2",
+  "kind": "place",
+  "slug": "zorah_1275",
+  "name": "Zorah"
+ },
+ {
+  "ref": "Judg.18.8",
+  "kind": "place",
+  "slug": "zorah_1275",
+  "name": "Zorah"
+ },
+ {
+  "ref": "1Sam.9.5",
+  "kind": "place",
+  "slug": "zuph_1276",
+  "name": "Zuph"
+ }
+]

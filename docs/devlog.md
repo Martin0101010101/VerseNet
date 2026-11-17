@@ -181,6 +181,22 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - **A gap in the source data found by reading the list**: there are no events for the last supper, the crucifixion or the resurrection. The gospel events stop at the Bread of Life sermon and the next event is in Acts 1. So the passion chapters have no event, and their verses cannot gain unnamed people from one
 - **Lesson**: this is the third time tonight that "it works on the examples" was wrong on the full data (the 5-vote floor, the place score, and now this). The ten examples were chosen because they are well known, and the well-known events all use the common date form
 
+**The same check on every person and every place: 273 places had lost their verses**
+- **How**: read all 1,189 chapters through the API, collected every name that is a link in the text (3,061 people, 1,223 places), and requested the focus graph of each one, as a reader clicking every name would
+- **Found 1, the serious one: 265 places opened with an empty graph and "named in 0 verses"**, among them Zion, Samaria, Syria, Tyre, Sodom, Shechem, Sidon, Shiloh, Sinai and Rome
+  - **Cause**: the verse text links them, but the graph has no `MENTIONS` relationship for them. Of 6,824 place links in the text, 1,237 have no relationship; 273 places are affected
+  - **The cut is exact**: places are numbered alphabetically. Of the places numbered 1000 and above, 268 have no relationship and 8 have one. The base import linked the first 1,000 places and stopped, so everything from "Ri..." to "Z" was left out. This has been in the data since the first import
+  - **Why nobody saw it**: every place we had tested starts with a letter before R (Jerusalem, Bethlehem, Jericho, Egypt, Babylon, Hebron)
+  - **Fix**: `tools/fix_missing_mentions.py` reads the links in the text and adds the missing relationships. Like the other repair scripts it only previews by default, writes down what it adds, never deletes, and works on the local database and on AuraDB
+  - **It also changes earlier results**: verses that name these places showed no place node, and the measurements above (the place score, places of events) were made without them. They should be run again after the repair
+- **Found 2: well-known people with an almost empty view.** 34 people named in 6 or more verses showed 4 nodes or fewer: Elijah (92 verses) and Daniel (72) showed one event and one verse
+  - **Cause**: key verses were "the best verse of each event", and these people have exactly one, long event ("Prophecies of Elijah")
+  - **Fix**: after the best verse of each event, take the same events' next-best verses, and let the verse group grow to 6. Elijah and Daniel now show 7 nodes; David, who has three events, is unchanged
+- **Found 3, small**: 4 links in the text point to a slug that has no node (two daughters of Lot, Timna, Vale of Succoth) and give "not found"; one "person", `zoar_3099`, is named in no verse
+- **What was fine**: no node pointing at itself, no node shown twice, no server errors. 1,379 people (45%) show only 1-2 nodes, but 1,355 of them are named in just 1 or 2 verses and nothing they have is left out, so that is the data, not the rule
+- **Speed**: the median person view took about 60 ms; five people with very common names (Zechariah, Azariah, Michael...) took about 1.7 s under load. The likely cause, not yet confirmed, is the check for "is this the best-known bearer of the name", which is repeated for every namesake. Not fixed yet
+- Tests: 74 -> 75
+
 **Documentation**
 - New page, [Reader and focus graph](features/reader.md): the idea, how to use it, every rule with its value and reason, the results on real data and on all 31,102 verses, what did not work at first, and the limits
 - The API reference lists the four new endpoints and the online address; the search page's doc notes that the reader now has search built in
@@ -454,6 +470,35 @@ Claude 的说法是：这个公式**既没有被证明更好，也没有被证�
 - 今晚第三次了：5 票门槛、地点公式、event 前后，三次都是"例子上对，全量上不对"。例子是我们挑的，挑的都是有名的，而有名的恰好都是数据最规整的那部分。
 - 全量跑一遍的成本很低（395 个请求，不到 20 秒），以后加规则应该先跑再说"做完了"。
 - 同一个字段在数据里可能有不止一种格式。写解析之前先看一眼这个字段有哪几种写法。
+
+#### 21. 把每一个人、每一个地点都点一遍：今晚最大的发现
+
+Claude 建议把同样的全量检查用在人物和地点上。我一开始没看懂它在说什么，它解释了一遍：就是让程序替我把经文里每一个能点的名字都点开一次，然后统计。一共 3,061 个人、1,223 个地点，几分钟跑完。
+
+**结果一：265 个地点点开是空的。** 而且不是冷门地点：**Zion、Samaria、Sodom、Sinai、Tyre、Sidon、Shiloh、Rome**，全部显示 "named in 0 verses"。锡安在圣经里出现一百多次，我的数据库说是零次。
+
+原因查出来很干净：经文的 `mdText` 里这些地名都是 link，但 graph 里没有对应的 `MENTIONS` 连线。地点是按字母顺序编号的，编号 1000 以上的地点里 268 个没有连线，只有 8 个有。也就是说当初 import 的时候**只处理了前 1,000 个地点就停了**，从 "Ri" 开头到 "Z" 的地点全部漏掉。这个 bug 从第一天就在库里。
+
+为什么一直没发现？因为我们测过的地点是 Jerusalem、Bethlehem、Jericho、Egypt、Babylon、Hebron，**首字母全在 R 之前**。纯属运气不好（或者说运气太好）。
+
+修法和死亡地点那次一样：写一个 script（`tools/fix_missing_mentions.py`），从经文的 link 里把缺的 1,237 条连线补回来，默认只 preview，由我来跑。
+
+这个发现还有一个连带后果：今晚前面量的东西（地点公式、event 的地点）都是在缺了这 273 个地点的数据上量的，修完之后应该重新跑。
+
+**结果二：有名的人图几乎是空的。** Elijah 被 92 节经文提到，他的图只有 2 个 node。Daniel（72 节）也是 2 个。一共 34 个这样的人。
+
+原因是今天下午我们自己定的规则（第 4 节）：key verses = 每个 event 选一节。David 有 3 个 event 所以没问题，但先知们都只有一个很长的 event（"Prophecies of Elijah"），所以只选出一节。当时改这个规则是为了修 David，修好了 David，顺手弄坏了 Elijah，而我们只回去看了 David。
+
+修法：每个 event 先各选一节，名额还有剩就继续从这些 event 里选次好的。Elijah 和 Daniel 现在都是 7 个 node，David 不变。
+
+**没问题的部分也要记**：没有 node 指向自己，没有重复，没有报错。45% 的人只显示 1–2 个 node，听起来很糟，但查了一下，这些人几乎全是只被提到一两次的（家谱里的名字），他们有的东西全都显示了。这是数据如此，不是规则的问题。
+
+**Takeaway**：
+
+- 这是今晚第四次全量检查，也是查出来最严重的一次。273 个地点丢了全部经文，其中有锡安和罗马，而我用这个库已经大半年了。
+- 测试用的例子如果有共同点（都有名、首字母都靠前），就会一起漏掉同一类问题。
+- 修一个例子（David）的时候，要回头看它有没有弄坏别的例子（Elijah）。最可靠的办法还是全量跑。
+- "import 只处理了前 1,000 条"是很典型的错误，数据导完之后应该数一下每种连线的覆盖率。
 
 ---
 

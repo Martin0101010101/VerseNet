@@ -297,8 +297,14 @@ class PersonRules(unittest.TestCase):
             {"event": "First Missionary Journey", "ref": "Acts.13.47", "text": "", "importance": 300},
         ]
         picked = focus.pick_event_verses(rows)
-        self.assertEqual([p["ref"] for p in picked], ["Acts.16.25", "Acts.16.31", "Acts.13.46"])
-        self.assertEqual(len({p["event"] for p in picked}), 3)
+        # One per event first; then the events' next-best verses (Acts 13:47), never a repeat.
+        self.assertEqual([p["ref"] for p in picked], ["Acts.16.25", "Acts.16.31", "Acts.13.46", "Acts.13.47"])
+        self.assertEqual(len({p["event"] for p in picked[:3]}), 3)
+
+    def test_one_long_event_gives_several_verses(self):
+        # Elijah: 92 verses, one event. One verse per event left his view almost empty.
+        rows = [{"event": "Prophecies of Elijah", "ref": f"1Kgs.18.{n}", "text": "", "importance": 100 - n} for n in (21, 36, 38, 39)]
+        self.assertEqual([p["ref"] for p in focus.pick_event_verses(rows)], ["1Kgs.18.21", "1Kgs.18.36", "1Kgs.18.38", "1Kgs.18.39"])
 
 
 def fake_verse_db(cypher, params=None):

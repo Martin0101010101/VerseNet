@@ -74,7 +74,7 @@ QUOTAS: dict[str, list[tuple[str, int]]] = {
     "event": [("person", 3), ("sequence", 2), ("verse", 2), ("place", 1), ("event", 1)],
 }
 # A group never grows past this, however many slots are free.
-GROUP_CAPS = {"cross_ref": 6, "verse": 4, "event": 4, "family": 5, "person": 5}
+GROUP_CAPS = {"cross_ref": 6, "verse": 6, "event": 4, "family": 5, "person": 5}
 
 
 class NotFound(Exception):
@@ -477,9 +477,13 @@ def rank_family(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def pick_event_verses(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """One verse per event, never the same verse twice, most-cited first.
+    """The best verse of each event first, then the events' other verses. Most-cited first.
 
-    rows: {event, ref, text, importance}, several per event.
+    rows: {event, ref, text, importance}, several per event. No verse twice.
+
+    The second pass matters for people with one long event. Elijah is named in 92
+    verses and has one event, "Prophecies of Elijah"; with one verse per event his
+    whole view was that event and a single verse.
     """
     rows = sorted(rows, key=lambda r: (-(r.get("importance") or 0), r["ref"]))
     used_refs: set[str] = set()
@@ -491,6 +495,10 @@ def pick_event_verses(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         used_refs.add(row["ref"])
         used_events.add(row["event"])
         picked.append(row)
+    for row in rows:   # the same events' next-best verses
+        if row["ref"] not in used_refs:
+            used_refs.add(row["ref"])
+            picked.append(row)
     return picked
 
 
@@ -527,7 +535,7 @@ def focus_person(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
         OPTIONAL MATCH (v)-[r:CROSS_REF]-()
         WITH e, v, sum(coalesce(r.votes, 0)) AS importance
         ORDER BY importance DESC
-        WITH e, collect({ref: v.osisRef, text: v.verseText, importance: importance})[0..3] AS best
+        WITH e, collect({ref: v.osisRef, text: v.verseText, importance: importance})[0..6] AS best
         UNWIND best AS b
         RETURN e.title AS event, b.ref AS ref, b.text AS text, b.importance AS importance
         """,
