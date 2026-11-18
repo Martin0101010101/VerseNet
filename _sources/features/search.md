@@ -3,7 +3,7 @@
 **Live at** <http://127.0.0.1:8000/search> when the API is running.
 
 :::{note}
-Since November 2026 the home page is the [reader](reader.md), which has this search built in: type in its search box and press Enter. The page described here is the earlier, separate search page, with entity profiles and the question-answering panel. It is still available at `/search`.
+Since November 2026 the home page is the [reader](reader.md), which has this search built in: type in its search box and press Enter. The page described here is the earlier, separate search page, with entity profiles. It is still available at `/search`. Its question-answering panel was removed on 2026-11-17.
 :::
 
 Search for any person, place, event, book, dictionary term or verse text. Instead of a list of keyword matches, you get **connected entity profiles**: everything the graph knows about that subject.
@@ -90,5 +90,5 @@ For names shared by several people (there are 26 people named Zechariah), the pa
 
 ## Related
 
-- [Graph-grounded Q&A](qa.md), the question box on the same page
+- [Reader and focus graph](reader.md), which replaced this page as the home page
 - [API reference](../api.md)

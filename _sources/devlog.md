@@ -83,8 +83,17 @@ Entries before October 2026 were reconstructed from project notes and file histo
 | Nothing recorded | 1,278 (40%) |
 
 - **Reading that honestly**: for most pairs of famous people the answer is "no close connection recorded". The feature is only as good as the family and event data, which is thin outside the genealogies: Rahab to Jesus gives nothing, though Matthew 1:5 puts her in his line
-- **Not done**: the limit of 6 is typed into the "How it works" text instead of being read from the code like the other numbers; the new endpoint has rule tests but no test through the web server; the old question-answering panel is still there, not yet replaced
 - Tests: 75 -> 91
+- Deployed and checked online: Ruth to David and Goliath to Solomon give the same answers as locally
+- Finished afterwards: the limits (6 steps, 2 steps saved) are now read by the "How it works" panel from the code, like every other number; and the endpoint has tests through the web server
+
+**The question-answering panel is retired**
+- **What it was**: a question box on the old search page, built in April for Milestone 3. It took a free-text question, guessed the names in it, and returned evidence with confidence scores (`POST /api/qa/ask`)
+- **Why remove it**: the questions it was best at ("How is Moses connected to Jesus?") are now answered exactly by **Connect to…**: two nodes are chosen, not guessed from a sentence, and the answer is the chain itself. Two answers to the same question, one of them a guess, is worse than one
+- **What was removed**: the panel from `search.html` (156 lines), the endpoint and its code from `server.py` (about 690 lines; the file goes from 1,690 to 1,000), and its 5 tests. Nothing else in the server used that code: checked by removing it and looking for names that had become undefined (none), then running the tests
+- **What is lost, honestly**: free-text thematic questions ("What does the Bible say about mercy?"). The reader's search finds the verses; nothing composes an answer any more
+- The [Q&A page](features/qa.md) is kept as a record of the milestone, marked retired. The introduction, architecture and API pages were brought up to date; they still described the project as it was before the reader
+- Tests: 91 -> 89 (5 removed, 3 added: two for the path endpoint, one that the old endpoint is gone)
 
 **A page for the scripts**
 - New page, [Tools](tools.md): what each script in `tools/` is for, and the order to run the repairs in when the database is built again. Until now that was spread over three dated entries of this log

@@ -6,9 +6,10 @@ VerseNet has three layers and an offline data pipeline.
 
 ## Layers
 
-**Browser.** Two plain HTML pages, served by the API so they share its origin and avoid CORS problems. Neither contains hard-coded data; everything is fetched live.
+**Browser.** Three plain HTML pages, served by the API so they share its origin and avoid CORS problems. None contains hard-coded data; everything is fetched live.
 
-- `search.html`: search engine, entity profiles and the Q&A panel
+- `read.html`: the home page. The Bible text on the left, the focus graph and the path between two nodes on the right
+- `search.html`: the earlier search page with entity profiles
 - `arc_diagram.html`: the cross-reference arc diagram
 
 **FastAPI server** (`src/cross_reference/api/server.py`, port 8000). Translates HTTP requests into Cypher queries and returns JSON. See the [API reference](../api.md).
@@ -24,7 +25,8 @@ VerseNet has three layers and an offline data pipeline.
 | Graph database instead of SQL | Questions like "who is connected to David, and where were they born?" are path queries, which graphs answer directly |
 | Relationship types are discovered at query time | Entity pages pick up new relationship types without code changes |
 | HTML served by FastAPI | Opening the files with `file:///` blocks API calls (CORS) |
-| Q&A retrieves from the graph before answering | Every claim can be traced to a verse or node, so nothing is made up |
+| The database fetches candidates, Python chooses | The rules that pick about 9 connections per node (`focus.py`) and the path between two nodes (`paths.py`) are small pure functions, tested without a database |
+| Every shown node says why it was chosen | The filter can be checked by a reader, and nothing is shown that the graph does not contain |
 | Data cleaning is a separate, rerunnable pipeline | Rules can be changed and rerun without touching the database until the final import step |
 
 ## Tech stack

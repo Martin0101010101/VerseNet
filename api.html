@@ -188,7 +188,7 @@ const thebe_selector_output = ".output, .cell_output"
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="features/reader.html">Reader and focus graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/search.html">Search engine</a></li>
-<li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A (retired)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/arc-diagram.html">Arc diagram</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/dictionary.html">Bible dictionary search</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">API reference</a></li>
@@ -404,7 +404,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#get-api-cross-refs-verse-osisref"><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/cross-refs/verse/{osisRef}</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#q-a">Q&amp;A</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#path-between-two-nodes">Path between two nodes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#health">Health</a></li>
 </ul>
             </nav>
@@ -593,8 +593,8 @@ document.write(`
 </div>
 </section>
 </section>
-<section id="q-a">
-<h2>Q&amp;A<a class="headerlink" href="#q-a" title="Permalink to this heading">#</a></h2>
+<section id="path-between-two-nodes">
+<h2>Path between two nodes<a class="headerlink" href="#path-between-two-nodes" title="Permalink to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Method</p></th>
@@ -603,13 +603,15 @@ document.write(`
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>POST</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">/api/qa/ask</span></code></p></td>
-<td><p>Graph-grounded answer with citations; see <a class="reference internal" href="features/qa.html"><span class="doc std std-doc">Q&amp;A</span></a></p></td>
+<tr class="row-even"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/path?a=person:Ruth&amp;b=person:David</span></code></p></td>
+<td><p>How the two are connected: the line of descent, the shortest connection through family and shared events, and the verses naming both; see <a class="reference internal" href="features/reader.html"><span class="doc std std-doc">Reader and focus graph</span></a></p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>Each end is <code class="docutils literal notranslate"><span class="pre">type:id</span></code>, with type <code class="docutils literal notranslate"><span class="pre">person</span></code>, <code class="docutils literal notranslate"><span class="pre">place</span></code>, <code class="docutils literal notranslate"><span class="pre">event</span></code> or <code class="docutils literal notranslate"><span class="pre">verse</span></code>. A person or place may be given by slug or by name.</p>
+<p><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/qa/ask</span></code> was removed on 2026-11-17; see <a class="reference internal" href="features/qa.html"><span class="doc std std-doc">Q&amp;A</span></a>.</p>
 </section>
 <section id="health">
 <h2>Health<a class="headerlink" href="#health" title="Permalink to this heading">#</a></h2>
@@ -702,7 +704,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#get-api-cross-refs-verse-osisref"><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/cross-refs/verse/{osisRef}</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#q-a">Q&amp;A</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#path-between-two-nodes">Path between two nodes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#health">Health</a></li>
 </ul>
   </nav></div>

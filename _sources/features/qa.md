@@ -1,4 +1,14 @@
-# Graph-grounded Q&A
+# Graph-grounded Q&A (retired)
+
+:::{warning}
+**Removed on 2026-11-17.** The question box, the `POST /api/qa/ask` endpoint and their code (about 690 lines of `server.py`) are gone. This page is kept as a record of what was built for Milestone 3.
+
+**Why.** It took a free-text question, guessed the names in it, and returned a list of evidence with confidence scores. The questions it was best at, such as *"How is Moses connected to Jesus?"*, are now answered directly and exactly by **Connect to…** in the [reader](reader.md): choose two nodes and see the chain between them, each step in words. Keeping both meant two answers to the same question, one of them a guess.
+
+**What was not replaced.** Thematic questions in free text (*"What does the Bible say about mercy?"*). The reader's search covers the lookup part of those; composing an answer does not exist any more.
+:::
+
+The rest of this page describes the feature as it was.
 
 The search page has a question box, backed by `POST /api/qa/ask`. It answers questions such as *"How is Moses connected to Jesus?"* by **retrieving evidence from the graph first** and then composing an answer in which every finding cites a verse, an entity or a path.
 

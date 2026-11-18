@@ -189,7 +189,7 @@ const thebe_selector_output = ".output, .cell_output"
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="features/reader.html">Reader and focus graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/search.html">Search engine</a></li>
-<li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A (retired)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/arc-diagram.html">Arc diagram</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/dictionary.html">Bible dictionary search</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a></li>
@@ -434,7 +434,7 @@ document.write(`
 <td><p>343,555 verse-to-verse links from OpenBible.info</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Interfaces</strong></p></td>
-<td><p>Search engine with graph-grounded Q&amp;A · arc diagram</p></td>
+<td><p>Bible reader with a filtered focus graph and paths between nodes · arc diagram</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Stack</strong></p></td>
 <td><p>Neo4j · FastAPI (Python) · vanilla JavaScript + SVG</p></td>
@@ -465,12 +465,20 @@ document.write(`
 <td><p>Done</p></td>
 <td><p><a class="reference internal" href="data/cross-references.html"><span class="doc std std-doc">Cross-references</span></a></p></td>
 </tr>
+<tr class="row-even"><td><p>Reader with a filtered focus graph (about 9 connections per node)</p></td>
+<td><p>Done</p></td>
+<td><p><a class="reference internal" href="features/reader.html"><span class="doc std std-doc">Reader and focus graph</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Path between two nodes (“Connect to…”)</p></td>
+<td><p>Done</p></td>
+<td><p><a class="reference internal" href="features/reader.html"><span class="doc std std-doc">Reader and focus graph</span></a></p></td>
+</tr>
 <tr class="row-even"><td><p>Multi-entity search engine</p></td>
 <td><p>Done</p></td>
 <td><p><a class="reference internal" href="features/search.html"><span class="doc std std-doc">Search engine</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p>Graph-grounded Q&amp;A with citations</p></td>
-<td><p>Done</p></td>
+<td><p>Retired November 2026, replaced by the path between two nodes</p></td>
 <td><p><a class="reference internal" href="features/qa.html"><span class="doc std std-doc">Q&amp;A</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p>Arc diagram visualization</p></td>

@@ -9,7 +9,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
-    <title>Graph-grounded Q&amp;A &#8212; VerseNet</title>
+    <title>Graph-grounded Q&amp;A (retired) &#8212; VerseNet</title>
   
   
   
@@ -188,7 +188,7 @@ const thebe_selector_output = ".output, .cell_output"
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="reader.html">Reader and focus graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="search.html">Search engine</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Graph-grounded Q&amp;A</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Graph-grounded Q&amp;A (retired)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arc-diagram.html">Arc diagram</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dictionary.html">Bible dictionary search</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">API reference</a></li>
@@ -387,7 +387,7 @@ document.write(`
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Graph-grounded Q&A</h1>
+    <h1>Graph-grounded Q&A (retired)</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -413,8 +413,15 @@ document.write(`
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="graph-grounded-q-a">
-<h1>Graph-grounded Q&amp;A<a class="headerlink" href="#graph-grounded-q-a" title="Permalink to this heading">#</a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="graph-grounded-q-a-retired">
+<h1>Graph-grounded Q&amp;A (retired)<a class="headerlink" href="#graph-grounded-q-a-retired" title="Permalink to this heading">#</a></h1>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><strong>Removed on 2026-11-17.</strong> The question box, the <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/qa/ask</span></code> endpoint and their code (about 690 lines of <code class="docutils literal notranslate"><span class="pre">server.py</span></code>) are gone. This page is kept as a record of what was built for Milestone 3.</p>
+<p><strong>Why.</strong> It took a free-text question, guessed the names in it, and returned a list of evidence with confidence scores. The questions it was best at, such as <em>“How is Moses connected to Jesus?”</em>, are now answered directly and exactly by <strong>Connect to…</strong> in the <a class="reference internal" href="reader.html"><span class="doc std std-doc">reader</span></a>: choose two nodes and see the chain between them, each step in words. Keeping both meant two answers to the same question, one of them a guess.</p>
+<p><strong>What was not replaced.</strong> Thematic questions in free text (<em>“What does the Bible say about mercy?”</em>). The reader’s search covers the lookup part of those; composing an answer does not exist any more.</p>
+</div>
+<p>The rest of this page describes the feature as it was.</p>
 <p>The search page has a question box, backed by <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/qa/ask</span></code>. It answers questions such as <em>“How is Moses connected to Jesus?”</em> by <strong>retrieving evidence from the graph first</strong> and then composing an answer in which every finding cites a verse, an entity or a path.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>

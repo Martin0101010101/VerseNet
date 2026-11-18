@@ -188,7 +188,7 @@ const thebe_selector_output = ".output, .cell_output"
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../features/reader.html">Reader and focus graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../features/search.html">Search engine</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../features/qa.html">Graph-grounded Q&amp;A</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/qa.html">Graph-grounded Q&amp;A (retired)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../features/arc-diagram.html">Arc diagram</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../features/dictionary.html">Bible dictionary search</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">API reference</a></li>
@@ -417,9 +417,10 @@ document.write(`
 <p><img alt="VerseNet architecture" src="../_images/architecture.png" /></p>
 <section id="layers">
 <h2>Layers<a class="headerlink" href="#layers" title="Permalink to this heading">#</a></h2>
-<p><strong>Browser.</strong> Two plain HTML pages, served by the API so they share its origin and avoid CORS problems. Neither contains hard-coded data; everything is fetched live.</p>
+<p><strong>Browser.</strong> Three plain HTML pages, served by the API so they share its origin and avoid CORS problems. None contains hard-coded data; everything is fetched live.</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">search.html</span></code>: search engine, entity profiles and the Q&amp;A panel</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">read.html</span></code>: the home page. The Bible text on the left, the focus graph and the path between two nodes on the right</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">search.html</span></code>: the earlier search page with entity profiles</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">arc_diagram.html</span></code>: the cross-reference arc diagram</p></li>
 </ul>
 <p><strong>FastAPI server</strong> (<code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/server.py</span></code>, port 8000). Translates HTTP requests into Cypher queries and returns JSON. See the <a class="reference internal" href="../api.html"><span class="doc std std-doc">API reference</span></a>.</p>
@@ -444,10 +445,13 @@ document.write(`
 <tr class="row-even"><td><p>HTML served by FastAPI</p></td>
 <td><p>Opening the files with <code class="docutils literal notranslate"><span class="pre">file:///</span></code> blocks API calls (CORS)</p></td>
 </tr>
-<tr class="row-odd"><td><p>Q&amp;A retrieves from the graph before answering</p></td>
-<td><p>Every claim can be traced to a verse or node, so nothing is made up</p></td>
+<tr class="row-odd"><td><p>The database fetches candidates, Python chooses</p></td>
+<td><p>The rules that pick about 9 connections per node (<code class="docutils literal notranslate"><span class="pre">focus.py</span></code>) and the path between two nodes (<code class="docutils literal notranslate"><span class="pre">paths.py</span></code>) are small pure functions, tested without a database</p></td>
 </tr>
-<tr class="row-even"><td><p>Data cleaning is a separate, rerunnable pipeline</p></td>
+<tr class="row-even"><td><p>Every shown node says why it was chosen</p></td>
+<td><p>The filter can be checked by a reader, and nothing is shown that the graph does not contain</p></td>
+</tr>
+<tr class="row-odd"><td><p>Data cleaning is a separate, rerunnable pipeline</p></td>
 <td><p>Rules can be changed and rerun without touching the database until the final import step</p></td>
 </tr>
 </tbody>
