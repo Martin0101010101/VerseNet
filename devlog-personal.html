@@ -396,6 +396,12 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#after-fixing-the-data-measuring-again">2026-11-17 · After fixing the data, measuring again</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#measuring-again-empty-places-went-from-265-to-0">1. Measuring again: empty places went from 265 to 0</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#slow-queries-for-common-names-there-was-no-such-thing">2. “Slow queries for common names”: there was no such thing</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#uneven-steps-between-events-understood-and-decided-not-to-fix">3. Uneven steps between events: understood, and decided not to fix</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-starting-point-one-sentence-from-my-professor">1. The starting point: one sentence from my professor</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#top-k-my-biggest-worry-was-a-filter-that-returns-a-pile-of-junk">2. Top-K: my biggest worry was a filter that returns a pile of junk</a></li>
@@ -435,6 +441,40 @@ document.write(`
 <h1>Personal log<a class="headerlink" href="#personal-log" title="Permalink to this heading">#</a></h1>
 <p>My own notes on the project: what was hard, what I got wrong first, and how the project got from one idea to the next. The <a class="reference internal" href="devlog.html"><span class="doc std std-doc">dev log</span></a> is the formal record, with the numbers.</p>
 <p>I write these notes in Chinese mixed with English, the way I actually think. This page is an English translation; the original is the <a class="reference internal" href="devlog-personal-zh.html"><span class="doc std std-doc">Chinese version</span></a>. Newest first.</p>
+<hr class="docutils" />
+<section id="after-fixing-the-data-measuring-again">
+<h2>2026-11-17 · After fixing the data, measuring again<a class="headerlink" href="#after-fixing-the-data-measuring-again" title="Permalink to this heading">#</a></h2>
+<p>In the morning I ran <code class="docutils literal notranslate"><span class="pre">fix_missing_mentions.py</span></code> on the local and the online database, which restored 1,280 relationships, deployed, and sent the site to my professor. In the evening I had Claude do the three things left over from yesterday. The result was interesting: only one of the three was really “doing something”; for the other two the conclusion was <strong>no change needed</strong>.</p>
+<section id="measuring-again-empty-places-went-from-265-to-0">
+<h3>1. Measuring again: empty places went from 265 to 0<a class="headerlink" href="#measuring-again-empty-places-went-from-265-to-0" title="Permalink to this heading">#</a></h3>
+<p>Everything measured last night was measured on data missing 273 places, so all of it was run again.</p>
+<ul class="simple">
+<li><p>Places that open empty: 265 → <strong>0</strong>.</p></li>
+<li><p>Places with 7 or more nodes: 85 → 170, double.</p></li>
+<li><p>Events that have a place: 220 → 236.</p></li>
+</ul>
+<p>The place ranking formula was measured again and the conclusion didn’t change: it still can’t be decided. But Claude noticed along the way that one number in yesterday’s table was off: “count only, top 5 = 0.80” actually depended on how tied people happened to be ordered; calculated fairly (ties in random order, averaged) it is 0.75. It pointed that out itself and corrected it.</p>
+</section>
+<section id="slow-queries-for-common-names-there-was-no-such-thing">
+<h3>2. “Slow queries for common names”: there was no such thing<a class="headerlink" href="#slow-queries-for-common-names-there-was-no-such-thing" title="Permalink to this heading">#</a></h3>
+<p>Yesterday’s record said that common names like Zechariah and Azariah took 1.7 seconds, and Claude’s guess at the time was that the query deciding “who is the best-known bearer of this name” was too slow.</p>
+<p>Today it was measured properly: 3,058 people requested one at a time, median 30 ms, 99% within 50 ms, and the five “slow” people also take 25–29 ms, the same as everyone else.</p>
+<p>So what happened yesterday? Six requests were running at the same time, and five of them stalled at the same moment for the same 1.7 seconds. The server paused once; those were not five slow queries. As for why they all happened to be common names: the genealogies in Chronicles list those names together, so they happened to be requested together.</p>
+<p><strong>Takeaway</strong>: five requests that are slow by exactly the same amount are one event, not five. Measure one at a time first, then explain the cause. Yesterday’s log said “likely cause, not yet confirmed”; luckily it wasn’t written down as a conclusion, and luckily no code was changed on the strength of that guess.</p>
+</section>
+<section id="uneven-steps-between-events-understood-and-decided-not-to-fix">
+<h3>3. Uneven steps between events: understood, and decided not to fix<a class="headerlink" href="#uneven-steps-between-events-understood-and-decided-not-to-fix" title="Permalink to this heading">#</a></h3>
+<p>Yesterday we found places where A’s next is B but B’s previous isn’t A. I asked Claude to see whether it could be fixed.</p>
+<p>After looking, it said this isn’t a bug; it is the shape of the data. Take 3 BC: Matthew tells the visit of the wise men, the flight to Egypt and the return; Luke tells the birth, the circumcision and the presentation in the temple. The two lines are parallel and both end at the same event (Jesus in the temple at twelve). That event has two “previous” events and can show only one. There are 11 such “joining points”, almost all in the Gospels.</p>
+<p>Could all the events be put in one line? Yes, and then every step would be even. But the price is having to say which came first, Matthew’s events or Luke’s, and the data doesn’t know. In the data’s own order, “return to Nazareth” comes right <strong>before</strong> “Birth of Jesus”.</p>
+<p>So the conclusion is no change. A graph whose steps aren’t perfectly even but which says nothing false is better than a tidy one with a wrong order. And the trail above the graph already lets you go back the way you came. Really solving it would take a “harmony of the four Gospels” (someone having put the events of the four books in order); that is data to add, not a rule that can be written. It can be discussed with my professor together with “there are no events for Passion week”.</p>
+<p><strong>Takeaway</strong>:</p>
+<ul class="simple">
+<li><p>“Looked at it, no change needed” is also a result, and the reason for not changing should be written down clearly.</p></li>
+<li><p>Some “untidiness” is real: the four Gospels are parallel to begin with, and forcing them into one line would be the distortion.</p></li>
+</ul>
+</section>
+</section>
 <hr class="docutils" />
 <section id="the-first-complete-version">
 <h2>2026-11-16 · The first complete version<a class="headerlink" href="#the-first-complete-version" title="Permalink to this heading">#</a></h2>
@@ -737,6 +777,12 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#after-fixing-the-data-measuring-again">2026-11-17 · After fixing the data, measuring again</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#measuring-again-empty-places-went-from-265-to-0">1. Measuring again: empty places went from 265 to 0</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#slow-queries-for-common-names-there-was-no-such-thing">2. “Slow queries for common names”: there was no such thing</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#uneven-steps-between-events-understood-and-decided-not-to-fix">3. Uneven steps between events: understood, and decided not to fix</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-starting-point-one-sentence-from-my-professor">1. The starting point: one sentence from my professor</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#top-k-my-biggest-worry-was-a-filter-that-returns-a-pile-of-junk">2. Top-K: my biggest worry was a filter that returns a pile of junk</a></li>

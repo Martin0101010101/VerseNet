@@ -10,6 +10,52 @@ Entries before October 2026 were reconstructed from project notes and file histo
 
 ---
 
+## 2026-11-17 · After the repair: measuring again
+
+**What I did**
+- Ran `tools/fix_missing_mentions.py` on the local database and on AuraDB: 1,280 `MENTIONS` relationships restored from the links in the verse text (1,237 to places, 43 to people). Places with at least one verse: 992 -> 1,260 of 1,274
+- Deployed, and split the personal notes into their own page ([Personal log](devlog-personal.md))
+- Repeated yesterday's measurements, because they had been made on data that lacked 273 places
+
+**Every place and every person again**
+
+| | Before the repair | After |
+|---|---|---|
+| Places that open empty (of 1,223 linked in the text) | 265 | **0** |
+| Places showing 7 or more nodes | 85 | 170 |
+| Places with people named alongside them | 204 | 257 |
+| People showing 7 or more nodes (of 3,058) | 307 | 377 |
+| Events with at least one place (of 395) | 220 | 236 |
+
+- Still "not found": the 4 links in the text that point to a slug with no node (two daughters of Lot, Timna, Vale of Succoth)
+
+**The place score, measured again: same conclusion**
+- Places with anyone named alongside them in 2+ verses: 219 -> 273. With more than 5 such people, where the order decides what is shown: 32 -> 38
+- The test set did not grow: still 7 places and 38 people, because none of the restored places has anyone recorded as born or buried there
+
+| Ranking | Pairs in the right order | Top 5 |
+|---|---|---|
+| Count only | 0.60 | 0.75 |
+| Share only | 0.58 | 0.44 |
+| Count x share^(1/3), +5 (the one used) | 0.66 | 0.77 |
+
+- **A correction to yesterday's table**: it gave 0.80 for "count only, top 5". That number depended on the order in which tied people happened to be listed. With ties broken at random and averaged it is 0.75. The conclusion is unchanged: share alone is clearly worse, and count versus the combined score cannot be told apart on 7 places
+
+**"Slow for common names": there was nothing to fix, and my guess was wrong**
+- Yesterday five people with common names (Zechariah, Azariah, Michael...) took about 1.7 s, and I wrote that the likely cause was the check for the best-known bearer of a name
+- Measured properly today, one request at a time over all 3,058 people: median 30 ms, 99% under 50 ms, and those five take 25-29 ms like everyone else. The slowest two (about 0.6 s) are unrelated one-off pauses
+- What happened yesterday: six requests were running at once and five of them stalled at the same moment, for the same 1.7 s. That was one pause of the server, not five slow queries. The names were common only because the genealogies in Chronicles list them together
+- **Lesson**: five slow requests with the same duration are one event, not five. Time things one at a time before explaining them
+
+**The 24 uneven steps between events: looked at, and left as they are**
+- Yesterday: for 24 steps, A's "after" is B but B's "before" is not A. (Today's check walked from event to event and reached 261 of the 271 scenes; among those it found 18, so the figures below describe those 18)
+- **Cause**: it is not a bug. It happens where two tellings run in parallel and then join. In 3 BC Matthew tells the wise men, the flight to Egypt and the return; Luke tells the birth, the circumcision and the presentation. Both lines lead to the same next event ("Jesus as a child in the Temple"), so that event has two events before it and can show only one. There are 11 such joining points, and they account for 13 of the uneven steps; the rest come from the same cause at a change of year
+- **Why not put all events in one line**: that would make every step even, but inside 3 BC the data cannot say whether Matthew's events or Luke's came first. Its own order puts "Joseph and Mary return to Nazareth" directly before "Birth of Jesus". An even walk that states a wrong order is worse than an uneven one that does not
+- **Decision**: no change. The trail above the graph already takes the reader back exactly the way they came. Only 9 years have events told mainly in different books (the infancy years, AD 26-29, and AD 49), so this is confined to the Gospels and one step in Acts
+- **What would fix it properly**: a harmony of the Gospels, an order of events across the four books made by a person. That is data to add, not a rule to write
+
+---
+
 ## 2026-11-16 · Focus graph, reader, dictionary
 
 **What I did**

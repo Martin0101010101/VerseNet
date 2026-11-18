@@ -6,6 +6,47 @@ I write these notes in Chinese mixed with English, the way I actually think. Thi
 
 ---
 
+## 2026-11-17 · After fixing the data, measuring again
+
+In the morning I ran `fix_missing_mentions.py` on the local and the online database, which restored 1,280 relationships, deployed, and sent the site to my professor. In the evening I had Claude do the three things left over from yesterday. The result was interesting: only one of the three was really "doing something"; for the other two the conclusion was **no change needed**.
+
+### 1. Measuring again: empty places went from 265 to 0
+
+Everything measured last night was measured on data missing 273 places, so all of it was run again.
+
+- Places that open empty: 265 → **0**.
+- Places with 7 or more nodes: 85 → 170, double.
+- Events that have a place: 220 → 236.
+
+The place ranking formula was measured again and the conclusion didn't change: it still can't be decided. But Claude noticed along the way that one number in yesterday's table was off: "count only, top 5 = 0.80" actually depended on how tied people happened to be ordered; calculated fairly (ties in random order, averaged) it is 0.75. It pointed that out itself and corrected it.
+
+### 2. "Slow queries for common names": there was no such thing
+
+Yesterday's record said that common names like Zechariah and Azariah took 1.7 seconds, and Claude's guess at the time was that the query deciding "who is the best-known bearer of this name" was too slow.
+
+Today it was measured properly: 3,058 people requested one at a time, median 30 ms, 99% within 50 ms, and the five "slow" people also take 25–29 ms, the same as everyone else.
+
+So what happened yesterday? Six requests were running at the same time, and five of them stalled at the same moment for the same 1.7 seconds. The server paused once; those were not five slow queries. As for why they all happened to be common names: the genealogies in Chronicles list those names together, so they happened to be requested together.
+
+**Takeaway**: five requests that are slow by exactly the same amount are one event, not five. Measure one at a time first, then explain the cause. Yesterday's log said "likely cause, not yet confirmed"; luckily it wasn't written down as a conclusion, and luckily no code was changed on the strength of that guess.
+
+### 3. Uneven steps between events: understood, and decided not to fix
+
+Yesterday we found places where A's next is B but B's previous isn't A. I asked Claude to see whether it could be fixed.
+
+After looking, it said this isn't a bug; it is the shape of the data. Take 3 BC: Matthew tells the visit of the wise men, the flight to Egypt and the return; Luke tells the birth, the circumcision and the presentation in the temple. The two lines are parallel and both end at the same event (Jesus in the temple at twelve). That event has two "previous" events and can show only one. There are 11 such "joining points", almost all in the Gospels.
+
+Could all the events be put in one line? Yes, and then every step would be even. But the price is having to say which came first, Matthew's events or Luke's, and the data doesn't know. In the data's own order, "return to Nazareth" comes right **before** "Birth of Jesus".
+
+So the conclusion is no change. A graph whose steps aren't perfectly even but which says nothing false is better than a tidy one with a wrong order. And the trail above the graph already lets you go back the way you came. Really solving it would take a "harmony of the four Gospels" (someone having put the events of the four books in order); that is data to add, not a rule that can be written. It can be discussed with my professor together with "there are no events for Passion week".
+
+**Takeaway**:
+
+- "Looked at it, no change needed" is also a result, and the reason for not changing should be written down clearly.
+- Some "untidiness" is real: the four Gospels are parallel to begin with, and forcing them into one line would be the distortion.
+
+---
+
 ## 2026-11-16 · The first complete version
 
 Today was the longest day of the project so far, from four in the afternoon until past midnight. In the morning it was still a search page running on my laptop; by night it was an online reader with a filtered graph. I did it together with Claude: I set the direction, found the problems and ran the commands on my computer; Claude wrote the code, queried the database and tested in the browser. The notes below are in time order and focus on **where I got stuck** and **what I first got wrong**, because that is how the project really iterated.
