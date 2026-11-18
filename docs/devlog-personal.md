@@ -153,7 +153,7 @@ A number came out on the way that I had not expected: 1,714 of the 3,069 people 
 
 I knew from the first day that Connect to… had a problem: only about a fifth of pairs of well-known people could be joined. This round Claude measured it again: 44 people everyone knows, 946 pairs. 24% could be joined, and 72% saw only "too far" or "No connection recorded".
 
-It also found why: Elijah, Elisha, Isaiah, Jeremiah, Daniel, Esther, Job, Jonah, Rahab and Pilate have **no family link and no event at all** in the data. No change to the path rules could reach them.
+It also found why: Elijah, Elisha, Isaiah, Jeremiah, Daniel, Esther, Job, Jonah, Rahab and Pilate cannot be reached from anyone else in the list. No change to the path rules could reach them. (Corrected the next round: Claude first told me they have "no family link and no event at all". It checked the database and that was true only of Rahab and Pilate. The prophets each have one event with nobody else in it, and a few have relatives nobody has heard of.)
 
 **Then came what I think is the best idea of this round.** The largest thing in this graph is the 340 thousand cross-references, and Connect to… had never used them. Now it looks for a verse that names A and a verse that names B with a cross-reference between them.
 
@@ -167,6 +167,29 @@ I knew these two from reading the Bible myself, but nothing in the graph showed 
 **Fixed on the way:** searching "Mary" gave Mary Magdalene first, and the mother of Jesus fourth. People with the same name are now ordered by number of verses, so the mother of Jesus (21 verses) is first.
 
 **Takeaway**: on the first day, to keep junk out, we kept the cross-references inside the graph of a verse. But they are the most valuable data in the whole project, and a path feature that goes around them wastes it. Also, "cannot be joined" is not always the algorithm's fault; the person may simply be isolated in the data. Look at the data before changing the rules.
+
+### 12. Round 6: both A and B
+
+Claude offered two options and I said do both.
+
+**First a correction.** Last round it told me those ten people have "no family link and no event at all". This round, before building on that, it went and checked the database and found it had been wrong: that is true only of Rahab and Pilate. The prophets each have one event ("Prophecies of Elijah" and so on), only nobody else is in it. The conclusion is the same (nothing leads from them to anyone else in the list), but the reason was wrong, and it corrected last round's log too.
+
+**B: a person's graph now shows "people whose verses cite each other".**
+
+- Elijah: Jesus, Israel, John the Baptist, and next Enoch (who was also taken up) and Elisha.
+- Daniel: Pharaoh, Jesus, Nebuchadnezzar. Pharaoh is there because of the dreams.
+- Esther has no event at all in the data, so her graph used to be five verses and her father. Now it adds Haman and Ahasuerus. The cross-references found the people of her own story.
+- Rahab: what comes up is Rachab, Obed, Salmon, the genealogy in Matthew 1:5. This is the first time the graph puts Rahab and "Rachab" side by side (in the data they are two nodes).
+
+The ranking is the one used for places; otherwise everybody's first would be Jesus (he has 1,832 verses). The group is kept small on purpose: at least one, at most three, after family and places, drawn with a dashed line, and the legend says "joined by cross-references, not by the story".
+
+**A: the page finally has tests.** This has been under "Not done" in every round since the first. The difficulty is that the page is a single HTML file with the code inside it, so nothing can be imported. Claude's way: the test reads the file, takes the script out, runs it in Node with a fake browser standing in, and then calls the page's own functions directly.
+
+The question I asked myself was: can these tests really find a mistake? Claude did something I think is right: it broke the page on purpose in six places (changing Psalm back to Psalms, leaving out one escape, and so on) to see whether the tests would complain. All six were caught.
+
+What they cannot test: drawing, clicking, layout, the phone. Those still need a real browser.
+
+**Takeaway**: before building on a conclusion, go back and verify it. If "no event at all" had not been checked, this round's help text would have repeated the mistake. And once tests are written, ask "can they catch an error?"; the way to find out is to break something on purpose.
 
 ---
 

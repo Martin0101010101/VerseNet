@@ -83,6 +83,7 @@ People, places and events in the verse are listed **rarest first**: a person nam
 | Key verses | The most-cited verse, naming the person, from each of those events; then the same events' next-best verses. Elijah has one long event, and with one verse per event his view was almost empty |
 | Family | Parents first, then the spouse or children named most often. Labelled Father, Mother, Son, Daughter, Husband or Wife |
 | Places | Where they were born and where they died |
+| Joined by cross-references | People whose verses are cross-referenced (5 votes or more) with this person's verses at least twice, not counting verses that name both. Ranked like the people at a place: the count, weighed by the share of that person's own verses. One place by right, at most three; drawn with a dashed line. Elijah: Jesus, Israel, John the Baptist, then Enoch and Elisha. Daniel: Pharaoh, Jesus, Nebuchadnezzar. Esther, who has no event in the data: Hammedatha, Haman, Ahasuerus |
 
 ### A place
 
@@ -155,7 +156,7 @@ The rules that keep the answers meaningful, each from a real case:
 
 **How it works.** The whole story graph (parents, spouses, who took part in which event, birth and death places, which event is part of which) is 4,866 relationships. It is read from the database once and kept in memory for ten minutes, and the search is a plain breadth-first search in Python (`src/cross_reference/api/paths.py`), tested without a database. A request takes about 45 ms.
 
-**With cross-references (2026-11-17, round 5).** Family links and events cover some people and not others: Elijah, Elisha, Isaiah, Jeremiah, Daniel, Esther, Job, Jonah, Rahab and Pilate have none at all, so no chain can reach them. Measured on every pair among 44 well-known people (946 pairs): a chain or a shared verse for 266 pairs (28%) before; with the cross-references between their verses, 433 (46%). The other 513 still show "No connection is recorded".
+**With cross-references (2026-11-17, round 5).** Family links and events cover some people and not others: Elijah, Elisha, Isaiah, Jeremiah, Daniel, Esther, Job, Jonah, Rahab and Pilate have none that lead to another well-known person (a prophet's one event has no other participant), so no chain can reach them. Measured on every pair among 44 well-known people (946 pairs): a chain or a shared verse for 266 pairs (28%) before; with the cross-references between their verses, 433 (46%). The other 513 still show "No connection is recorded".
 
 **Checked on 3,160 pairs** (every pair among the 80 most-named people): no errors.
 

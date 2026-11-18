@@ -50,7 +50,7 @@ uvicorn src.cross_reference.api.server:app --reload --port 8000
 
 ## 4. Run the tests
 
-The tests mock the database, so they run without Neo4j or a `.env` file:
+The tests mock the database, so they run without Neo4j or a `.env` file. The tests of the reader page run its own script in [Node.js](https://nodejs.org); if Node is not installed that one test is skipped and says so:
 
 ```powershell
 .venv\Scripts\activate

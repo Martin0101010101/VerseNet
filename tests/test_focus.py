@@ -231,6 +231,37 @@ class WhichPerson(unittest.TestCase):
         self.assertEqual(focus.people_who(lambda q, p: self.fail("no query for no people"), []), {})
 
 
+class CitedPeople(unittest.TestCase):
+    """People joined to a person by cross-references between their verses."""
+
+    def test_one_reference_is_not_enough(self):
+        rows = [{"id": "dorcas", "label": "Dorcas", "pairs": 1, "total": 3},
+                {"id": "jesus", "label": "Jesus", "pairs": 5, "total": 1832}]
+        self.assertEqual([r["id"] for r in focus.rank_cited_people(rows)], ["jesus"])
+
+    def test_share_breaks_the_hold_of_names_that_are_everywhere(self):
+        # Daniel, on the real counts: Pharaoh and Nebuchadnezzar (dreams) above Israel, with the same 8.
+        rows = [{"id": "israel", "label": "Israel", "pairs": 8, "total": 1009},
+                {"id": "pharaoh", "label": "Pharaoh", "pairs": 8, "total": 63},
+                {"id": "nebuchadnezzar", "label": "Nebuchadnezzar", "pairs": 8, "total": 88},
+                {"id": "jesus", "label": "Jesus", "pairs": 17, "total": 1832}]
+        self.assertEqual([r["id"] for r in focus.rank_cited_people(rows)],
+                         ["pharaoh", "jesus", "nebuchadnezzar", "israel"])
+
+    def test_the_count_stays_in_charge(self):
+        # Elijah: Jesus (36) stays above Enoch (4 of his 10 verses).
+        rows = [{"id": "enoch", "label": "Enoch", "pairs": 4, "total": 10},
+                {"id": "jesus", "label": "Jesus", "pairs": 36, "total": 1832}]
+        self.assertEqual([r["id"] for r in focus.rank_cited_people(rows)], ["jesus", "enoch"])
+
+    def test_it_is_one_group_of_the_person_graph_with_a_small_share(self):
+        quota = dict(focus.QUOTAS["person"])
+        self.assertEqual(quota["cited"], 1)
+        self.assertLess(focus.GROUP_CAPS["cited"], focus.GROUP_CAPS["family"])
+        order = [name for name, _ in focus.QUOTAS["person"]]
+        self.assertLess(order.index("family"), order.index("cited"))   # the story comes first
+
+
 class ReaderRules(unittest.TestCase):
     @staticmethod
     def rows(*counts):

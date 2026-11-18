@@ -247,7 +247,7 @@ const COLOR = { verse:'var(--verse)', person:'var(--person)', place:'var(--place
 const GROUP_TITLE = {
   cross_ref:'Cross-references', event:'Events', person:'People', place:'Places', family:'Family',
   verse:'Key verses', group:'Tribe or group', born:'Born here', died:'Died here',
-  sequence:'Before and after',
+  sequence:'Before and after', cited:'Joined by cross-references',
 };
 const KIND = { verse:'Verse', person:'Person', place:'Place', event:'Event', group:'Tribe or group' };
 const K_DEFAULT = 9, K_MORE = 15;
@@ -835,7 +835,7 @@ function drawFocus(data) {
     const x1 = cx + rx * Math.cos(a), y1 = cy + ry * Math.sin(a);
     pos[`${x.type}:${x.id}`] = [x1, y1];
     const w = 1 + 2.5 * (maxScore[x.group] ? (x.score || 0) / maxScore[x.group] : 0);
-    edges += `<line class="edge fade${x.weak ? ' weak' : ''}" x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke-width="${w.toFixed(1)}" style="animation-delay:${i * 35}ms"/>`;
+    edges += `<line class="edge fade${x.weak || x.cited ? ' weak' : ''}" x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke-width="${w.toFixed(1)}" style="animation-delay:${i * 35}ms"/>`;
     const side = Math.cos(a) > 0.25 ? 'start' : Math.cos(a) < -0.25 ? 'end' : 'middle';
     const tx = side === 'start' ? x1 + 13 : side === 'end' ? x1 - 13 : x1;
     const ty = side === 'middle' ? (Math.sin(a) < 0 ? y1 - 14 : y1 + 24) : y1 + 4;
@@ -879,6 +879,7 @@ function drawFocus(data) {
   const legend = n ? `<div class="legend">` + kinds.map((k) => `<span><i style="background:${COLOR[k]}"></i>${KIND[k] || k}</span>`).join('') +
     (nodes.some((x) => x.weak && !x.implied) ? `<span><i class="dash"></i>weaker link</span>` : '') +
     (nodes.some((x) => x.implied) ? `<span><i class="dash"></i>in the scene, not named in the verse</span>` : '') +
+    (nodes.some((x) => x.cited) ? `<span><i class="dash"></i>joined by cross-references, not by the story</span>` : '') +
     (links.length ? `<span><i class="arc"></i>also connected to each other</span>` : '') + `</div>` : '';
   let html = legend + `<div class="count"><span>${n ? showing : 'No strong connections recorded for this ' + c.type}</span>` +
     (more ? `<button id="more">Show more</button>` : state.k > K_DEFAULT ? `<button id="less">Show fewer</button>` : '') + `</div>`;
@@ -1098,6 +1099,7 @@ function aboutHtml(r) {
 <li><b>Events</b> they took part in, longest first.</li>
 <li><b>Key verses</b>: the most-cited verse, naming them, from each of those events. (Simply taking the most-cited verses that mention a famous name gave verses about someone else.)</li>
 <li><b>Family</b>: parents first, then the spouse or children named most often.</li>
+<li><b>Joined by cross-references</b>, with a <b>dashed line</b>: people whose verses are cross-referenced with this person&rsquo;s verses at least ${r.citedMinPairs} times. Elijah has no family in the data and shares his event with no one; the cross-references join him to John the Baptist, Enoch and Elisha. Ranked like the people at a place, so that the most-named people are not first for everyone. Use <b>Connect to&hellip;</b> to see the verses.</li>
 <li>Where they were born and where they died.</li>
 </ul>
 <h3>${dot('place')}When you select a place</h3>

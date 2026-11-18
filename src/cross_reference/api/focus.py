@@ -64,6 +64,14 @@ IMPLIED_EVENT_MAX = 200
 # Named in 8,587 verses: says nothing about a place, and is shown without a
 # family (the data records God as the parent of Adam and Eve).
 GENERIC_PEOPLE = {"god_1324"}
+# Person: the people whose verses are cross-referenced with this person's verses.
+# Elijah has no family and shares his one event with nobody, so the story joins him to
+# no one; the cross-references join him to John the Baptist, Enoch and Elisha. A person
+# needs at least this many such references (one is chance), and is ranked like the people
+# at a place: by the count, weighed by the share of that person's own verses, so that
+# Jesus (1,832 verses) does not come first for everybody.
+CITED_MIN_PAIRS = 2
+CITED_CANDIDATES = 60
 # Reader: the verses of a chapter that are marked as the most cross-referenced. At most this
 # many per chapter, and only verses with at least KEY_VERSE_MIN strong references, so a
 # chapter with nothing notable marks nothing. (Bible-wide, half of all verses have 3 or fewer
@@ -76,12 +84,12 @@ VERSE_LIST_PAGE = 150    # verses returned at a time when listing every verse th
 # other groups, in the same order, until k nodes are chosen.
 QUOTAS: dict[str, list[tuple[str, int]]] = {
     "verse": [("cross_ref", 4), ("event", 2), ("person", 2), ("place", 1)],
-    "person": [("event", 3), ("verse", 2), ("family", 2), ("place", 1), ("group", 0)],
+    "person": [("event", 3), ("verse", 2), ("family", 2), ("place", 1), ("cited", 1), ("group", 0)],
     "place": [("born", 2), ("died", 1), ("person", 3), ("verse", 3)],
     "event": [("person", 3), ("sequence", 2), ("verse", 2), ("place", 1), ("event", 1)],
 }
 # A group never grows past this, however many slots are free.
-GROUP_CAPS = {"cross_ref": 6, "verse": 6, "event": 4, "family": 5, "person": 5}
+GROUP_CAPS = {"cross_ref": 6, "verse": 6, "event": 4, "family": 5, "person": 5, "cited": 3}
 
 
 class NotFound(Exception):
@@ -102,6 +110,7 @@ def rules() -> dict[str, Any]:
         "adjacentVerses": ADJACENT_VERSES, "minCoMentions": MIN_CO_MENTIONS,
         "impliedEventMax": IMPLIED_EVENT_MAX,
         "keyVersesPerChapter": KEY_VERSES_PER_CHAPTER, "keyVerseMin": KEY_VERSE_MIN,
+        "citedMinPairs": CITED_MIN_PAIRS,
         "quotas": {kind: [[group, n] for group, n in quota] for kind, quota in QUOTAS.items()},
         "groupCaps": GROUP_CAPS,
     }
@@ -596,6 +605,34 @@ def rank_family(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return people
 
 
+CITED_PEOPLE_QUERY = """
+MATCH (p:Person {slug: $slug})<-[:MENTIONS]-(va:Verse)-[r:CROSS_REF]-(vb:Verse)-[:MENTIONS]->(o:Person)
+WHERE r.votes >= $votes AND o <> p AND NOT o.slug IN $generic
+  AND NOT (va)-[:MENTIONS]->(o) AND NOT (vb)-[:MENTIONS]->(p)
+WITH o, count(DISTINCT [va.osisRef, vb.osisRef]) AS pairs
+ORDER BY pairs DESC LIMIT $limit
+RETURN o.slug AS id, o.name AS label, pairs, COUNT { (o)<-[:MENTIONS]-(:Verse) } AS total
+"""
+
+
+def rank_cited_people(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """People whose verses are cross-referenced with the centre person's verses.
+
+    rows: {id, label, pairs, total}: cross-references between a verse naming each (and
+    not both), and every verse naming the other person. Same score as people at a place.
+    """
+    ranked = []
+    for row in rows:
+        pairs = int(row.get("pairs") or 0)
+        total = max(int(row.get("total") or 0), 1)
+        if pairs < CITED_MIN_PAIRS:
+            continue
+        score = pairs * (pairs / (total + PLACE_SMOOTHING)) ** PLACE_SHARE_POWER
+        ranked.append({**row, "pairs": pairs, "total": total, "score": round(score, 4)})
+    ranked.sort(key=lambda r: (-r["score"], -r["pairs"], r.get("label") or ""))
+    return ranked
+
+
 def pick_event_verses(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The best verse of each event first, then the events' other verses. Most-cited first.
 
@@ -708,15 +745,26 @@ def focus_person(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
         for g in sorted(set(x for x in person["memberOf"] if x))
     ]
 
+    cited_rows = [] if person["slug"] in GENERIC_PEOPLE else run(
+        CITED_PEOPLE_QUERY, {"slug": slug, "votes": MIN_VOTES, "generic": sorted(GENERIC_PEOPLE),
+                             "limit": CITED_CANDIDATES})
+    cited = [
+        {"type": "person", "id": r["id"], "label": r["label"], "rel": "CITED_WITH", "cited": True,
+         "score": r["score"], "pairs": r["pairs"],
+         "reason": f"{_plural(r['pairs'], 'cross-reference')} between verses naming each of them"}
+        for r in rank_cited_people(cited_rows)
+    ]
+
     center = {"type": "person", "id": person["slug"], "label": person["label"],
               "alsoCalled": person.get("alsoCalled"), "mentions": person["mentions"],
               "definition": center_definition(run, person.get("name"), person.get("description"), person.get("isPrimary"))}
     return _response(
         run, center,
-        {"family": family, "event": event_nodes, "verse": verse_nodes, "place": places, "group": groups_nodes},
+        {"family": family, "event": event_nodes, "verse": verse_nodes, "place": places, "cited": cited,
+         "group": groups_nodes},
         k,
         {"family": len(family), "event": len(event_nodes), "verse": person["mentions"],
-         "place": len(places), "group": len(groups_nodes)},
+         "place": len(places), "cited": len(cited), "group": len(groups_nodes)},
     )
 
 
