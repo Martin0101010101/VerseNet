@@ -525,7 +525,8 @@ document.write(`
 <ul class="simple">
 <li><p>Four link targets in the verse text are misspelled in the base data, in 14 verses: the two daughters of Lot (<code class="docutils literal notranslate"><span class="pre">daughter_of_lot_-_older_985</span></code> for <code class="docutils literal notranslate"><span class="pre">daughter_of_lot_older_985</span></code>), Timna (<code class="docutils literal notranslate"><span class="pre">timna_2859</span></code> for <code class="docutils literal notranslate"><span class="pre">timna_2860</span></code>) and the valley of Succoth in Psalm 60:6</p></li>
 <li><p>Each correct node was checked by hand before writing the fix: same name, and Timna’s node was already linked to the same two verses</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">tools/fix_dead_links.py</span></code> corrects the 14 texts and adds the one missing relationship. Like the other repair scripts: preview by default, backup first, safe to run twice, local and AuraDB</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tools/fix_dead_links.py</span></code> corrects the 14 texts and adds the one missing relationship. Like the other repair scripts: preview by default, backup first, safe to run twice, local and AuraDB. Applied to both</p></li>
+<li><p><strong>First real runs of <code class="docutils literal notranslate"><span class="pre">check_all.py</span></code>, local and online: all checks passed.</strong> 3,060 people, 1,222 places and 388 of the 395 events, no faults, no empty graph, and the same node counts on both, so the two databases agree. Local: 52 seconds, median 0.04 s per request. Online: about 10 minutes, median 0.7 s per request with six running at once</p></li>
 </ul>
 </section>
 <hr class="docutils" />
