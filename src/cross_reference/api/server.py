@@ -1664,3 +1664,27 @@ def ask_qa(request: Request, payload: QARequest) -> QAResponse:
         debug_data=debug_data,
     )
     return response
+
+
+# --- How two nodes are connected ------------------------------------------------
+from . import paths  # noqa: E402  (kept beside its only route)
+
+
+def _path_end(value: str) -> tuple[str, str]:
+    """'person:ruth_2450' -> ('person', 'ruth_2450'). An event title may itself contain ':' or '/'."""
+    node_type, _, node_id = (value or "").partition(":")
+    if node_type not in paths.NODE_TYPES or not node_id.strip():
+        raise HTTPException(status_code=422, detail="Give each end as type:id, with type one of "
+                            + ", ".join(paths.NODE_TYPES) + ". For example a=person:Ruth&b=person:David")
+    return node_type, node_id.strip()
+
+
+@app.get("/api/path")
+def get_path(a: str, b: str) -> dict[str, Any]:
+    """How a and b are connected: the line of descent, the shortest connection, and the verses naming both."""
+    a_type, a_id = _path_end(a)
+    b_type, b_id = _path_end(b)
+    try:
+        return paths.build_paths(run_query, a_type, a_id, b_type, b_id)
+    except focus.NotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

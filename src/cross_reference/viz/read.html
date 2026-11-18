@@ -130,6 +130,23 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
 .legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:var(--ink2); margin:2px 0 10px; }
 .legend i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
 .legend i.dash { width:20px; height:0; border-radius:0; border-top:2px dashed #b9ad97; vertical-align:middle; }
+/* Path between two nodes */
+.connect { margin-top:12px; position:relative; }
+.connect-open { background:none; border:1px solid var(--line); border-radius:6px; padding:5px 11px; font-size:12px; color:var(--ink2); cursor:pointer; }
+.connect-open:hover { border-color:var(--accent); color:var(--accent); }
+.connect input { width:100%; background:var(--paper); border:1px solid var(--accent); border-radius:6px; padding:7px 11px; font-size:13px; outline:none; }
+.connect .results { left:0; right:auto; width:100%; }
+.c-path { background:var(--accent); }
+.ptitle { font-size:10px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); font-weight:600; margin:22px 0 2px; }
+.psum { font-family:var(--serif); font-size:15px; color:var(--ink2); margin-bottom:10px; }
+.chain { border-left:2px solid var(--line); margin-left:5px; padding-left:0; }
+.hop { display:flex; align-items:center; gap:10px; padding:5px 8px 5px 0; margin-left:-6px; border-radius:6px; cursor:pointer; }
+.hop:hover { background:var(--select); }
+.hop .dot { margin-top:0; width:10px; height:10px; box-shadow:0 0 0 3px var(--panel); }
+.hop b { font-weight:600; font-size:14px; }
+.hop.end b { font-size:15px; }
+.stepw { font-size:12px; color:var(--muted); font-style:italic; padding:1px 0 1px 16px; }
+.swap { background:none; border:none; color:var(--accent); font-size:12px; cursor:pointer; padding:0; margin-top:6px; }
 #f-close { display:none; }
 .modal { position:fixed; inset:0; background:rgba(43,38,34,.45); z-index:50; display:flex; align-items:flex-start; justify-content:center; padding:5vh 16px; overflow:auto; }
 .modal[hidden] { display:none; }
@@ -240,7 +257,7 @@ function writeHash(replace) {
 }
 function verseChapter(ref) { const [b, c] = String(ref).split('.'); return { book:b, chapter:+c }; }
 function readHash(h) {
-  const s = /^#search\/([^/]+)(?:\/(verse|person|place|event|word)\/(.+))?$/.exec(h || '');
+  const s = /^#search\/([^/]+)(?:\/(verse|person|place|event|word|path)\/(.+))?$/.exec(h || '');
   if (s) {
     state.search = decodeURIComponent(s[1]);
     state.focus = s[2] ? { type:s[2], id:decodeURIComponent(s[3]) } : null;
@@ -248,7 +265,7 @@ function readHash(h) {
     state.k = K_DEFAULT;
     return true;
   }
-  const m = /^#([^./]+)\.(\d+)(?:\/(verse|person|place|event|word)\/(.+))?$/.exec(h || '');
+  const m = /^#([^./]+)\.(\d+)(?:\/(verse|person|place|event|word|path)\/(.+))?$/.exec(h || '');
   if (!m) return false;
   state.search = null;
   state.book = m[1]; state.chapter = +m[2];
@@ -417,6 +434,7 @@ async function loadFocus() {
   const slow = setTimeout(() => panel.classList.add('busy'), 150);   // dim only if it takes a moment
   try {
     if (type === 'word') { await loadWord(id, token); return; }
+    if (type === 'path') { await loadPath(id, token); return; }
     const data = await api(`/api/focus/${type}/${encodeURIComponent(id)}?k=${state.k}`);
     if (token !== focusToken) return;           // a newer selection won the race
     drawFocus(data);
@@ -462,6 +480,96 @@ async function loadWord(word, token) {
   $('focus').scrollTop = 0;
 }
 
+// ---- path between two nodes ---------------------------------------------------
+// The focus id of a path is "person:ruth_2450|person:david_994".
+const pathId = (a, b) => `${a.type}:${a.id}|${b.type}:${b.id}`;
+function connectBlock(c) {
+  return `<div class="connect" data-type="${c.type}" data-id="${esc(c.id)}">` +
+    `<button class="connect-open" title="Find how this is connected to another person, place, event or verse">Connect to&hellip;</button></div>`;
+}
+let connectTimer = null, connectToken = 0;
+function openConnect(box) {
+  box.innerHTML = `<input type="search" placeholder="Connect to: a person, place, event or verse&hellip;" autocomplete="off"><div class="results"></div>`;
+  const input = box.querySelector('input'), list = box.querySelector('.results');
+  input.focus();
+  input.addEventListener('input', () => {
+    clearTimeout(connectTimer);
+    const q = input.value.trim();
+    if (!q) { list.classList.remove('open'); return; }
+    connectTimer = setTimeout(async () => {
+      const token = ++connectToken;
+      try {
+        const data = await api(`/api/search?q=${encodeURIComponent(q)}`);
+        if (token !== connectToken) return;
+        let html = '';
+        for (const [key, type, max] of [['Person', 'person', 5], ['Place', 'place', 3], ['Event', 'event', 3], ['Verse', 'verse', 3]]) {
+          const items = (data.results[key] || []).slice(0, max);
+          if (items.length) html += `<h4>${key === 'Person' ? 'People' : key + 's'}</h4>` + items.map((it) =>
+            `<div class="hit" data-type="${type}" data-id="${esc(it.id)}">${esc(type === 'verse' ? prettyRef(it.id) : it.label)}` +
+            (it.description ? `<small>${esc(plainText(it.description))}</small>` : '') + `</div>`).join('');
+        }
+        list.innerHTML = html || `<div class="empty">Nothing found for &ldquo;${esc(q)}&rdquo;</div>`;
+      } catch (e) { list.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+      list.classList.add('open');
+    }, 220);
+  });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') loadFocus(); });
+  list.addEventListener('click', (e) => {
+    const hit = e.target.closest('.hit');
+    if (!hit) return;
+    e.stopPropagation();
+    go({ focus:{ type:'path', id:pathId({ type:box.dataset.type, id:box.dataset.id }, { type:hit.dataset.type, id:hit.dataset.id }) } });
+  });
+}
+
+async function loadPath(id, token) {
+  const head = $('f-head'), svg = $('graph'), list = $('f-list');
+  svg.innerHTML = ''; svg.style.display = 'none';
+  const [a, b] = id.split('|');
+  try {
+    const data = await api('/api/path?' + new URLSearchParams({ a, b }));
+    if (token !== focusToken) return;
+    const from = data.from, to = data.to;
+    head.innerHTML = `<span class="chip c-path">Connection</span>` +
+      `<h2 id="f-title">${esc(label(from))} &rarr; ${esc(label(to))}</h2>` +
+      `<div id="f-meta">How these two are connected in the graph</div>` +
+      `<button class="swap" data-path="${esc(pathId(to, from))}">Read it the other way round</button>`;
+    const node = (n, end) => `<div class="hop${end ? ' end' : ''}" data-type="${n.type}" data-id="${esc(n.id)}" title="Open ${esc(label(n))}">` +
+      `<span class="dot" style="background:${COLOR[n.type]}"></span><b>${esc(label(n))}</b></div>`;
+    let html = '';
+    for (const p of data.paths) {
+      html += `<div class="ptitle">${esc(p.title)}</div><div class="psum">${esc(p.summary)}</div><div class="chain">`;
+      p.nodes.forEach((n, i) => {
+        html += node(n, i === 0 || i === p.nodes.length - 1);
+        if (p.steps[i]) html += `<div class="stepw">${esc(p.steps[i].text)}</div>`;
+      });
+      html += `</div>`;
+    }
+    const t = data.together;
+    if (t.total) {
+      html += `<div class="ptitle">Named together</div><div class="psum">${t.total === 1 ? 'One verse names both' : Number(t.total).toLocaleString() + ' verses name both'}` +
+        (t.total > t.verses.length ? `; the ${t.verses.length} most cited:` : '') + `</div>` +
+        t.verses.map((v) => `<div class="card hop-verse" data-type="verse" data-id="${esc(v.id)}"><span class="dot" style="background:${COLOR.verse}"></span><div>` +
+          `<b>${esc(prettyRef(v.id))}</b><div class="q">${esc(v.text)}</div></div></div>`).join('');
+    }
+    const far = data.tooFar ? `The nearest chain of family links and shared events between them is ${data.tooFar} steps long. Chains of more than ${data.maxSteps} steps are true but say little, so it is not shown.` : '';
+    if (data.same) html = `<div class="hint">These are the same node.</div>`;
+    else if (!data.paths.length && far) {
+      html = `<div class="hint" style="margin-top:14px">No close connection between ${esc(label(from))} and ${esc(label(to))}. ${far}</div>` + html;
+    } else if (!data.paths.length && !t.total) {
+      html = `<div class="hint">No connection is recorded between ${esc(label(from))} and ${esc(label(to))}.<br><br>` +
+        `A connection is a chain of family links and shared events, or a verse that names both. The graph records these for some people far more fully than for others, so &ldquo;none recorded&rdquo; does not mean there is none.</div>`;
+    } else if (!data.paths.length) {
+      html = `<div class="hint" style="margin-top:14px">No chain of family links or shared events is recorded between them, but the text names them together.</div>` + html;
+    }
+    list.innerHTML = html;
+  } catch (e) {
+    if (token !== focusToken) return;
+    head.innerHTML = `<div class="err">${esc(e.message)}</div>`; list.innerHTML = '';
+  }
+  $('focus').scrollTop = 0;
+}
+
 function definitionBlock(d) {
   if (!d || !d.entries || !d.entries.length) return '';
   const title = d.source === 'dictionary' ? 'Dictionary' + (d.entries.length > 1 ? ` &middot; ${d.entries.length} entries share this name` : '') : 'About';
@@ -499,7 +607,7 @@ function drawFocus(data) {
   const c = data.center, nodes = data.nodes, meta = data.meta;
   $('f-head').innerHTML = trailHtml(c) +
     `<span class="chip c-${c.type}">${c.type}</span>` +
-    `<h2 id="f-title">${esc(label(c))}</h2><div id="f-sub">${centerSubtitle(c)}</div>` + definitionBlock(c.definition);
+    `<h2 id="f-title">${esc(label(c))}</h2><div id="f-sub">${centerSubtitle(c)}</div>` + connectBlock(c) + definitionBlock(c.definition);
 
   // Graph: centre in the middle, neighbours evenly on an ellipse, grouped by kind.
   const svg = $('graph'); svg.style.display = '';
@@ -648,6 +756,12 @@ $('focus').addEventListener('click', (e) => {
   }
   const crumb = e.target.closest('.crumb');
   if (crumb) { focusOn(crumb.dataset.type, crumb.dataset.id); return; }
+  const connect = e.target.closest('.connect-open');
+  if (connect) { openConnect(connect.parentElement); return; }
+  const swap = e.target.closest('.swap');
+  if (swap) { go({ focus:{ type:'path', id:swap.dataset.path } }); return; }
+  const hop = e.target.closest('.hop, .hop-verse');
+  if (hop) { focusOn(hop.dataset.type, hop.dataset.id); return; }
   const ref = e.target.closest('.ref');
   if (!ref) return;
   const parts = ref.dataset.ref.split('-')[0].split('.');
@@ -753,6 +867,15 @@ function aboutHtml(r) {
 <li>A curved line between two outer nodes means those two are also connected to each other: two verses that cite one another, a person named in a verse, a person who took part in an event. Point at a node to pick out its own lines. This is what a list cannot show.</li>
 <li>&ldquo;Showing 9 of 83&rdquo; means 83 connections exist and these 9 ranked highest.</li>
 <li>Select any node to make it the centre. The trail above the title shows the way you came, and each step can be selected to go back.</li>
+</ul>
+<h3>Connect to&hellip;: how two nodes are joined</h3>
+<ul>
+<li>Under any title, <b>Connect to&hellip;</b> asks for a second person, place, event or verse and shows how the two are connected. Ruth to David: Ruth, mother of Obed, father of Jesse, father of David.</li>
+<li><b>Line of descent</b>: when one person descends from the other, the chain of parents and children between them.</li>
+<li><b>Shortest connection</b>: the fewest steps through family and shared events. It is shown beside a line of descent only if it is clearly shorter, and not at all beyond 6 steps: a 29-step chain from Jesus to Samuel through genealogies and marriages is true but says nothing. The page then says how far apart the two are.</li>
+<li><b>Named together</b>: the most-cited verses that name both.</li>
+<li>A path never passes through God, who is linked to nearly everything, and never uses a place as a bridge in a long chain (26 kings died in Jerusalem); two people born in the same town are still shown.</li>
+<li>&ldquo;No connection recorded&rdquo; means the graph has none, not that there is none: family and events are recorded far more fully for some people than for others.</li>
 </ul>
 <p class="note">Text: King James Version. People, places and events: the viz.bible data set. Cross-references and votes: OpenBible.info. Double-click a word in the text to look it up in the Bible dictionary.</p>`;
 }

@@ -119,6 +119,45 @@ A centre with nine spokes is only a list drawn in a circle. So after the nodes a
 
 To keep it readable there is one line per pair, cross-references under 3 votes are left out, and nothing is linked to God, who is named in 8,587 verses and would be joined to nearly everything.
 
+### Connect to…: the path between two nodes
+
+The focus graph answers "what is around this node". **Connect to…**, under every title, answers what a list cannot: how do I get from Ruth to David?
+
+> Ruth — *Mother of* → Obed — *Father of* → Jesse — *Father of* → David
+
+It gives up to three answers, because they mean different things:
+
+| Answer | What it is | Example |
+|---|---|---|
+| Line of descent | The chain of parents and children, when one person descends from the other. Shown at any length | Abraham to David: 13 generations |
+| Shortest connection | The fewest steps through family links and shared events | Goliath to Solomon: Goliath, *David Kills Goliath*, David, Solomon |
+| Named together | The most-cited verses that name both | Abraham and David: Matthew 1:1, Jeremiah 33:26, Matthew 1:17 |
+
+Either end can be a person, a place, an event or a verse. A verse is joined to the people, places and events in it.
+
+The rules that keep the answers meaningful, each from a real case:
+
+| Rule | Why |
+|---|---|
+| Never through God | He is named in 8,587 verses and recorded as Adam's parent; a path through him joins anything to anything. He can be an end of a path |
+| A place is not a bridge in a long chain | Abraham to David came out as "...Israel *died in* Egypt, *birthplace of* Aaron...". 26 kings died in Jerusalem. Two people born in the same town (two steps) are still shown |
+| No chain longer than 6 steps | Jesus to Samuel is 29 steps through genealogies and marriages: true, and it says nothing. The page says how far apart the two are instead of showing it |
+| A second route beside a line of descent only if it saves 2 steps | Otherwise it is the same line with one detour |
+| Verses are ends, never steps | There are 35,000 links from verses to names; through some verse almost everything is two steps from everything else |
+
+**How it works.** The whole story graph (parents, spouses, who took part in which event, birth and death places, which event is part of which) is 4,866 relationships. It is read from the database once and kept in memory for ten minutes, and the search is a plain breadth-first search in Python (`src/cross_reference/api/paths.py`), tested without a database. A request takes about 45 ms.
+
+**Checked on 3,160 pairs** (every pair among the 80 most-named people): no errors.
+
+| Result | Pairs |
+|---|---|
+| A path is shown | 691 (22%), 358 of them a line of descent |
+| No chain, but verses name both | 111 (4%) |
+| The nearest chain is longer than 6 steps: said, not shown | 1,080 (34%) |
+| Nothing recorded | 1,278 (40%) |
+
+So for most pairs of well-known people the honest answer is "no close connection recorded". That is the data: family and events are recorded for some people far more fully than for others (Esther to David and Rahab to Jesus both give nothing, though Matthew 1:5 names Rahab in Jesus's line).
+
 ### Sharing out the nine places
 
 Each group has a base quota, in priority order; places a group cannot fill are handed to the others. A verse starts from 4 cross-references, 2 events, 2 people and 1 place. So Psalm 23:1, which names only God, shows six cross-references instead of leaving the graph half empty, and a node that could appear in two groups is shown once.
@@ -185,6 +224,7 @@ With a hard floor, more than a quarter of the Bible gave an almost empty graph. 
 |---|---|---|
 | GET | `/api/chapter/{book}/{chapter}` | One chapter in one query: every verse with its text and its linked text |
 | GET | `/api/focus/{verse\|person\|place\|event}/{id}?k=9` | The centre, the chosen nodes with the reason for each, the edges from the centre, the links among the chosen nodes, and how many candidates there were |
+| GET | `/api/path?a=person:Ruth&b=person:David` | How two nodes are connected: `paths` (line of descent, shortest connection; each with its nodes and the words for every step), `together` (verses naming both), and `tooFar` when the nearest chain is too long to show. Each end is `type:id`, with a slug or a name for a person or place |
 | GET | `/api/focus-rules` | The numbers the rules use. The "How it works" panel reads them from here, so its text cannot drift from the code |
 | GET | `/api/define/{word}` | Dictionary entries for a word; plural and possessive forms are tried too |
 
