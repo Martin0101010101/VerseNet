@@ -31,6 +31,10 @@ src/cross_reference/data/cross_refs_clean.csv
 Xuchen Liu/
 Xuchen Liu.zip
 
+# Backups written by the repair scripts in tools/ (kept on this computer, not in the repository)
+tools/fix_*_backup_*.json
+tools/fix_*_added_*.json
+
 # Local leftovers
 _extractBio_fix.txt
 .pytest_cache/

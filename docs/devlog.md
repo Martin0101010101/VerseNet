@@ -62,7 +62,8 @@ Entries before October 2026 were reconstructed from project notes and file histo
 **Four names that opened "not found"**
 - Four link targets in the verse text are misspelled in the base data, in 14 verses: the two daughters of Lot (`daughter_of_lot_-_older_985` for `daughter_of_lot_older_985`), Timna (`timna_2859` for `timna_2860`) and the valley of Succoth in Psalm 60:6
 - Each correct node was checked by hand before writing the fix: same name, and Timna's node was already linked to the same two verses
-- `tools/fix_dead_links.py` corrects the 14 texts and adds the one missing relationship. Like the other repair scripts: preview by default, backup first, safe to run twice, local and AuraDB
+- `tools/fix_dead_links.py` corrects the 14 texts and adds the one missing relationship. Like the other repair scripts: preview by default, backup first, safe to run twice, local and AuraDB. Applied to both
+- **First real runs of `check_all.py`, local and online: all checks passed.** 3,060 people, 1,222 places and 388 of the 395 events, no faults, no empty graph, and the same node counts on both, so the two databases agree. Local: 52 seconds, median 0.04 s per request. Online: about 10 minutes, median 0.7 s per request with six running at once
 
 ---
 
