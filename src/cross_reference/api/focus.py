@@ -379,6 +379,7 @@ def define(run: RunQuery, word: str) -> dict[str, Any]:
     for form in forms:  # the first spelling that has entries wins
         entries = [{"term": r["term"], "text": (r.get("text") or "").strip()}
                    for r in rows if (r.get("term") or "").lower() == form]
+        entries = [e for e in entries if e["text"]]   # "Wilderness" has six entries, one of them blank
         if entries:
             return {"query": word, "term": entries[0]["term"], "entries": entries}
     return {"query": word, "term": None, "entries": []}
@@ -515,6 +516,55 @@ def relation_word(role: str, gender: str | None) -> str:
     male, female, unknown = ROLE_WORDS[role]
     g = (gender or "").lower()
     return male if g == "male" else female if g == "female" else unknown
+
+
+# Which Mary? Seven people are called Mary, and four of them have no description.
+# A search result says who each one is with what the graph records: another name,
+# one family tie, and (added by the page) the first verse that names them.
+PERSON_WHO_QUERY = """
+MATCH (p:Person) WHERE p.slug IN $slugs
+OPTIONAL MATCH (p)<-[:MENTIONS]-(v:Verse)
+WITH p, v ORDER BY v.verseId
+WITH p, count(v) AS mentions, head(collect(v.osisRef)) AS first
+RETURN p.slug AS slug, p.gender AS gender, p.alsoCalled AS alsoCalled, mentions, first,
+       [(p)-[:CHILD_OF]->(x:Person) | {name: x.name, gender: x.gender}] AS parents,
+       [(p)-[:PARTNER_OF]-(x:Person) | {name: x.name}] AS partners,
+       [(p)-[:PARENT_OF]->(x:Person) | {name: x.name}] AS children
+"""
+
+
+def person_who(row: dict[str, Any]) -> str:
+    """'also called Magdalene', 'wife of Cleophas', 'son of Jesse'. Empty when nothing is recorded.
+
+    One family tie only, the one that identifies best: a parent (the father when both
+    are known), else a spouse, else up to two children.
+    """
+    parts = []
+    # alsoCalled also holds common nouns ("mother" for Mary); a name starts with a capital.
+    names = [n.strip() for n in str(row.get("alsoCalled") or "").split(",")]
+    names = [n for n in names if n[:1].isupper()][:2]
+    if names:
+        parts.append("also called " + ", ".join(names))
+    gender = row.get("gender")
+    parents = sorted((x for x in row.get("parents") or [] if x.get("name")),
+                     key=lambda x: (str(x.get("gender") or "").lower() != "male", x["name"]))
+    partners = sorted({x["name"] for x in row.get("partners") or [] if x.get("name")})
+    children = sorted({x["name"] for x in row.get("children") or [] if x.get("name")})
+    if parents:
+        parts.append(f"{relation_word('child', gender).lower()} of {parents[0]['name']}")
+    elif partners:
+        parts.append(f"{relation_word('partner', gender).lower()} of {partners[0]}")
+    elif children:
+        parts.append(f"{relation_word('parent', gender).lower()} of {' and '.join(children[:2])}")
+    return ", ".join(parts)
+
+
+def people_who(run: Callable[..., list[dict[str, Any]]], slugs: list[str]) -> dict[str, dict[str, Any]]:
+    """{slug: {who, first, mentions}} for the people in a list of search results."""
+    if not slugs:
+        return {}
+    return {r["slug"]: {"who": person_who(r), "first": r.get("first"), "mentions": r.get("mentions") or 0}
+            for r in run(PERSON_WHO_QUERY, {"slugs": slugs})}
 
 
 def rank_family(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

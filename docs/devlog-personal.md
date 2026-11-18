@@ -117,6 +117,24 @@ In the second one, I think the "at least 10" matters a lot. With only "the top t
 
 **Takeaway**: a number that can't be opened is decoration. And before giving the reader a mark that says "look here", make sure there really is something there.
 
+### 9. Round 3: search, the dictionary, "How it works"
+
+No idea for a new feature this round: just using the search, the word lookup and the help panel the way a reader would.
+
+**Searching "Mary" gave three identical Marys.** "Mary, 14 verses", "Mary, 11 verses", "Mary, 8 verses". The data has seven Marys and four of them have no description at all; I could not tell which one was Mary Magdalene myself. Now each person says who they are: another name, one family tie, and the first verse that names them. For example "also called Magdalene · first named in Matthew 27:56 · 14 verses". The Mary who is Martha's sister has no tie in the graph, but "first named in Luke 10:39" is enough to recognise her. This matters even more in Connect to…, because choosing the wrong Mary gives a wrong path.
+
+**Searching "the Lord is my shepherd" opened God.** Psalm 23:1 sat below God, Jesus Christ, "City of the Lord" and five dictionary entries, which only happen to share a word. Now, when what is typed is a line of scripture, the verses come first and those names shrink to a small row above. But something like "Death of Moses", which is itself a name, still puts names first.
+
+**The thing that went wrong this round:** the typo "shepard" found no verses at all. Claude first widened the typo tolerance for verses from one letter to two. Shepherd was found, and so were 799 verses about shearing and stewards. It was taken back on the spot and replaced by "Did you mean Shepherd?". Then that was wrong once too: pharoah was offered "Pharosh" (someone nobody knows), because letter by letter it is closer than Pharaoh. The final rule: two swapped letters count as one mistake, and between equally close words the one that appears in more verses wins.
+
+**The dictionary: I double-clicked around and most words had no entry.** Claude counted the whole Bible: 9,677 different words, 1,966 with an entry, about one in five. It also worked out how much would be gained by looking up "loved" as "love": only 0.4% more, and many of those wrong (hated found Hat, bowed found Bow the weapon). So that was not built. Instead, with or without an entry, the panel now has "Find every verse with …" at the bottom, so I can at least see where the word is used.
+
+**"How it works" used to open with the voting rules.** Now the top is five lines of "Start here" about how to use it, and the rules come after.
+
+A few small ones: verses in search results used to be cut off at 200 characters and are now whole; "the 20 most relevant of 363" can now be continued; a search in Chinese (耶稣) tells me the text is in English, where it used to say only "check the spelling".
+
+**Takeaway**: loosen the tolerance a little and a pile of junk comes in. This is the same problem as top-K on the first day. Giving the reader a suggestion they can refuse (Did you mean) is safer than quietly changing what they typed. And before "improving something while I'm there", count first: without the count I might have built the verb forms.
+
 ---
 
 ## 2026-11-16 · The first complete version

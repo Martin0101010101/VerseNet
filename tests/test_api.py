@@ -205,12 +205,14 @@ class FullTextSearchTests(unittest.TestCase):
     def setUpClass(cls):
         cls.client = TestClient(server.app)
 
-    def fake_db(self, name_rows, verse_rows_by_mode, counts_by_mode=None):
+    def fake_db(self, name_rows, verse_rows_by_mode, counts_by_mode=None, who_rows=None):
         calls = []
 
         def fake_run_query(cypher, params=None):
             params = params or {}
             calls.append((cypher, params))
+            if "p.slug IN $slugs" in cypher:      # who each person in the results is
+                return who_rows or []
             if "entity_name_ft" in cypher:
                 return name_rows
             if "verse_text_ft" in cypher:
@@ -218,7 +220,8 @@ class FullTextSearchTests(unittest.TestCase):
                     "fuzzy" if "~" in params["q"] else "all")
                 if "count(node) AS total" in cypher:
                     return [{"total": (counts_by_mode or {}).get(mode, len(verse_rows_by_mode.get(mode, [])))}]
-                return verse_rows_by_mode.get(mode, [])
+                rows = verse_rows_by_mode.get(mode, [])
+                return rows[params.get("skip", 0):params.get("skip", 0) + params.get("limit", len(rows))]
             raise AssertionError("Unexpected query: " + cypher)
 
         return fake_run_query, calls
@@ -273,6 +276,90 @@ class FullTextSearchTests(unittest.TestCase):
 
         self.assertEqual(payload["verse_match"], "fuzzy")
         self.assertIn("jerusalam~1", [p.get("q") for _, p in calls])
+
+
+    @staticmethod
+    def verse(ref, text="x"):
+        return {"label": ref, "id": ref, "description": text, "refs": 5, "rank": 1.0}
+
+    def test_people_with_one_name_are_told_apart(self):
+        rows = [self.person("Mary", "mary_1943", 14), self.person("Mary", "mary_1940", 8)]
+        who = [
+            {"slug": "mary_1943", "gender": "Female", "alsoCalled": "Magdalene", "mentions": 14, "first": "Matt.27.56",
+             "parents": [], "partners": [], "children": []},
+            {"slug": "mary_1940", "gender": "Female", "alsoCalled": None, "mentions": 8, "first": "Matt.27.56",
+             "parents": [], "partners": [{"name": "Cleophas"}], "children": []},
+        ]
+        fake, _ = self.fake_db(rows, {}, who_rows=who)
+        with patch.object(server, "run_query", side_effect=fake):
+            people = self.client.get("/api/search", params={"q": "Mary"}).json()["results"]["Person"]
+
+        self.assertEqual([p["who"] for p in people], ["also called Magdalene", "wife of Cleophas"])
+        self.assertEqual(people[0]["first"], "Matt.27.56")
+        self.assertEqual(people[0]["mentions"], 14)
+        self.assertEqual(people[0]["description"], "")   # the count is not said twice
+
+    def test_a_line_of_scripture_puts_verses_first(self):
+        god = self.person("God", "god_1324", 4000, exact=False)
+        fake, _ = self.fake_db([god], {"all": [self.verse("Ps.23.1", "The LORD is my shepherd; I shall not want.")]})
+        with patch.object(server, "run_query", side_effect=fake):
+            payload = self.client.get("/api/search", params={"q": "the Lord is my shepherd"}).json()
+        self.assertEqual(payload["lead"], "verses")
+
+    def test_a_name_of_several_words_still_leads(self):
+        event = {"type": "Event", "label": "Death of Moses", "id": "Death of Moses", "description": None,
+                 "extra": "-1451", "mentions": 13, "exact": True, "rank": 1.0}
+        fake, _ = self.fake_db([event], {"all": [self.verse("Deut.34.5")]})
+        with patch.object(server, "run_query", side_effect=fake):
+            payload = self.client.get("/api/search", params={"q": "death of Moses"}).json()
+        self.assertEqual(payload["lead"], "names")
+
+    def test_lead_rule(self):
+        mary = {"label": "Mary", "also": "Magdalene"}
+        self.assertEqual(server.search_lead(["mary", "magdalene"], [mary], "all"), "names")   # the other name counts
+        self.assertEqual(server.search_lead(["jesus", "wept"], [{"label": "Jesus Christ"}], "all"), "verses")
+        self.assertEqual(server.search_lead(["moses"], [], "all"), "names")                   # one word: as before
+        self.assertEqual(server.search_lead(["the", "lord"], [], "all"), "names")             # one real word
+        self.assertEqual(server.search_lead(["faith", "hopes"], [], "any"), "names")          # no verse has both
+
+    def test_a_long_verse_is_not_cut(self):
+        text = "word " * 80
+        fake, _ = self.fake_db([], {"all": [self.verse("Esth.8.9", text)]})
+        with patch.object(server, "run_query", side_effect=fake):
+            payload = self.client.get("/api/search", params={"q": "word"}).json()
+        self.assertEqual(payload["results"]["Verse"][0]["description"], text)
+
+    def test_more_verses_of_the_same_search(self):
+        verses = [self.verse(f"Ps.{i}.1") for i in range(1, 91)]
+        fake, calls = self.fake_db([self.person("Love", "love_1")], {"all": verses})
+        with patch.object(server, "run_query", side_effect=fake):
+            first = self.client.get("/api/search", params={"q": "love"}).json()
+            more = self.client.get("/api/search", params={"q": "love", "verse_offset": 20}).json()
+
+        self.assertEqual(len(first["results"]["Verse"]), 20)
+        self.assertEqual(list(more["results"]), ["Verse"])                      # verses only, no names again
+        self.assertEqual(more["results"]["Verse"][0]["id"], "Ps.21.1")
+        self.assertEqual(len(more["results"]["Verse"]), first["verse_more"])
+        self.assertEqual(more["true_verse_count"], 90)
+
+    def test_names_found_only_by_close_spelling_are_marked(self):
+        def fake_run_query(cypher, params=None):
+            if "entity_name_ft" in cypher:
+                return [FuzzyNameFallbackTests.place("Gibeah", "gibeah_466")] if "~" in params["q"] else []
+            return []
+        with patch.object(server, "run_query", side_effect=fake_run_query):
+            payload = self.client.get("/api/search", params={"q": "glbeah"}).json()
+        self.assertEqual(payload["name_match"], "fuzzy")
+        self.assertEqual(payload["suggest"], "Gibeah")
+
+    def test_did_you_mean(self):
+        names = [{"label": "Shear-jashub"}, {"label": "Eliezer (Abraham's Steward)"}, {"label": "Shepherd"}]
+        self.assertEqual(server.did_you_mean(["shepard"], names), "Shepherd")
+        self.assertIsNone(server.did_you_mean(["shepard"], names[:2]))            # nothing close enough
+        self.assertIsNone(server.did_you_mean(["shepherd"], [{"label": "Shepherd"}]))  # the word itself
+        self.assertIsNone(server.did_you_mean(["good", "shepard"], names))       # one word only
+        pharaohs = [{"label": "Pharosh", "mentions": 6}, {"label": "Pharaoh", "mentions": 230}]
+        self.assertEqual(server.did_you_mean(["pharoah"], pharaohs), "Pharaoh")   # swapped letters; the better known
 
 
 class FuzzyNameFallbackTests(unittest.TestCase):

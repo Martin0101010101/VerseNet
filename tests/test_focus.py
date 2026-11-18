@@ -193,6 +193,44 @@ class EventSequence(unittest.TestCase):
         self.assertEqual(focus.pick_sequence(self.ev("Alone", -5, -4.5), []), (None, None))
 
 
+class WhichPerson(unittest.TestCase):
+    """Search results say who each person is: seven people are called Mary."""
+
+    def row(self, **kw):
+        base = {"gender": "Female", "alsoCalled": None, "parents": [], "partners": [], "children": []}
+        base.update(kw)
+        return base
+
+    def test_another_name(self):
+        self.assertEqual(focus.person_who(self.row(alsoCalled="Magdalene")), "also called Magdalene")
+
+    def test_a_common_noun_is_not_a_name(self):
+        self.assertEqual(focus.person_who(self.row(alsoCalled="mother")), "")
+
+    def test_father_before_mother(self):
+        row = self.row(gender="Male", parents=[{"name": "Bathsheba", "gender": "Female"}, {"name": "David", "gender": "Male"}])
+        self.assertEqual(focus.person_who(row), "son of David")
+
+    def test_spouse_when_no_parent_is_known(self):
+        self.assertEqual(focus.person_who(self.row(partners=[{"name": "Cleophas"}])), "wife of Cleophas")
+
+    def test_children_when_nothing_else(self):
+        row = self.row(children=[{"name": "John"}, {"name": "James"}, {"name": "Zed"}])
+        self.assertEqual(focus.person_who(row), "mother of James and John")
+
+    def test_unknown_gender(self):
+        self.assertEqual(focus.person_who(self.row(gender=None, parents=[{"name": "Heli", "gender": "Male"}])), "child of Heli")
+
+    def test_nothing_recorded(self):
+        self.assertEqual(focus.person_who(self.row()), "")
+
+    def test_lookup_by_slug(self):
+        rows = [dict(self.row(alsoCalled="Magdalene"), slug="mary_1943", mentions=14, first="Matt.27.56")]
+        self.assertEqual(focus.people_who(lambda q, p: rows, ["mary_1943"]),
+                         {"mary_1943": {"who": "also called Magdalene", "first": "Matt.27.56", "mentions": 14}})
+        self.assertEqual(focus.people_who(lambda q, p: self.fail("no query for no people"), []), {})
+
+
 class ReaderRules(unittest.TestCase):
     @staticmethod
     def rows(*counts):
@@ -292,6 +330,13 @@ class DictionaryRules(unittest.TestCase):
         found = focus.define(run, "Coneys")
         self.assertEqual(found["term"], "Coney")
         self.assertEqual([e["text"] for e in found["entries"]], ["an animal", "second sense"])
+
+    def test_define_leaves_out_blank_entries(self):
+        rows = [{"term": "Wilderness", "text": "  "}, {"term": "Wilderness", "text": "A desert."}]
+        found = focus.define(lambda c, p=None: rows, "wilderness")
+        self.assertEqual([e["text"] for e in found["entries"]], ["A desert."])
+        blank = focus.define(lambda c, p=None: rows[:1], "wilderness")
+        self.assertEqual(blank["entries"], [])
 
     def test_define_unknown_word(self):
         self.assertEqual(focus.define(lambda c, p=None: [], "verily"), {"query": "verily", "term": None, "entries": []})

@@ -411,6 +411,7 @@ def health() -> dict[str, str]:
 SEARCH_TOKEN = re.compile(r"[A-Za-z0-9]+")
 NAME_TYPE_LIMITS = {"Person": 10, "Place": 5, "Event": 5, "Book": 5, "Dictionary": 5}
 VERSE_LIMIT = 20
+VERSE_MORE = 50          # verses added by each "show more" in the results
 SEARCH_TYPE_ORDER = ["Person", "Place", "Event", "Book", "Dictionary", "Verse"]
 
 
@@ -449,6 +450,9 @@ def verse_lucene_query(tokens: list[str], mode: str) -> str:
     """mode 'all': every word must appear, the exact phrase ranks highest.
     mode 'any': any word may appear. mode 'fuzzy': all words, typos allowed."""
     if mode == "fuzzy":
+        # One slip only. Two were tried (2026-11-17) so that "shepard" would reach "shepherd":
+        # it did, along with 799 verses about shearing and stewards. A wider slip is offered
+        # as "Did you mean Shepherd?" instead (did_you_mean), which the reader can refuse.
         return " AND ".join(f"{t}~1" if len(t) >= 5 else t for t in tokens)
     if len(tokens) == 1:
         return tokens[0]
@@ -478,7 +482,7 @@ RETURN type,
                  WHEN 'Event' THEN node.startDate
                  WHEN 'Book' THEN toString(node.bookOrder)
                  ELSE null END AS extra,
-       mentions,
+       mentions, node.alsoCalled AS also,
        toLower(coalesce(node.name, node.title, node.term)) = $exact AS exact,
        score * (1 + log10(1 + mentions) / 2) AS rank
 ORDER BY exact DESC, rank DESC
@@ -489,8 +493,8 @@ CALL db.index.fulltext.queryNodes('verse_text_ft', $q, {limit: 2000}) YIELD node
 WITH node, score, COUNT { (node)-[:CROSS_REF]-() } AS refs
 RETURN node.osisRef AS label, node.osisRef AS id, node.verseText AS description,
        refs, score * (1 + log10(1 + refs) / 3) AS rank
-ORDER BY rank DESC
-LIMIT $limit
+ORDER BY rank DESC, node.verseId
+SKIP $skip LIMIT $limit
 """
 
 VERSE_COUNT_CYPHER = """
@@ -499,7 +503,74 @@ RETURN count(node) AS total
 """
 
 
-def _fulltext_search(query: str) -> dict[str, Any]:
+def _edits(a: str, b: str) -> int:
+    """How many slips turn a into b: a letter added, dropped or changed, or two neighbours swapped."""
+    rows = [list(range(len(b) + 1))]
+    for i, ca in enumerate(a, 1):
+        row = [i]
+        for j, cb in enumerate(b, 1):
+            best = min(rows[-1][j] + 1, row[j - 1] + 1, rows[-1][j - 1] + (ca != cb))
+            if i > 1 and j > 1 and ca == b[j - 2] and a[i - 2] == cb:
+                best = min(best, rows[-2][j - 2] + 1)   # "pharoah" -> "pharaoh" is one slip
+            row.append(best)
+        rows.append(row)
+    return rows[-1][-1]
+
+
+def did_you_mean(tokens: list[str], names: list[dict[str, Any]]) -> str | None:
+    """The word the reader probably meant, taken from names found by close spelling.
+
+    Only for a single typed word. One slip away is enough; two slips away must also start
+    alike and be about as long, which keeps "Shepherd" for "shepard" and refuses "Shear"
+    and "Steward". Among equally close words the one named in more verses wins:
+    "pharoah" is one slip from both Pharaoh and Pharosh. None when nothing is close.
+    """
+    if len(tokens) != 1:
+        return None
+    typed = tokens[0]
+    words: dict[str, tuple[int, str]] = {}   # lowercase word -> (most verses, as written)
+    for item in names:
+        for w in re.findall(r"[A-Za-z]{4,}", item.get("label") or ""):
+            seen = words.get(w.lower())
+            if seen is None or (item.get("mentions") or 0) > seen[0]:
+                words[w.lower()] = (item.get("mentions") or 0, w)
+    words.pop(typed, None)
+
+    def shared_start(word: str) -> int:
+        n = 0
+        while n < min(len(word), len(typed)) and word[n] == typed[n]:
+            n += 1
+        return n
+
+    close = sorted((edits, -words[w][0], -shared_start(w), w) for w in words
+                   for edits in [_edits(typed, w)]
+                   if edits == 1 or (edits == 2 and shared_start(w) >= 3 and abs(len(w) - len(typed)) <= 1))
+    return words[close[0][3]][1] if close else None
+
+
+def search_lead(tokens: list[str], names: list[dict[str, Any]], verse_match: str | None) -> str:
+    """Which comes first on the page: 'names' or 'verses'.
+
+    "the Lord is my shepherd" is a line of scripture: Psalm 23:1 is the answer, and
+    God, Jesus Christ and "City of the Lord" only share a word with it. So verses lead
+    when the query has two or more real words, verses contain all of them, and no name
+    holds all of them ("Death of Moses" is a name and still leads).
+    """
+    words = [t for t in tokens if t not in NAME_STOPWORDS]
+    if len(words) < 2 or verse_match != "all":
+        return "names"
+    for item in names:
+        held = set(search_tokens(f"{item.get('label') or ''} {item.get('also') or ''}"))
+        if all(w in held for w in words):
+            return "names"
+    return "verses"
+
+
+def _verse_item(v: dict[str, Any]) -> dict[str, Any]:
+    return {"label": v["label"], "id": v["id"], "description": v["description"] or "", "extra": v["refs"]}
+
+
+def _fulltext_search(query: str, verse_offset: int = 0) -> dict[str, Any]:
     tokens = search_tokens(query)
     grouped: dict[str, list[dict[str, Any]]] = {}
     if not tokens:
@@ -512,16 +583,26 @@ def _fulltext_search(query: str) -> dict[str, Any]:
     total = 0
     for mode in ("all", "any", "fuzzy") if len(tokens) > 1 else ("all", "fuzzy"):
         lucene = verse_lucene_query(tokens, mode)
-        verses = run_query(VERSE_SEARCH_CYPHER, {"q": lucene, "limit": VERSE_LIMIT})
+        verses = run_query(VERSE_SEARCH_CYPHER, {"q": lucene, "skip": 0, "limit": VERSE_LIMIT})
         if verses:
             total = run_query(VERSE_COUNT_CYPHER, {"q": lucene})[0]["total"]
             verse_match = mode
+            if verse_offset:   # "show more": the next verses of the same search, nothing else
+                more = run_query(VERSE_SEARCH_CYPHER, {"q": lucene, "skip": verse_offset, "limit": VERSE_MORE})
+                return {"results": {"Verse": [_verse_item(v) for v in more]}, "true_verse_count": total,
+                        "verse_match": mode}
             break
+    if verse_offset:
+        return {"results": grouped, "true_verse_count": 0, "verse_match": None}
 
     exact = " ".join(tokens)
     name_rows = run_query(NAME_SEARCH_CYPHER, {"q": name_lucene_query(tokens), "exact": exact})
+    name_match = "exact"
     if len(name_rows) < NAME_FUZZY_THRESHOLD and verse_match != "all":
-        name_rows = run_query(NAME_SEARCH_CYPHER, {"q": name_lucene_query(tokens, fuzzy=True), "exact": exact})
+        fuzzy_rows = run_query(NAME_SEARCH_CYPHER, {"q": name_lucene_query(tokens, fuzzy=True), "exact": exact})
+        if len(fuzzy_rows) > len(name_rows):
+            name_match = "fuzzy"   # the page says so: these are close spellings, not what was typed
+        name_rows = fuzzy_rows
 
     seen: set[tuple[str, str]] = set()
     for row in name_rows:
@@ -538,16 +619,28 @@ def _fulltext_search(query: str) -> dict[str, Any]:
         grouped.setdefault(item_type, []).append({
             "label": row["label"],
             "id": row["id"],
-            "description": description[:200],
+            "description": description.strip()[:200],
             "extra": row["extra"],
+            "also": row.get("also"),
+            "mentions": row.get("mentions") or 0,
         })
 
+    # Which Mary? Say who each person is, from what the graph records.
+    people = grouped.get("Person", [])
+    who = focus.people_who(run_query, [p["id"] for p in people])
+    for person in people:
+        known = who.get(person["id"])
+        if known:
+            person.update(known)
+            if person["description"].startswith("Mentioned in "):
+                person["description"] = ""   # the count is shown with the first verse instead
+
+    names = [item for items in grouped.values() for item in items]
     if verses:
-        grouped["Verse"] = [
-            {"label": v["label"], "id": v["id"], "description": (v["description"] or "")[:200], "extra": v["refs"]}
-            for v in verses
-        ]
-    return {"results": grouped, "true_verse_count": total, "verse_match": verse_match}
+        grouped["Verse"] = [_verse_item(v) for v in verses]   # the whole verse: a cut verse is not worth reading
+    return {"results": grouped, "true_verse_count": total, "verse_match": verse_match,
+            "name_match": name_match if names else None, "lead": search_lead(tokens, names, verse_match),
+            "suggest": did_you_mean(tokens, names) if name_match == "fuzzy" else None}
 
 
 def _basic_search(query: str) -> dict[str, Any]:
@@ -645,10 +738,11 @@ def _basic_search(query: str) -> dict[str, Any]:
 
 
 @app.get("/api/search")
-def search(q: str = Query(..., min_length=1)) -> dict[str, Any]:
+def search(q: str = Query(..., min_length=1), verse_offset: int = Query(0, ge=0, le=50000)) -> dict[str, Any]:
+    """Names and verses for a query. With verse_offset, only the next verses of the same search."""
     query = q.strip()
     try:
-        found = _fulltext_search(query)
+        found = _fulltext_search(query, verse_offset)
         engine = "fulltext"
     except HTTPException:
         raise
@@ -664,6 +758,10 @@ def search(q: str = Query(..., min_length=1)) -> dict[str, Any]:
         "results": grouped,
         "engine": engine,
         "verse_match": found["verse_match"],
+        "name_match": found.get("name_match"),
+        "lead": found.get("lead", "names"),
+        "suggest": found.get("suggest"),
+        "verse_more": VERSE_MORE,
     }
 
 @app.get("/api/entity/person/{name:path}")

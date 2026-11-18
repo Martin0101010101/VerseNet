@@ -52,6 +52,7 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
 .v sup.key::before { content:'\25C6'; font-size:7px; margin-right:2px; vertical-align:1px; }
 .keynote { color:var(--accent); }
 .allv { color:var(--verse); border-bottom:1px dotted var(--verse); cursor:pointer; }
+.findword { display:inline-block; margin-top:18px; font-family:var(--sans); font-size:13px; }
 .allv:hover { background:rgba(61,90,128,.1); }
 .morev { display:block; margin:22px auto 0; background:none; border:1px solid var(--line); border-radius:6px; padding:8px 16px; font-family:var(--sans); font-size:13px; color:var(--ink2); cursor:pointer; }
 .morev:hover { border-color:var(--muted); }
@@ -77,6 +78,13 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
 .res .rd { font-size:15px; line-height:1.55; color:var(--ink2); margin-top:2px; }
 .res .open { font-family:var(--sans); font-size:12px; color:var(--verse); margin-top:4px; display:inline-block; }
 .res .open:hover { text-decoration:underline; }
+.dym { font-family:var(--sans); font-size:14px; color:var(--ink2); margin-top:14px; }
+.dym a { color:var(--verse); border-bottom:1px dotted var(--verse); cursor:pointer; }
+.res .who { font-family:var(--sans); font-size:12px; color:var(--muted); margin-top:1px; }
+/* Names that only share a word with a line of scripture: small, above the verses. */
+.chips { font-family:var(--sans); font-size:12px; color:var(--muted); margin:18px 0 -8px; line-height:2.1; }
+.chips .res { display:inline-block; padding:1px 9px; margin:0 4px 0 0; border:1px solid var(--line); border-left-width:1px; border-radius:12px; color:var(--ink2); }
+.chips .res.on { border-color:var(--accent); }
 .results .all { padding:9px 14px; font-size:12px; color:var(--muted); border-top:1px solid var(--line); margin-top:6px; }
 
 #focus { border-left:1px solid var(--line); background:var(--panel); overflow:auto; padding:22px 26px 40px; }
@@ -440,33 +448,76 @@ function plainText(s) {
     .replace(/\[([^\]]*)\]\([^)]*$/, '$1')        // link cut inside the address
     .replace(/\[([^\]]*)$/, '$1');                 // link cut inside the text
 }
+// Which Mary? "also called Magdalene · first named in Matthew 27:56 · 14 verses"
+function personLine(it) {
+  if (!it.first && !it.who) return '';
+  return [it.who, it.first ? `first named in ${prettyRef(it.first)}` : '',
+    it.mentions ? `${Number(it.mentions).toLocaleString()} verse${it.mentions === 1 ? '' : 's'}` : ''].filter(Boolean).join(' \u00b7 ');
+}
+const hasCjk = (s) => /[\u3400-\u9fff]/.test(s);
+function resultRow(it, type) {
+  const name = type === 'verse' ? prettyRef(it.id) : it.label;
+  const tag = type === 'place' && it.extra ? it.extra : type === 'event' && it.extra ? (it.extra < 0 ? Math.abs(it.extra) + ' BC' : 'AD ' + it.extra) : '';
+  const who = type === 'person' ? personLine(it) : '';
+  return `<div class="res" data-type="${type}" data-id="${esc(it.id)}"><b>${esc(name)}</b>` +
+    (tag ? `<span class="tag">${esc(tag)}</span>` : '') +
+    (who ? `<div class="who">${esc(who)}</div>` : '') +
+    (it.description ? `<div class="rd">${esc(plainText(it.description))}${type !== 'verse' && it.description.length >= 200 ? '&hellip;' : ''}</div>` : '') +
+    (type === 'verse' ? `<span class="open" data-ref="${esc(it.id)}">Read in context &rsaquo;</span>` : '') + `</div>`;
+}
+function moreVersesButton(shown, total, page) {
+  const left = total - shown;
+  return left > 0 ? `<button class="morev" data-more="search">Show ${Math.min(left, page)} more of the remaining ${left.toLocaleString()}</button>` : '';
+}
+// The order of the groups. A line of scripture ("the Lord is my shepherd") puts the verses first.
+function resultGroups(data) {
+  return data.lead === 'verses' ? [RESULT_GROUPS[RESULT_GROUPS.length - 1], ...RESULT_GROUPS.slice(0, -1)] : RESULT_GROUPS;
+}
 function searchHtml(data) {
   const q = data.query, total = data.total;
+  const nothing = hasCjk(q)
+    ? 'Nothing found. The text here is the King James Version, in English: search in English, or type a reference such as \u7ea6 3:16 or \u8bd7\u7bc7 23.'
+    : 'Nothing found. Check the spelling, or try a single word.';
   let html = `<a class="back">&lsaquo; Back to reading</a><h1>&ldquo;${esc(q)}&rdquo;</h1>` +
-    `<div class="sub">${total ? `${total} result${total === 1 ? '' : 's'} &middot; select one to see its strongest connections` : 'Nothing found. Check the spelling, or try a single word.'}</div>`;
-  for (const [key, title, type] of RESULT_GROUPS) {
+    `<div class="sub">${total ? `${total} result${total === 1 ? '' : 's'} &middot; select one to see its strongest connections` : nothing}</div>`;
+  if (data.suggest) html += `<div class="dym">Did you mean <a data-q="${esc(data.suggest)}">${esc(data.suggest)}</a>?</div>`;
+  const versesLead = data.lead === 'verses';
+  if (versesLead) {   // the names share only a word with the line: keep them small, above it
+    const chips = RESULT_GROUPS.filter(([, , type]) => type !== 'verse').flatMap(([key, , type]) =>
+      (data.results[key] || []).map((it) => `<span class="res" data-type="${type}" data-id="${esc(it.id)}">${esc(it.label)}</span>`));
+    if (chips.length) html += `<div class="chips">Names sharing a word: ${chips.join('')}</div>`;
+  }
+  for (const [key, title, type] of resultGroups(data)) {
     const items = data.results[key] || [];
-    if (!items.length) continue;
+    if (!items.length || (versesLead && type !== 'verse')) continue;
     let note = String(items.length);
     if (type === 'verse') {
-      note = data.true_verse_count > items.length ? `showing the ${items.length} most relevant of ${Number(data.true_verse_count).toLocaleString()}` : String(items.length);
+      note = data.true_verse_count > items.length ? `the ${items.length} most relevant of ${Number(data.true_verse_count).toLocaleString()}` : String(items.length);
       if (data.verse_match === 'any') note += ' &middot; no verse has all the words, so these have at least one';
       if (data.verse_match === 'fuzzy') note += ' &middot; close spellings';
-    }
+    } else if (data.name_match === 'fuzzy') note += ' &middot; close spellings';
     html += `<div class="rg">${title}<span>${note}</span></div>`;
-    for (const it of items) {
-      const name = type === 'verse' ? prettyRef(it.id) : it.label;
-      const tag = type === 'place' && it.extra ? it.extra : type === 'event' && it.extra ? (it.extra < 0 ? Math.abs(it.extra) + ' BC' : 'AD ' + it.extra) : '';
-      html += `<div class="res" data-type="${type}" data-id="${esc(it.id)}"><b>${esc(name)}</b>` +
-        (tag ? `<span class="tag">${esc(tag)}</span>` : '') +
-        (it.description ? `<div class="rd">${esc(plainText(it.description))}${it.description.length >= 200 ? '&hellip;' : ''}</div>` : '') +
-        (type === 'verse' ? `<span class="open" data-ref="${esc(it.id)}">Read in context &rsaquo;</span>` : '') + `</div>`;
-    }
+    if (type === 'verse') html += `<div id="sverses">`;
+    html += items.map((it) => resultRow(it, type)).join('');
+    if (type === 'verse') html += `</div>` + moreVersesButton(items.length, data.true_verse_count, data.verse_more || 50);
   }
   return html;
 }
+async function moreSearchVerses() {
+  const box = $('sverses'), button = $('page').querySelector('.morev');
+  if (!box || !state.search) return;
+  const q = state.search, shown = box.querySelectorAll('.res').length;
+  button.disabled = true; button.textContent = 'Loading\u2026';
+  try {
+    const data = await api(`/api/search?q=${encodeURIComponent(q)}&verse_offset=${shown}`);
+    if (state.search !== q) return;
+    const items = data.results.Verse || [];
+    box.insertAdjacentHTML('beforeend', items.map((it) => resultRow(it, 'verse')).join(''));
+    button.outerHTML = items.length ? moreVersesButton(shown + items.length, data.true_verse_count, data.verse_more || 50) : '';
+  } catch (e) { button.disabled = false; button.textContent = `${e.message}. Try again`; }
+}
 function topResult(data) {
-  for (const [key, , type] of RESULT_GROUPS) {
+  for (const [key, , type] of resultGroups(data)) {
     if (type === 'book' || type === 'word') continue;
     const first = (data.results[key] || [])[0];
     if (first) return { type, id:first.id };
@@ -613,7 +664,9 @@ async function loadWord(word, token) {
       (n > 1 ? `<div id="f-meta">${n} entries</div>` : '');
     list.innerHTML = n
       ? data.entries.map((e, i) => `<div class="entry">${n > 1 ? `<b>${i + 1}</b>` : ''}${renderDict(e.text)}</div>`).join('')
-      : `<div class="hint">No dictionary entry for &ldquo;${esc(word)}&rdquo;.<br><br>This is a Bible dictionary: it covers people, places, objects and ideas (coney, ephod, sabbath, grace), not everyday or old-English words.</div>`;
+      : `<div class="hint">No dictionary entry for &ldquo;${esc(word)}&rdquo;.<br><br>This is a Bible dictionary: it covers people, places, objects and ideas (coney, ephod, sabbath, grace), not everyday or old-English words. About one word in five has an entry.</div>`;
+    // Entry or not, the word can still be followed through the text.
+    list.innerHTML += `<a class="findword allv" data-q="${esc(word)}">Find every verse with &ldquo;${esc(word)}&rdquo; &rsaquo;</a>`;
   } catch (e) {
     if (token !== focusToken) return;
     head.innerHTML = `<div class="err">${esc(e.message)}</div>`; list.innerHTML = '';
@@ -648,7 +701,7 @@ function openConnect(box) {
           const items = (data.results[key] || []).slice(0, max);
           if (items.length) html += `<h4>${key === 'Person' ? 'People' : key + 's'}</h4>` + items.map((it) =>
             `<div class="hit" data-type="${type}" data-id="${esc(it.id)}">${esc(type === 'verse' ? prettyRef(it.id) : it.label)}` +
-            (it.description ? `<small>${esc(plainText(it.description))}</small>` : '') + `</div>`).join('');
+            ((type === 'person' && personLine(it)) || it.description ? `<small>${esc((type === 'person' && personLine(it)) || plainText(it.description))}</small>` : '') + `</div>`).join('');
         }
         list.innerHTML = html || `<div class="empty">Nothing found for &ldquo;${esc(q)}&rdquo;</div>`;
       } catch (e) { list.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
@@ -887,7 +940,10 @@ async function render() {
 
 $('page').addEventListener('click', (e) => {
   if (e.target.closest('.back')) { go(Object.assign({ search:null, list:null }, returnTo || {})); return; }
-  if (e.target.closest('.morev')) { loadList(true).then(markSelected); return; }
+  const dym = e.target.closest('.dym a');
+  if (dym) { go({ search:dym.dataset.q, focus:null }); return; }
+  const morev = e.target.closest('.morev');
+  if (morev) { (morev.dataset.more === 'search' ? moreSearchVerses() : loadList(true)).then(markSelected); return; }
   const open = e.target.closest('.open');
   if (open) { go({ search:null, ...verseChapter(open.dataset.ref), focus:{ type:'verse', id:open.dataset.ref } }); return; }
   const res = e.target.closest('.res');
@@ -916,6 +972,8 @@ $('focus').addEventListener('click', (e) => {
   }
   const crumb = e.target.closest('.crumb');
   if (crumb) { focusOn(crumb.dataset.type, crumb.dataset.id); return; }
+  const find = e.target.closest('.findword');
+  if (find) { go({ search:find.dataset.q, focus:null }); return; }
   const allv = e.target.closest('.allv');
   if (allv) {
     const list = { type:allv.dataset.type, id:allv.dataset.id };
@@ -963,7 +1021,7 @@ async function runSearch(q) {
       if (!items.length) continue;
       html += `<h4>${key === 'Person' ? 'People' : key + 's'}</h4>` + items.map((it) =>
         `<div class="hit" data-type="${type}" data-id="${esc(it.id)}">${esc(type === 'verse' ? prettyRef(it.id) : it.label)}` +
-        (it.description ? `<small>${esc(plainText(it.description))}</small>` : '') + `</div>`).join('');
+        ((type === 'person' && personLine(it)) || it.description ? `<small>${esc((type === 'person' && personLine(it)) || plainText(it.description))}</small>` : '') + `</div>`).join('');
     }
     box.innerHTML = html ? html + `<div class="all">Press Enter to see all results</div>` : `<div class="empty">Nothing found for &ldquo;${esc(q)}&rdquo;</div>`;
   } catch (e) {
@@ -1001,7 +1059,16 @@ document.addEventListener('click', (e) => { if (!e.target.closest('.search')) cl
 // ---- how it works, keyboard, phone panel --------------------------------------
 function aboutHtml(r) {
   const dot = (k) => `<i style="background:${COLOR[k]}"></i>`;
-  return `<h2>How VerseNet chooses what to show</h2>
+  return `<h2>How VerseNet works</h2>
+<h3>Start here</h3>
+<ul>
+<li><b>Select a verse</b> on the left. On the right you get its strongest connections: other verses, and the people, places and events in it. <span class="keynote">&#9670;</span> marks the verses with the most to show.</li>
+<li><b>Select an underlined name</b> for that person or place. <b>Select any node</b> in the picture to make it the centre; the trail above the title leads back.</li>
+<li><b>Search</b> takes three things. A reference goes straight there: <i>John 3:16</i>, <i>Jn 3</i>, <i>Psalm 23</i>, or in Chinese <i>约翰福音 3:16</i>, <i>约 3:16</i>, <i>诗篇 23</i>. A name (<i>Mary</i>) lists everyone who has it, and says who each one is. A line of scripture (<i>the Lord is my shepherd</i>) finds the verse. The text itself is in English.</li>
+<li><b>Double-click a word</b> to look it up in the Bible dictionary, or to find every verse that uses it.</li>
+<li><b>Keys</b>: left and right turn the chapter, up and down move to the next verse, <b>/</b> jumps to the search box.</li>
+</ul>
+<h3>How it chooses what to show</h3>
 <p>A verse can have more than a hundred cross-references, and a person can be named in hundreds of verses. Showing all of them would bury the ones that matter. So each view shows about ${r.defaultK} connections (up to ${r.maxK} with &ldquo;Show more&rdquo;), chosen by the rules below, and every node says why it was chosen.</p>
 <h3>${dot('verse')}When you select a verse</h3>
 <ul>
@@ -1041,11 +1108,6 @@ function aboutHtml(r) {
 <li>A person or place in focus is highlighted wherever the chapter you are reading names it.</li>
 <li>The graph shows a few key verses. The count under the title (&ldquo;Named in 896 verses&rdquo;) opens every one of them on the left, in Bible order.</li>
 <li>In the text, <span class="keynote">&#9670;</span> marks up to ${r.keyVersesPerChapter} verses per chapter: the ones with the most strong cross-references (at least ${r.keyVerseMin}). They are good places to start.</li>
-</ul>
-<h3>Getting around</h3>
-<ul>
-<li>Type a reference in the search box and press Enter to go straight there: <i>John 3:16</i>, <i>Jn 3</i>, <i>1 Sam 17:49</i>, <i>Psalm 23</i>, or in Chinese <i>约翰福音 3:16</i>, <i>约 3:16</i>, <i>诗篇 23</i>.</li>
-<li>Left and right arrows turn the chapter. With a verse selected, up and down move to the next verse. <b>/</b> jumps to the search box.</li>
 </ul>
 <h3>Connect to&hellip;: how two nodes are joined</h3>
 <ul>

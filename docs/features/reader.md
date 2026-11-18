@@ -27,8 +27,11 @@ The Bible is usually read in order, front to back. The graph offers another way 
 | Select the count under a title (**Named in 896 verses**) | Every one of those verses on the left, in Bible order, 150 at a time. Select one to see its graph; **Read in context** opens its chapter; **Back to reading** returns to the chapter you were in |
 | Look for the small `◆` beside a verse number | Up to three verses per chapter with the most strong cross-references: good places to start |
 | Select a step in the trail above the title (`John 3:16 › Jesus › Bethlehem`) | Go back to that step |
-| Double-click any word | Its entry in the Bible dictionary |
-| Type in the search box and press Enter | Every result on the left, the best match's graph on the right |
+| Double-click any word | Its entry in the Bible dictionary, and a link to every verse that uses the word. About one word in five has an entry |
+| Type a name in the search box and press Enter (`Mary`) | Everyone and everything with that name on the left, the best match's graph on the right. People who share a name are told apart: `also called Magdalene · first named in Matthew 27:56 · 14 verses` |
+| Type a line of scripture (`the Lord is my shepherd`) | The verses first; names that only share a word with it are small, above them |
+| **Show 50 more** under the verses of a search | The next verses of the same search |
+| **Did you mean Shepherd?** | Shown when a single word was found only by a close spelling |
 | **Show more** | Up to 15 connections instead of 9 |
 | **How it works** in the header | The rules below, in plain language |
 
