@@ -515,6 +515,18 @@ document.write(`
 <li><p><strong>Decision</strong>: no change. The trail above the graph already takes the reader back exactly the way they came. Only 9 years have events told mainly in different books (the infancy years, AD 26-29, and AD 49), so this is confined to the Gospels and one step in Acts</p></li>
 <li><p><strong>What would fix it properly</strong>: a harmony of the Gospels, an order of events across the four books made by a person. That is data to add, not a rule to write</p></li>
 </ul>
+<p><strong>The full check is now one command</strong></p>
+<ul class="simple">
+<li><p>The four full checks of the last two days were run by hand, in the browser. They are now <code class="docutils literal notranslate"><span class="pre">tools/check_all.py</span></code>: it reads every chapter through the API, collects every name a reader can select, asks for the focus graph of each person, place and event (and, with <code class="docutils literal notranslate"><span class="pre">--verses</span></code>, each verse), and counts</p></li>
+<li><p>It fails on things that are always wrong (a name that opens “not found”, an empty person or place, a node shown twice, a graph containing its own centre, an event “before” that is later) and prints the rest for a person to judge: how many nodes the graphs show, the slowest requests, the uneven steps</p></li>
+<li><p>It needs only Python, no database password, and works on the local API or the deployed site (<code class="docutils literal notranslate"><span class="pre">--online</span></code>). From now on a rule is not “done” until this has been run</p></li>
+</ul>
+<p><strong>Four names that opened “not found”</strong></p>
+<ul class="simple">
+<li><p>Four link targets in the verse text are misspelled in the base data, in 14 verses: the two daughters of Lot (<code class="docutils literal notranslate"><span class="pre">daughter_of_lot_-_older_985</span></code> for <code class="docutils literal notranslate"><span class="pre">daughter_of_lot_older_985</span></code>), Timna (<code class="docutils literal notranslate"><span class="pre">timna_2859</span></code> for <code class="docutils literal notranslate"><span class="pre">timna_2860</span></code>) and the valley of Succoth in Psalm 60:6</p></li>
+<li><p>Each correct node was checked by hand before writing the fix: same name, and Timna’s node was already linked to the same two verses</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tools/fix_dead_links.py</span></code> corrects the 14 texts and adds the one missing relationship. Like the other repair scripts: preview by default, backup first, safe to run twice, local and AuraDB</p></li>
+</ul>
 </section>
 <hr class="docutils" />
 <section id="focus-graph-reader-dictionary">

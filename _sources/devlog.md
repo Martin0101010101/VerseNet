@@ -54,6 +54,16 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - **Decision**: no change. The trail above the graph already takes the reader back exactly the way they came. Only 9 years have events told mainly in different books (the infancy years, AD 26-29, and AD 49), so this is confined to the Gospels and one step in Acts
 - **What would fix it properly**: a harmony of the Gospels, an order of events across the four books made by a person. That is data to add, not a rule to write
 
+**The full check is now one command**
+- The four full checks of the last two days were run by hand, in the browser. They are now `tools/check_all.py`: it reads every chapter through the API, collects every name a reader can select, asks for the focus graph of each person, place and event (and, with `--verses`, each verse), and counts
+- It fails on things that are always wrong (a name that opens "not found", an empty person or place, a node shown twice, a graph containing its own centre, an event "before" that is later) and prints the rest for a person to judge: how many nodes the graphs show, the slowest requests, the uneven steps
+- It needs only Python, no database password, and works on the local API or the deployed site (`--online`). From now on a rule is not "done" until this has been run
+
+**Four names that opened "not found"**
+- Four link targets in the verse text are misspelled in the base data, in 14 verses: the two daughters of Lot (`daughter_of_lot_-_older_985` for `daughter_of_lot_older_985`), Timna (`timna_2859` for `timna_2860`) and the valley of Succoth in Psalm 60:6
+- Each correct node was checked by hand before writing the fix: same name, and Timna's node was already linked to the same two verses
+- `tools/fix_dead_links.py` corrects the 14 texts and adds the one missing relationship. Like the other repair scripts: preview by default, backup first, safe to run twice, local and AuraDB
+
 ---
 
 ## 2026-11-16 · Focus graph, reader, dictionary
