@@ -178,7 +178,8 @@ Entries before October 2026 were reconstructed from project notes and file histo
   - **After**: 433 of the 946 pairs now show something (46%, from 28%): 227 a chain, 39 a shared verse, 167 only cross-references. 513 still show nothing, and the page says so
   - Slowest request in the run: 0.4 s
 - **Honest limits**: a pair is "a verse naming A, cross-referenced with a verse naming B", no more. For Isaiah and Jesus the strongest is Mark 7:6 (where Jesus quotes "Esaias") with Luke 11:39: two Gospel verses, not Isaiah's own words, because the book of Isaiah seldom names him. And a pair with 5 or 6 votes is a loose link (Adam and Saul: the deep sleep in Genesis 2:21 and 1 Samuel 26:12); the votes are shown with each pair
-- **Not done**: this was measured on 44 people, not on all; it has not been run online; the page still has no automated tests
+- **After deploying** (revision `versenet-00015-m7j`): 116 tests pass and the full check passed locally in 98 seconds. The count of names whose first result is "something else" went from 15 to 20, so the 20 were listed: every one is the best-known bearer of the name under a longer title (Mary gives "Mary (Mother of Jesus)", Simon gives "Simon Peter", Pharaoh gives "Pharaoh of the Exodus", Jesus gives "Jesus Christ"). The five new ones are the change of order doing what it was meant to do
+- **Not done**: this was measured on 44 people, not on all; the full check has not been run online since round 2; the page still has no automated tests
 - Tests: 113 -> 116 (no verse twice; fewer pairs than the limit; the vote floor and no query for a verse end)
 
 **A page for the scripts**
