@@ -80,6 +80,8 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
 .res .open:hover { text-decoration:underline; }
 .dym { font-family:var(--sans); font-size:14px; color:var(--ink2); margin-top:14px; }
 .dym a { color:var(--verse); border-bottom:1px dotted var(--verse); cursor:pointer; }
+.cited { margin:10px 0 18px; padding-left:8px; border-left:2px solid var(--line); }
+.cited .stepw { margin:2px 0 2px 14px; }
 .res .who { font-family:var(--sans); font-size:12px; color:var(--muted); margin-top:1px; }
 /* Names that only share a word with a line of scripture: small, above the verses. */
 .chips { font-family:var(--sans); font-size:12px; color:var(--muted); margin:18px 0 -8px; line-height:2.1; }
@@ -747,13 +749,25 @@ async function loadPath(id, token) {
         t.verses.map((v) => `<div class="card hop-verse" data-type="verse" data-id="${esc(v.id)}"><span class="dot" style="background:${COLOR.verse}"></span><div>` +
           `<b>${esc(prettyRef(v.id))}</b><div class="q">${esc(v.text)}</div></div></div>`).join('');
     }
+    const c = data.cited || { total:0, pairs:[] };
+    if (c.total) {
+      const verse = (v) => `<div class="card hop-verse" data-type="verse" data-id="${esc(v.id)}"><span class="dot" style="background:${COLOR.verse}"></span><div>` +
+        `<b>${esc(prettyRef(v.id))}</b><div class="q">${esc(v.text)}</div></div></div>`;
+      html += `<div class="ptitle">Joined by cross-references</div><div class="psum">` +
+        (c.total === 1 ? `One cross-reference joins a verse naming ${esc(label(from))} to a verse naming ${esc(label(to))}`
+          : `${Number(c.total).toLocaleString()} cross-references join a verse naming ${esc(label(from))} to a verse naming ${esc(label(to))}`) +
+        (c.total > c.pairs.length ? `. The strongest, each verse shown once:` : '') + `</div>` +
+        c.pairs.map((p) => `<div class="cited">${verse(p.a)}<div class="stepw">cross-reference, ${Number(p.votes).toLocaleString()} votes</div>${verse(p.b)}</div>`).join('');
+    }
     const far = data.tooFar ? `The nearest chain of family links and shared events between them is ${data.tooFar} steps long. Chains of more than ${data.maxSteps} steps are true but say little, so it is not shown.` : '';
     if (data.same) html = `<div class="hint">These are the same node.</div>`;
     else if (!data.paths.length && far) {
       html = `<div class="hint" style="margin-top:14px">No close connection between ${esc(label(from))} and ${esc(label(to))}. ${far}</div>` + html;
+    } else if (!data.paths.length && !t.total && c.total) {
+      html = `<div class="hint" style="margin-top:14px">No chain of family links or shared events is recorded between them, and no verse names both. But verses about one are cross-referenced with verses about the other.</div>` + html;
     } else if (!data.paths.length && !t.total) {
       html = `<div class="hint">No connection is recorded between ${esc(label(from))} and ${esc(label(to))}.<br><br>` +
-        `A connection is a chain of family links and shared events, or a verse that names both. The graph records these for some people far more fully than for others, so &ldquo;none recorded&rdquo; does not mean there is none.</div>`;
+        `A connection is a chain of family links and shared events, a verse that names both, or a cross-reference between their verses. The graph records these for some people far more fully than for others, so &ldquo;none recorded&rdquo; does not mean there is none.</div>`;
     } else if (!data.paths.length) {
       html = `<div class="hint" style="margin-top:14px">No chain of family links or shared events is recorded between them, but the text names them together.</div>` + html;
     }
@@ -1115,6 +1129,7 @@ function aboutHtml(r) {
 <li><b>Line of descent</b>: when one person descends from the other, the chain of parents and children between them.</li>
 <li><b>Shortest connection</b>: the fewest steps through family and shared events. It is shown beside a line of descent only if it is at least ${r.pathShortcutGain} steps shorter, and not at all beyond ${r.maxPathSteps} steps: a 29-step chain from Jesus to Samuel through genealogies and marriages is true but says nothing. The page then says how far apart the two are.</li>
 <li><b>Named together</b>: the most-cited verses that name both.</li>
+<li><b>Joined by cross-references</b>: a verse naming one that is cross-referenced with a verse naming the other, strongest first, each verse shown once. Elijah and John the Baptist share no family, event or verse, but Malachi 4:5 is cross-referenced with Matthew 11:13. This is where the cross-references join people the story does not.</li>
 <li>A path never passes through God, who is linked to nearly everything, and never uses a place as a bridge in a long chain (26 kings died in Jerusalem); two people born in the same town are still shown.</li>
 <li>&ldquo;No connection recorded&rdquo; means the graph has none, not that there is none: family and events are recorded far more fully for some people than for others.</li>
 </ul>

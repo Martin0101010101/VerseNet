@@ -80,6 +80,40 @@ class GraphRules(unittest.TestCase):
         self.assertEqual(paths.step_words("MENTIONS", False, {}), "named in")
 
 
+def pair(votes, a, b):
+    return {"votes": votes, "a": {"id": a, "text": "a"}, "b": {"id": b, "text": "b"}}
+
+
+# strongest first, as the database returns them
+CITED = [pair(155, "Exod.33.17", "Rom.8.29"), pair(150, "Exod.33.12", "Rom.8.29"),
+         pair(85, "2Cor.3.7", "Heb.8.10"), pair(73, "John.5.46", "Deut.18.15"), pair(60, "Exod.33.12", "John.10.14")]
+
+
+class Cited(unittest.TestCase):
+    def test_no_verse_is_shown_twice(self):
+        chosen = paths.pick_cited(CITED)
+        self.assertEqual([(p["a"]["id"], p["b"]["id"]) for p in chosen],
+                         [("Exod.33.17", "Rom.8.29"), ("2Cor.3.7", "Heb.8.10"), ("John.5.46", "Deut.18.15")])
+
+    def test_fewer_than_the_limit(self):
+        self.assertEqual(len(paths.pick_cited(CITED[:2])), 1)
+        self.assertEqual(paths.pick_cited([]), [])
+
+    def test_asked_with_the_vote_floor_and_not_for_a_verse_end(self):
+        asked = []
+
+        def run(cypher, params=None):
+            asked.append(params)
+            return [{"total": 5, "best": CITED}]
+        person = {"type": "person", "id": "moses"}
+        found = paths.verses_cited(run, person, {"type": "person", "id": "jesus"})
+        self.assertEqual(found["total"], 5)
+        self.assertEqual(len(found["pairs"]), paths.MAX_CITED)
+        self.assertEqual(asked[0]["votes"], paths.focus.MIN_VOTES)
+        self.assertEqual(paths.verses_cited(run, person, {"type": "verse", "id": "John.3.16"}), {"total": 0, "pairs": []})
+        self.assertEqual(len(asked), 1)
+
+
 def fake_db(verses_with_both=2):
     def run(cypher, params=None):
         if "MATCH (n:Person) WHERE n.slug = $id" in cypher:
@@ -93,6 +127,8 @@ def fake_db(verses_with_both=2):
             return [{"id": params["id"], "label": params["id"], "gender": None, "text": "And the Philistine..."}]
         if "[r:MENTIONS|DESCRIBES]->(n)" in cypher:   # the names in a verse that is one end
             return [{"type": "person", "id": "goliath", "label": "Goliath", "gender": "Male", "rel": "MENTIONS"}]
+        if "size(pairs) AS total" in cypher:     # cross-references between their verses
+            return [{"total": len(CITED), "best": CITED}]
         if "size(verses) AS total" in cypher:
             best = [{"id": "Ruth.4.17", "text": "t", "importance": 9}, {"id": "Matt.1.5", "text": "t", "importance": 5}]
             return [{"total": verses_with_both, "best": best[:verses_with_both]}]
@@ -132,6 +168,7 @@ class BuildPaths(unittest.TestCase):
         result = paths.build_paths(fake_db(0), "person", "esther", "person", "david", self.graph)
         self.assertEqual(result["paths"], [])
         self.assertEqual(result["together"], {"total": 0, "verses": []})
+        self.assertEqual(result["cited"]["total"], len(CITED))   # yet their verses cite one another
 
     def test_a_verse_end_is_joined_to_the_names_in_it(self):
         result = paths.build_paths(fake_db(), "verse", "1Sam.17.49", "place", "bethlehem", self.graph)

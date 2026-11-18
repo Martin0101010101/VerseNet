@@ -249,6 +249,58 @@ def verses_together(run: RunQuery, a: dict[str, Any], b: dict[str, Any]) -> dict
     return {"total": rows[0]["total"], "verses": rows[0]["best"] or []}
 
 
+# Elijah and John the Baptist share no family, no event and no verse, so the graph has no
+# chain between them. But Malachi 4:5 ("I will send you Elijah") is cross-referenced with
+# Matthew 11:13, and 2 Kings 1:8 (a hairy man with a leather girdle) with Mark 1:6. Scripture
+# citing scripture is the largest thing this graph holds, and it joins people the story does not.
+MAX_CITED = 3          # pairs shown
+CITED_CANDIDATES = 40  # pairs fetched, strongest first, for Python to choose from
+
+CITED_QUERY = """
+MATCH (a {{{a_key}: $a}})<-[:MENTIONS|DESCRIBES]-(va:Verse)-[r:CROSS_REF]-(vb:Verse)-[:MENTIONS|DESCRIBES]->(b {{{b_key}: $b}})
+WHERE a:{a_label} AND b:{b_label} AND r.votes >= $votes AND va <> vb
+  AND NOT (va)-[:MENTIONS|DESCRIBES]->(b) AND NOT (vb)-[:MENTIONS|DESCRIBES]->(a)
+WITH va, vb, max(r.votes) AS votes
+ORDER BY votes DESC, va.verseId, vb.verseId
+WITH collect({{votes: votes, a: {{id: va.osisRef, text: va.verseText}}, b: {{id: vb.osisRef, text: vb.verseText}}}}) AS pairs
+RETURN size(pairs) AS total, pairs[0..$limit] AS best
+"""
+
+
+def pick_cited(pairs: list[dict[str, Any]], limit: int = MAX_CITED) -> list[dict[str, Any]]:
+    """The strongest pairs in which no verse appears twice.
+
+    Romans 8:29 is cross-referenced with Exodus 33:12 and with 33:17; showing both
+    says the same thing twice. Pairs arrive strongest first.
+    """
+    chosen: list[dict[str, Any]] = []
+    used: set[str] = set()
+    for pair in pairs:
+        if pair["a"]["id"] in used or pair["b"]["id"] in used:
+            continue
+        chosen.append(pair)
+        used.update((pair["a"]["id"], pair["b"]["id"]))
+        if len(chosen) == limit:
+            break
+    return chosen
+
+
+def verses_cited(run: RunQuery, a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
+    """Cross-references between a verse naming one and a verse naming the other.
+
+    Only verses that do not already name both (those are "named together"), and only
+    references with at least focus.MIN_VOTES votes. Not for a verse end.
+    """
+    if a["type"] not in LABELS or b["type"] not in LABELS:
+        return {"total": 0, "pairs": []}
+    (a_label, a_key), (b_label, b_key) = LABELS[a["type"]], LABELS[b["type"]]
+    rows = run(CITED_QUERY.format(a_label=a_label, a_key=a_key, b_label=b_label, b_key=b_key),
+               {"a": a["id"], "b": b["id"], "votes": focus.MIN_VOTES, "limit": CITED_CANDIDATES})
+    if not rows:
+        return {"total": 0, "pairs": []}
+    return {"total": rows[0]["total"], "pairs": pick_cited(rows[0]["best"] or [])}
+
+
 def verse_extra(run: RunQuery, graph: Graph, verse: dict[str, Any], extra: dict[str, list[Hop]],
                 nodes: dict[str, dict[str, Any]]) -> None:
     """Join a verse that is one end of the path to the people, places and events in it."""
@@ -272,7 +324,8 @@ def build_paths(run: RunQuery, a_type: str, a_id: str, b_type: str, b_id: str,
     graph = graph or load_graph(run)
     start, goal = key_of(a["type"], a["id"]), key_of(b["type"], b["id"])
     result: dict[str, Any] = {"from": public(a) | {"text": a.get("text")}, "to": public(b) | {"text": b.get("text")},
-                              "paths": [], "together": {"total": 0, "verses": []}, "same": start == goal,
+                              "paths": [], "together": {"total": 0, "verses": []},
+                              "cited": {"total": 0, "pairs": []}, "same": start == goal,
                               "tooFar": None, "maxSteps": MAX_STEPS}
     if start == goal:
         return result
@@ -330,4 +383,5 @@ def build_paths(run: RunQuery, a_type: str, a_id: str, b_type: str, b_id: str,
                                        nodes[start], direct, nodes))
     result["paths"].sort(key=lambda p: p["length"])
     result["together"] = verses_together(run, a, b)
+    result["cited"] = verses_cited(run, a, b)
     return result

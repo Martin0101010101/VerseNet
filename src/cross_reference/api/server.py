@@ -489,7 +489,7 @@ RETURN type,
        mentions, node.alsoCalled AS also,
        toLower(coalesce(node.name, node.title, node.term)) IN $exact AS exact,
        score * (1 + log10(1 + mentions) / 2) AS rank
-ORDER BY exact DESC, rank DESC
+ORDER BY exact DESC, CASE WHEN exact THEN mentions ELSE 0 END DESC, rank DESC
 """
 
 VERSE_SEARCH_CYPHER = """
