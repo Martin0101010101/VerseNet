@@ -589,6 +589,25 @@ document.write(`
 <li><p><strong>What was kept on purpose</strong>: the endpoints behind those profiles (<code class="docutils literal notranslate"><span class="pre">/api/entity/...</span></code>) and their tests. Checked first: neither the reader nor the arc diagram calls them. They stay because a “show all” view in the reader would need exactly them; if that is never built, they are the next thing to remove</p></li>
 <li><p>Tests: still 89 (one rewritten: the old address must lead to the reader)</p></li>
 </ul>
+<p><strong>Using it as a reader would: round 1</strong></p>
+<ul class="simple">
+<li><p><strong>Method</strong>: no new feature. Open the reader, use it as someone reading the Bible would, and for each thing ask what it is for and whether it serves that person. The reader has two users: me, reading in English with Chinese as my first language, and someone seeing it for the first time</p></li>
+<li><p><strong>The biggest gap found: typing “John 3:16” did not go to John 3:16.</strong> It searched for the words and returned John the Baptist and 3 John. For a Bible reader that is the first thing anyone tries. Now a typed reference goes straight there: <code class="docutils literal notranslate"><span class="pre">John</span> <span class="pre">3:16</span></code>, <code class="docutils literal notranslate"><span class="pre">Jn</span> <span class="pre">3</span></code>, <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">Sam</span> <span class="pre">17:49</span></code>, <code class="docutils literal notranslate"><span class="pre">Psalm</span> <span class="pre">23</span></code>, and in Chinese <code class="docutils literal notranslate"><span class="pre">约翰福音</span> <span class="pre">3:16</span></code>, <code class="docutils literal notranslate"><span class="pre">约</span> <span class="pre">3:16</span></code>, <code class="docutils literal notranslate"><span class="pre">诗篇</span> <span class="pre">23</span></code>, <code class="docutils literal notranslate"><span class="pre">约3章16节</span></code>. It also works as the other end of <strong>Connect to…</strong></p>
+<ul>
+<li><p>A name alone (“Ruth”, “John”) may mean the person, so it is offered as “Go to” in the suggestions and never jumped to</p></li>
+<li><p>Checked on 95 written cases, including ones that must not be read as references (“David”, “7 years of plenty”, “3rd Tour of Galilee”, “John 99”)</p></li>
+</ul>
+</li>
+<li><p><strong>The person or place in focus is highlighted in the text.</strong> Selecting Boaz while reading Ruth 4 now marks every place the chapter names him. Before, the two halves of the screen did not talk to each other</p></li>
+<li><p><strong>Up and down arrows move the selected verse</strong>, so a chapter can be walked verse by verse without the mouse</p></li>
+<li><p><strong>“Waking the server…”</strong> is shown when the first load takes more than a second. Online, the first visit after a pause showed an empty page for several seconds, which is exactly what a first-time visitor sees</p></li>
+<li><p><strong>The browser tab says where you are</strong> (“John 3:16 — VerseNet”), so history and several open tabs are usable</p></li>
+<li><p><strong>“Psalm 23”</strong>, not “Psalms 23”</p></li>
+<li><p><strong>The curved lines among neighbours are lighter</strong>, so the spokes from the centre read first</p></li>
+<li><p><strong>A data finding on the way</strong>: Boaz’s graph shows a mother called “Rachab”. The data has two people, Rahab (Joshua, Hebrews, James) and Rachab (Matthew 1:5, the King James spelling), with no link between them. That is why Rahab to Jesus gave “nothing recorded” yesterday. Whether to merge them is a question of interpretation, so it is noted here and not changed</p></li>
+<li><p><strong>Not done</strong>: these are all changes to the page, and the page still has no automated tests; the reference parser was tested outside the project. Real phones are still untested</p></li>
+<li><p><strong>Ideas this round raised, not built</strong>: a Chinese text beside the English (the single change that would fit me best as a reader; it needs data the graph does not have); a list of all the verses that name a person, now that the old profile page is gone; a mark in the text on verses with many strong connections, to show where it is worth selecting</p></li>
+</ul>
 <p><strong>A page for the scripts</strong></p>
 <ul class="simple">
 <li><p>New page, <a class="reference internal" href="tools.html"><span class="doc std std-doc">Tools</span></a>: what each script in <code class="docutils literal notranslate"><span class="pre">tools/</span></code> is for, and the order to run the repairs in when the database is built again. Until now that was spread over three dated entries of this log</p></li>
