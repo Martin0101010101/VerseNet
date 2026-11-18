@@ -626,10 +626,13 @@ document.write(`
 <tr class="row-even"><td><p>Family</p></td>
 <td><p>Parents first, then the spouse or children named most often. Labelled Father, Mother, Son, Daughter, Husband or Wife</p></td>
 </tr>
-<tr class="row-odd"><td><p>Places</p></td>
+<tr class="row-odd"><td><p>Named together</p></td>
+<td><p>The people named in the same verses, ranked by the score for people at a place (below). At least two shared verses; for someone named in a single verse, the others in that verse. David: Saul, Jonathan. Esther: Mordecai, Haman. Paul: Barnabas, Silas</p></td>
+</tr>
+<tr class="row-even"><td><p>Places</p></td>
 <td><p>Where they were born and where they died</p></td>
 </tr>
-<tr class="row-even"><td><p>Joined by cross-references</p></td>
+<tr class="row-odd"><td><p>Joined by cross-references</p></td>
 <td><p>People whose verses are cross-referenced (5 votes or more) with this person’s verses at least twice, not counting verses that name both. Ranked like the people at a place: the count, weighed by the share of that person’s own verses. One place by right, at most three; drawn with a dashed line. Elijah: Jesus, Israel, John the Baptist, then Enoch and Elisha. Daniel: Pharaoh, Jesus, Nebuchadnezzar. Esther, who has no event in the data: Hammedatha, Haman, Ahasuerus</p></td>
 </tr>
 </tbody>
@@ -653,6 +656,9 @@ document.write(`
 </tr>
 <tr class="row-even"><td><p>Key verses</p></td>
 <td><p>The most-cited verses that name it</p></td>
+</tr>
+<tr class="row-odd"><td><p>Named in the same verses</p></td>
+<td><p>Other places named in the same verses, same score. Only where the graph has room: a town named once in a list of towns (Accad, with Babel, Erech and Calneh) is shown with the towns beside it; Jerusalem’s graph is full without them</p></td>
 </tr>
 </tbody>
 </table>
@@ -830,7 +836,7 @@ document.write(`
 </section>
 <section id="sharing-out-the-nine-places">
 <h3>Sharing out the nine places<a class="headerlink" href="#sharing-out-the-nine-places" title="Permalink to this heading">#</a></h3>
-<p>Each group has a base quota, in priority order; places a group cannot fill are handed to the others. A verse starts from 4 cross-references, 2 events, 2 people and 1 place. So Psalm 23:1, which names only God, shows six cross-references instead of leaving the graph half empty, and a node that could appear in two groups is shown once.</p>
+<p>Each group has a base quota, in priority order; places a group cannot fill are handed to the others. A verse starts from 4 cross-references, 2 events, 2 people and 1 place. A person starts from 2 events, 2 key verses, 2 relatives, 2 people named together and 1 place; people joined only by cross-references, and for a place the places named beside it, have no place by right and fill what is free. So Psalm 23:1, which names only God, shows six cross-references instead of leaving the graph half empty, and a node that could appear in two groups is shown once.</p>
 </section>
 </section>
 <section id="checked-on-real-data">

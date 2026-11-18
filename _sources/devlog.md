@@ -10,6 +10,43 @@ Entries before October 2026 were reconstructed from project notes and file histo
 
 ---
 
+## 2026-11-18 · The people a person is named with
+
+**Using it as a reader would: round 7 (who are the 1,271 people with almost nothing to show?)**
+- **The question**: after round 6, 1,271 of the 3,060 people still opened with one or two nodes, and 793 of the 1,217 places. Round 6 guessed why and wrote "that has not been checked". This round checked
+- **What they are**: 1,132 of the 1,271 are named in a single verse and 136 in two. 732 showed nothing but their verse; 504 a verse and a relative. All 793 places are named once or twice, and 791 showed only the verse. So the guess was right about who they are
+- **But it was wrong that nothing more could be shown.** Of the 621 people with one verse and no family, event or place, 579 are named in that verse beside someone else (a person named once has four others beside them on average). The person graph had never used "named in the same verse". The place graph has had it since the first day (the people who belong to a place); a person did not
+- **And that gap was not only in obscure people.** David's graph had no Saul and no Jonathan. Elijah's had no Ahab. Esther's had no Mordecai. Paul's had no Barnabas. They are joined by no family link and often by no shared event, only by standing in the same verses again and again
+- **New group for a person: "Named together"**, ranked by the same score as people at a place (the count, weighed by the share of the other person's own verses):
+
+| Person | Named together, best first |
+|---|---|
+| David | Saul (111 verses), Solomon, Jonathan, Abner, Joab |
+| Elijah | Ahab, Elisha, Jesus, Baal, Jezebel |
+| Esther | Mordecai, Haman, Hatach, Ahasuerus |
+| Paul | Barnabas, Jesus, Silas, Timotheus, Apollos |
+| Daniel | Azariah, Shadrach, Meshach, Arioch, Belshazzar |
+| Ruth | Naomi, Boaz, Orpah |
+
+- **Once is enough only for a name that appears once.** The floor is two shared verses, because once can be chance. For someone named in a single verse the floor is one, and the reason says "Named in the same verse"
+- **Sharing out the nine places changed, and something was given up.** A person now starts from 2 events (it was 3), 2 key verses, 2 relatives, 2 people named together and 1 place. David shows Reign of David, David Kills Goliath, two verses, Jesse, Solomon, Saul, Jonathan and Jerusalem; **Death of David is no longer among the nine** (it is there with "Show more"). The group added in round 6, people joined only by cross-references, now has no place by right and fills what is free: it still appears for Elijah and Esther, and no longer for David. What the text says outright comes before what the cross-references suggest
+- **For a place: the places named in the same verses**, only where the graph has room. Accad is named once, with Babel, Erech and Calneh
+- **Measured on every person and place linked in the text** (4,277, in the browser, before and after):
+
+| Graphs with | People before | People after | Places before | Places after |
+|---|---|---|---|---|
+| 1-2 nodes | 1,271 | **228** | 793 | **303** |
+| 3-6 nodes | 1,307 | 1,798 | 254 | 651 |
+| 7 or more | 482 | 1,034 | 170 | 263 |
+
+  - No graph has fewer nodes than before; no request failed; no graph shows a node twice or its own centre. Slowest request 0.5 s
+  - The 228 and 303 that remain are named alone in their verse, or named twice with nobody twice beside them (Potiphar: two verses, and no one else in both)
+- **A search for "Jacob" opened the wrong Jacob.** Found while reading the lists: the patriarch is stored with the name "Israel" and the title "Jacob (Israel)", so "Jacob" matched a Jacob named in two verses first. A title that begins with the typed name now counts as that name; "Jacob (Israel)", 1,009 verses, is first. This also means round 5's list of 44 well-known people used the wrong Jacob; its totals were not recomputed
+- **Not done**: the full check has not been run online since round 2; drawing and layout are still checked by hand
+- Tests: 127 -> 134 (the floor for a name that appears once; David's company on the real counts; how the free places are shared for Elijah and for David; places beside a place)
+
+---
+
 ## 2026-11-17 · After the repair: measuring again
 
 **What I did**
@@ -198,6 +235,7 @@ Entries before October 2026 were reconstructed from project notes and file histo
   - **Do the tests notice anything?** Checked by breaking the page six ways (Psalms for Psalm, the address of a list, the order of results, a cut verse, the chapter limit, one missing escape): all six were caught
   - `python -m unittest` runs both. Without Node the logic test is skipped with a message that says so, and everything else still runs
   - **What they do not cover**: drawing, clicking, layout, the phone. Those need a real browser, and are still checked by hand
+- **After deploying** (revision `versenet-00016-ch9`): Node 22.19 is installed on my computer, so nothing was skipped: 127 tests pass. The full check passed locally in 114 seconds. The new group shows in the count of all 3,060 people: graphs with only one or two nodes went from 1,355 to 1,271, and graphs with seven or more from 379 to 482. So it mostly fills out graphs that already had something; 1,271 people still have one or two nodes. Probably people named in one or two verses, who have few cross-references as well; that has not been checked
 - Tests: 116 -> 127 (four for the new ranking, seven for the page; the seven run 22 checks)
 
 **A page for the scripts**

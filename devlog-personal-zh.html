@@ -410,6 +410,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">10. 第四轮：每个名字都搜得到吗？</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">11. 第五轮：两个人”没有关系”的时候</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-b">12. 第六轮：A 和 B 都做</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#david-saul">13. 第七轮：David 的图里居然没有 Saul（已经过了午夜）</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">2026-11-16 · 第一个完整的版本</a><ul class="nav section-nav flex-column">
@@ -590,6 +591,23 @@ document.write(`
 <p>我问自己的问题是：这些测试真的能发现错误吗？Claude 做了一件我觉得很对的事：它故意把页面改坏六处（比如把 Psalm 改回 Psalms，少转义一处），看测试会不会报错。六处全部被抓到。</p>
 <p>测不到的：画图、点击、排版、手机。这些还是要真的浏览器。</p>
 <p><strong>Takeaway</strong>：一个结论要在上面继续盖东西之前，先回去验证它。上一轮那句”没有任何 event”如果没查，这一轮的说明文字就会跟着错。还有，测试写完之后要问”它能抓到错吗”，办法就是故意弄坏一次。</p>
+</section>
+<section id="david-saul">
+<h3>13. 第七轮：David 的图里居然没有 Saul（已经过了午夜）<a class="headerlink" href="#david-saul" title="Permalink to this heading">#</a></h3>
+<p>上一轮结束的时候还有 1,271 个人的图里只有一两个节点。Claude 当时写的是”可能是只出现一两次的人，但没查过”。这一轮它去查了。</p>
+<p><strong>它猜对了一半。</strong> 这 1,271 个人里，1,132 个确实只在一节经文里出现。但”所以没东西可显示”是错的：这些人大部分在那节经文里是和别人一起出现的，平均旁边有 4 个人。人物的图从来没有用过”同一节经文里的人”这条信息。地点的图第一天就有了（”属于这个地方的人”），人物一直没有。</p>
+<p><strong>然后才发现这不只是小人物的问题。</strong> David 的图里没有 Saul，也没有 Jonathan。Elijah 的图里没有 Ahab。Esther 的图里没有 Mordecai。Paul 的图里没有 Barnabas。这些人之间没有家庭关系，很多也没有共同的 event，他们只是一次又一次出现在同一节经文里。之前一直没有人注意到。</p>
+<p>现在人物多了一组 “Named together”：</p>
+<ul class="simple">
+<li><p>David：Saul、Solomon、Jonathan、Abner、Joab</p></li>
+<li><p>Elijah：Ahab、Elisha、Jesus、Baal、Jezebel</p></li>
+<li><p>Esther：Mordecai、Haman</p></li>
+<li><p>Paul：Barnabas、Silas、Timothy</p></li>
+</ul>
+<p><strong>这次有代价，Claude 直接告诉我了：</strong> 九个位置是固定的，加了这一组，event 就从 3 个减到 2 个。David 的图里 “Death of David” 不在前九个里了（点 Show more 还在）。上一轮加的”靠 cross-reference 连起来的人”也降了一级，只有图里有空位的时候才出现。它的理由是：经文里明说的，排在 cross-reference 推出来的前面。我同意。</p>
+<p><strong>全部数据上的结果：</strong> 只有一两个节点的人从 1,271 变成 228，地点从 793 变成 303。没有任何一个图比以前少。</p>
+<p><strong>顺便又抓到一个：</strong> 搜 “Jacob” 出来的第一个是一个只出现两次的 Jacob。真正的雅各在数据里名字叫 “Israel”，标题才是 “Jacob (Israel)”。现在修了。这也说明第五轮那 44 个名人里的 “Jacob” 用错了人，Claude 说那一轮的总数它没有重算。</p>
+<p><strong>Takeaway</strong>：最大的漏洞不是在边角上找到的，是从”为什么这 1,271 个人什么都没有”这个无聊的问题倒推出来的，然后发现 David 也缺。还有，”没查过”三个字写下来是有用的，它变成了下一轮的题目。</p>
 </section>
 </section>
 <hr class="docutils" />
@@ -905,6 +923,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">10. 第四轮：每个名字都搜得到吗？</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">11. 第五轮：两个人”没有关系”的时候</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-b">12. 第六轮：A 和 B 都做</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#david-saul">13. 第七轮：David 的图里居然没有 Saul（已经过了午夜）</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">2026-11-16 · 第一个完整的版本</a><ul class="nav section-nav flex-column">

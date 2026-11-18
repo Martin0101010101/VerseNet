@@ -82,6 +82,7 @@ People, places and events in the verse are listed **rarest first**: a person nam
 | Events | The events they took part in, longest first |
 | Key verses | The most-cited verse, naming the person, from each of those events; then the same events' next-best verses. Elijah has one long event, and with one verse per event his view was almost empty |
 | Family | Parents first, then the spouse or children named most often. Labelled Father, Mother, Son, Daughter, Husband or Wife |
+| Named together | The people named in the same verses, ranked by the score for people at a place (below). At least two shared verses; for someone named in a single verse, the others in that verse. David: Saul, Jonathan. Esther: Mordecai, Haman. Paul: Barnabas, Silas |
 | Places | Where they were born and where they died |
 | Joined by cross-references | People whose verses are cross-referenced (5 votes or more) with this person's verses at least twice, not counting verses that name both. Ranked like the people at a place: the count, weighed by the share of that person's own verses. One place by right, at most three; drawn with a dashed line. Elijah: Jesus, Israel, John the Baptist, then Enoch and Elisha. Daniel: Pharaoh, Jesus, Nebuchadnezzar. Esther, who has no event in the data: Hammedatha, Haman, Ahasuerus |
 
@@ -92,6 +93,7 @@ People, places and events in the verse are listed **rarest first**: a person nam
 | Born here, died here | People linked to the place, most-named first |
 | People | Those who belong to the place: named in the same verses at least twice, ranked by the score below |
 | Key verses | The most-cited verses that name it |
+| Named in the same verses | Other places named in the same verses, same score. Only where the graph has room: a town named once in a list of towns (Accad, with Babel, Erech and Calneh) is shown with the towns beside it; Jerusalem's graph is full without them |
 
 **The score for people at a place.** `together × (together ÷ (total + 5))^(1/3)`, where *together* is the number of verses naming both and *total* is every verse naming the person.
 
@@ -171,7 +173,7 @@ So for most pairs of well-known people the honest answer is "no close connection
 
 ### Sharing out the nine places
 
-Each group has a base quota, in priority order; places a group cannot fill are handed to the others. A verse starts from 4 cross-references, 2 events, 2 people and 1 place. So Psalm 23:1, which names only God, shows six cross-references instead of leaving the graph half empty, and a node that could appear in two groups is shown once.
+Each group has a base quota, in priority order; places a group cannot fill are handed to the others. A verse starts from 4 cross-references, 2 events, 2 people and 1 place. A person starts from 2 events, 2 key verses, 2 relatives, 2 people named together and 1 place; people joined only by cross-references, and for a place the places named beside it, have no place by right and fill what is free. So Psalm 23:1, which names only God, shows six cross-references instead of leaving the graph half empty, and a node that could appear in two groups is shown once.
 
 ## Checked on real data
 

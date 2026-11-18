@@ -57,6 +57,7 @@ User input is reduced to plain letters and digits before it reaches Lucene, so c
 | A single misspelled word | "Did you mean …?", taken from the names found by close spelling: one slip away (a letter added, dropped, changed, or two swapped), or two slips if it starts alike and is about as long. Among equals, the name in more verses | `shepard` → Shepherd, `pharoah` → Pharaoh (not Pharosh) |
 | A name many people share | Everyone whose name is exactly what was typed is listed (up to 40), where other names stop at 10. 26 people are called Zechariah; with a limit of 10, 16 of them could not be found by their own name | `Zechariah` |
 | Places with one name | Told apart by the first verse naming them and the verse count; the graph records nothing else | `Gibeah`: "first named in Joshua 18:28 · 41 verses" and "first named in Joshua 15:57 · 2 verses" |
+| A title that begins with the name | Counts as the name. The patriarch is stored as name "Israel", title "Jacob (Israel)" | `Jacob` opens Jacob (Israel), 1,009 verses, and no longer a Jacob named twice |
 | A name typed with 's | Searched without it | `David's` |
 | More than 20 verses | `verse_offset` returns the next 50 of the same search | `love`: 363 verses |
 | A long verse | Returned whole. It used to be cut at 200 characters | |

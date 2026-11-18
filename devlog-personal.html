@@ -410,6 +410,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-4-can-every-name-be-found">10. Round 4: can every name be found?</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-5-when-two-people-have-no-connection">11. Round 5: when two people have “no connection”</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-6-both-a-and-b">12. Round 6: both A and B</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-7-david-s-graph-had-no-saul-in-it-already-past-midnight">13. Round 7: David’s graph had no Saul in it (already past midnight)</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">
@@ -591,6 +592,23 @@ document.write(`
 <p>The question I asked myself was: can these tests really find a mistake? Claude did something I think is right: it broke the page on purpose in six places (changing Psalm back to Psalms, leaving out one escape, and so on) to see whether the tests would complain. All six were caught.</p>
 <p>What they cannot test: drawing, clicking, layout, the phone. Those still need a real browser.</p>
 <p><strong>Takeaway</strong>: before building on a conclusion, go back and verify it. If “no event at all” had not been checked, this round’s help text would have repeated the mistake. And once tests are written, ask “can they catch an error?”; the way to find out is to break something on purpose.</p>
+</section>
+<section id="round-7-david-s-graph-had-no-saul-in-it-already-past-midnight">
+<h3>13. Round 7: David’s graph had no Saul in it (already past midnight)<a class="headerlink" href="#round-7-david-s-graph-had-no-saul-in-it-already-past-midnight" title="Permalink to this heading">#</a></h3>
+<p>When the last round ended, 1,271 people still had graphs with only one or two nodes. Claude had written “probably people who appear once or twice, but that has not been checked”. This round it checked.</p>
+<p><strong>It had guessed half right.</strong> Of those 1,271 people, 1,132 really do appear in only one verse. But “so there is nothing to show” was wrong: most of them appear in that verse together with others, four other people on average. A person’s graph had never used the information “people in the same verse”. A place’s graph had it from the first day (“the people who belong to this place”); a person’s never did.</p>
+<p><strong>Only then did it turn out this was not just about minor people.</strong> David’s graph had no Saul and no Jonathan. Elijah’s had no Ahab. Esther’s had no Mordecai. Paul’s had no Barnabas. These people have no family link, and often no shared event; they simply appear in the same verses again and again. Nobody had noticed until now.</p>
+<p>Now a person has one more group, “Named together”:</p>
+<ul class="simple">
+<li><p>David: Saul, Solomon, Jonathan, Abner, Joab</p></li>
+<li><p>Elijah: Ahab, Elisha, Jesus, Baal, Jezebel</p></li>
+<li><p>Esther: Mordecai, Haman</p></li>
+<li><p>Paul: Barnabas, Silas, Timothy</p></li>
+</ul>
+<p><strong>This time there was a cost, and Claude told me straight:</strong> the nine places are fixed, so adding this group took events from 3 down to 2. “Death of David” is no longer among David’s first nine (it is still there under Show more). The group added last round, “people joined by cross-references”, also dropped a level and appears only when the graph has room. Its reason: what the text says outright comes before what the cross-references suggest. I agree.</p>
+<p><strong>The result on all the data:</strong> people with only one or two nodes went from 1,271 to 228, places from 793 to 303. Not one graph has fewer nodes than before.</p>
+<p><strong>One more caught on the way:</strong> searching “Jacob” gave, first, a Jacob who appears twice. The real Jacob is stored under the name “Israel”; only his title is “Jacob (Israel)”. Fixed now. It also means the “Jacob” among the 44 well-known people in round 5 was the wrong man, and Claude said it did not recompute that round’s totals.</p>
+<p><strong>Takeaway</strong>: the biggest gap was not found at the edges. It came from working backwards from a dull question, “why do these 1,271 people have nothing?”, and then finding David was missing something too. And writing down “not checked” was useful: it became the next round’s question.</p>
 </section>
 </section>
 <hr class="docutils" />
@@ -908,6 +926,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-4-can-every-name-be-found">10. Round 4: can every name be found?</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-5-when-two-people-have-no-connection">11. Round 5: when two people have “no connection”</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-6-both-a-and-b">12. Round 6: both A and B</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-7-david-s-graph-had-no-saul-in-it-already-past-midnight">13. Round 7: David’s graph had no Saul in it (already past midnight)</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">

@@ -549,19 +549,23 @@ document.write(`
 <td><p>Told apart by the first verse naming them and the verse count; the graph records nothing else</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Gibeah</span></code>: “first named in Joshua 18:28 · 41 verses” and “first named in Joshua 15:57 · 2 verses”</p></td>
 </tr>
-<tr class="row-odd"><td><p>A name typed with ‘s</p></td>
+<tr class="row-odd"><td><p>A title that begins with the name</p></td>
+<td><p>Counts as the name. The patriarch is stored as name “Israel”, title “Jacob (Israel)”</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Jacob</span></code> opens Jacob (Israel), 1,009 verses, and no longer a Jacob named twice</p></td>
+</tr>
+<tr class="row-even"><td><p>A name typed with ‘s</p></td>
 <td><p>Searched without it</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">David's</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>More than 20 verses</p></td>
+<tr class="row-odd"><td><p>More than 20 verses</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">verse_offset</span></code> returns the next 50 of the same search</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">love</span></code>: 363 verses</p></td>
 </tr>
-<tr class="row-odd"><td><p>A long verse</p></td>
+<tr class="row-even"><td><p>A long verse</p></td>
 <td><p>Returned whole. It used to be cut at 200 characters</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p>A query in Chinese</p></td>
+<tr class="row-odd"><td><p>A query in Chinese</p></td>
 <td><p>Nothing is found, and the page says why: the text is English, references work in Chinese</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">耶稣</span></code></p></td>
 </tr>
