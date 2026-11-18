@@ -65,6 +65,9 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - `tools/fix_dead_links.py` corrects the 14 texts and adds the one missing relationship. Like the other repair scripts: preview by default, backup first, safe to run twice, local and AuraDB. Applied to both
 - **First real runs of `check_all.py`, local and online: all checks passed.** 3,060 people, 1,222 places and 388 of the 395 events, no faults, no empty graph, and the same node counts on both, so the two databases agree. Local: 52 seconds, median 0.04 s per request. Online: about 10 minutes, median 0.7 s per request with six running at once
 
+**A page for the scripts**
+- New page, [Tools](tools.md): what each script in `tools/` is for, and the order to run the repairs in when the database is built again. Until now that was spread over three dated entries of this log
+
 ---
 
 ## 2026-11-16 · Focus graph, reader, dictionary
