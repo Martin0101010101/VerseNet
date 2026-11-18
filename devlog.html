@@ -529,6 +529,47 @@ document.write(`
 <li><p><code class="docutils literal notranslate"><span class="pre">tools/fix_dead_links.py</span></code> corrects the 14 texts and adds the one missing relationship. Like the other repair scripts: preview by default, backup first, safe to run twice, local and AuraDB. Applied to both</p></li>
 <li><p><strong>First real runs of <code class="docutils literal notranslate"><span class="pre">check_all.py</span></code>, local and online: all checks passed.</strong> 3,060 people, 1,222 places and 388 of the 395 events, no faults, no empty graph, and the same node counts on both, so the two databases agree. Local: 52 seconds, median 0.04 s per request. Online: about 10 minutes, median 0.7 s per request with six running at once</p></li>
 </ul>
+<p><strong>Connect to…: the path between two nodes</strong></p>
+<ul class="simple">
+<li><p><strong>Why</strong>: the focus graph shows what is around one node. The question only a graph can answer is how two nodes are joined: Ruth to David is Ruth, mother of Obed, father of Jesse, father of David. It is also the first step toward the project’s stated goal of questions like “who is connected to David”</p></li>
+<li><p><strong>What it gives</strong>: a line of descent when one person descends from the other; the shortest connection through family and shared events; and the most-cited verses naming both. <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/path?a=person:Ruth&amp;b=person:David</span></code>, and <strong>Connect to…</strong> under every title in the reader. Either end can be a person, place, event or verse</p></li>
+<li><p><strong>How</strong>: the story graph without verses is only 4,866 relationships, so it is read once, kept in memory, and searched breadth-first in Python (<code class="docutils literal notranslate"><span class="pre">paths.py</span></code>). About 45 ms a request</p></li>
+<li><p><strong>The first version returned junk, and each rule comes from a case I saw</strong>:</p>
+<ul>
+<li><p>Abraham to David came back as 12 steps through “Israel died in Egypt, birthplace of Aaron”. Places are hubs (26 kings died in Jerusalem), so a place may end a path but not bridge a long one; two people born in the same town are still shown</p></li>
+<li><p>That 12-step route stood beside the real 13-generation line. A second route is now shown only if it saves at least 2 steps</p></li>
+<li><p>Nothing passes through God, as in the focus graph</p></li>
+</ul>
+</li>
+<li><p><strong>Then checked on every pair among the 80 most-named people (3,160 pairs)</strong>, before calling it done: no errors, but a third of all pairs were joined only by chains of 11 steps or more (Jesus to Samuel: 29, through genealogies and marriages). True, and meaningless. So chains over 6 steps are not shown; the page says how far apart the two are instead</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Result on 3,160 pairs</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A path is shown</p></td>
+<td><p>691 (22%), 358 of them a line of descent</p></td>
+</tr>
+<tr class="row-odd"><td><p>No chain, but verses name both</p></td>
+<td><p>111</p></td>
+</tr>
+<tr class="row-even"><td><p>Nearest chain longer than 6 steps: said, not shown</p></td>
+<td><p>1,080</p></td>
+</tr>
+<tr class="row-odd"><td><p>Nothing recorded</p></td>
+<td><p>1,278 (40%)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>Reading that honestly</strong>: for most pairs of famous people the answer is “no close connection recorded”. The feature is only as good as the family and event data, which is thin outside the genealogies: Rahab to Jesus gives nothing, though Matthew 1:5 puts her in his line</p></li>
+<li><p><strong>Not done</strong>: the limit of 6 is typed into the “How it works” text instead of being read from the code like the other numbers; the new endpoint has rule tests but no test through the web server; the old question-answering panel is still there, not yet replaced</p></li>
+<li><p>Tests: 75 -&gt; 91</p></li>
+</ul>
 <p><strong>A page for the scripts</strong></p>
 <ul class="simple">
 <li><p>New page, <a class="reference internal" href="tools.html"><span class="doc std std-doc">Tools</span></a>: what each script in <code class="docutils literal notranslate"><span class="pre">tools/</span></code> is for, and the order to run the repairs in when the database is built again. Until now that was spread over three dated entries of this log</p></li>

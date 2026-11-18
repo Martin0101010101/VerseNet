@@ -65,6 +65,27 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - `tools/fix_dead_links.py` corrects the 14 texts and adds the one missing relationship. Like the other repair scripts: preview by default, backup first, safe to run twice, local and AuraDB. Applied to both
 - **First real runs of `check_all.py`, local and online: all checks passed.** 3,060 people, 1,222 places and 388 of the 395 events, no faults, no empty graph, and the same node counts on both, so the two databases agree. Local: 52 seconds, median 0.04 s per request. Online: about 10 minutes, median 0.7 s per request with six running at once
 
+**Connect to…: the path between two nodes**
+- **Why**: the focus graph shows what is around one node. The question only a graph can answer is how two nodes are joined: Ruth to David is Ruth, mother of Obed, father of Jesse, father of David. It is also the first step toward the project's stated goal of questions like "who is connected to David"
+- **What it gives**: a line of descent when one person descends from the other; the shortest connection through family and shared events; and the most-cited verses naming both. `GET /api/path?a=person:Ruth&b=person:David`, and **Connect to…** under every title in the reader. Either end can be a person, place, event or verse
+- **How**: the story graph without verses is only 4,866 relationships, so it is read once, kept in memory, and searched breadth-first in Python (`paths.py`). About 45 ms a request
+- **The first version returned junk, and each rule comes from a case I saw**:
+  - Abraham to David came back as 12 steps through "Israel died in Egypt, birthplace of Aaron". Places are hubs (26 kings died in Jerusalem), so a place may end a path but not bridge a long one; two people born in the same town are still shown
+  - That 12-step route stood beside the real 13-generation line. A second route is now shown only if it saves at least 2 steps
+  - Nothing passes through God, as in the focus graph
+- **Then checked on every pair among the 80 most-named people (3,160 pairs)**, before calling it done: no errors, but a third of all pairs were joined only by chains of 11 steps or more (Jesus to Samuel: 29, through genealogies and marriages). True, and meaningless. So chains over 6 steps are not shown; the page says how far apart the two are instead
+
+| Result on 3,160 pairs | |
+|---|---|
+| A path is shown | 691 (22%), 358 of them a line of descent |
+| No chain, but verses name both | 111 |
+| Nearest chain longer than 6 steps: said, not shown | 1,080 |
+| Nothing recorded | 1,278 (40%) |
+
+- **Reading that honestly**: for most pairs of famous people the answer is "no close connection recorded". The feature is only as good as the family and event data, which is thin outside the genealogies: Rahab to Jesus gives nothing, though Matthew 1:5 puts her in his line
+- **Not done**: the limit of 6 is typed into the "How it works" text instead of being read from the code like the other numbers; the new endpoint has rule tests but no test through the web server; the old question-answering panel is still there, not yet replaced
+- Tests: 75 -> 91
+
 **A page for the scripts**
 - New page, [Tools](tools.md): what each script in `tools/` is for, and the order to run the repairs in when the database is built again. Until now that was spread over three dated entries of this log
 

@@ -45,6 +45,41 @@ So the conclusion is no change. A graph whose steps aren't perfectly even but wh
 - "Looked at it, no change needed" is also a result, and the reason for not changing should be written down clearly.
 - Some "untidiness" is real: the four Gospels are parallel to begin with, and forcing them into one line would be the distortion.
 
+### 4. Turning the check into a script, and fixing 4 dead links along the way
+
+The four full checks of these two days were all run by Claude in the browser, on the spot; I couldn't repeat them myself. Now it is `tools/check_all.py`: one command requests the graph of every person, place and event. 52 seconds locally, 10 minutes online, "all checks passed" on both, and the node counts are exactly the same, which means the local and the online database agree.
+
+The 4 names that gave "not found" (the two daughters of Lot, Timna, the valley of Succoth) were also sorted out: the links in the verse text were misspelled, and the nodes were there all along. `fix_dead_links.py` fixes them. The online run didn't connect the first time; running it again worked.
+
+I also had Claude add a Tools page, because I asked it "did you say what the scripts are for?": it had, but spread over three days of the log, where I'd never find it later. Now one page lists what each script does and the order to run them in when rebuilding the database.
+
+### 5. Today's big feature: the path between two nodes
+
+I asked Claude what else could be improved, and it put this first: enter two names and see how they are connected in the graph. For example Ruth and David:
+
+> Ruth — Mother of → Obed — Father of → Jesse — Father of → David
+
+A list or an ordinary Bible app can't do this, and it is the kind of question in my project goals ("who is connected to David"). There is now a **Connect to…** button under every title.
+
+The method was simpler than I expected: without the verses, the "story graph" (parents, spouses, who took part in which event, birth and death places) is only 4,866 relationships, so it is read into memory and searched breadth-first in Python, 45 ms a request.
+
+But the first version produced exactly the kind of junk I fear most:
+
+- Abraham to David came out as 12 steps: "…Israel died in Egypt, Egypt is the birthplace of Aaron…". Technically true, but who would connect two people that way? Places are hubs (26 kings died in Jerusalem). So the rule: a place can be the end of a path, but not a bridge in the middle of a long chain. Two people born in the same town (two steps) are still shown.
+- Nothing through God, for the same reason as in the focus graph.
+- When there is a direct line of descent (13 generations), putting a detour beside it that is only 1 step shorter means nothing, so a second route is shown only if it is at least 2 steps shorter.
+
+Then Claude did what these two days taught: **run it on everything before calling it done**. The 80 most-named people, every pair, 3,160 pairs. No errors, but a third of the pairs could only be joined by chains of 11 steps or more; Jesus to Samuel takes 29, winding through genealogies and marriages. So one more rule: nothing over 6 steps is shown, and the page just says "the nearest chain is 29 steps long, too far, not shown".
+
+The final numbers should be recorded honestly: of the 3,160 pairs, **only 22% show a path**, and 40% have nothing at all. Rahab to Jesus is empty, even though Matthew 1:5 plainly puts her in Jesus's genealogy. So how good this feature is depends entirely on how completely family relationships and events are recorded in the data, and right now little is recorded outside the genealogies.
+
+**Takeaway**:
+
+- This was the first time the full run came before saying "done", not after. Looking only at Ruth → David, I would have thought the feature was perfect.
+- The idea behind the filter is the same as in the focus graph: true is not the same as meaningful. A 29-step chain is true, and it is junk.
+- The page has to tell "nothing recorded" apart from "there is something, but too far"; both can't just be blank.
+- The feature also exposes the next data worth adding: relationships outside the genealogies.
+
 ---
 
 ## 2026-11-16 · The first complete version

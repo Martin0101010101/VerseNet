@@ -406,6 +406,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-place">A place</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#an-event">An event</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#links-among-the-chosen-nodes">Links among the chosen nodes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#connect-to-the-path-between-two-nodes">Connect to…: the path between two nodes</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sharing-out-the-nine-places">Sharing out the nine places</a></li>
 </ul>
 </li>
@@ -715,6 +716,89 @@ document.write(`
 <p>A centre with nine spokes is only a list drawn in a circle. So after the nodes are chosen, one more query asks for every relationship among them, and those are drawn too. For John 3:16 that adds nine: Romans 5:8 and 1 John 4:9 cite each other (92 votes), Jesus is named in four of the five verses, and Jesus and Nicodemus both took part in “Jesus and Nicodemus”. At a glance, 1 John 4:9 is the hub of that group of verses.</p>
 <p>To keep it readable there is one line per pair, cross-references under 3 votes are left out, and nothing is linked to God, who is named in 8,587 verses and would be joined to nearly everything.</p>
 </section>
+<section id="connect-to-the-path-between-two-nodes">
+<h3>Connect to…: the path between two nodes<a class="headerlink" href="#connect-to-the-path-between-two-nodes" title="Permalink to this heading">#</a></h3>
+<p>The focus graph answers “what is around this node”. <strong>Connect to…</strong>, under every title, answers what a list cannot: how do I get from Ruth to David?</p>
+<blockquote>
+<div><p>Ruth — <em>Mother of</em> → Obed — <em>Father of</em> → Jesse — <em>Father of</em> → David</p>
+</div></blockquote>
+<p>It gives up to three answers, because they mean different things:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Answer</p></th>
+<th class="head"><p>What it is</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Line of descent</p></td>
+<td><p>The chain of parents and children, when one person descends from the other. Shown at any length</p></td>
+<td><p>Abraham to David: 13 generations</p></td>
+</tr>
+<tr class="row-odd"><td><p>Shortest connection</p></td>
+<td><p>The fewest steps through family links and shared events</p></td>
+<td><p>Goliath to Solomon: Goliath, <em>David Kills Goliath</em>, David, Solomon</p></td>
+</tr>
+<tr class="row-even"><td><p>Named together</p></td>
+<td><p>The most-cited verses that name both</p></td>
+<td><p>Abraham and David: Matthew 1:1, Jeremiah 33:26, Matthew 1:17</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Either end can be a person, a place, an event or a verse. A verse is joined to the people, places and events in it.</p>
+<p>The rules that keep the answers meaningful, each from a real case:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Rule</p></th>
+<th class="head"><p>Why</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Never through God</p></td>
+<td><p>He is named in 8,587 verses and recorded as Adam’s parent; a path through him joins anything to anything. He can be an end of a path</p></td>
+</tr>
+<tr class="row-odd"><td><p>A place is not a bridge in a long chain</p></td>
+<td><p>Abraham to David came out as “…Israel <em>died in</em> Egypt, <em>birthplace of</em> Aaron…”. 26 kings died in Jerusalem. Two people born in the same town (two steps) are still shown</p></td>
+</tr>
+<tr class="row-even"><td><p>No chain longer than 6 steps</p></td>
+<td><p>Jesus to Samuel is 29 steps through genealogies and marriages: true, and it says nothing. The page says how far apart the two are instead of showing it</p></td>
+</tr>
+<tr class="row-odd"><td><p>A second route beside a line of descent only if it saves 2 steps</p></td>
+<td><p>Otherwise it is the same line with one detour</p></td>
+</tr>
+<tr class="row-even"><td><p>Verses are ends, never steps</p></td>
+<td><p>There are 35,000 links from verses to names; through some verse almost everything is two steps from everything else</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>How it works.</strong> The whole story graph (parents, spouses, who took part in which event, birth and death places, which event is part of which) is 4,866 relationships. It is read from the database once and kept in memory for ten minutes, and the search is a plain breadth-first search in Python (<code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/paths.py</span></code>), tested without a database. A request takes about 45 ms.</p>
+<p><strong>Checked on 3,160 pairs</strong> (every pair among the 80 most-named people): no errors.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Result</p></th>
+<th class="head"><p>Pairs</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A path is shown</p></td>
+<td><p>691 (22%), 358 of them a line of descent</p></td>
+</tr>
+<tr class="row-odd"><td><p>No chain, but verses name both</p></td>
+<td><p>111 (4%)</p></td>
+</tr>
+<tr class="row-even"><td><p>The nearest chain is longer than 6 steps: said, not shown</p></td>
+<td><p>1,080 (34%)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Nothing recorded</p></td>
+<td><p>1,278 (40%)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>So for most pairs of well-known people the honest answer is “no close connection recorded”. That is the data: family and events are recorded for some people far more fully than for others (Esther to David and Rahab to Jesus both give nothing, though Matthew 1:5 names Rahab in Jesus’s line).</p>
+</section>
 <section id="sharing-out-the-nine-places">
 <h3>Sharing out the nine places<a class="headerlink" href="#sharing-out-the-nine-places" title="Permalink to this heading">#</a></h3>
 <p>Each group has a base quota, in priority order; places a group cannot fill are handed to the others. A verse starts from 4 cross-references, 2 events, 2 people and 1 place. So Psalm 23:1, which names only God, shows six cross-references instead of leaving the graph half empty, and a node that could appear in two groups is shown once.</p>
@@ -902,10 +986,14 @@ document.write(`
 <td><p>The centre, the chosen nodes with the reason for each, the edges from the centre, the links among the chosen nodes, and how many candidates there were</p></td>
 </tr>
 <tr class="row-even"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/path?a=person:Ruth&amp;b=person:David</span></code></p></td>
+<td><p>How two nodes are connected: <code class="docutils literal notranslate"><span class="pre">paths</span></code> (line of descent, shortest connection; each with its nodes and the words for every step), <code class="docutils literal notranslate"><span class="pre">together</span></code> (verses naming both), and <code class="docutils literal notranslate"><span class="pre">tooFar</span></code> when the nearest chain is too long to show. Each end is <code class="docutils literal notranslate"><span class="pre">type:id</span></code>, with a slug or a name for a person or place</p></td>
+</tr>
+<tr class="row-odd"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/focus-rules</span></code></p></td>
 <td><p>The numbers the rules use. The “How it works” panel reads them from here, so its text cannot drift from the code</p></td>
 </tr>
-<tr class="row-odd"><td><p>GET</p></td>
+<tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/define/{word}</span></code></p></td>
 <td><p>Dictionary entries for a word; plural and possessive forms are tried too</p></td>
 </tr>
@@ -1008,6 +1096,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-place">A place</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#an-event">An event</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#links-among-the-chosen-nodes">Links among the chosen nodes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#connect-to-the-path-between-two-nodes">Connect to…: the path between two nodes</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sharing-out-the-nine-places">Sharing out the nine places</a></li>
 </ul>
 </li>
