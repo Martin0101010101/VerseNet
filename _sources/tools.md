@@ -10,14 +10,14 @@ All of them are run from the project root with `.venv` active, for example `pyth
 
 | Script | What it does | When to use it |
 |---|---|---|
-| `check_all.py` | Asks the API for the focus graph of every person, place and event a reader can select (and, with `--verses`, every verse), and counts. Fails on things that are always wrong: a name that opens "not found", an empty graph, a node shown twice, an event "before" that is later | After changing any rule in `focus.py`, after repairing data, and before telling anyone a change is done. `--online` checks the deployed site |
+| `check_all.py` | Asks the API for the focus graph of every person, place and event a reader can select (and, with `--verses`, every verse), and counts. It also asks for the verse list behind every "Named in N verses", and searches for the name of every person and place. Fails on things that are always wrong: a name that opens "not found", an empty graph, a node shown twice, an event "before" that is later, a list whose length is not the number shown, a person or place that a search for its own name does not find | After changing any rule in `focus.py`, after repairing data, and before telling anyone a change is done. `--online` checks the deployed site |
 | `check_aura.py` | Finds out why a connection to AuraDB fails: prints the real error and who issued the server's certificate | When a script says "Unable to retrieve routing information" |
 
-`check_all.py` needs only Python and a running API; it uses no database password. Locally it takes about a minute, online about ten.
+`check_all.py` needs only Python and a running API; it uses no database password. Locally it takes about two minutes, online about twenty-five (`--no-search` leaves out the searches).
 
 ### Repairing the data
 
-The base data set arrived with four faults. Each script repairs one. All four work the same way:
+The base data set arrived with five faults. Each script repairs one. All five work the same way:
 
 - **Preview by default.** Without `--apply` a script only prints what it would do.
 - **Backup first.** With `--apply` it writes what it is about to change to a `.json` file in `tools/` (kept on this computer, not in the repository).
@@ -29,6 +29,7 @@ The base data set arrived with four faults. Each script repairs one. All four wo
 | `fix_death_places.py` | Every death place was a copy of the birth place (Moses "died in Egypt"); the real ones were stored in empty `Year` nodes | Restores the real death places and removes the wrong edges and the empty nodes | 45 restored, 73 wrong edges and 16 empty nodes removed |
 | `fix_broken_spaces.py` | A broken space character in text ("1?Samuel") | Replaces it with a normal space | 105 characters in 25 descriptions |
 | `fix_dead_links.py` | Four names in the verse text link to a misspelled node id, so selecting them gave "not found" | Corrects the link in the text and adds the relationship | 14 verses |
+| `fix_possessive_places.py` | Five places written with 's ("Jerusalem's", "Egypt's", "Zion's", "Samaria's", "Ashdod's") are nodes of their own, so selecting "Jerusalem's" in Isaiah 62:1 opened a place named in one verse, not Jerusalem | Points the link in the text at the real place, adds the relationship where it is missing, deletes the extra node | 7 links, 2 relationships, 5 nodes |
 | `fix_missing_mentions.py` | The import linked only the first 1,000 places to their verses, so Zion, Samaria, Sodom, Rome and 269 others had none | Adds every `MENTIONS` relationship that the links in the verse text imply | 1,280 relationships, 273 places |
 
 ### Setting up and going online
@@ -43,12 +44,13 @@ The scripts that clean and import the cross-references are a separate pipeline, 
 
 ## Building the database again
 
-A database imported afresh from the base data has all four faults again. Run the repairs in this order on the **local** database, each first without `--apply` to see what it will do:
+A database imported afresh from the base data has all five faults again. Run the repairs in this order on the **local** database, each first without `--apply` to see what it will do:
 
 ```powershell
 python tools/fix_death_places.py --apply
 python tools/fix_broken_spaces.py --apply
 python tools/fix_dead_links.py --apply
+python tools/fix_possessive_places.py --apply
 python tools/fix_missing_mentions.py --apply
 python tools/search_indexes.py
 ```

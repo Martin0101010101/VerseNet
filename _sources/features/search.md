@@ -55,6 +55,9 @@ User input is reduced to plain letters and digits before it reaches Lucene, so c
 | Several people with one name | Each says who they are, from the graph: another name, one family tie (a parent, else a spouse, else children), the first verse naming them, and the verse count | `Mary`: "also called Magdalene · first named in Matthew 27:56 · 14 verses" |
 | A line of scripture | Verses come first when the query has two or more real words, verses contain all of them, and no name holds all of them (`lead: "verses"`) | `the Lord is my shepherd` opens Psalm 23:1, not God; `death of Moses` still opens the event |
 | A single misspelled word | "Did you mean …?", taken from the names found by close spelling: one slip away (a letter added, dropped, changed, or two swapped), or two slips if it starts alike and is about as long. Among equals, the name in more verses | `shepard` → Shepherd, `pharoah` → Pharaoh (not Pharosh) |
+| A name many people share | Everyone whose name is exactly what was typed is listed (up to 40), where other names stop at 10. 26 people are called Zechariah; with a limit of 10, 16 of them could not be found by their own name | `Zechariah` |
+| Places with one name | Told apart by the first verse naming them and the verse count; the graph records nothing else | `Gibeah`: "first named in Joshua 18:28 · 41 verses" and "first named in Joshua 15:57 · 2 verses" |
+| A name typed with 's | Searched without it | `David's` |
 | More than 20 verses | `verse_offset` returns the next 50 of the same search | `love`: 363 verses |
 | A long verse | Returned whole. It used to be cut at 200 characters | |
 | A query in Chinese | Nothing is found, and the page says why: the text is English, references work in Chinese | `耶稣` |

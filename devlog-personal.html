@@ -407,6 +407,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-old-search-page-went-too">7. The old search page went too</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-2-turning-896-verses-into-something-that-can-be-opened">8. Round 2: turning “896 verses” into something that can be opened</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-3-search-the-dictionary-how-it-works">9. Round 3: search, the dictionary, “How it works”</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-4-can-every-name-be-found">10. Round 4: can every name be found?</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">
@@ -548,6 +549,15 @@ document.write(`
 <p><strong>“How it works” used to open with the voting rules.</strong> Now the top is five lines of “Start here” about how to use it, and the rules come after.</p>
 <p>A few small ones: verses in search results used to be cut off at 200 characters and are now whole; “the 20 most relevant of 363” can now be continued; a search in Chinese (耶稣) tells me the text is in English, where it used to say only “check the spelling”.</p>
 <p><strong>Takeaway</strong>: loosen the tolerance a little and a pile of junk comes in. This is the same problem as top-K on the first day. Giving the reader a suggestion they can refuse (Did you mean) is safer than quietly changing what they typed. And before “improving something while I’m there”, count first: without the count I might have built the verb forms.</p>
+</section>
+<section id="round-4-can-every-name-be-found">
+<h3>10. Round 4: can every name be found?<a class="headerlink" href="#round-4-can-every-name-be-found" title="Permalink to this heading">#</a></h3>
+<p>Round 3 fixed the searches I happened to try. This round Claude asked it differently: take all 4,282 people and places linked in the text, search for each one by its own name, and see whether it is among the results.</p>
+<p><strong>First run: 97 could not find themselves.</strong> 92 of them were people. The reason is simple: search listed at most 10 people, and there are 26 called Zechariah, so the last 16 never came up. Now everyone with exactly that name is listed.</p>
+<p>A number came out on the way that I had not expected: 1,714 of the 3,069 people share a name with someone else. More than half. So the “who is she” line added last round is not for a rare case.</p>
+<p><strong>The other 5 were a problem in the data.</strong> The data has five places called “Jerusalem’s”, “Egypt’s”, “Zion’s”, “Samaria’s” and “Ashdod’s”, as separate nodes. Selecting “Jerusalem’s” in Isaiah 62:1 did not open Jerusalem; it opened a place called “Jerusalem’s” that appears once. Claude wrote a fifth repair script, <code class="docutils literal notranslate"><span class="pre">fix_possessive_places.py</span></code>, like the earlier ones: preview by default, backup first, safe to run again.</p>
+<p><strong>Arc diagram:</strong> Claude had assumed it was still in the old style. On opening it, it already looks like the reader and works; only one word changed (Psalms 37:4 became Psalm 37:4). It said its guess had been wrong.</p>
+<p><strong>Takeaway</strong>: this is the fifth problem found in the source data, and all five were found by asking the same question of every node; not one by looking at examples. Also, a limit like “show at most 10” seems reasonable when written, but it quietly made 16 Zechariahs disappear. A limit has to be checked against all the data.</p>
 </section>
 </section>
 <hr class="docutils" />
@@ -862,6 +872,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-old-search-page-went-too">7. The old search page went too</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-2-turning-896-verses-into-something-that-can-be-opened">8. Round 2: turning “896 verses” into something that can be opened</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-3-search-the-dictionary-how-it-works">9. Round 3: search, the dictionary, “How it works”</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-4-can-every-name-be-found">10. Round 4: can every name be found?</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">

@@ -135,6 +135,20 @@ A few small ones: verses in search results used to be cut off at 200 characters 
 
 **Takeaway**: loosen the tolerance a little and a pile of junk comes in. This is the same problem as top-K on the first day. Giving the reader a suggestion they can refuse (Did you mean) is safer than quietly changing what they typed. And before "improving something while I'm there", count first: without the count I might have built the verb forms.
 
+### 10. Round 4: can every name be found?
+
+Round 3 fixed the searches I happened to try. This round Claude asked it differently: take all 4,282 people and places linked in the text, search for each one by its own name, and see whether it is among the results.
+
+**First run: 97 could not find themselves.** 92 of them were people. The reason is simple: search listed at most 10 people, and there are 26 called Zechariah, so the last 16 never came up. Now everyone with exactly that name is listed.
+
+A number came out on the way that I had not expected: 1,714 of the 3,069 people share a name with someone else. More than half. So the "who is she" line added last round is not for a rare case.
+
+**The other 5 were a problem in the data.** The data has five places called "Jerusalem's", "Egypt's", "Zion's", "Samaria's" and "Ashdod's", as separate nodes. Selecting "Jerusalem's" in Isaiah 62:1 did not open Jerusalem; it opened a place called "Jerusalem's" that appears once. Claude wrote a fifth repair script, `fix_possessive_places.py`, like the earlier ones: preview by default, backup first, safe to run again.
+
+**Arc diagram:** Claude had assumed it was still in the old style. On opening it, it already looks like the reader and works; only one word changed (Psalms 37:4 became Psalm 37:4). It said its guess had been wrong.
+
+**Takeaway**: this is the fifth problem found in the source data, and all five were found by asking the same question of every node; not one by looking at examples. Also, a limit like "show at most 10" seems reasonable when written, but it quietly made 16 Zechariahs disappear. A limit has to be checked against all the data.
+
 ---
 
 ## 2026-11-16 · The first complete version

@@ -433,7 +433,7 @@ document.write(`
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">check_all.py</span></code></p></td>
-<td><p>Asks the API for the focus graph of every person, place and event a reader can select (and, with <code class="docutils literal notranslate"><span class="pre">--verses</span></code>, every verse), and counts. Fails on things that are always wrong: a name that opens “not found”, an empty graph, a node shown twice, an event “before” that is later</p></td>
+<td><p>Asks the API for the focus graph of every person, place and event a reader can select (and, with <code class="docutils literal notranslate"><span class="pre">--verses</span></code>, every verse), and counts. It also asks for the verse list behind every “Named in N verses”, and searches for the name of every person and place. Fails on things that are always wrong: a name that opens “not found”, an empty graph, a node shown twice, an event “before” that is later, a list whose length is not the number shown, a person or place that a search for its own name does not find</p></td>
 <td><p>After changing any rule in <code class="docutils literal notranslate"><span class="pre">focus.py</span></code>, after repairing data, and before telling anyone a change is done. <code class="docutils literal notranslate"><span class="pre">--online</span></code> checks the deployed site</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">check_aura.py</span></code></p></td>
@@ -443,11 +443,11 @@ document.write(`
 </tbody>
 </table>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">check_all.py</span></code> needs only Python and a running API; it uses no database password. Locally it takes about a minute, online about ten.</p>
+<p><code class="docutils literal notranslate"><span class="pre">check_all.py</span></code> needs only Python and a running API; it uses no database password. Locally it takes about two minutes, online about twenty-five (<code class="docutils literal notranslate"><span class="pre">--no-search</span></code> leaves out the searches).</p>
 </section>
 <section id="repairing-the-data">
 <h3>Repairing the data<a class="headerlink" href="#repairing-the-data" title="Permalink to this heading">#</a></h3>
-<p>The base data set arrived with four faults. Each script repairs one. All four work the same way:</p>
+<p>The base data set arrived with five faults. Each script repairs one. All five work the same way:</p>
 <ul class="simple">
 <li><p><strong>Preview by default.</strong> Without <code class="docutils literal notranslate"><span class="pre">--apply</span></code> a script only prints what it would do.</p></li>
 <li><p><strong>Backup first.</strong> With <code class="docutils literal notranslate"><span class="pre">--apply</span></code> it writes what it is about to change to a <code class="docutils literal notranslate"><span class="pre">.json</span></code> file in <code class="docutils literal notranslate"><span class="pre">tools/</span></code> (kept on this computer, not in the repository).</p></li>
@@ -478,7 +478,12 @@ document.write(`
 <td><p>Corrects the link in the text and adds the relationship</p></td>
 <td><p>14 verses</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fix_missing_mentions.py</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fix_possessive_places.py</span></code></p></td>
+<td><p>Five places written with ‘s (“Jerusalem’s”, “Egypt’s”, “Zion’s”, “Samaria’s”, “Ashdod’s”) are nodes of their own, so selecting “Jerusalem’s” in Isaiah 62:1 opened a place named in one verse, not Jerusalem</p></td>
+<td><p>Points the link in the text at the real place, adds the relationship where it is missing, deletes the extra node</p></td>
+<td><p>7 links, 2 relationships, 5 nodes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fix_missing_mentions.py</span></code></p></td>
 <td><p>The import linked only the first 1,000 places to their verses, so Zion, Samaria, Sodom, Rome and 269 others had none</p></td>
 <td><p>Adds every <code class="docutils literal notranslate"><span class="pre">MENTIONS</span></code> relationship that the links in the verse text imply</p></td>
 <td><p>1,280 relationships, 273 places</p></td>
@@ -517,10 +522,11 @@ document.write(`
 </section>
 <section id="building-the-database-again">
 <h2>Building the database again<a class="headerlink" href="#building-the-database-again" title="Permalink to this heading">#</a></h2>
-<p>A database imported afresh from the base data has all four faults again. Run the repairs in this order on the <strong>local</strong> database, each first without <code class="docutils literal notranslate"><span class="pre">--apply</span></code> to see what it will do:</p>
+<p>A database imported afresh from the base data has all five faults again. Run the repairs in this order on the <strong>local</strong> database, each first without <code class="docutils literal notranslate"><span class="pre">--apply</span></code> to see what it will do:</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">fix_death_places</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-apply</span>
 <span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">fix_broken_spaces</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-apply</span>
 <span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">fix_dead_links</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-apply</span>
+<span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">fix_possessive_places</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-apply</span>
 <span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">fix_missing_mentions</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-apply</span>
 <span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">search_indexes</span><span class="p">.</span><span class="n">py</span>
 </pre></div>

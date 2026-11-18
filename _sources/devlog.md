@@ -151,8 +151,22 @@ Entries before October 2026 were reconstructed from project notes and file histo
   - Tried on paper: also looking up verb forms (loved → Love, blessed → Bless). It would add 237 words, 0.4% of the text, and many of them wrong: hated → Hat, bowed → Bow (the weapon), waxed → Wax, armed → Arm. Not built
   - Built instead: the panel now always offers **Find every verse with "believeth"**, so a word without an entry is no longer a dead end, and the message says how often to expect an entry. One blank entry ("Wilderness" had six, one empty) is no longer shown
 - **"How it works" starts with how to use it.** It opened with the voting rules. It now opens with five lines under "Start here" (select a verse, select a name, what search accepts, double-click, keys), and the rules follow
-- **Not done**: places that share a name are not told apart yet (they show their kind, "City", only); the search has no check over all the data like the graphs have; the page still has no automated tests
+- **Not done** (both done in round 4, below): places that share a name are not told apart yet; the search has no check over all the data like the graphs have. Still open: the page has no automated tests
 - Tests: 94 -> 111 (17 new: telling people apart, which group leads, the suggestion, more verses, whole verses, blank dictionary entries)
+
+**Using it as a reader would: round 4 (can every name be found?)**
+- **The question**: round 3 fixed the searches I happened to try. This round asked it of all the data: search for the name of every person and place linked in the text, and look for that person or place among the results
+- **First run: 97 of 4,282 could not be found by their own name.** 92 were people: search listed at most 10 people, and 17 names are shared by more (26 people are called Zechariah, and the 16 least-mentioned were unreachable). Now everyone whose name is exactly what was typed is listed, up to 40; names that merely contain the word still stop at 10
+  - How common shared names are: 1,714 of the 3,069 people share a name with someone else (460 names), and 192 of the 1,274 places (85 names). So the line added in round 3 that says who each person is matters for more than half of all people
+- **The other 5 were a fault in the data.** "Jerusalem's", "Egypt's", "Zion's", "Samaria's" and "Ashdod's" are place nodes of their own, linked from 7 verses. Selecting "Jerusalem's" in Isaiah 62:1 opened a place called "Jerusalem's", named in one verse, and not Jerusalem. New repair script, `tools/fix_possessive_places.py`: it points those links at the real place, adds the two relationships that are missing (Zion in Isaiah 62:1, Samaria in Hosea 10:7) and deletes the five extra nodes. Same form as the other repairs: preview by default, backup, safe to run twice
+  - This is the fifth fault found in the base data, and again it was found by asking something of every node, not by reading examples
+- **Second run, after the limit change: 5 of 4,282 not found**, exactly those five places. After the repair it should be none; that run is the one after this entry
+- **Places that share a name are told apart** by the first verse that names them and the verse count: Gibeah "first named in Joshua 18:28 · 41 verses" and Gibeah "first named in Joshua 15:57 · 2 verses". The graph records nothing else about them (no region, no parent place), so this is all that can honestly be said
+- **"David's" is searched as David.** The apostrophe used to leave a stray letter "s" in the query
+- **The search check is now part of `tools/check_all.py`**, so it runs every time. A person or place that a search for its own name does not find fails the run. It also prints for how many names the first result is something else with a similar name (1,294 on the browser run: for a shared name the best-known bearer comes first, as intended)
+- **Arc diagram, looked at and left.** I expected an old-style page. It already has the reader's look, its arcs open the strongest verse pairs, and each pair opens in the reader. One change: "Psalm 37:4", not "Psalms 37:4"
+- **Not done**: the repair has to be run on both databases before the check passes (commands in the Tools page); the page still has no automated tests
+- Tests: 111 -> 113 (everyone with an exact name is listed; places are told apart; one case added for the apostrophe)
 
 **A page for the scripts**
 - New page, [Tools](tools.md): what each script in `tools/` is for, and the order to run the repairs in when the database is built again. Until now that was spread over three dated entries of this log
