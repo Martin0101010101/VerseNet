@@ -48,6 +48,19 @@ Importance uses a logarithm, so it breaks ties without drowning out relevance.
 
 User input is reduced to plain letters and digits before it reaches Lucene, so characters like `*`, `"` or `~` cannot change the query.
 
+## What the reader adds (2026-11-17)
+
+| Situation | Behavior | Example |
+|---|---|---|
+| Several people with one name | Each says who they are, from the graph: another name, one family tie (a parent, else a spouse, else children), the first verse naming them, and the verse count | `Mary`: "also called Magdalene · first named in Matthew 27:56 · 14 verses" |
+| A line of scripture | Verses come first when the query has two or more real words, verses contain all of them, and no name holds all of them (`lead: "verses"`) | `the Lord is my shepherd` opens Psalm 23:1, not God; `death of Moses` still opens the event |
+| A single misspelled word | "Did you mean …?", taken from the names found by close spelling: one slip away (a letter added, dropped, changed, or two swapped), or two slips if it starts alike and is about as long. Among equals, the name in more verses | `shepard` → Shepherd, `pharoah` → Pharaoh (not Pharosh) |
+| More than 20 verses | `verse_offset` returns the next 50 of the same search | `love`: 363 verses |
+| A long verse | Returned whole. It used to be cut at 200 characters | |
+| A query in Chinese | Nothing is found, and the page says why: the text is English, references work in Chinese | `耶稣` |
+
+A wider typo match for verse text (two letters instead of one) was tried and taken back: it made `shepard` reach "shepherd", along with 799 verses about shearing and stewards.
+
 ## Same-named people and places
 
 Many names are shared: 26 people are called Zechariah, 4 are called John, and 2 places are called Gibeah. Each result and each link uses the node's unique `slug` (for example `john_1677` for John the Apostle). A name with no slug resolves to the most-mentioned person or place, and the profile lists everyone who shares the name, with verse counts, so the user can switch.

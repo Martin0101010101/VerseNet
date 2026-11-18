@@ -406,6 +406,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deleting-the-old-question-answering-panel">6. Deleting the old question-answering panel</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-old-search-page-went-too">7. The old search page went too</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-2-turning-896-verses-into-something-that-can-be-opened">8. Round 2: turning “896 verses” into something that can be opened</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-3-search-the-dictionary-how-it-works">9. Round 3: search, the dictionary, “How it works”</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">
@@ -536,6 +537,17 @@ document.write(`
 <p><strong>An old problem found on the way:</strong> I was reading John 3, searched for Bethlehem, selected a verse in 2 Samuel, and pressed “Back to reading”. It took me to 2 Samuel 23, not John 3. This had been there since the day search went in; nobody had noticed. Now it goes back to the chapter I was reading.</p>
 <p><strong>Phone layout:</strong> Claude went through it screen by screen in a window 390 pixels wide, and nothing ran off the screen. One thing was wrong: on a phone the panel on the right lies on top of the text, so after selecting “896 verses” inside the panel, the list was behind the panel and could not be seen. Now the panel closes by itself. I still haven’t tried a real phone.</p>
 <p><strong>Takeaway</strong>: a number that can’t be opened is decoration. And before giving the reader a mark that says “look here”, make sure there really is something there.</p>
+</section>
+<section id="round-3-search-the-dictionary-how-it-works">
+<h3>9. Round 3: search, the dictionary, “How it works”<a class="headerlink" href="#round-3-search-the-dictionary-how-it-works" title="Permalink to this heading">#</a></h3>
+<p>No idea for a new feature this round: just using the search, the word lookup and the help panel the way a reader would.</p>
+<p><strong>Searching “Mary” gave three identical Marys.</strong> “Mary, 14 verses”, “Mary, 11 verses”, “Mary, 8 verses”. The data has seven Marys and four of them have no description at all; I could not tell which one was Mary Magdalene myself. Now each person says who they are: another name, one family tie, and the first verse that names them. For example “also called Magdalene · first named in Matthew 27:56 · 14 verses”. The Mary who is Martha’s sister has no tie in the graph, but “first named in Luke 10:39” is enough to recognise her. This matters even more in Connect to…, because choosing the wrong Mary gives a wrong path.</p>
+<p><strong>Searching “the Lord is my shepherd” opened God.</strong> Psalm 23:1 sat below God, Jesus Christ, “City of the Lord” and five dictionary entries, which only happen to share a word. Now, when what is typed is a line of scripture, the verses come first and those names shrink to a small row above. But something like “Death of Moses”, which is itself a name, still puts names first.</p>
+<p><strong>The thing that went wrong this round:</strong> the typo “shepard” found no verses at all. Claude first widened the typo tolerance for verses from one letter to two. Shepherd was found, and so were 799 verses about shearing and stewards. It was taken back on the spot and replaced by “Did you mean Shepherd?”. Then that was wrong once too: pharoah was offered “Pharosh” (someone nobody knows), because letter by letter it is closer than Pharaoh. The final rule: two swapped letters count as one mistake, and between equally close words the one that appears in more verses wins.</p>
+<p><strong>The dictionary: I double-clicked around and most words had no entry.</strong> Claude counted the whole Bible: 9,677 different words, 1,966 with an entry, about one in five. It also worked out how much would be gained by looking up “loved” as “love”: only 0.4% more, and many of those wrong (hated found Hat, bowed found Bow the weapon). So that was not built. Instead, with or without an entry, the panel now has “Find every verse with …” at the bottom, so I can at least see where the word is used.</p>
+<p><strong>“How it works” used to open with the voting rules.</strong> Now the top is five lines of “Start here” about how to use it, and the rules come after.</p>
+<p>A few small ones: verses in search results used to be cut off at 200 characters and are now whole; “the 20 most relevant of 363” can now be continued; a search in Chinese (耶稣) tells me the text is in English, where it used to say only “check the spelling”.</p>
+<p><strong>Takeaway</strong>: loosen the tolerance a little and a pile of junk comes in. This is the same problem as top-K on the first day. Giving the reader a suggestion they can refuse (Did you mean) is safer than quietly changing what they typed. And before “improving something while I’m there”, count first: without the count I might have built the verb forms.</p>
 </section>
 </section>
 <hr class="docutils" />
@@ -849,6 +861,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deleting-the-old-question-answering-panel">6. Deleting the old question-answering panel</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-old-search-page-went-too">7. The old search page went too</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-2-turning-896-verses-into-something-that-can-be-opened">8. Round 2: turning “896 verses” into something that can be opened</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-3-search-the-dictionary-how-it-works">9. Round 3: search, the dictionary, “How it works”</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">

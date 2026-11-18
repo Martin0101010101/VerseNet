@@ -406,6 +406,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">6. 把旧的问答面板删了</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">7. 旧的搜索页也删了</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">8. 第二轮：把”896 节”变成可以点开的东西</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-it-works">9. 第三轮：搜索、词典、”How it works”</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">2026-11-16 · 第一个完整的版本</a><ul class="nav section-nav flex-column">
@@ -535,6 +536,17 @@ document.write(`
 <p><strong>顺便发现的一个老问题：</strong> 我在读 John 3，搜了 Bethlehem，点了一节 2 Samuel 的经文，然后按 “Back to reading”，结果回到的是 2 Samuel 23，不是 John 3。这个问题搜索功能上线那天就有了，只是一直没人注意。现在会回到原来在读的那一章。</p>
 <p><strong>手机布局：</strong> Claude 用 390 像素宽的窗口一屏一屏看过，没有东西跑出屏幕。有一个地方不对：手机上右边的面板是盖在正文上面的，所以从面板里点”896 节”之后，列表其实在面板后面，看不见。现在点了之后面板会自动收起来。真的手机我还是没试。</p>
 <p><strong>Takeaway</strong>：一个数字如果不能点开，就只是装饰。还有，给读者一个”这里值得看”的记号之前，要先确定那里真的有东西。</p>
+</section>
+<section id="how-it-works">
+<h3>9. 第三轮：搜索、词典、”How it works”<a class="headerlink" href="#how-it-works" title="Permalink to this heading">#</a></h3>
+<p>这一轮没有新功能的想法，就是把搜索、查词、说明页当成读者用一遍。</p>
+<p><strong>搜 “Mary”，出来三个一模一样的 Mary。</strong> “Mary，14 节”、”Mary，11 节”、”Mary，8 节”。数据里有七个 Mary，其中四个没有任何简介，我自己都分不出哪个是抹大拉的马利亚。现在每个人后面会说她是谁：别名、一个家庭关系、第一次出现在哪一节。比如 “also called Magdalene · first named in Matthew 27:56 · 14 verses”。马大的妹妹那个 Mary 在图里没有任何关系，但 “first named in Luke 10:39” 就够认出来了。这个在 Connect to… 里更重要，因为选错 Mary，出来的路径就是错的。</p>
+<p><strong>搜 “the Lord is my shepherd”，打开的是 God。</strong> 诗篇 23:1 被压在 God、Jesus Christ、”City of the Lord” 和五条词典下面，这些只是碰巧有一个词一样。现在如果输入的是一句经文，经文排最前面，那些名字缩成上面一小排。但 “Death of Moses” 这种本身就是名字的，还是名字优先。</p>
+<p><strong>这一轮做错的一件事：</strong> 打错字 “shepard” 搜不到任何经文。Claude 先把经文的容错从一个字母放宽到两个，结果 shepherd 是找到了，同时带出来 799 节讲剪羊毛（shear）和管家（steward）的经文。当场撤回，改成 “Did you mean Shepherd?”。然后这个也错了一次：pharoah 被建议成 Pharosh（一个没人知道的人），因为按字母算它比 Pharaoh 更近。最后的规则是：两个字母对调算一次错，一样近的时候选经文里出现更多的那个。</p>
+<p><strong>词典：我双击了一圈，大部分词都没有词条。</strong> Claude 数了整本圣经：9,677 个不同的词，有词条的 1,966 个，大约五分之一。它还算了一下如果把 loved 当成 love 去查能多出多少：只多 0.4%，而且很多是错的（hated 查到 Hat 帽子，bowed 查到 Bow 弓）。所以没做。改成：不管有没有词条，面板下面都有一个 “Find every verse with …”，至少可以看这个词在哪些经文里出现。</p>
+<p><strong>“How it works” 以前一打开就是投票规则。</strong> 现在最上面是五行 “Start here”，先讲怎么用，规则放后面。</p>
+<p>还有几个小的：搜索结果里的经文以前会在 200 个字符处被截断，现在是完整的；”363 节里最相关的 20 节” 现在可以继续往下看；用中文搜（耶稣）会告诉我正文是英文的，而不是只说”检查拼写”。</p>
+<p><strong>Takeaway</strong>：容错放宽一点点，垃圾就进来一大堆，这和第一天的 top-K 是同一个问题。给读者一个可以拒绝的建议（Did you mean），比替他悄悄改掉更安全。还有，想”顺手优化”之前先数一下：verb forms 那个如果没数，我可能就做了。</p>
 </section>
 </section>
 <hr class="docutils" />
@@ -846,6 +858,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">6. 把旧的问答面板删了</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">7. 旧的搜索页也删了</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">8. 第二轮：把”896 节”变成可以点开的东西</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-it-works">9. 第三轮：搜索、词典、”How it works”</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">2026-11-16 · 第一个完整的版本</a><ul class="nav section-nav flex-column">

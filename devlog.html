@@ -628,10 +628,38 @@ document.write(`
 <li><p><strong>“Back to reading” returns to the chapter you were reading.</strong> It used to open the chapter of whichever result had been looked at last: reading John 3, searching Bethlehem and selecting one verse in 2 Samuel, then pressing Back, landed in 2 Samuel 23. That was already wrong for search; the list made it obvious</p></li>
 <li><p><strong>Phone layout, checked screen by screen at 390 pixels wide</strong> (the chapter, the panel, the list, a path): nothing runs off the side. One thing was wrong: on a phone the panel covers the page, so opening the list from the panel showed nothing new. The panel now closes when the list opens</p></li>
 <li><p><strong>Full check</strong>: <code class="docutils literal notranslate"><span class="pre">tools/check_all.py</span></code> now also asks for the list of every person, place and event it checks and compares its length with the number shown under the title, and fails if a chapter marks more key verses than the rule allows. Run from the browser on the local database before this entry: all 4,282 people and places linked in the text, list length equal to the number shown for every one</p></li>
-<li><p><strong>Cost</strong>: the chapter request now counts strong cross-references for every verse. Measured locally after the change: 10 to 15 ms for an ordinary chapter, about 25 ms for Psalm 119 (176 verses). Not yet measured online</p></li>
+<li><p><strong>Cost</strong>: the chapter request now counts strong cross-references for every verse. Measured locally after the change: 10 to 15 ms for an ordinary chapter, about 25 ms for Psalm 119 (176 verses)</p></li>
 <li><p><strong>Considered and left</strong>: the list of reasons under the graph sits below the fold on a laptop. Each node already shows its reason when the pointer is on it and the list is one scroll away, so the graph keeps the space</p></li>
 <li><p><strong>Not done</strong>: a real phone (this was a narrow window on a laptop); automated tests for the page. A Chinese text beside the English is still the change that would fit me best, and still needs data</p></li>
+<li><p><strong>After deploying</strong> (revision <code class="docutils literal notranslate"><span class="pre">versenet-00012-mn7</span></code>): the full check passed locally (100 seconds) and online (1,016 seconds). It covered 3,060 people, 1,222 places and 388 events, and the list of every one of the 4,670 has the length shown under its title. Online a list answers in 0.52 s at the median (99% under 0.75 s), a little faster than a focus graph (0.72 s)</p></li>
 <li><p>Tests: 89 -&gt; 94 (four for the key-verse rule, one for the list endpoint)</p></li>
+</ul>
+<p><strong>Using it as a reader would: round 3 (search, dictionary, “How it works”)</strong></p>
+<ul class="simple">
+<li><p><strong>Which Mary?</strong> Seven people are called Mary, and four of them have no description: the results said “Mary, mentioned in 14 verses”, “Mary, mentioned in 11 verses”, “Mary, mentioned in 8 verses”. Each person in a result now says who they are, from what the graph records: another name, one family tie, and the first verse that names them. “Mary · also called Magdalene · first named in Matthew 27:56 · 14 verses”; “Mary · first named in Luke 10:39 · 11 verses” (the sister of Martha: the graph has no tie for her, and the verse is enough). The same line is shown in the suggestions under the search box and in <strong>Connect to…</strong>, where choosing the wrong Mary gives a wrong path</p>
+<ul>
+<li><p>One tie only: a parent (the father when both are known), else a spouse, else up to two children. The other names come from the data’s <code class="docutils literal notranslate"><span class="pre">alsoCalled</span></code>, which also holds common nouns (“mother”), so only capitalised ones are used</p></li>
+</ul>
+</li>
+<li><p><strong>A line of scripture finds the verse.</strong> “the Lord is my shepherd” used to open God’s graph, with Psalm 23:1 below God, Jesus Christ, “City of the Lord” and five dictionary entries, all of which only share a word with it. Now verses come first when the query has two or more real words, verses contain all of them, and no name holds all of them; the names are kept as a small row above. “Death of Moses” and “Mary Magdalene” are names and still lead</p></li>
+<li><p><strong>“Did you mean Shepherd?”</strong> A single misspelled word now gets one suggestion. Tried on ten: shepard, Jerusalam, glbeah, Bethlahem, Nazereth, Abraam, Golaith all right; pharoah gave “Pharosh” at first (one letter changed, where Pharaoh is two letters swapped), fixed by counting a swap as one slip and preferring the name in more verses</p>
+<ul>
+<li><p><strong>What did not work</strong>: widening the typo match for verse text from one letter to two. “shepard” then reached “shepherd”, and with it 799 verses about shearing and stewards. Taken back the same hour; the suggestion does the job and can be refused</p></li>
+</ul>
+</li>
+<li><p><strong>All the verses of a search.</strong> “The 20 most relevant of 363” had no way to the other 343. <strong>Show 50 more</strong> now continues the same search</p></li>
+<li><p><strong>Verses in results are whole.</strong> They were cut at 200 characters</p></li>
+<li><p><strong>A search in Chinese says why it found nothing</strong>: the text is the King James Version; references can be typed in Chinese</p></li>
+<li><p><strong>Names found only by close spelling are labelled so</strong>, as verses already were</p></li>
+<li><p><strong>The dictionary, measured.</strong> I double-clicked words in John 3 and most had no entry. Counted on the whole text (names left out): 9,677 distinct words, of which 1,966 have an entry, about one in five</p>
+<ul>
+<li><p>Tried on paper: also looking up verb forms (loved → Love, blessed → Bless). It would add 237 words, 0.4% of the text, and many of them wrong: hated → Hat, bowed → Bow (the weapon), waxed → Wax, armed → Arm. Not built</p></li>
+<li><p>Built instead: the panel now always offers <strong>Find every verse with “believeth”</strong>, so a word without an entry is no longer a dead end, and the message says how often to expect an entry. One blank entry (“Wilderness” had six, one empty) is no longer shown</p></li>
+</ul>
+</li>
+<li><p><strong>“How it works” starts with how to use it.</strong> It opened with the voting rules. It now opens with five lines under “Start here” (select a verse, select a name, what search accepts, double-click, keys), and the rules follow</p></li>
+<li><p><strong>Not done</strong>: places that share a name are not told apart yet (they show their kind, “City”, only); the search has no check over all the data like the graphs have; the page still has no automated tests</p></li>
+<li><p>Tests: 94 -&gt; 111 (17 new: telling people apart, which group leads, the suggestion, more verses, whole verses, blank dictionary entries)</p></li>
 </ul>
 <p><strong>A page for the scripts</strong></p>
 <ul class="simple">
