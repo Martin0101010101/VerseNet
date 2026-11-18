@@ -9,7 +9,7 @@ Verses are identified by **OSIS references** such as `John.3.16` or `1Kgs.22.17`
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/` | Reader with the focus graph (`read.html`) |
-| GET | `/search` | The earlier search page (`search.html`) |
+| GET | `/search` | Redirects to the reader. The separate search page was retired on 2026-11-17; `/search?q=Moses` opens the reader with the results for Moses |
 | GET | `/arc` | Arc diagram (`arc_diagram.html`) |
 
 ## Reader and focus graph

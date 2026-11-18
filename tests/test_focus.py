@@ -397,14 +397,17 @@ class FocusEndpoint(unittest.TestCase):
         with patch.object(self.server, "run_query", return_value=[]):
             self.assertEqual(self.client.get("/api/chapter/john/99").status_code, 404)
 
-    def test_home_is_the_reader_and_search_has_its_own_page(self):
+    def test_home_is_the_reader_and_the_old_search_address_leads_to_it(self):
         home = self.client.get("/")
         self.assertEqual(home.status_code, 200)
         self.assertIn("id=\"reader\"", home.text)
         self.assertEqual(self.client.get("/read").text, home.text)
-        search = self.client.get("/search")
-        self.assertEqual(search.status_code, 200)
-        self.assertIn("search-input", search.text)
+        # The separate search page is retired: its address redirects to the reader.
+        plain = self.client.get("/search", follow_redirects=False)
+        self.assertEqual((plain.status_code, plain.headers["location"]), (307, "/"))
+        asked = self.client.get("/search", params={"q": "Mount Hor"}, follow_redirects=False)
+        self.assertEqual(asked.headers["location"], "/#search/Mount%20Hor")
+        self.assertEqual(self.client.get("/search").text, home.text)   # followed, it is the reader
 
     def test_rules_endpoint_reports_the_numbers_the_code_uses(self):
         rules = self.client.get("/api/focus-rules").json()

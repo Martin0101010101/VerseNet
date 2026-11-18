@@ -90,6 +90,16 @@ It also said clearly what was lost: for a thematic question in natural language 
 
 **Takeaway**: deleting code is progress too. Two answers to the same question, one of them a guess, is worse than keeping only the exact one. But when deleting, write down clearly what was lost.
 
+### 7. The old search page went too
+
+After the question-answering panel was gone I opened `/search`, looked at it, and asked Claude: so what is this page still for? The answer was: almost nothing. It was the dark search page from early November; once the reader had search, nothing linked to it any more, the cross-reference figure on its front page was still the old one (256,648; it is really 343,555), and its style was nothing like the rest.
+
+Claude gave three options: remove the whole page, keep it but fix it, or leave it alone. I chose to remove it. `/search` now goes straight to the reader, so old links don't break.
+
+What is lost is the "unfiltered, list everything" profile page of a person. Claude didn't delete the endpoints behind it, on the grounds that a "show all" in the reader, if it is ever added, would use exactly those.
+
+**Takeaway**: two things were deleted today, and both times it was only when I opened the thing and looked at it that I thought "what is this still for?". After building something new, go back and ask whether the old thing should stay.
+
 ---
 
 ## 2026-11-16 · The first complete version

@@ -6,7 +6,7 @@ Run with:
 
 Pages:
     GET /          -> Bible reader with the focus graph beside it (also at /read)
-    GET /search    -> search page
+    GET /search    -> redirects to the reader, whose search box replaced the old search page
     GET /arc       -> cross-reference arc diagram
 
 API:
@@ -37,10 +37,11 @@ import warnings
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from neo4j import GraphDatabase
 
 from . import focus
@@ -185,8 +186,13 @@ def serve_home() -> FileResponse:
 
 
 @app.get("/search")
-def serve_search() -> FileResponse:
-    return FileResponse(VIZ_DIR / "search.html")
+def serve_search(q: str = "") -> RedirectResponse:
+    """The separate search page was retired on 2026-11-17; old links land in the reader.
+
+    /search?q=Moses opens the reader with the results for Moses.
+    """
+    query = q.strip()
+    return RedirectResponse("/#search/" + quote(query, safe="") if query else "/", status_code=307)
 
 
 @app.get("/arc")

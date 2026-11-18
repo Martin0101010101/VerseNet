@@ -28,7 +28,7 @@ VerseNet is a CS 396/398 senior project at [Calvin University](https://computing
 | Cross-reference data pipeline (v2) | Done | [Cross-references](data/cross-references.md) |
 | Reader with a filtered focus graph (about 9 connections per node) | Done | [Reader and focus graph](features/reader.md) |
 | Path between two nodes ("Connect to…") | Done | [Reader and focus graph](features/reader.md) |
-| Multi-entity search engine | Done | [Search engine](features/search.md) |
+| Full-text search across all node types, inside the reader | Done | [Search engine](features/search.md) |
 | Graph-grounded Q&A with citations | Retired November 2026, replaced by the path between two nodes | [Q&A](features/qa.md) |
 | Arc diagram visualization | Done | [Arc diagram](features/arc-diagram.md) |
 | Public Bible dictionary search (runs in the browser) | Done | [Dictionary search](features/dictionary.md) |
