@@ -408,6 +408,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-2-turning-896-verses-into-something-that-can-be-opened">8. Round 2: turning “896 verses” into something that can be opened</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-3-search-the-dictionary-how-it-works">9. Round 3: search, the dictionary, “How it works”</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-4-can-every-name-be-found">10. Round 4: can every name be found?</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-5-when-two-people-have-no-connection">11. Round 5: when two people have “no connection”</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">
@@ -558,6 +559,20 @@ document.write(`
 <p><strong>The other 5 were a problem in the data.</strong> The data has five places called “Jerusalem’s”, “Egypt’s”, “Zion’s”, “Samaria’s” and “Ashdod’s”, as separate nodes. Selecting “Jerusalem’s” in Isaiah 62:1 did not open Jerusalem; it opened a place called “Jerusalem’s” that appears once. Claude wrote a fifth repair script, <code class="docutils literal notranslate"><span class="pre">fix_possessive_places.py</span></code>, like the earlier ones: preview by default, backup first, safe to run again.</p>
 <p><strong>Arc diagram:</strong> Claude had assumed it was still in the old style. On opening it, it already looks like the reader and works; only one word changed (Psalms 37:4 became Psalm 37:4). It said its guess had been wrong.</p>
 <p><strong>Takeaway</strong>: this is the fifth problem found in the source data, and all five were found by asking the same question of every node; not one by looking at examples. Also, a limit like “show at most 10” seems reasonable when written, but it quietly made 16 Zechariahs disappear. A limit has to be checked against all the data.</p>
+</section>
+<section id="round-5-when-two-people-have-no-connection">
+<h3>11. Round 5: when two people have “no connection”<a class="headerlink" href="#round-5-when-two-people-have-no-connection" title="Permalink to this heading">#</a></h3>
+<p>I knew from the first day that Connect to… had a problem: only about a fifth of pairs of well-known people could be joined. This round Claude measured it again: 44 people everyone knows, 946 pairs. 24% could be joined, and 72% saw only “too far” or “No connection recorded”.</p>
+<p>It also found why: Elijah, Elisha, Isaiah, Jeremiah, Daniel, Esther, Job, Jonah, Rahab and Pilate have <strong>no family link and no event at all</strong> in the data. No change to the path rules could reach them.</p>
+<p><strong>Then came what I think is the best idea of this round.</strong> The largest thing in this graph is the 340 thousand cross-references, and Connect to… had never used them. Now it looks for a verse that names A and a verse that names B with a cross-reference between them.</p>
+<ul class="simple">
+<li><p>Elijah and John the Baptist: Malachi 4:5 (“I will send you Elijah”) with Matthew 11:13; 2 Kings 1:8 (a hairy man with a leather girdle) with Mark 1:6 (camel’s hair and a girdle of skin).</p></li>
+<li><p>Joseph and Daniel: Genesis 39:21 with Daniel 1:9; both were shown favour, in a foreign land, by the man set over them.</p></li>
+</ul>
+<p>I knew these two from reading the Bible myself, but nothing in the graph showed them before. With this added, the pairs that show something went from 28% to 46% of the 946.</p>
+<p><strong>The weaknesses, as Claude put them:</strong> this is only a reference between “a verse that names A” and “a verse that names B”, nothing more. For Isaiah and Jesus the first pair is two Gospel verses (the one where Jesus quotes Isaiah), not the book of Isaiah itself, because that book seldom writes his name. And the ones with 5 or 6 votes are a stretch. So every pair shows its votes.</p>
+<p><strong>Fixed on the way:</strong> searching “Mary” gave Mary Magdalene first, and the mother of Jesus fourth. People with the same name are now ordered by number of verses, so the mother of Jesus (21 verses) is first.</p>
+<p><strong>Takeaway</strong>: on the first day, to keep junk out, we kept the cross-references inside the graph of a verse. But they are the most valuable data in the whole project, and a path feature that goes around them wastes it. Also, “cannot be joined” is not always the algorithm’s fault; the person may simply be isolated in the data. Look at the data before changing the rules.</p>
 </section>
 </section>
 <hr class="docutils" />
@@ -873,6 +888,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-2-turning-896-verses-into-something-that-can-be-opened">8. Round 2: turning “896 verses” into something that can be opened</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-3-search-the-dictionary-how-it-works">9. Round 3: search, the dictionary, “How it works”</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-4-can-every-name-be-found">10. Round 4: can every name be found?</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-5-when-two-people-have-no-connection">11. Round 5: when two people have “no connection”</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">

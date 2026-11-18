@@ -72,7 +72,7 @@ Returns `404` if the verse doesn't exist.
 
 | Method | Path | Returns |
 |---|---|---|
-| GET | `/api/path?a=person:Ruth&b=person:David` | How the two are connected: the line of descent, the shortest connection through family and shared events, and the verses naming both; see [Reader and focus graph](features/reader.md) |
+| GET | `/api/path?a=person:Ruth&b=person:David` | How the two are connected: cross-references between their verses (`cited`), the line of descent, the shortest connection through family and shared events, and the verses naming both; see [Reader and focus graph](features/reader.md) |
 
 Each end is `type:id`, with type `person`, `place`, `event` or `verse`. A person or place may be given by slug or by name.
 

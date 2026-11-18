@@ -149,6 +149,25 @@ A number came out on the way that I had not expected: 1,714 of the 3,069 people 
 
 **Takeaway**: this is the fifth problem found in the source data, and all five were found by asking the same question of every node; not one by looking at examples. Also, a limit like "show at most 10" seems reasonable when written, but it quietly made 16 Zechariahs disappear. A limit has to be checked against all the data.
 
+### 11. Round 5: when two people have "no connection"
+
+I knew from the first day that Connect to… had a problem: only about a fifth of pairs of well-known people could be joined. This round Claude measured it again: 44 people everyone knows, 946 pairs. 24% could be joined, and 72% saw only "too far" or "No connection recorded".
+
+It also found why: Elijah, Elisha, Isaiah, Jeremiah, Daniel, Esther, Job, Jonah, Rahab and Pilate have **no family link and no event at all** in the data. No change to the path rules could reach them.
+
+**Then came what I think is the best idea of this round.** The largest thing in this graph is the 340 thousand cross-references, and Connect to… had never used them. Now it looks for a verse that names A and a verse that names B with a cross-reference between them.
+
+- Elijah and John the Baptist: Malachi 4:5 ("I will send you Elijah") with Matthew 11:13; 2 Kings 1:8 (a hairy man with a leather girdle) with Mark 1:6 (camel's hair and a girdle of skin).
+- Joseph and Daniel: Genesis 39:21 with Daniel 1:9; both were shown favour, in a foreign land, by the man set over them.
+
+I knew these two from reading the Bible myself, but nothing in the graph showed them before. With this added, the pairs that show something went from 28% to 46% of the 946.
+
+**The weaknesses, as Claude put them:** this is only a reference between "a verse that names A" and "a verse that names B", nothing more. For Isaiah and Jesus the first pair is two Gospel verses (the one where Jesus quotes Isaiah), not the book of Isaiah itself, because that book seldom writes his name. And the ones with 5 or 6 votes are a stretch. So every pair shows its votes.
+
+**Fixed on the way:** searching "Mary" gave Mary Magdalene first, and the mother of Jesus fourth. People with the same name are now ordered by number of verses, so the mother of Jesus (21 verses) is first.
+
+**Takeaway**: on the first day, to keep junk out, we kept the cross-references inside the graph of a verse. But they are the most valuable data in the whole project, and a path feature that goes around them wastes it. Also, "cannot be joined" is not always the algorithm's fault; the person may simply be isolated in the data. Look at the data before changing the rules.
+
 ---
 
 ## 2026-11-16 · The first complete version

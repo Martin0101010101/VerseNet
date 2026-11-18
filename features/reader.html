@@ -764,6 +764,10 @@ document.write(`
 <td><p>The most-cited verses that name both</p></td>
 <td><p>Abraham and David: Matthew 1:1, Jeremiah 33:26, Matthew 1:17</p></td>
 </tr>
+<tr class="row-odd"><td><p>Joined by cross-references</p></td>
+<td><p>A verse naming one that is cross-referenced (5 votes or more) with a verse naming the other; strongest first, each verse shown once, and not verses that already name both</p></td>
+<td><p>Elijah and John the Baptist: Malachi 4:5 with Matthew 11:13; 2 Kings 1:8 with Mark 1:6. Joseph and Daniel: Genesis 39:21 with Daniel 1:9</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -795,6 +799,7 @@ document.write(`
 </table>
 </div>
 <p><strong>How it works.</strong> The whole story graph (parents, spouses, who took part in which event, birth and death places, which event is part of which) is 4,866 relationships. It is read from the database once and kept in memory for ten minutes, and the search is a plain breadth-first search in Python (<code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/paths.py</span></code>), tested without a database. A request takes about 45 ms.</p>
+<p><strong>With cross-references (2026-11-17, round 5).</strong> Family links and events cover some people and not others: Elijah, Elisha, Isaiah, Jeremiah, Daniel, Esther, Job, Jonah, Rahab and Pilate have none at all, so no chain can reach them. Measured on every pair among 44 well-known people (946 pairs): a chain or a shared verse for 266 pairs (28%) before; with the cross-references between their verses, 433 (46%). The other 513 still show “No connection is recorded”.</p>
 <p><strong>Checked on 3,160 pairs</strong> (every pair among the 80 most-named people): no errors.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -1012,7 +1017,7 @@ document.write(`
 </tr>
 <tr class="row-odd"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/path?a=person:Ruth&amp;b=person:David</span></code></p></td>
-<td><p>How two nodes are connected: <code class="docutils literal notranslate"><span class="pre">paths</span></code> (line of descent, shortest connection; each with its nodes and the words for every step), <code class="docutils literal notranslate"><span class="pre">together</span></code> (verses naming both), and <code class="docutils literal notranslate"><span class="pre">tooFar</span></code> when the nearest chain is too long to show. Each end is <code class="docutils literal notranslate"><span class="pre">type:id</span></code>, with a slug or a name for a person or place</p></td>
+<td><p>How two nodes are connected: <code class="docutils literal notranslate"><span class="pre">paths</span></code> (line of descent, shortest connection; each with its nodes and the words for every step), <code class="docutils literal notranslate"><span class="pre">together</span></code> (verses naming both), <code class="docutils literal notranslate"><span class="pre">cited</span></code> (<code class="docutils literal notranslate"><span class="pre">total</span></code>, and up to 3 <code class="docutils literal notranslate"><span class="pre">pairs</span></code> of verses, one naming each end, joined by a cross-reference), and <code class="docutils literal notranslate"><span class="pre">tooFar</span></code> when the nearest chain is too long to show. Each end is <code class="docutils literal notranslate"><span class="pre">type:id</span></code>, with a slug or a name for a person or place</p></td>
 </tr>
 <tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/focus-rules</span></code></p></td>

@@ -139,6 +139,7 @@ It gives up to three answers, because they mean different things:
 | Line of descent | The chain of parents and children, when one person descends from the other. Shown at any length | Abraham to David: 13 generations |
 | Shortest connection | The fewest steps through family links and shared events | Goliath to Solomon: Goliath, *David Kills Goliath*, David, Solomon |
 | Named together | The most-cited verses that name both | Abraham and David: Matthew 1:1, Jeremiah 33:26, Matthew 1:17 |
+| Joined by cross-references | A verse naming one that is cross-referenced (5 votes or more) with a verse naming the other; strongest first, each verse shown once, and not verses that already name both | Elijah and John the Baptist: Malachi 4:5 with Matthew 11:13; 2 Kings 1:8 with Mark 1:6. Joseph and Daniel: Genesis 39:21 with Daniel 1:9 |
 
 Either end can be a person, a place, an event or a verse. A verse is joined to the people, places and events in it.
 
@@ -153,6 +154,8 @@ The rules that keep the answers meaningful, each from a real case:
 | Verses are ends, never steps | There are 35,000 links from verses to names; through some verse almost everything is two steps from everything else |
 
 **How it works.** The whole story graph (parents, spouses, who took part in which event, birth and death places, which event is part of which) is 4,866 relationships. It is read from the database once and kept in memory for ten minutes, and the search is a plain breadth-first search in Python (`src/cross_reference/api/paths.py`), tested without a database. A request takes about 45 ms.
+
+**With cross-references (2026-11-17, round 5).** Family links and events cover some people and not others: Elijah, Elisha, Isaiah, Jeremiah, Daniel, Esther, Job, Jonah, Rahab and Pilate have none at all, so no chain can reach them. Measured on every pair among 44 well-known people (946 pairs): a chain or a shared verse for 266 pairs (28%) before; with the cross-references between their verses, 433 (46%). The other 513 still show "No connection is recorded".
 
 **Checked on 3,160 pairs** (every pair among the 80 most-named people): no errors.
 
@@ -232,7 +235,7 @@ With a hard floor, more than a quarter of the Bible gave an almost empty graph. 
 | GET | `/api/chapter/{book}/{chapter}` | One chapter in one query: every verse with its text, its linked text, how many strong cross-references it has (`strong`) and whether it is one of the chapter's key verses (`key`) |
 | GET | `/api/verses/{person\|place\|event}/{id}?offset=0&limit=150` | Every verse that names a person or place, or describes an event, in Bible order: `total`, and one page of `verses` (`id`, `text`) |
 | GET | `/api/focus/{verse\|person\|place\|event}/{id}?k=9` | The centre, the chosen nodes with the reason for each, the edges from the centre, the links among the chosen nodes, and how many candidates there were |
-| GET | `/api/path?a=person:Ruth&b=person:David` | How two nodes are connected: `paths` (line of descent, shortest connection; each with its nodes and the words for every step), `together` (verses naming both), and `tooFar` when the nearest chain is too long to show. Each end is `type:id`, with a slug or a name for a person or place |
+| GET | `/api/path?a=person:Ruth&b=person:David` | How two nodes are connected: `paths` (line of descent, shortest connection; each with its nodes and the words for every step), `together` (verses naming both), `cited` (`total`, and up to 3 `pairs` of verses, one naming each end, joined by a cross-reference), and `tooFar` when the nearest chain is too long to show. Each end is `type:id`, with a slug or a name for a person or place |
 | GET | `/api/focus-rules` | The numbers the rules use. The "How it works" panel reads them from here, so its text cannot drift from the code |
 | GET | `/api/define/{word}` | Dictionary entries for a word; plural and possessive forms are tried too |
 

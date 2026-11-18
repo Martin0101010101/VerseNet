@@ -683,6 +683,22 @@ document.write(`
 <li><p><strong>Not done</strong>: the full check has not been run online since this change; the page still has no automated tests</p></li>
 <li><p>Tests: 111 -&gt; 113 (everyone with an exact name is listed; places are told apart; one case added for the apostrophe)</p></li>
 </ul>
+<p><strong>Using it as a reader would: round 5 (when two people have no connection)</strong></p>
+<ul class="simple">
+<li><p><strong>The 15 names from round 4, looked at one by one</strong>: none is a fault. In each, the first result is the best-known person of that name, whose title is longer (“Joseph” gives “Joseph (son of Jacob)” first), which is what a reader wants. No change</p></li>
+<li><p><strong>But one thing in that list was wrong: “Mary” opened Mary Magdalene.</strong> Mary the mother of Jesus is named in more verses (21 against 14) and came fourth, because the search engine scores a short title above a long one. Among people whose name is exactly what was typed, the order is now simply the number of verses naming them</p></li>
+<li><p><strong>Connect to…, measured again.</strong> On every pair among 44 well-known people (946 pairs): a chain 227 (24%), no chain but a shared verse 39, and for 680 pairs (72%) only “too far” or “no connection recorded”. Ten of the 44 have no family link and no event at all in the data: Elijah, Elisha, Isaiah, Jeremiah, Daniel, Esther, Job, Jonah, Rahab, Pilate. No rule about paths can reach them</p></li>
+<li><p><strong>New: “Joined by cross-references”.</strong> The largest thing in the graph is the 343,555 cross-references, and the path view did not use them. It now also shows verses naming one end that are cross-referenced with verses naming the other. Elijah and John the Baptist: Malachi 4:5 with Matthew 11:13, and 2 Kings 1:8 (a hairy man with a leather girdle) with Mark 1:6 (camel’s hair and a girdle of skin). Joseph and Daniel: Genesis 39:21 with Daniel 1:9, both given favour by the man set over them</p>
+<ul>
+<li><p>Rules: at least 5 votes, the same floor as everywhere; not verses that already name both (those are “Named together”); strongest first; no verse shown twice (Romans 8:29 is tied to both Exodus 33:12 and 33:17, and showing both says one thing twice). The database returns the 40 strongest pairs and Python chooses 3</p></li>
+<li><p><strong>After</strong>: 433 of the 946 pairs now show something (46%, from 28%): 227 a chain, 39 a shared verse, 167 only cross-references. 513 still show nothing, and the page says so</p></li>
+<li><p>Slowest request in the run: 0.4 s</p></li>
+</ul>
+</li>
+<li><p><strong>Honest limits</strong>: a pair is “a verse naming A, cross-referenced with a verse naming B”, no more. For Isaiah and Jesus the strongest is Mark 7:6 (where Jesus quotes “Esaias”) with Luke 11:39: two Gospel verses, not Isaiah’s own words, because the book of Isaiah seldom names him. And a pair with 5 or 6 votes is a loose link (Adam and Saul: the deep sleep in Genesis 2:21 and 1 Samuel 26:12); the votes are shown with each pair</p></li>
+<li><p><strong>Not done</strong>: this was measured on 44 people, not on all; it has not been run online; the page still has no automated tests</p></li>
+<li><p>Tests: 113 -&gt; 116 (no verse twice; fewer pairs than the limit; the vote floor and no query for a verse end)</p></li>
+</ul>
 <p><strong>A page for the scripts</strong></p>
 <ul class="simple">
 <li><p>New page, <a class="reference internal" href="tools.html"><span class="doc std std-doc">Tools</span></a>: what each script in <code class="docutils literal notranslate"><span class="pre">tools/</span></code> is for, and the order to run the repairs in when the database is built again. Until now that was spread over three dated entries of this log</p></li>
