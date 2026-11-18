@@ -188,5 +188,45 @@ class BuildPaths(unittest.TestCase):
         paths.forget_graph()
 
 
+class PathEndpoint(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from fastapi.testclient import TestClient
+        from src.cross_reference.api import server
+        cls.server = server
+        cls.client = TestClient(server.app)
+
+    def setUp(self):
+        paths.forget_graph()
+
+    def tearDown(self):
+        paths.forget_graph()
+
+    def run_query(self, cypher, params=None):
+        if "RETURN toLower(labels(s)[0]) AS st" in cypher:   # the story graph
+            return ROWS
+        return fake_db()(cypher, params)
+
+    def test_endpoint_returns_the_line_of_descent(self):
+        from unittest.mock import patch
+        with patch.object(self.server, "run_query", side_effect=self.run_query):
+            response = self.client.get("/api/path", params={"a": "person:Ruth", "b": "person:David"})
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual([n["id"] for n in body["paths"][0]["nodes"]], ["ruth", "obed", "jesse", "david"])
+        self.assertEqual(body["maxSteps"], paths.MAX_STEPS)
+
+    def test_endpoint_rejects_a_badly_written_end_and_an_unknown_node(self):
+        from unittest.mock import patch
+        self.assertEqual(self.client.get("/api/path", params={"a": "Ruth", "b": "person:David"}).status_code, 422)
+        self.assertEqual(self.client.get("/api/path", params={"a": "book:Gen", "b": "person:David"}).status_code, 422)
+        self.assertEqual(self.client.get("/api/path", params={"a": "person:Ruth"}).status_code, 422)
+        with patch.object(self.server, "run_query", side_effect=self.run_query):
+            self.assertEqual(self.client.get("/api/path", params={"a": "person:Nobody", "b": "person:David"}).status_code, 404)
+
+    def test_question_answering_endpoint_is_gone(self):
+        self.assertIn(self.client.post("/api/qa/ask", json={"question": "Who was David?"}).status_code, (404, 405))
+
+
 if __name__ == "__main__":
     unittest.main()

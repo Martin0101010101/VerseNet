@@ -414,6 +414,8 @@ class FocusEndpoint(unittest.TestCase):
         self.assertEqual(rules["maxPerBook"], focus.MAX_PER_BOOK)
         self.assertEqual(rules["defaultK"], focus.DEFAULT_K)
         self.assertEqual(rules["quotas"]["verse"][0], ["cross_ref", 4])
+        from src.cross_reference.api import paths
+        self.assertEqual(rules["maxPathSteps"], paths.MAX_STEPS)
 
     def test_endpoint_rejects_unknown_type(self):
         response = self.client.get("/api/focus/book/Gen")

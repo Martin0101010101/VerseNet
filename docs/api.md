@@ -67,11 +67,15 @@ Returns `404` if the verse doesn't exist.
 }
 ```
 
-## Q&A
+## Path between two nodes
 
 | Method | Path | Returns |
 |---|---|---|
-| POST | `/api/qa/ask` | Graph-grounded answer with citations; see [Q&A](features/qa.md) |
+| GET | `/api/path?a=person:Ruth&b=person:David` | How the two are connected: the line of descent, the shortest connection through family and shared events, and the verses naming both; see [Reader and focus graph](features/reader.md) |
+
+Each end is `type:id`, with type `person`, `place`, `event` or `verse`. A person or place may be given by slug or by name.
+
+`POST /api/qa/ask` was removed on 2026-11-17; see [Q&A](features/qa.md).
 
 ## Health
 

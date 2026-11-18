@@ -872,7 +872,7 @@ function aboutHtml(r) {
 <ul>
 <li>Under any title, <b>Connect to&hellip;</b> asks for a second person, place, event or verse and shows how the two are connected. Ruth to David: Ruth, mother of Obed, father of Jesse, father of David.</li>
 <li><b>Line of descent</b>: when one person descends from the other, the chain of parents and children between them.</li>
-<li><b>Shortest connection</b>: the fewest steps through family and shared events. It is shown beside a line of descent only if it is clearly shorter, and not at all beyond 6 steps: a 29-step chain from Jesus to Samuel through genealogies and marriages is true but says nothing. The page then says how far apart the two are.</li>
+<li><b>Shortest connection</b>: the fewest steps through family and shared events. It is shown beside a line of descent only if it is at least ${r.pathShortcutGain} steps shorter, and not at all beyond ${r.maxPathSteps} steps: a 29-step chain from Jesus to Samuel through genealogies and marriages is true but says nothing. The page then says how far apart the two are.</li>
 <li><b>Named together</b>: the most-cited verses that name both.</li>
 <li>A path never passes through God, who is linked to nearly everything, and never uses a place as a bridge in a long chain (26 kings died in Jerusalem); two people born in the same town are still shown.</li>
 <li>&ldquo;No connection recorded&rdquo; means the graph has none, not that there is none: family and events are recorded far more fully for some people than for others.</li>

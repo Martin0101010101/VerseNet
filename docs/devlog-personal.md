@@ -80,6 +80,16 @@ The final numbers should be recorded honestly: of the 3,160 pairs, **only 22% sh
 - The page has to tell "nothing recorded" apart from "there is something, but too far"; both can't just be blank.
 - The feature also exposes the next data worth adding: relationships outside the genealogies.
 
+### 6. Deleting the old question-answering panel
+
+Once Connect to… was online, I felt the old question-answering panel really wasn't needed any more, and had Claude remove it. It was built in April for Milestone 3: type a sentence, it guesses the names in it, and returns a pile of "evidence" with confidence scores. The questions it was best at ("how are Moses and Jesus connected") are now answered more exactly by Connect to…: I choose the two nodes myself instead of having them guessed from a sentence, and the answer is the chain itself.
+
+More was deleted than I expected: `server.py` went from 1,690 lines to 1,000, 690 lines fewer, about forty percent. Before deleting, Claude first made sure no other code used that part (after removing it, checking whether any name had become undefined; none had), and then ran the tests.
+
+It also said clearly what was lost: for a thematic question in natural language ("what does the Bible say about mercy"), nothing composes an answer any more; you can only search the verses. The page in the docs wasn't deleted; it is marked retired and kept as a record, because that was something handed in for Milestone 3.
+
+**Takeaway**: deleting code is progress too. Two answers to the same question, one of them a guess, is worse than keeping only the exact one. But when deleting, write down clearly what was lost.
+
 ---
 
 ## 2026-11-16 · The first complete version

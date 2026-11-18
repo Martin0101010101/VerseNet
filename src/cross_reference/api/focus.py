@@ -86,7 +86,9 @@ def rules() -> dict[str, Any]:
 
     The page reads them from here, so its explanation cannot drift from the code.
     """
+    from . import paths   # here, not at the top: paths imports this module
     return {
+        "maxPathSteps": paths.MAX_STEPS, "pathShortcutGain": paths.SHORTCUT_GAIN,
         "defaultK": DEFAULT_K, "maxK": MAX_K,
         "minVotes": MIN_VOTES, "weakVotes": WEAK_VOTES, "minCrossRefs": MIN_CROSS_REFS,
         "reciprocalBonus": RECIPROCAL_BONUS, "maxPerBook": MAX_PER_BOOK,
