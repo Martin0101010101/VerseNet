@@ -118,6 +118,24 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - **Not done**: these are all changes to the page, and the page still has no automated tests; the reference parser was tested outside the project. Real phones are still untested
 - **Ideas this round raised, not built**: a Chinese text beside the English (the single change that would fit me best as a reader; it needs data the graph does not have); a list of all the verses that name a person, now that the old profile page is gone; a mark in the text on verses with many strong connections, to show where it is worth selecting
 
+**Using it as a reader would: round 2**
+- **Method**: the same as round 1, starting from the two ideas that round left unbuilt
+- **"Named in 896 verses" can now be opened.** The graph shows about nine connections on purpose, but since the old profile page was removed there was no way to see the rest. The count under a title is now a link: it lists every verse on the left, in Bible order, grouped by book, 150 at a time. It works for a person, a place and an event
+  - Selecting a verse in the list shows its graph on the right and keeps the list; **Read in context** opens its chapter
+  - The list has its own address (`#verses/person/david_994`), so it can be reloaded, shared, and left with the browser's back button
+  - New endpoint: `GET /api/verses/{person|place|event}/{id}`. Order is by the verse's own key in the database, which sorts in Bible order
+- **The text now shows where it is worth selecting.** A verse with 64 strong cross-references and one with none looked the same. Up to three verses per chapter are marked with a small `◆` beside the number: the ones with the most cross-references of at least 5 votes, and at least 10 of them. John 3 marks verses 3, 16 and 36
+  - Counted on all 1,189 chapters: 2,534 verses are marked, in 977 chapters; 212 chapters mark none, because no verse in them reaches 10. No chapter marks more than three
+  - Why a floor of 10 and not simply "the top three": in a chapter where the best verse has two references, a mark would promise something the graph cannot deliver
+  - Both numbers are in `focus.py` and are read by the "How it works" panel
+- **"Back to reading" returns to the chapter you were reading.** It used to open the chapter of whichever result had been looked at last: reading John 3, searching Bethlehem and selecting one verse in 2 Samuel, then pressing Back, landed in 2 Samuel 23. That was already wrong for search; the list made it obvious
+- **Phone layout, checked screen by screen at 390 pixels wide** (the chapter, the panel, the list, a path): nothing runs off the side. One thing was wrong: on a phone the panel covers the page, so opening the list from the panel showed nothing new. The panel now closes when the list opens
+- **Full check**: `tools/check_all.py` now also asks for the list of every person, place and event it checks and compares its length with the number shown under the title, and fails if a chapter marks more key verses than the rule allows. Run from the browser on the local database before this entry: all 4,282 people and places linked in the text, list length equal to the number shown for every one
+- **Cost**: the chapter request now counts strong cross-references for every verse. Measured locally after the change: 10 to 15 ms for an ordinary chapter, about 25 ms for Psalm 119 (176 verses). Not yet measured online
+- **Considered and left**: the list of reasons under the graph sits below the fold on a laptop. Each node already shows its reason when the pointer is on it and the list is one scroll away, so the graph keeps the space
+- **Not done**: a real phone (this was a narrow window on a laptop); automated tests for the page. A Chinese text beside the English is still the change that would fit me best, and still needs data
+- Tests: 89 -> 94 (four for the key-verse rule, one for the list endpoint)
+
 **A page for the scripts**
 - New page, [Tools](tools.md): what each script in `tools/` is for, and the order to run the repairs in when the database is built again. Until now that was spread over three dated entries of this log
 

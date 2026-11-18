@@ -13,7 +13,10 @@ What it does:
     2. asks for the focus graph of every such person and place;
     3. walks from event to event (through people, "before and after", larger
        and smaller events) and asks for the focus graph of every event it reaches;
-    4. with --verses, also asks for the focus graph of every verse (slow).
+    4. asks for the verse list of every person, place and event it checked, and
+       compares its length with the number the focus graph shows ("Named in 896 verses");
+    5. counts the verses each chapter marks as its most cross-referenced;
+    6. with --verses, also asks for the focus graph of every verse (slow).
 
 It only reads. It needs nothing but Python: no database password, no packages.
 
@@ -23,6 +26,8 @@ A run FAILS (exit code 1) when it finds something that is always a fault:
     - a graph that contains its own centre, or the same node twice
     - a node with no reason, or a link between nodes that are not shown
     - an event "before" that is later than the event, or "after" that is earlier
+    - a verse list whose length is not the number shown under the title
+    - a chapter that marks more key verses than the rule allows, or a weak one
 Everything else is printed for a person to judge: how many nodes the graphs
 show, the slowest requests, and how many before/after steps are uneven.
 
@@ -164,6 +169,26 @@ def run_all(base, kind, ids, workers, report, progress=True):
     return answers
 
 
+def check_lists(base, kind, answers, workers, report):
+    """The list behind "Named in N verses" must hold exactly N verses."""
+    def one(node_id):
+        return node_id, get(base, f"/api/verses/{kind}/{quote(node_id)}?limit=1")
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for node_id, (status, data, seconds) in pool.map(one, list(answers)):
+            report.checked["list"] = report.checked.get("list", 0) + 1
+            report.times.setdefault("list", []).append((seconds, node_id))
+            if status != 200 or data is None:
+                report.failures.append(("list", node_id, "no answer" if status == 0 else f"HTTP {status}"))
+                continue
+            center = answers[node_id].get("center") or {}
+            shown = center.get("verses" if kind == "event" else "mentions") or 0
+            if data.get("total") != shown:
+                report.failures.append(("list", node_id, f"list length differs from the number shown: {data.get('total')} and {shown}"))
+            elif shown and not data.get("verses"):
+                report.failures.append(("list", node_id, "list is empty"))
+
+
 def read_chapters(base, workers, limit):
     """Every (book, chapter): the names linked in the text and the verse references."""
     status, books, _ = get(base, "/api/books")
@@ -179,6 +204,9 @@ def read_chapters(base, workers, limit):
         jobs = jobs[:max(1, limit // 20)]
     names = {"person": set(), "place": set()}
     verses, failed = [], []
+    marks = {"chapters": 0, "verses": 0, "faults": []}   # the chapter's most cross-referenced verses
+    status, rules, _ = get(base, "/api/focus-rules")
+    most, least = ((rules or {}).get("keyVersesPerChapter"), (rules or {}).get("keyVerseMin")) if status == 200 else (None, None)
 
     def one(job):
         return job, get(base, f"/api/chapter/{quote(job[0])}/{job[1]}")
@@ -188,11 +216,16 @@ def read_chapters(base, workers, limit):
             if status != 200 or not data:
                 failed.append(f"{book} {chapter}")
                 continue
+            keys = [v for v in data.get("verses") or [] if v.get("key")]
+            marks["chapters"] += 1 if keys else 0
+            marks["verses"] += len(keys)
+            if most is not None and (len(keys) > most or any((v.get("strong") or 0) < least for v in keys)):
+                marks["faults"].append(f"{book} {chapter}")
             for verse in data.get("verses") or []:
                 verses.append(verse["osisRef"])
                 for kind, slug in LINK.findall(verse.get("mdText") or ""):
                     names[kind].add(slug)
-    return len(jobs), names, verses, failed
+    return len(jobs), names, verses, failed, marks
 
 
 def walk_events(base, seeds, workers, report, limit):
@@ -241,21 +274,28 @@ def main():
     report = Report()
     print(f"Checking {base}")
 
-    chapters, names, verses, failed = read_chapters(base, args.workers, args.limit)
+    chapters, names, verses, failed, marks = read_chapters(base, args.workers, args.limit)
     print(f"  read {chapters - len(failed):,} of {chapters:,} chapters: {len(verses):,} verses, "
           f"{len(names['person']):,} people and {len(names['place']):,} places linked in the text")
     for chapter in failed:
         report.failures.append(("chapter", chapter, "did not load"))
+    for chapter in marks["faults"]:
+        report.failures.append(("chapter", chapter, "key verses break the rule"))
+    print(f"  key verses: {marks['verses']:,} marked in {marks['chapters']:,} chapters "
+          f"({chapters - len(failed) - marks['chapters']:,} chapters mark none)")
 
     people_ids = sorted(names["person"])[:args.limit or None]
     place_ids = sorted(names["place"])[:args.limit or None]
     people = run_all(base, "person", people_ids, args.workers, report)
-    run_all(base, "place", place_ids, args.workers, report)
+    places = run_all(base, "place", place_ids, args.workers, report)
 
     seeds = list(EVENT_SEEDS)
     for data in people.values():   # the events people took part in
         seeds += [n["id"] for n in data.get("nodes") or [] if n.get("type") == "event"]
     events = walk_events(base, seeds, args.workers, report, args.limit)
+
+    for kind, answers in (("person", people), ("place", places), ("event", events)):
+        check_lists(base, kind, answers, args.workers, report)
 
     if args.verses:
         run_all(base, "verse", verses[:args.limit or None], args.workers, report)
@@ -263,7 +303,7 @@ def main():
     print("\nHow many nodes the graphs show")
     print(f"  {'':8}{'checked':>9}{'none':>8}{'1-2':>8}{'3-6':>8}{'7+':>8}")
     for kind in ("person", "place", "event", "verse"):
-        if kind in report.checked:
+        if kind in report.sizes or (kind in report.checked and kind != "list"):
             sizes = report.sizes.get(kind, {})
             print(f"  {kind:8}{report.checked[kind]:>9,}" + "".join(f"{sizes.get(b, 0):>8,}" for b in ("0", "1-2", "3-6", "7+")))
 

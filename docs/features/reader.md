@@ -24,6 +24,8 @@ The Bible is usually read in order, front to back. The graph offers another way 
 | Select a verse | Its focus graph: cross-references, and the people, places and events in it |
 | Select an underlined name | The focus graph of that person or place, and every mention of them in the chapter is highlighted |
 | Select a node in the graph | That node becomes the centre. A verse node also opens its chapter on the left |
+| Select the count under a title (**Named in 896 verses**) | Every one of those verses on the left, in Bible order, 150 at a time. Select one to see its graph; **Read in context** opens its chapter; **Back to reading** returns to the chapter you were in |
+| Look for the small `◆` beside a verse number | Up to three verses per chapter with the most strong cross-references: good places to start |
 | Select a step in the trail above the title (`John 3:16 › Jesus › Bethlehem`) | Go back to that step |
 | Double-click any word | Its entry in the Bible dictionary |
 | Type in the search box and press Enter | Every result on the left, the best match's graph on the right |
@@ -224,7 +226,8 @@ With a hard floor, more than a quarter of the Bible gave an almost empty graph. 
 
 | Method | Path | Returns |
 |---|---|---|
-| GET | `/api/chapter/{book}/{chapter}` | One chapter in one query: every verse with its text and its linked text |
+| GET | `/api/chapter/{book}/{chapter}` | One chapter in one query: every verse with its text, its linked text, how many strong cross-references it has (`strong`) and whether it is one of the chapter's key verses (`key`) |
+| GET | `/api/verses/{person\|place\|event}/{id}?offset=0&limit=150` | Every verse that names a person or place, or describes an event, in Bible order: `total`, and one page of `verses` (`id`, `text`) |
 | GET | `/api/focus/{verse\|person\|place\|event}/{id}?k=9` | The centre, the chosen nodes with the reason for each, the edges from the centre, the links among the chosen nodes, and how many candidates there were |
 | GET | `/api/path?a=person:Ruth&b=person:David` | How two nodes are connected: `paths` (line of descent, shortest connection; each with its nodes and the words for every step), `together` (verses naming both), and `tooFar` when the nearest chain is too long to show. Each end is `type:id`, with a slug or a name for a person or place |
 | GET | `/api/focus-rules` | The numbers the rules use. The "How it works" panel reads them from here, so its text cannot drift from the code |

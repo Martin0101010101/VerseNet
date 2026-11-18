@@ -64,6 +64,13 @@ IMPLIED_EVENT_MAX = 200
 # Named in 8,587 verses: says nothing about a place, and is shown without a
 # family (the data records God as the parent of Adam and Eve).
 GENERIC_PEOPLE = {"god_1324"}
+# Reader: the verses of a chapter that are marked as the most cross-referenced. At most this
+# many per chapter, and only verses with at least KEY_VERSE_MIN strong references, so a
+# chapter with nothing notable marks nothing. (Bible-wide, half of all verses have 3 or fewer
+# strong references and one in ten has 20 or more.)
+KEY_VERSES_PER_CHAPTER = 3
+KEY_VERSE_MIN = 10
+VERSE_LIST_PAGE = 150    # verses returned at a time when listing every verse that names a node
 
 # Base quota per group, in priority order. Unused slots are handed to the
 # other groups, in the same order, until k nodes are chosen.
@@ -94,6 +101,7 @@ def rules() -> dict[str, Any]:
         "reciprocalBonus": RECIPROCAL_BONUS, "maxPerBook": MAX_PER_BOOK,
         "adjacentVerses": ADJACENT_VERSES, "minCoMentions": MIN_CO_MENTIONS,
         "impliedEventMax": IMPLIED_EVENT_MAX,
+        "keyVersesPerChapter": KEY_VERSES_PER_CHAPTER, "keyVerseMin": KEY_VERSE_MIN,
         "quotas": {kind: [[group, n] for group, n in quota] for kind, quota in QUOTAS.items()},
         "groupCaps": GROUP_CAPS,
     }
@@ -292,6 +300,48 @@ def _response(run: RunQuery, center: dict[str, Any], groups: dict[str, list[dict
         "links": links_between(run, nodes),   # connections among the neighbours themselves
         "meta": {"k": k, "shown": len(nodes), "candidates": candidates, "totalCandidates": total},
     }
+
+
+# --- Reader: marked verses, and every verse of a node -------------------------
+def key_verses(rows: list[dict[str, Any]]) -> set[str]:
+    """The verses of a chapter worth pointing out: its most cross-referenced ones.
+
+    rows: {osisRef, strong}, strong = how many cross-references with MIN_VOTES or more.
+    """
+    ranked = sorted((r for r in rows if int(r.get("strong") or 0) >= KEY_VERSE_MIN),
+                    key=lambda r: -int(r["strong"]))   # stable: an earlier verse wins a tie
+    return {r["osisRef"] for r in ranked[:KEY_VERSES_PER_CHAPTER]}
+
+
+VERSES_OF = {
+    "person": "MATCH (n:Person {slug: $id})<-[:MENTIONS]-(v:Verse)",
+    "place": "MATCH (n:Place {slug: $id})<-[:MENTIONS]-(v:Verse)",
+    "event": "MATCH (n:Event {title: $id})<-[:DESCRIBES]-(v:Verse)",
+}
+
+
+def verses_of(run: RunQuery, node_type: str, node_id: str, offset: int = 0,
+              limit: int = VERSE_LIST_PAGE) -> dict[str, Any]:
+    """Every verse that names a person or place, or describes an event, in Bible order.
+
+    The focus graph shows a few key verses; this is the whole list, a page at a time.
+    Raises KeyError for another type and NotFound for an unknown node.
+    """
+    match = VERSES_OF[node_type]
+    label = {"person": "Person", "place": "Place", "event": "Event"}[node_type]
+    key = "title" if node_type == "event" else "slug"
+    found = run(f"MATCH (n:{label} {{{key}: $id}}) RETURN coalesce(n.name, n.title) AS label", {"id": node_id})
+    if not found:
+        raise NotFound(f"{label} not found: {node_id}")
+    offset, limit = max(0, int(offset)), max(1, min(500, int(limit)))
+    total = run(match + " RETURN count(DISTINCT v) AS total", {"id": node_id})[0]["total"]
+    rows = run(
+        match + " WITH DISTINCT v ORDER BY v.verseId SKIP $offset LIMIT $limit "
+                "RETURN v.osisRef AS id, v.verseText AS text",
+        {"id": node_id, "offset": offset, "limit": limit},
+    )
+    return {"type": node_type, "id": node_id, "label": found[0]["label"], "total": total,
+            "offset": offset, "verses": [{"id": r["id"], "text": r["text"]} for r in rows]}
 
 
 # --- Dictionary --------------------------------------------------------------

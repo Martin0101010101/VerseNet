@@ -17,6 +17,7 @@ API:
     GET /api/chapter/{book}/{chapter}
     GET /api/focus/{verse|person|place|event}/{id}?k=9
     GET /api/define/{word}
+    GET /api/verses/{person|place|event}/{id}?offset=0
     GET /api/focus-rules
     GET /api/health
     GET /api/search?q=Moses
@@ -213,18 +214,22 @@ def get_chapter(book: str, chapter: int) -> dict[str, Any]:
         MATCH (b:Book)-[:CONTAINS]->(c:Chapter {chapterNum: $chapter})-[:CONTAINS]->(v:Verse)
         WHERE toLower(b.osisRef) = toLower($book)
         RETURN b.osisRef AS book, b.title AS title, v.osisRef AS osisRef,
-               toInteger(v.verseNum) AS num, v.verseText AS text, v.mdText AS mdText
+               toInteger(v.verseNum) AS num, v.verseText AS text, v.mdText AS mdText,
+               COUNT { (v)-[r:CROSS_REF]-() WHERE r.votes >= $strong } AS strong
         ORDER BY v.verseId
         """,
-        {"book": book, "chapter": chapter},
+        {"book": book, "chapter": chapter, "strong": focus.MIN_VOTES},
     )
     if not rows:
         raise HTTPException(status_code=404, detail=f"Chapter not found: {book} {chapter}")
+    key = focus.key_verses(rows)
     return {
         "book": rows[0]["book"],
         "title": rows[0]["title"],
         "chapter": chapter,
-        "verses": [{"osisRef": r["osisRef"], "num": r["num"], "text": r["text"], "mdText": r["mdText"]} for r in rows],
+        # key: one of the chapter's most cross-referenced verses, marked in the text
+        "verses": [{"osisRef": r["osisRef"], "num": r["num"], "text": r["text"], "mdText": r["mdText"],
+                    "strong": r.get("strong") or 0, "key": r["osisRef"] in key} for r in rows],
     }
 
 
@@ -342,6 +347,22 @@ def get_focus(
         node_id = resolve_slug("Person" if node_type == "person" else "Place", node_id) or node_id
     try:
         return focus.build_focus(run_query, node_type, node_id, k)
+    except focus.NotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/verses/{node_type}/{node_id:path}")
+def get_verses_of(
+    node_type: Literal["person", "place", "event"],
+    node_id: str,
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=focus.VERSE_LIST_PAGE, ge=1, le=500),
+) -> dict[str, Any]:
+    """Every verse that names a person or place, or describes an event, in Bible order, a page at a time."""
+    if node_type in {"person", "place"}:
+        node_id = resolve_slug("Person" if node_type == "person" else "Place", node_id) or node_id
+    try:
+        return focus.verses_of(run_query, node_type, node_id, offset, limit)
     except focus.NotFound as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 

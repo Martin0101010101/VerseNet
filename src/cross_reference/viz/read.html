@@ -47,6 +47,14 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
 .v:hover { background:#f2ead8; }
 .v.on { background:var(--select); box-shadow:-3px 0 0 var(--accent); }
 .v sup { font-family:var(--sans); font-size:10px; color:var(--muted); margin:0 3px 0 2px; user-select:none; }
+/* One of the chapter's most cross-referenced verses: a good place to select. */
+.v sup.key { color:var(--accent); font-weight:700; }
+.v sup.key::before { content:'\25C6'; font-size:7px; margin-right:2px; vertical-align:1px; }
+.keynote { color:var(--accent); }
+.allv { color:var(--verse); border-bottom:1px dotted var(--verse); cursor:pointer; }
+.allv:hover { background:rgba(61,90,128,.1); }
+.morev { display:block; margin:22px auto 0; background:none; border:1px solid var(--line); border-radius:6px; padding:8px 16px; font-family:var(--sans); font-size:13px; color:var(--ink2); cursor:pointer; }
+.morev:hover { border-color:var(--muted); }
 .ent { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; cursor:pointer; }
 .ent.person { text-decoration-color:var(--person); }
 .ent.place { text-decoration-color:var(--place); }
@@ -237,8 +245,9 @@ const isNarrow = () => window.matchMedia('(max-width: 860px)').matches;
 
 let books = [];                       // [{id, title, chapterCount}]
 // focus: {type, id}. search: the query whose results fill the left side, or null when reading.
-let state = { book:'John', chapter:3, focus:null, k:K_DEFAULT, search:null };
-let loaded = { book:null, chapter:null, search:null };
+// list: {type, id} when the left side lists every verse of a person, place or event.
+let state = { book:'John', chapter:3, focus:null, k:K_DEFAULT, search:null, list:null };
+let loaded = { book:null, chapter:null, search:null, list:null };
 
 // ---- names ---------------------------------------------------------------
 const bookTitle = (id) => (books.find((b) => b.id === id) || {}).title || id;
@@ -315,16 +324,31 @@ const refHit = (r) => `<h4>Go to</h4><div class="hit" data-type="ref" data-ref="
 // ---- URL state: #John.3  or  #John.3/verse/John.3.16 ------------------------
 // Search results use  #search/David  or  #search/David/person/david_994
 function writeHash(replace) {
-  let h = state.search ? `#search/${encodeURIComponent(state.search)}` : `#${state.book}.${state.chapter}`;
-  if (state.focus) h += `/${state.focus.type}/${encodeURIComponent(state.focus.id)}`;
+  let h = state.search ? `#search/${encodeURIComponent(state.search)}`
+    : state.list ? `#verses/${state.list.type}/${encodeURIComponent(state.list.id)}` : `#${state.book}.${state.chapter}`;
+  // A list of David's verses with David in focus is the plain address: say it once.
+  const own = state.list && state.focus && state.focus.type === state.list.type && state.focus.id === state.list.id;
+  if (state.focus && !own) h += `/${state.focus.type}/${encodeURIComponent(state.focus.id)}`;
   if (location.hash !== h) history[replace ? 'replaceState' : 'pushState'](null, '', h);
-  if (state.search) return;   // remember the reading place, not a search
+  if (state.search || state.list) return;   // remember the reading place, not a search or a list
   try { localStorage.setItem('versenet.read', h); } catch (e) { /* storage may be unavailable */ }
 }
 function verseChapter(ref) { const [b, c] = String(ref).split('.'); return { book:b, chapter:+c }; }
 function readHash(h) {
   const s = /^#search\/([^/]+)(?:\/(verse|person|place|event|word|path)\/(.+))?$/.exec(h || '');
+  // Every verse of a node:  #verses/person/david_994  (and, with one selected, .../verse/1Sam.17.45)
+  const l = /^#verses\/(person|place|event)\/([^/]+)(?:\/(verse|person|place|event|word|path)\/(.+))?$/.exec(h || '');
+  if (l) {
+    state.search = null;
+    state.list = { type:l[1], id:decodeURIComponent(l[2]) };
+    // On a phone the focus panel covers the page, so the list opens with nothing in focus.
+    state.focus = l[3] ? { type:l[3], id:decodeURIComponent(l[4]) } : isNarrow() ? null : { type:l[1], id:state.list.id };
+    if (state.focus.type === 'verse') Object.assign(state, verseChapter(state.focus.id));
+    state.k = K_DEFAULT;
+    return true;
+  }
   if (s) {
+    state.list = null;
     state.search = decodeURIComponent(s[1]);
     state.focus = s[2] ? { type:s[2], id:decodeURIComponent(s[3]) } : null;
     if (state.focus && state.focus.type === 'verse') Object.assign(state, verseChapter(state.focus.id));
@@ -333,7 +357,7 @@ function readHash(h) {
   }
   const m = /^#([^./]+)\.(\d+)(?:\/(verse|person|place|event|word|path)\/(.+))?$/.exec(h || '');
   if (!m) return false;
-  state.search = null;
+  state.search = null; state.list = null;
   state.book = m[1]; state.chapter = +m[2];
   state.focus = m[3] ? { type:m[3], id:decodeURIComponent(m[4]) } : null;
   state.k = K_DEFAULT;
@@ -365,9 +389,12 @@ async function loadChapter() {
     const b = books.find((x) => x.id === data.book);
     page.innerHTML =
       `<h1>${esc(data.book === 'Ps' ? 'Psalm' : data.title)} ${data.chapter}</h1>` +
-      `<div class="sub">King James Version &middot; ${data.verses.length} verses &middot; select a verse or an underlined name &middot; double-click a word to look it up</div>` +
+      `<div class="sub">King James Version &middot; ${data.verses.length} verses &middot; select a verse or an underlined name &middot; double-click a word to look it up` +
+      (data.verses.some((v) => v.key) ? ` &middot; <span class="keynote">&#9670;</span> the chapter&rsquo;s most cross-referenced verses` : '') + `</div>` +
       `<div class="text${POETRY.has(data.book) ? ' poetry' : ''}">` +
-      data.verses.map((v) => `<span class="v" data-ref="${esc(v.osisRef)}"><sup>${v.num}</sup>${renderVerseText(v)} </span>`).join('') +
+      data.verses.map((v) => `<span class="v" data-ref="${esc(v.osisRef)}"><sup` +
+        (v.key ? ` class="key" title="One of the most cross-referenced verses in this chapter: ${v.strong} strong cross-references"` : '') +
+        `>${v.num}</sup>${renderVerseText(v)} </span>`).join('') +
       `</div><div class="pager"><a id="p-prev">&lsaquo; Previous chapter</a><a id="p-next">Next chapter &rsaquo;</a></div>`;
     $('p-prev').onclick = () => step(-1);
     $('p-next').onclick = () => step(1);
@@ -469,9 +496,50 @@ async function loadSearch() {
   }
 }
 
+// ---- every verse of a person, place or event (shown in place of the chapter) ----
+async function loadList(more) {
+  const key = `${state.list.type}:${state.list.id}`;
+  if (!more && loaded.list === key) return;
+  const page = $('page');
+  if (!more) page.innerHTML = `<div class="sub">Loading&hellip;</div>`;
+  try {
+    const offset = more ? page.querySelectorAll('.res').length : 0;
+    const data = await api(`/api/verses/${state.list.type}/${encodeURIComponent(state.list.id)}?offset=${offset}`);
+    if (!state.list || key !== `${state.list.type}:${state.list.id}`) return;   // moved on meanwhile
+    let html = '';
+    if (!more) {
+      const verb = data.type === 'event' ? 'describe' : 'name';
+      html = `<a class="back">&lsaquo; Back to reading</a><h1>${esc(data.label)}</h1>` +
+        `<div class="sub">${data.total === 1 ? `One verse ${verb}s` : `${Number(data.total).toLocaleString()} verses ${verb}`} ` +
+        `${esc(data.label)}, in Bible order &middot; select one to see its connections</div><div id="vlist">`;
+    }
+    let book = more ? page.dataset.lastBook : null;
+    for (const v of data.verses) {
+      const b = v.id.split('.')[0];
+      if (b !== book) { book = b; html += `<div class="rg">${esc(bookTitle(b))}</div>`; }
+      html += `<div class="res" data-type="verse" data-id="${esc(v.id)}"><b>${esc(prettyRef(v.id))}</b>` +
+        `<div class="rd">${esc(v.text)}</div><span class="open" data-ref="${esc(v.id)}">Read in context &rsaquo;</span></div>`;
+    }
+    page.dataset.lastBook = book || '';
+    const shown = offset + data.verses.length, left = data.total - shown;
+    const button = left > 0 ? `<button class="morev">Show the next ${Math.min(left, data.verses.length)} of the remaining ${left.toLocaleString()}</button>` : '';
+    if (more) {
+      const old = page.querySelector('.morev'); if (old) old.remove();
+      $('vlist').insertAdjacentHTML('beforeend', html + button);
+    } else {
+      page.innerHTML = html + button + `</div>`;
+      loaded = { book:null, chapter:null, search:null, list:key };
+      $('reader').scrollTop = 0;
+    }
+  } catch (e) {
+    if (!more) page.innerHTML = `<a class="back">&lsaquo; Back to reading</a><div class="err">${esc(e.message)}</div>`;
+    loaded = { book:null, chapter:null, search:null, list:null };
+  }
+}
+
 function markSelected() {
   document.querySelectorAll('.res.on').forEach((el) => el.classList.remove('on'));
-  if (state.search && state.focus) {
+  if ((state.search || state.list) && state.focus) {
     const hit = [...document.querySelectorAll('.res')].find((el) => el.dataset.type === state.focus.type && el.dataset.id === state.focus.id);
     if (hit) hit.classList.add('on');
   }
@@ -654,9 +722,12 @@ function definitionBlock(d) {
 
 function centerSubtitle(c) {
   if (c.type === 'verse') return esc(c.text);
-  if (c.type === 'person') return `Named in ${Number(c.mentions).toLocaleString()} verses` + (c.alsoCalled ? ` &middot; also called ${esc(c.alsoCalled.split(',').join(', '))}` : '');
-  if (c.type === 'place') return `${esc(c.featureType || 'Place')} &middot; named in ${Number(c.mentions).toLocaleString()} verses`;
-  if (c.type === 'event') return `${Number(c.verses).toLocaleString()} verses` + (c.when ? ` &middot; ${esc(c.when)}` : '');   // the API formats the year: dates come as -1066 or 0033-05-15
+  // The count opens the whole list on the left: the graph shows only a few key verses.
+  const all = (n, words) => n > 0 ? `<a class="allv" data-type="${c.type}" data-id="${esc(c.id)}" title="List every one of these verses">${words}</a>` : words;
+  const count = (n) => `${Number(n).toLocaleString()} verse${n === 1 ? '' : 's'}`;
+  if (c.type === 'person') return all(c.mentions, `Named in ${count(c.mentions)}`) + (c.alsoCalled ? ` &middot; also called ${esc(c.alsoCalled.split(',').join(', '))}` : '');
+  if (c.type === 'place') return `${esc(c.featureType || 'Place')} &middot; ` + all(c.mentions, `named in ${count(c.mentions)}`);
+  if (c.type === 'event') return all(c.verses, count(c.verses)) + (c.when ? ` &middot; ${esc(c.when)}` : '');   // the API formats the year: dates come as -1066 or 0033-05-15
   return '';
 }
 
@@ -789,26 +860,34 @@ function focusOn(type, id) {
     go({ focus:{ type, id } });
   }
 }
+let returnTo = null;   // the chapter being read before a search or a list took its place
 async function go(change) {
+  // The left side shows one thing: the chapter, the results of a search, or the verses of a node.
+  if ('search' in change && !('list' in change)) change.list = null;
+  if (change.list && !('search' in change)) change.search = null;
+  // Leaving the chapter for a search or a list: remember it, so Back returns there
+  // and not to the chapter of whichever verse was looked at last.
+  if ((change.search || change.list) && !state.search && !state.list) returnTo = { book:state.book, chapter:state.chapter };
   Object.assign(state, change, { k:K_DEFAULT });
   writeHash();
   await render();
 }
 function setTitle() {
   const f = state.focus;
-  const where = state.search ? `\u201c${state.search}\u201d`
+  const where = state.search ? `\u201c${state.search}\u201d` : state.list ? 'Verses'
     : f && f.type === 'verse' ? prettyRef(f.id) : `${chapterTitle(state.book)} ${state.chapter}`;
   document.title = `${where} \u2014 VerseNet`;
 }
 async function render() {
-  if (state.search) await loadSearch(); else await loadChapter();
+  if (state.search) await loadSearch(); else if (state.list) await loadList(); else await loadChapter();
   setTitle();
   markSelected();
   await loadFocus();
 }
 
 $('page').addEventListener('click', (e) => {
-  if (e.target.closest('.back')) { go({ search:null }); return; }
+  if (e.target.closest('.back')) { go(Object.assign({ search:null, list:null }, returnTo || {})); return; }
+  if (e.target.closest('.morev')) { loadList(true).then(markSelected); return; }
   const open = e.target.closest('.open');
   if (open) { go({ search:null, ...verseChapter(open.dataset.ref), focus:{ type:'verse', id:open.dataset.ref } }); return; }
   const res = e.target.closest('.res');
@@ -837,6 +916,12 @@ $('focus').addEventListener('click', (e) => {
   }
   const crumb = e.target.closest('.crumb');
   if (crumb) { focusOn(crumb.dataset.type, crumb.dataset.id); return; }
+  const allv = e.target.closest('.allv');
+  if (allv) {
+    const list = { type:allv.dataset.type, id:allv.dataset.id };
+    go(isNarrow() ? { list, focus:null } : { list });   // on a phone, close the panel so the list can be seen
+    return;
+  }
   const connect = e.target.closest('.connect-open');
   if (connect) { openConnect(connect.parentElement); return; }
   const swap = e.target.closest('.swap');
@@ -954,6 +1039,8 @@ function aboutHtml(r) {
 <li>&ldquo;Showing 9 of 83&rdquo; means 83 connections exist and these 9 ranked highest.</li>
 <li>Select any node to make it the centre. The trail above the title shows the way you came, and each step can be selected to go back.</li>
 <li>A person or place in focus is highlighted wherever the chapter you are reading names it.</li>
+<li>The graph shows a few key verses. The count under the title (&ldquo;Named in 896 verses&rdquo;) opens every one of them on the left, in Bible order.</li>
+<li>In the text, <span class="keynote">&#9670;</span> marks up to ${r.keyVersesPerChapter} verses per chapter: the ones with the most strong cross-references (at least ${r.keyVerseMin}). They are good places to start.</li>
 </ul>
 <h3>Getting around</h3>
 <ul>
@@ -995,14 +1082,14 @@ document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || typing) return;
   if (!$('about').hidden) { if (e.key === 'Escape') hideAbout(); return; }
   if (e.key === 'Escape' && state.focus && isNarrow()) go({ focus:null });
-  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !state.search && state.focus && state.focus.type === 'verse') {
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !state.search && !state.list && state.focus && state.focus.type === 'verse') {
     // With a verse selected, up and down move the selection to the neighbouring verse.
     const here = document.querySelector('.v.on');
     const next = here && (e.key === 'ArrowDown' ? here.nextElementSibling : here.previousElementSibling);
     if (next && next.classList.contains('v')) { e.preventDefault(); focusOn('verse', next.dataset.ref); }
   }
-  else if (e.key === 'ArrowLeft' && !state.search) step(-1);
-  else if (e.key === 'ArrowRight' && !state.search) step(1);
+  else if (e.key === 'ArrowLeft' && !state.search && !state.list) step(-1);
+  else if (e.key === 'ArrowRight' && !state.search && !state.list) step(1);
   else if (e.key === '/') { e.preventDefault(); $('q').focus(); }
 });
 
@@ -1027,7 +1114,7 @@ document.addEventListener('keydown', (e) => {
   let saved = '';
   try { saved = localStorage.getItem('versenet.read') || ''; } catch (e) { /* ignore */ }
   // First visit: open John 3 with verse 16 selected. On a phone the panel would cover the text, so start with none.
-  if (!readHash(location.hash) && !readHash(saved)) state = { book:'John', chapter:3, focus:isNarrow() ? null : { type:'verse', id:'John.3.16' }, k:K_DEFAULT, search:null };
+  if (!readHash(location.hash) && !readHash(saved)) state = { book:'John', chapter:3, focus:isNarrow() ? null : { type:'verse', id:'John.3.16' }, k:K_DEFAULT, search:null, list:null };
   history.replaceState(null, '', location.pathname + location.search + location.hash);
   await render();
 })();

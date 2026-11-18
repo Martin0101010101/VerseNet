@@ -16,7 +16,8 @@ Verses are identified by **OSIS references** such as `John.3.16` or `1Kgs.22.17`
 
 | Method | Path | Returns |
 |---|---|---|
-| GET | `/api/chapter/{book}/{chapter}` | One chapter: every verse with its text and linked text |
+| GET | `/api/chapter/{book}/{chapter}` | One chapter: every verse with its text and linked text, its number of strong cross-references (`strong`) and whether it is a key verse of the chapter (`key`) |
+| GET | `/api/verses/{person\|place\|event}/{id}?offset=0&limit=150` | Every verse naming a person or place, or describing an event, in Bible order, one page at a time, with the `total` |
 | GET | `/api/focus/{verse\|person\|place\|event}/{id}?k=9` | The few most relevant neighbours of one node, with the reason for each ([details](features/reader.md)) |
 | GET | `/api/focus-rules` | The numbers the focus rules use |
 | GET | `/api/define/{word}` | Dictionary entries for a word |

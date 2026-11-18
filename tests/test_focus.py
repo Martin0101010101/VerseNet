@@ -193,6 +193,44 @@ class EventSequence(unittest.TestCase):
         self.assertEqual(focus.pick_sequence(self.ev("Alone", -5, -4.5), []), (None, None))
 
 
+class ReaderRules(unittest.TestCase):
+    @staticmethod
+    def rows(*counts):
+        return [{"osisRef": f"John.3.{i + 1}", "strong": c} for i, c in enumerate(counts)]
+
+    def test_the_three_most_cross_referenced_verses_of_a_chapter_are_marked(self):
+        marked = focus.key_verses(self.rows(3, 19, 54, 4, 47, 32, 64, 62))
+        self.assertEqual(marked, {"John.3.7", "John.3.8", "John.3.3"})
+
+    def test_a_chapter_with_nothing_notable_marks_nothing(self):
+        self.assertEqual(focus.key_verses(self.rows(1, 0, 9, 4)), set())
+        self.assertEqual(focus.key_verses(self.rows(2, 12, 5)), {"John.3.2"})   # only what clears the floor
+        self.assertEqual(focus.key_verses([]), set())
+
+    def test_an_earlier_verse_wins_a_tie(self):
+        self.assertEqual(focus.key_verses(self.rows(20, 20, 20, 20)), {"John.3.1", "John.3.2", "John.3.3"})
+
+    def test_every_verse_of_a_person_is_listed_a_page_at_a_time(self):
+        asked = []
+        def run(cypher, params=None):
+            asked.append((cypher, params))
+            if "RETURN coalesce(n.name, n.title) AS label" in cypher:
+                return [] if params["id"] == "nobody" else [{"label": "Ruth"}]
+            if "count(DISTINCT v) AS total" in cypher:
+                return [{"total": 13}]
+            return [{"id": "Ruth.1.4", "text": "And they took them wives"}, {"id": "Matt.1.5", "text": "And Salmon begat Booz"}]
+        got = focus.verses_of(run, "person", "ruth_2450", offset=0, limit=2)
+        self.assertEqual((got["label"], got["total"], got["offset"]), ("Ruth", 13, 0))
+        self.assertEqual([v["id"] for v in got["verses"]], ["Ruth.1.4", "Matt.1.5"])
+        self.assertIn("ORDER BY v.verseId", asked[-1][0])            # Bible order
+        self.assertEqual(asked[-1][1], {"id": "ruth_2450", "offset": 0, "limit": 2})
+        self.assertIn("[:DESCRIBES]", focus.VERSES_OF["event"])       # an event's verses describe it
+        with self.assertRaises(focus.NotFound):
+            focus.verses_of(run, "person", "nobody")
+        with self.assertRaises(KeyError):
+            focus.verses_of(run, "verse", "John.3.16")
+
+
 class Allocation(unittest.TestCase):
     @staticmethod
     def nodes(kind, n, prefix):
@@ -389,11 +427,15 @@ class FocusEndpoint(unittest.TestCase):
         self.assertEqual(response.json()["entries"], [{"term": "Coney", "text": "an animal"}])
 
     def test_chapter_endpoint(self):
-        rows = [{"book": "John", "title": "John", "osisRef": "John.3.16", "num": 16, "text": "For God", "mdText": "For [God](/person/god_1324)"}]
+        rows = [{"book": "John", "title": "John", "osisRef": "John.3.16", "num": 16, "text": "For God",
+                 "mdText": "For [God](/person/god_1324)", "strong": 64},
+                {"book": "John", "title": "John", "osisRef": "John.3.17", "num": 17, "text": "For God sent", "mdText": "", "strong": 4}]
         with patch.object(self.server, "run_query", return_value=rows):
             response = self.client.get("/api/chapter/john/3")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["verses"][0]["osisRef"], "John.3.16")
+        verses = response.json()["verses"]
+        self.assertEqual(verses[0]["osisRef"], "John.3.16")
+        self.assertEqual([(v["strong"], v["key"]) for v in verses], [(64, True), (4, False)])
         with patch.object(self.server, "run_query", return_value=[]):
             self.assertEqual(self.client.get("/api/chapter/john/99").status_code, 404)
 
@@ -419,6 +461,19 @@ class FocusEndpoint(unittest.TestCase):
         self.assertEqual(rules["quotas"]["verse"][0], ["cross_ref", 4])
         from src.cross_reference.api import paths
         self.assertEqual(rules["maxPathSteps"], paths.MAX_STEPS)
+
+    def test_verses_endpoint(self):
+        def run(cypher, params=None):
+            if "AS label" in cypher:
+                return [{"label": "David Kills Goliath"}]
+            if "AS total" in cypher:
+                return [{"total": 58}]
+            return [{"id": "1Sam.17.4", "text": "And there went out a champion"}]
+        with patch.object(self.server, "run_query", side_effect=run):
+            response = self.client.get("/api/verses/event/David Kills Goliath", params={"offset": 0})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["total"], 58)
+        self.assertEqual(self.client.get("/api/verses/verse/John.3.16").status_code, 422)
 
     def test_endpoint_rejects_unknown_type(self):
         response = self.client.get("/api/focus/book/Gen")
