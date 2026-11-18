@@ -43,7 +43,7 @@ uvicorn src.cross_reference.api.server:app --reload --port 8000
 
 | Page | URL |
 |---|---|
-| Search engine | <http://127.0.0.1:8000> |
+| Reader (text, focus graph, search) | <http://127.0.0.1:8000> |
 | Arc diagram | <http://127.0.0.1:8000/arc> |
 | Interactive API docs | <http://127.0.0.1:8000/docs> |
 | Health check | <http://127.0.0.1:8000/api/health> |

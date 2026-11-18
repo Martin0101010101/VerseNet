@@ -1,16 +1,18 @@
 # Search engine
 
-**Live at** <http://127.0.0.1:8000/search> when the API is running.
+Search is built into the [reader](reader.md): type in its search box and press Enter. Every result appears on the left, and the best match opens in the focus graph on the right.
 
 :::{note}
-Since November 2026 the home page is the [reader](reader.md), which has this search built in: type in its search box and press Enter. The page described here is the earlier, separate search page, with entity profiles. It is still available at `/search`. Its question-answering panel was removed on 2026-11-17.
+Until 2026-11-17 search had its own page at `/search`, with a profile page for each result. That page was retired: it had become a second, older way to do what the reader does, in a different style and with out-of-date figures. Its address now redirects to the reader (`/search?q=Moses` opens the results for Moses).
+
+**What went with it:** the unfiltered profile of a person (every relationship, where the reader shows about nine), the profile page of a book, and the panel for choosing among people with the same name. The endpoints behind them (`/api/entity/...`) are kept, so a "show all" view can be added to the reader later.
 :::
 
-Search for any person, place, event, book, dictionary term or verse text. Instead of a list of keyword matches, you get **connected entity profiles**: everything the graph knows about that subject.
+The search engine itself is unchanged, and is described below. Search for any person, place, event, book, dictionary term or verse text.
 
 ## How it works
 
-1. The page sends `GET /api/search?q=Moses`.
+1. The reader sends `GET /api/search?q=Moses`.
 2. The API runs two full-text (Lucene) searches inside Neo4j:
    - **Names** of people, places, events, books and dictionary entries (`entity_name_ft`)
    - **Verse text**, with English stemming so *love* also finds *loved* (`verse_text_ft`)

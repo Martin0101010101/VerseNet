@@ -404,6 +404,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#turning-the-check-into-a-script-and-fixing-4-dead-links-along-the-way">4. Turning the check into a script, and fixing 4 dead links along the way</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#today-s-big-feature-the-path-between-two-nodes">5. Today’s big feature: the path between two nodes</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deleting-the-old-question-answering-panel">6. Deleting the old question-answering panel</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-old-search-page-went-too">7. The old search page went too</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">
@@ -514,6 +515,13 @@ document.write(`
 <p>More was deleted than I expected: <code class="docutils literal notranslate"><span class="pre">server.py</span></code> went from 1,690 lines to 1,000, 690 lines fewer, about forty percent. Before deleting, Claude first made sure no other code used that part (after removing it, checking whether any name had become undefined; none had), and then ran the tests.</p>
 <p>It also said clearly what was lost: for a thematic question in natural language (“what does the Bible say about mercy”), nothing composes an answer any more; you can only search the verses. The page in the docs wasn’t deleted; it is marked retired and kept as a record, because that was something handed in for Milestone 3.</p>
 <p><strong>Takeaway</strong>: deleting code is progress too. Two answers to the same question, one of them a guess, is worse than keeping only the exact one. But when deleting, write down clearly what was lost.</p>
+</section>
+<section id="the-old-search-page-went-too">
+<h3>7. The old search page went too<a class="headerlink" href="#the-old-search-page-went-too" title="Permalink to this heading">#</a></h3>
+<p>After the question-answering panel was gone I opened <code class="docutils literal notranslate"><span class="pre">/search</span></code>, looked at it, and asked Claude: so what is this page still for? The answer was: almost nothing. It was the dark search page from early November; once the reader had search, nothing linked to it any more, the cross-reference figure on its front page was still the old one (256,648; it is really 343,555), and its style was nothing like the rest.</p>
+<p>Claude gave three options: remove the whole page, keep it but fix it, or leave it alone. I chose to remove it. <code class="docutils literal notranslate"><span class="pre">/search</span></code> now goes straight to the reader, so old links don’t break.</p>
+<p>What is lost is the “unfiltered, list everything” profile page of a person. Claude didn’t delete the endpoints behind it, on the grounds that a “show all” in the reader, if it is ever added, would use exactly those.</p>
+<p><strong>Takeaway</strong>: two things were deleted today, and both times it was only when I opened the thing and looked at it that I thought “what is this still for?”. After building something new, go back and ask whether the old thing should stay.</p>
 </section>
 </section>
 <hr class="docutils" />
@@ -825,6 +833,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#turning-the-check-into-a-script-and-fixing-4-dead-links-along-the-way">4. Turning the check into a script, and fixing 4 dead links along the way</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#today-s-big-feature-the-path-between-two-nodes">5. Today’s big feature: the path between two nodes</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deleting-the-old-question-answering-panel">6. Deleting the old question-answering panel</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-old-search-page-went-too">7. The old search page went too</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">

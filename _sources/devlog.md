@@ -95,6 +95,14 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - The [Q&A page](features/qa.md) is kept as a record of the milestone, marked retired. The introduction, architecture and API pages were brought up to date; they still described the project as it was before the reader
 - Tests: 91 -> 89 (5 removed, 3 added: two for the path endpoint, one that the old endpoint is gone)
 
+**The old search page is retired too**
+- **What it was**: the dark search page from early November, at `/search`. Once the reader had search built in, nothing linked to it any more
+- **Why remove it**: it was a second, older way to do what the reader does, in a different style, and its front page still said 256,648 cross-references (there are 343,555). Anyone opening it would take it for another project
+- **What was done**: `/search` now redirects to the reader, and `/search?q=Moses` opens the reader with the results for Moses, so old links still work. `search.html` (951 lines) is deleted
+- **What is lost, honestly**: the unfiltered profile of a person (every relationship, where the reader shows about nine), the profile page of a book, and the panel for choosing among people with the same name
+- **What was kept on purpose**: the endpoints behind those profiles (`/api/entity/...`) and their tests. Checked first: neither the reader nor the arc diagram calls them. They stay because a "show all" view in the reader would need exactly them; if that is never built, they are the next thing to remove
+- Tests: still 89 (one rewritten: the old address must lead to the reader)
+
 **A page for the scripts**
 - New page, [Tools](tools.md): what each script in `tools/` is for, and the order to run the repairs in when the database is built again. Until now that was spread over three dated entries of this log
 

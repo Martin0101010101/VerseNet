@@ -6,10 +6,9 @@ VerseNet has three layers and an offline data pipeline.
 
 ## Layers
 
-**Browser.** Three plain HTML pages, served by the API so they share its origin and avoid CORS problems. None contains hard-coded data; everything is fetched live.
+**Browser.** Two plain HTML pages, served by the API so they share its origin and avoid CORS problems. Neither contains hard-coded data; everything is fetched live.
 
 - `read.html`: the home page. The Bible text on the left, the focus graph and the path between two nodes on the right
-- `search.html`: the earlier search page with entity profiles
 - `arc_diagram.html`: the cross-reference arc diagram
 
 **FastAPI server** (`src/cross_reference/api/server.py`, port 8000). Translates HTTP requests into Cypher queries and returns JSON. See the [API reference](../api.md).

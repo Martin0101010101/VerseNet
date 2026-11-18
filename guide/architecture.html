@@ -417,10 +417,9 @@ document.write(`
 <p><img alt="VerseNet architecture" src="../_images/architecture.png" /></p>
 <section id="layers">
 <h2>Layers<a class="headerlink" href="#layers" title="Permalink to this heading">#</a></h2>
-<p><strong>Browser.</strong> Three plain HTML pages, served by the API so they share its origin and avoid CORS problems. None contains hard-coded data; everything is fetched live.</p>
+<p><strong>Browser.</strong> Two plain HTML pages, served by the API so they share its origin and avoid CORS problems. Neither contains hard-coded data; everything is fetched live.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">read.html</span></code>: the home page. The Bible text on the left, the focus graph and the path between two nodes on the right</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">search.html</span></code>: the earlier search page with entity profiles</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">arc_diagram.html</span></code>: the cross-reference arc diagram</p></li>
 </ul>
 <p><strong>FastAPI server</strong> (<code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/server.py</span></code>, port 8000). Translates HTTP requests into Cypher queries and returns JSON. See the <a class="reference internal" href="../api.html"><span class="doc std std-doc">API reference</span></a>.</p>

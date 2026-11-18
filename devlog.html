@@ -580,6 +580,15 @@ document.write(`
 <li><p>The <a class="reference internal" href="features/qa.html"><span class="doc std std-doc">Q&amp;A page</span></a> is kept as a record of the milestone, marked retired. The introduction, architecture and API pages were brought up to date; they still described the project as it was before the reader</p></li>
 <li><p>Tests: 91 -&gt; 89 (5 removed, 3 added: two for the path endpoint, one that the old endpoint is gone)</p></li>
 </ul>
+<p><strong>The old search page is retired too</strong></p>
+<ul class="simple">
+<li><p><strong>What it was</strong>: the dark search page from early November, at <code class="docutils literal notranslate"><span class="pre">/search</span></code>. Once the reader had search built in, nothing linked to it any more</p></li>
+<li><p><strong>Why remove it</strong>: it was a second, older way to do what the reader does, in a different style, and its front page still said 256,648 cross-references (there are 343,555). Anyone opening it would take it for another project</p></li>
+<li><p><strong>What was done</strong>: <code class="docutils literal notranslate"><span class="pre">/search</span></code> now redirects to the reader, and <code class="docutils literal notranslate"><span class="pre">/search?q=Moses</span></code> opens the reader with the results for Moses, so old links still work. <code class="docutils literal notranslate"><span class="pre">search.html</span></code> (951 lines) is deleted</p></li>
+<li><p><strong>What is lost, honestly</strong>: the unfiltered profile of a person (every relationship, where the reader shows about nine), the profile page of a book, and the panel for choosing among people with the same name</p></li>
+<li><p><strong>What was kept on purpose</strong>: the endpoints behind those profiles (<code class="docutils literal notranslate"><span class="pre">/api/entity/...</span></code>) and their tests. Checked first: neither the reader nor the arc diagram calls them. They stay because a “show all” view in the reader would need exactly them; if that is never built, they are the next thing to remove</p></li>
+<li><p>Tests: still 89 (one rewritten: the old address must lead to the reader)</p></li>
+</ul>
 <p><strong>A page for the scripts</strong></p>
 <ul class="simple">
 <li><p>New page, <a class="reference internal" href="tools.html"><span class="doc std std-doc">Tools</span></a>: what each script in <code class="docutils literal notranslate"><span class="pre">tools/</span></code> is for, and the order to run the repairs in when the database is built again. Until now that was spread over three dated entries of this log</p></li>
