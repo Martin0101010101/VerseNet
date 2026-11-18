@@ -459,17 +459,21 @@ document.write(`
 <tbody>
 <tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/chapter/{book}/{chapter}</span></code></p></td>
-<td><p>One chapter: every verse with its text and linked text</p></td>
+<td><p>One chapter: every verse with its text and linked text, its number of strong cross-references (<code class="docutils literal notranslate"><span class="pre">strong</span></code>) and whether it is a key verse of the chapter (<code class="docutils literal notranslate"><span class="pre">key</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/verses/{person|place|event}/{id}?offset=0&amp;limit=150</span></code></p></td>
+<td><p>Every verse naming a person or place, or describing an event, in Bible order, one page at a time, with the <code class="docutils literal notranslate"><span class="pre">total</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/focus/{verse|person|place|event}/{id}?k=9</span></code></p></td>
 <td><p>The few most relevant neighbours of one node, with the reason for each (<a class="reference internal" href="features/reader.html"><span class="doc std std-doc">details</span></a>)</p></td>
 </tr>
-<tr class="row-even"><td><p>GET</p></td>
+<tr class="row-odd"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/focus-rules</span></code></p></td>
 <td><p>The numbers the focus rules use</p></td>
 </tr>
-<tr class="row-odd"><td><p>GET</p></td>
+<tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/define/{word}</span></code></p></td>
 <td><p>Dictionary entries for a word</p></td>
 </tr>

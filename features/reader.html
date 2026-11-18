@@ -487,6 +487,12 @@ document.write(`
 <tr class="row-odd"><td><p>Select a node in the graph</p></td>
 <td><p>That node becomes the centre. A verse node also opens its chapter on the left</p></td>
 </tr>
+<tr class="row-even"><td><p>Select the count under a title (<strong>Named in 896 verses</strong>)</p></td>
+<td><p>Every one of those verses on the left, in Bible order, 150 at a time. Select one to see its graph; <strong>Read in context</strong> opens its chapter; <strong>Back to reading</strong> returns to the chapter you were in</p></td>
+</tr>
+<tr class="row-odd"><td><p>Look for the small <code class="docutils literal notranslate"><span class="pre">◆</span></code> beside a verse number</p></td>
+<td><p>Up to three verses per chapter with the most strong cross-references: good places to start</p></td>
+</tr>
 <tr class="row-even"><td><p>Select a step in the trail above the title (<code class="docutils literal notranslate"><span class="pre">John</span> <span class="pre">3:16</span> <span class="pre">›</span> <span class="pre">Jesus</span> <span class="pre">›</span> <span class="pre">Bethlehem</span></code>)</p></td>
 <td><p>Go back to that step</p></td>
 </tr>
@@ -985,21 +991,25 @@ document.write(`
 <tbody>
 <tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/chapter/{book}/{chapter}</span></code></p></td>
-<td><p>One chapter in one query: every verse with its text and its linked text</p></td>
+<td><p>One chapter in one query: every verse with its text, its linked text, how many strong cross-references it has (<code class="docutils literal notranslate"><span class="pre">strong</span></code>) and whether it is one of the chapter’s key verses (<code class="docutils literal notranslate"><span class="pre">key</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>GET</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/api/verses/{person|place|event}/{id}?offset=0&amp;limit=150</span></code></p></td>
+<td><p>Every verse that names a person or place, or describes an event, in Bible order: <code class="docutils literal notranslate"><span class="pre">total</span></code>, and one page of <code class="docutils literal notranslate"><span class="pre">verses</span></code> (<code class="docutils literal notranslate"><span class="pre">id</span></code>, <code class="docutils literal notranslate"><span class="pre">text</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/focus/{verse|person|place|event}/{id}?k=9</span></code></p></td>
 <td><p>The centre, the chosen nodes with the reason for each, the edges from the centre, the links among the chosen nodes, and how many candidates there were</p></td>
 </tr>
-<tr class="row-even"><td><p>GET</p></td>
+<tr class="row-odd"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/path?a=person:Ruth&amp;b=person:David</span></code></p></td>
 <td><p>How two nodes are connected: <code class="docutils literal notranslate"><span class="pre">paths</span></code> (line of descent, shortest connection; each with its nodes and the words for every step), <code class="docutils literal notranslate"><span class="pre">together</span></code> (verses naming both), and <code class="docutils literal notranslate"><span class="pre">tooFar</span></code> when the nearest chain is too long to show. Each end is <code class="docutils literal notranslate"><span class="pre">type:id</span></code>, with a slug or a name for a person or place</p></td>
 </tr>
-<tr class="row-odd"><td><p>GET</p></td>
+<tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/focus-rules</span></code></p></td>
 <td><p>The numbers the rules use. The “How it works” panel reads them from here, so its text cannot drift from the code</p></td>
 </tr>
-<tr class="row-even"><td><p>GET</p></td>
+<tr class="row-odd"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/define/{word}</span></code></p></td>
 <td><p>Dictionary entries for a word; plural and possessive forms are tried too</p></td>
 </tr>

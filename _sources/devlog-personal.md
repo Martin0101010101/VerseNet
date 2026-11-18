@@ -100,6 +100,23 @@ What is lost is the "unfiltered, list everything" profile page of a person. Clau
 
 **Takeaway**: two things were deleted today, and both times it was only when I opened the thing and looked at it that I thought "what is this still for?". After building something new, go back and ask whether the old thing should stay.
 
+### 8. Round 2: turning "896 verses" into something that can be opened
+
+I asked Claude to go into "endless iteration": for every feature, ask what it is for, whether it could be better, and whether it fits the user. It said this has to go in rounds: it checks, changes, verifies and writes the log; I deploy and say continue. This is round 2.
+
+**The two things done this round were both ideas left over from the last one:**
+
+1. **"Named in 896 verses" used to be only a number.** The graph on the right shows about nine on purpose, but once the old profile page was deleted there was nowhere to see the other eight hundred. Now the number can be selected, and the left side lists every verse in Bible order, 150 at a time. It works for people, places and events.
+2. **The text gave no sign of which verse was worth selecting.** John 3:16 has 64 strong cross-references and the verse beside it may have none, yet they looked exactly the same. Now up to three verses per chapter have a small ◆ beside the number. The rule: the three with the most strong references, and at least 10 of them.
+
+In the second one, I think the "at least 10" matters a lot. With only "the top three of each chapter", a chapter whose best verse has two references would get a mark too, and the graph behind it would be empty. That is exactly what I was most afraid of at the start: a mark that leads to junk. Claude counted on all 1,189 chapters: 977 have marks and 212 have none, because no verse in those chapters reaches 10.
+
+**An old problem found on the way:** I was reading John 3, searched for Bethlehem, selected a verse in 2 Samuel, and pressed "Back to reading". It took me to 2 Samuel 23, not John 3. This had been there since the day search went in; nobody had noticed. Now it goes back to the chapter I was reading.
+
+**Phone layout:** Claude went through it screen by screen in a window 390 pixels wide, and nothing ran off the screen. One thing was wrong: on a phone the panel on the right lies on top of the text, so after selecting "896 verses" inside the panel, the list was behind the panel and could not be seen. Now the panel closes by itself. I still haven't tried a real phone.
+
+**Takeaway**: a number that can't be opened is decoration. And before giving the reader a mark that says "look here", make sure there really is something there.
+
 ---
 
 ## 2026-11-16 · The first complete version

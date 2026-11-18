@@ -608,6 +608,31 @@ document.write(`
 <li><p><strong>Not done</strong>: these are all changes to the page, and the page still has no automated tests; the reference parser was tested outside the project. Real phones are still untested</p></li>
 <li><p><strong>Ideas this round raised, not built</strong>: a Chinese text beside the English (the single change that would fit me best as a reader; it needs data the graph does not have); a list of all the verses that name a person, now that the old profile page is gone; a mark in the text on verses with many strong connections, to show where it is worth selecting</p></li>
 </ul>
+<p><strong>Using it as a reader would: round 2</strong></p>
+<ul class="simple">
+<li><p><strong>Method</strong>: the same as round 1, starting from the two ideas that round left unbuilt</p></li>
+<li><p><strong>“Named in 896 verses” can now be opened.</strong> The graph shows about nine connections on purpose, but since the old profile page was removed there was no way to see the rest. The count under a title is now a link: it lists every verse on the left, in Bible order, grouped by book, 150 at a time. It works for a person, a place and an event</p>
+<ul>
+<li><p>Selecting a verse in the list shows its graph on the right and keeps the list; <strong>Read in context</strong> opens its chapter</p></li>
+<li><p>The list has its own address (<code class="docutils literal notranslate"><span class="pre">#verses/person/david_994</span></code>), so it can be reloaded, shared, and left with the browser’s back button</p></li>
+<li><p>New endpoint: <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/verses/{person|place|event}/{id}</span></code>. Order is by the verse’s own key in the database, which sorts in Bible order</p></li>
+</ul>
+</li>
+<li><p><strong>The text now shows where it is worth selecting.</strong> A verse with 64 strong cross-references and one with none looked the same. Up to three verses per chapter are marked with a small <code class="docutils literal notranslate"><span class="pre">◆</span></code> beside the number: the ones with the most cross-references of at least 5 votes, and at least 10 of them. John 3 marks verses 3, 16 and 36</p>
+<ul>
+<li><p>Counted on all 1,189 chapters: 2,534 verses are marked, in 977 chapters; 212 chapters mark none, because no verse in them reaches 10. No chapter marks more than three</p></li>
+<li><p>Why a floor of 10 and not simply “the top three”: in a chapter where the best verse has two references, a mark would promise something the graph cannot deliver</p></li>
+<li><p>Both numbers are in <code class="docutils literal notranslate"><span class="pre">focus.py</span></code> and are read by the “How it works” panel</p></li>
+</ul>
+</li>
+<li><p><strong>“Back to reading” returns to the chapter you were reading.</strong> It used to open the chapter of whichever result had been looked at last: reading John 3, searching Bethlehem and selecting one verse in 2 Samuel, then pressing Back, landed in 2 Samuel 23. That was already wrong for search; the list made it obvious</p></li>
+<li><p><strong>Phone layout, checked screen by screen at 390 pixels wide</strong> (the chapter, the panel, the list, a path): nothing runs off the side. One thing was wrong: on a phone the panel covers the page, so opening the list from the panel showed nothing new. The panel now closes when the list opens</p></li>
+<li><p><strong>Full check</strong>: <code class="docutils literal notranslate"><span class="pre">tools/check_all.py</span></code> now also asks for the list of every person, place and event it checks and compares its length with the number shown under the title, and fails if a chapter marks more key verses than the rule allows. Run from the browser on the local database before this entry: all 4,282 people and places linked in the text, list length equal to the number shown for every one</p></li>
+<li><p><strong>Cost</strong>: the chapter request now counts strong cross-references for every verse. Measured locally after the change: 10 to 15 ms for an ordinary chapter, about 25 ms for Psalm 119 (176 verses). Not yet measured online</p></li>
+<li><p><strong>Considered and left</strong>: the list of reasons under the graph sits below the fold on a laptop. Each node already shows its reason when the pointer is on it and the list is one scroll away, so the graph keeps the space</p></li>
+<li><p><strong>Not done</strong>: a real phone (this was a narrow window on a laptop); automated tests for the page. A Chinese text beside the English is still the change that would fit me best, and still needs data</p></li>
+<li><p>Tests: 89 -&gt; 94 (four for the key-verse rule, one for the list endpoint)</p></li>
+</ul>
 <p><strong>A page for the scripts</strong></p>
 <ul class="simple">
 <li><p>New page, <a class="reference internal" href="tools.html"><span class="doc std std-doc">Tools</span></a>: what each script in <code class="docutils literal notranslate"><span class="pre">tools/</span></code> is for, and the order to run the repairs in when the database is built again. Until now that was spread over three dated entries of this log</p></li>

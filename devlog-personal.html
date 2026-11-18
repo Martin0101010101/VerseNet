@@ -405,6 +405,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#today-s-big-feature-the-path-between-two-nodes">5. Today’s big feature: the path between two nodes</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deleting-the-old-question-answering-panel">6. Deleting the old question-answering panel</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-old-search-page-went-too">7. The old search page went too</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-2-turning-896-verses-into-something-that-can-be-opened">8. Round 2: turning “896 verses” into something that can be opened</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">
@@ -522,6 +523,19 @@ document.write(`
 <p>Claude gave three options: remove the whole page, keep it but fix it, or leave it alone. I chose to remove it. <code class="docutils literal notranslate"><span class="pre">/search</span></code> now goes straight to the reader, so old links don’t break.</p>
 <p>What is lost is the “unfiltered, list everything” profile page of a person. Claude didn’t delete the endpoints behind it, on the grounds that a “show all” in the reader, if it is ever added, would use exactly those.</p>
 <p><strong>Takeaway</strong>: two things were deleted today, and both times it was only when I opened the thing and looked at it that I thought “what is this still for?”. After building something new, go back and ask whether the old thing should stay.</p>
+</section>
+<section id="round-2-turning-896-verses-into-something-that-can-be-opened">
+<h3>8. Round 2: turning “896 verses” into something that can be opened<a class="headerlink" href="#round-2-turning-896-verses-into-something-that-can-be-opened" title="Permalink to this heading">#</a></h3>
+<p>I asked Claude to go into “endless iteration”: for every feature, ask what it is for, whether it could be better, and whether it fits the user. It said this has to go in rounds: it checks, changes, verifies and writes the log; I deploy and say continue. This is round 2.</p>
+<p><strong>The two things done this round were both ideas left over from the last one:</strong></p>
+<ol class="arabic simple">
+<li><p><strong>“Named in 896 verses” used to be only a number.</strong> The graph on the right shows about nine on purpose, but once the old profile page was deleted there was nowhere to see the other eight hundred. Now the number can be selected, and the left side lists every verse in Bible order, 150 at a time. It works for people, places and events.</p></li>
+<li><p><strong>The text gave no sign of which verse was worth selecting.</strong> John 3:16 has 64 strong cross-references and the verse beside it may have none, yet they looked exactly the same. Now up to three verses per chapter have a small ◆ beside the number. The rule: the three with the most strong references, and at least 10 of them.</p></li>
+</ol>
+<p>In the second one, I think the “at least 10” matters a lot. With only “the top three of each chapter”, a chapter whose best verse has two references would get a mark too, and the graph behind it would be empty. That is exactly what I was most afraid of at the start: a mark that leads to junk. Claude counted on all 1,189 chapters: 977 have marks and 212 have none, because no verse in those chapters reaches 10.</p>
+<p><strong>An old problem found on the way:</strong> I was reading John 3, searched for Bethlehem, selected a verse in 2 Samuel, and pressed “Back to reading”. It took me to 2 Samuel 23, not John 3. This had been there since the day search went in; nobody had noticed. Now it goes back to the chapter I was reading.</p>
+<p><strong>Phone layout:</strong> Claude went through it screen by screen in a window 390 pixels wide, and nothing ran off the screen. One thing was wrong: on a phone the panel on the right lies on top of the text, so after selecting “896 verses” inside the panel, the list was behind the panel and could not be seen. Now the panel closes by itself. I still haven’t tried a real phone.</p>
+<p><strong>Takeaway</strong>: a number that can’t be opened is decoration. And before giving the reader a mark that says “look here”, make sure there really is something there.</p>
 </section>
 </section>
 <hr class="docutils" />
@@ -834,6 +848,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#today-s-big-feature-the-path-between-two-nodes">5. Today’s big feature: the path between two nodes</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deleting-the-old-question-answering-panel">6. Deleting the old question-answering panel</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-old-search-page-went-too">7. The old search page went too</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#round-2-turning-896-verses-into-something-that-can-be-opened">8. Round 2: turning “896 verses” into something that can be opened</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-first-complete-version">2026-11-16 · The first complete version</a><ul class="nav section-nav flex-column">
