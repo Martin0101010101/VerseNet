@@ -103,6 +103,21 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - **What was kept on purpose**: the endpoints behind those profiles (`/api/entity/...`) and their tests. Checked first: neither the reader nor the arc diagram calls them. They stay because a "show all" view in the reader would need exactly them; if that is never built, they are the next thing to remove
 - Tests: still 89 (one rewritten: the old address must lead to the reader)
 
+**Using it as a reader would: round 1**
+- **Method**: no new feature. Open the reader, use it as someone reading the Bible would, and for each thing ask what it is for and whether it serves that person. The reader has two users: me, reading in English with Chinese as my first language, and someone seeing it for the first time
+- **The biggest gap found: typing "John 3:16" did not go to John 3:16.** It searched for the words and returned John the Baptist and 3 John. For a Bible reader that is the first thing anyone tries. Now a typed reference goes straight there: `John 3:16`, `Jn 3`, `1 Sam 17:49`, `Psalm 23`, and in Chinese `约翰福音 3:16`, `约 3:16`, `诗篇 23`, `约3章16节`. It also works as the other end of **Connect to…**
+  - A name alone ("Ruth", "John") may mean the person, so it is offered as "Go to" in the suggestions and never jumped to
+  - Checked on 95 written cases, including ones that must not be read as references ("David", "7 years of plenty", "3rd Tour of Galilee", "John 99")
+- **The person or place in focus is highlighted in the text.** Selecting Boaz while reading Ruth 4 now marks every place the chapter names him. Before, the two halves of the screen did not talk to each other
+- **Up and down arrows move the selected verse**, so a chapter can be walked verse by verse without the mouse
+- **"Waking the server…"** is shown when the first load takes more than a second. Online, the first visit after a pause showed an empty page for several seconds, which is exactly what a first-time visitor sees
+- **The browser tab says where you are** ("John 3:16 — VerseNet"), so history and several open tabs are usable
+- **"Psalm 23"**, not "Psalms 23"
+- **The curved lines among neighbours are lighter**, so the spokes from the centre read first
+- **A data finding on the way**: Boaz's graph shows a mother called "Rachab". The data has two people, Rahab (Joshua, Hebrews, James) and Rachab (Matthew 1:5, the King James spelling), with no link between them. That is why Rahab to Jesus gave "nothing recorded" yesterday. Whether to merge them is a question of interpretation, so it is noted here and not changed
+- **Not done**: these are all changes to the page, and the page still has no automated tests; the reference parser was tested outside the project. Real phones are still untested
+- **Ideas this round raised, not built**: a Chinese text beside the English (the single change that would fit me best as a reader; it needs data the graph does not have); a list of all the verses that name a person, now that the old profile page is gone; a mark in the text on verses with many strong connections, to show where it is worth selecting
+
 **A page for the scripts**
 - New page, [Tools](tools.md): what each script in `tools/` is for, and the order to run the repairs in when the database is built again. Until now that was spread over three dated entries of this log
 

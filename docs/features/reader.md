@@ -19,8 +19,10 @@ The Bible is usually read in order, front to back. The graph offers another way 
 | Do this | To get this |
 |---|---|
 | Choose a book and chapter, or use the `‹` `›` buttons or the left and right arrow keys | Read a chapter |
+| Type a reference in the search box and press Enter: `John 3:16`, `Jn 3`, `1 Sam 17:49`, `Psalm 23`, `约翰福音 3:16`, `约 3:16`, `诗篇 23` | Go straight to that verse or chapter |
+| With a verse selected, press the up or down arrow | Move the selection to the neighbouring verse |
 | Select a verse | Its focus graph: cross-references, and the people, places and events in it |
-| Select an underlined name | The focus graph of that person or place |
+| Select an underlined name | The focus graph of that person or place, and every mention of them in the chapter is highlighted |
 | Select a node in the graph | That node becomes the centre. A verse node also opens its chapter on the left |
 | Select a step in the trail above the title (`John 3:16 › Jesus › Bethlehem`) | Go back to that step |
 | Double-click any word | Its entry in the Bible dictionary |

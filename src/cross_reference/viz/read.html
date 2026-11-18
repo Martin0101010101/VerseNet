@@ -52,6 +52,8 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
 .ent.place { text-decoration-color:var(--place); }
 .ent:hover { background:rgba(181,83,42,.12); }
 .ent.place:hover { background:rgba(79,122,74,.14); }
+.ent.cur { background:rgba(181,83,42,.16); border-radius:3px; box-shadow:0 0 0 2px rgba(181,83,42,.16); }
+.ent.place.cur { background:rgba(79,122,74,.18); box-shadow:0 0 0 2px rgba(79,122,74,.18); }
 .pager { display:flex; justify-content:space-between; margin-top:40px; font-family:var(--sans); font-size:13px; }
 .pager a { color:var(--ink2); cursor:pointer; }
 .pager a:hover { color:var(--accent); }
@@ -80,7 +82,7 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
 .edge { stroke:#cfc4ae; fill:none; }
 .edge.weak { stroke-dasharray:4 5; }   /* a weaker link: 3-4 votes, shown only to fill a sparse verse */
 /* A connection between two of the outer nodes. Pointing at a node picks out its own. */
-.link { stroke:#9c8f76; stroke-width:1.4; fill:none; opacity:.8; transition:opacity .15s, stroke .15s; }
+.link { stroke:#9c8f76; stroke-width:1.1; fill:none; opacity:.5; transition:opacity .15s, stroke .15s; }
 #graph.hover .link { opacity:.1; }
 #graph.hover .link.hot { opacity:1; stroke:var(--accent); stroke-width:2.2; }
 .legend i.arc { width:20px; height:0; border-radius:0; border-top:2px solid #9c8f76; vertical-align:middle; }
@@ -189,7 +191,7 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
     <button id="next" title="Next chapter">&rsaquo;</button>
   </div>
   <div class="search">
-    <input id="q" type="search" placeholder="Search a person, place, event or verse&hellip;" autocomplete="off">
+    <input id="q" type="search" placeholder="Search, or go to a verse: John 3:16, 约 3:16&hellip;" autocomplete="off">
     <div class="results" id="results"></div>
   </div>
   <span class="lnk" id="how" role="button" tabindex="0">How it works</span>
@@ -242,9 +244,73 @@ let loaded = { book:null, chapter:null, search:null };
 const bookTitle = (id) => (books.find((b) => b.id === id) || {}).title || id;
 function prettyRef(osis) {            // John.3.16 -> John 3:16
   const [b, c, v] = String(osis).split('.');
-  return v ? `${bookTitle(b)} ${c}:${v}` : osis;
+  return v ? `${chapterTitle(b)} ${c}:${v}` : osis;
 }
+// "Psalm 23", not "Psalms 23": the book is Psalms, one of them is a Psalm.
+function chapterTitle(id) { return id === 'Ps' ? 'Psalm' : bookTitle(id); }
 const label = (n) => (n.type === 'verse' ? prettyRef(n.id) : n.label);
+
+// ---- references typed by hand: "John 3:16", "Jn 3", "1 Sam 17:49", "约翰福音 3:16", "约3:16" ----------
+// Each line: the book's id, then other ways people write it (English short forms, Chinese full and short names).
+const BOOK_ALIASES = `
+Gen ge gn 创世记 创|Exod ex exo 出埃及记 出|Lev le lv 利未记 利|Num nu nm 民数记 民|Deut dt de 申命记 申
+Josh jos 约书亚记 书|Judg jdg jg 士师记 士|Ruth ru rt 路得记 得|1Sam 1sa 1sm 撒母耳记上 撒上|2Sam 2sa 2sm 撒母耳记下 撒下
+1Kgs 1ki 1kg 列王纪上 王上|2Kgs 2ki 2kg 列王纪下 王下|1Chr 1ch 历代志上 代上|2Chr 2ch 历代志下 代下
+Ezra ezr 以斯拉记 拉|Neh ne 尼希米记 尼|Esth est es 以斯帖记 斯|Job jb 约伯记 伯|Ps psa psalm pss 诗篇 诗
+Prov pr pro prv 箴言 箴|Eccl ecc ec qoh 传道书 传|Song sos so songofsongs canticles 雅歌 歌|Isa is 以赛亚书 赛
+Jer je 耶利米书 耶|Lam la 耶利米哀歌 哀|Ezek eze ezk 以西结书 结|Dan da dn 但以理书 但|Hos ho 何西阿书 何
+Joel jl 约珥书 珥|Amos am 阿摩司书 摩|Obad ob 俄巴底亚书 俄|Jonah jon jnh 约拿书 拿|Mic mi 弥迦书 弥
+Nah na 那鸿书 鸿|Hab hb 哈巴谷书 哈|Zeph zep zp 西番雅书 番|Hag hg 哈该书 该|Zech zec zc 撒迦利亚书 亚|Mal ml 玛拉基书 玛
+Matt mt 马太福音 太|Mark mk mr 马可福音 可|Luke lk lu 路加福音 路|John jn jhn 约翰福音 约|Acts ac 使徒行传 徒
+Rom ro rm 罗马书 罗|1Cor 1co 哥林多前书 林前|2Cor 2co 哥林多后书 林后|Gal ga 加拉太书 加|Eph ep 以弗所书 弗
+Phil php pp 腓立比书 腓|Col 歌罗西书 西|1Thess 1th 1thes 帖撒罗尼迦前书 帖前|2Thess 2th 2thes 帖撒罗尼迦后书 帖后
+1Tim 1ti 提摩太前书 提前|2Tim 2ti 提摩太后书 提后|Titus tit 提多书 多|Phlm phm philem 腓利门书 门|Heb 希伯来书 来
+Jas jm jam 雅各书 雅|1Pet 1pe 1pt 彼得前书 彼前|2Pet 2pe 2pt 彼得后书 彼后|1John 1jn 1jo 约翰一书 约一
+2John 2jn 2jo 约翰二书 约二|3John 3jn 3jo 约翰三书 约三|Jude jud 犹大书 犹|Rev re rv revelations apocalypse 启示录 启`;
+const squash = (s) => String(s).toLowerCase().replace(/[\s.]/g, '');
+let bookIndex = null;
+function buildBookIndex() {
+  bookIndex = new Map();
+  const add = (name, id) => { const key = squash(name); if (key && !bookIndex.has(key)) bookIndex.set(key, id); };
+  for (const b of books) { add(b.id, b.id); add(b.title, b.id); }
+  for (const entry of BOOK_ALIASES.split(/[|\n]/)) {
+    const [id, ...names] = entry.trim().split(/\s+/);
+    if (books.some((b) => b.id === id)) names.forEach((n) => add(n, id));
+  }
+}
+function findBook(name) {
+  if (!bookIndex) buildBookIndex();
+  let key = squash(name).replace(/^(iii|3rd|third)(?=[a-z])/, '3').replace(/^(ii|2nd|second)(?=[a-z])/, '2').replace(/^(i|1st|first)(?=[a-z]{2})/, '1');
+  if (bookIndex.has(key)) return bookIndex.get(key);
+  if (bookIndex.has(squash(name))) return bookIndex.get(squash(name));
+  if (key.length < 3) return null;
+  // an unfinished name: "gene", "philip", "1 cor"; only when it can mean one book
+  const hits = [...new Set(books.filter((b) => squash(b.title).startsWith(key)).map((b) => b.id))];
+  return hits.length === 1 ? hits[0] : null;
+}
+// "John 3:16" -> {book:'John', chapter:3, verse:16}; "Psalm 23" -> {book:'Ps', chapter:23}; "创世记" -> {book:'Gen', chapter:1}.
+// null when the text is not a reference, or names a chapter or verse the book does not have a chance of having.
+function parseReference(text) {
+  const q = String(text || '').trim().replace(/[：﹕]/g, ':').replace(/第(?=\s*\d)/g, '')
+    .replace(/(\d)\s*[章篇]/g, '$1:').replace(/(\d)\s*节/g, '$1').replace(/:\s*$/, '');
+  const m = /^(.*?[^\d\s:])\s*(\d{1,3})(?:\s*[:.,]\s*(\d{1,3}))?(?:\s*[-–—]\s*\d{1,3})?$/.exec(q);
+  const bookId = findBook(m ? m[1] : q);
+  if (!bookId) return null;
+  const book = books.find((b) => b.id === bookId);
+  if (!m) return /\d/.test(q) ? null : { book:bookId, chapter:1, verse:null, bare:true };   // a name alone: may also be a person
+  const chapter = +m[2], verse = m[3] ? +m[3] : null;
+  if (chapter < 1 || chapter > book.chapterCount || (verse !== null && (verse < 1 || verse > 176))) return null;
+  return { book:bookId, chapter, verse };
+}
+const refOsis = (r) => `${r.book}.${r.chapter}` + (r.verse ? `.${r.verse}` : '');
+const refLabel = (r) => r.bare ? bookTitle(r.book) : `${chapterTitle(r.book)} ${r.chapter}` + (r.verse ? `:${r.verse}` : '');
+function goRef(r) {
+  go({ search:null, book:r.book, chapter:r.chapter, focus:r.verse ? { type:'verse', id:refOsis(r) } : null });
+}
+// A name alone ("Ruth", "John") may mean the person, so it is only offered, never jumped to.
+const refOffer = (q) => { const r = parseReference(q); return r && (!r.bare || q.trim().length >= 3) ? r : null; };
+const refHit = (r) => `<h4>Go to</h4><div class="hit" data-type="ref" data-ref="${esc(refOsis(r))}">${esc(refLabel(r))}` +
+  `<small>Open this ${r.verse ? 'verse' : r.bare ? 'book' : 'chapter'} in the reader</small></div>`;
 
 // ---- URL state: #John.3  or  #John.3/verse/John.3.16 ------------------------
 // Search results use  #search/David  or  #search/David/person/david_994
@@ -298,7 +364,7 @@ async function loadChapter() {
     state.book = data.book;
     const b = books.find((x) => x.id === data.book);
     page.innerHTML =
-      `<h1>${esc(data.title)} ${data.chapter}</h1>` +
+      `<h1>${esc(data.book === 'Ps' ? 'Psalm' : data.title)} ${data.chapter}</h1>` +
       `<div class="sub">King James Version &middot; ${data.verses.length} verses &middot; select a verse or an underlined name &middot; double-click a word to look it up</div>` +
       `<div class="text${POETRY.has(data.book) ? ' poetry' : ''}">` +
       data.verses.map((v) => `<span class="v" data-ref="${esc(v.osisRef)}"><sup>${v.num}</sup>${renderVerseText(v)} </span>`).join('') +
@@ -409,6 +475,13 @@ function markSelected() {
     const hit = [...document.querySelectorAll('.res')].find((el) => el.dataset.type === state.focus.type && el.dataset.id === state.focus.id);
     if (hit) hit.classList.add('on');
   }
+  // The person or place in focus is picked out wherever the chapter names it.
+  document.querySelectorAll('.ent.cur').forEach((el) => el.classList.remove('cur'));
+  if (state.focus && (state.focus.type === 'person' || state.focus.type === 'place')) {
+    document.querySelectorAll('.ent').forEach((el) => {
+      if (el.dataset.type === state.focus.type && el.dataset.id === state.focus.id) el.classList.add('cur');
+    });
+  }
   document.querySelectorAll('.v.on').forEach((el) => el.classList.remove('on'));
   if (!state.focus || state.focus.type !== 'verse') return;
   const el = document.querySelector(`.v[data-ref="${CSS.escape(state.focus.id)}"]`);
@@ -501,7 +574,8 @@ function openConnect(box) {
       try {
         const data = await api(`/api/search?q=${encodeURIComponent(q)}`);
         if (token !== connectToken) return;
-        let html = '';
+        const ref = parseReference(q);
+        let html = ref && ref.verse ? `<h4>Verse</h4><div class="hit" data-type="verse" data-id="${esc(refOsis(ref))}">${esc(refLabel(ref))}</div>` : '';
         for (const [key, type, max] of [['Person', 'person', 5], ['Place', 'place', 3], ['Event', 'event', 3], ['Verse', 'verse', 3]]) {
           const items = (data.results[key] || []).slice(0, max);
           if (items.length) html += `<h4>${key === 'Person' ? 'People' : key + 's'}</h4>` + items.map((it) =>
@@ -720,8 +794,15 @@ async function go(change) {
   writeHash();
   await render();
 }
+function setTitle() {
+  const f = state.focus;
+  const where = state.search ? `\u201c${state.search}\u201d`
+    : f && f.type === 'verse' ? prettyRef(f.id) : `${chapterTitle(state.book)} ${state.chapter}`;
+  document.title = `${where} \u2014 VerseNet`;
+}
 async function render() {
   if (state.search) await loadSearch(); else await loadChapter();
+  setTitle();
   markSelected();
   await loadFocus();
 }
@@ -790,7 +871,8 @@ async function runSearch(q) {
   try {
     const data = await api(`/api/search?q=${encodeURIComponent(q)}`);
     if (token !== searchToken) return;
-    let html = '';
+    const ref = refOffer(q);
+    let html = ref ? refHit(ref) : '';
     for (const [key, type, max] of SEARCH_GROUPS) {
       const items = (data.results[key] || []).slice(0, max);
       if (!items.length) continue;
@@ -801,13 +883,15 @@ async function runSearch(q) {
     box.innerHTML = html ? html + `<div class="all">Press Enter to see all results</div>` : `<div class="empty">Nothing found for &ldquo;${esc(q)}&rdquo;</div>`;
   } catch (e) {
     if (token !== searchToken) return;
-    box.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+    const ref = refOffer(q);   // a reference needs no search: still offer it
+    box.innerHTML = (ref ? refHit(ref) : '') + `<div class="empty">${esc(e.message)}</div>`;
   }
   box.classList.add('open');
 }
 function pick(el) {
   const { type, id } = el.dataset;
   closeResults(); $('q').value = ''; $('q').blur();
+  if (type === 'ref') { const [b, c, v] = el.dataset.ref.split('.'); goRef({ book:b, chapter:+c, verse:v ? +v : null }); return; }
   if (type === 'book') go({ search:null, book:id, chapter:1, focus:null });
   else if (type === 'verse') go({ search:null, ...verseChapter(id), focus:{ type, id } });
   else go({ search:null, focus:{ type, id } });
@@ -817,6 +901,8 @@ function fullSearch() {
   if (!q) return;
   clearTimeout(searchTimer); searchToken++;     // drop any suggestion request still on its way
   closeResults(); $('q').blur();
+  const ref = parseReference(q);                 // "John 3:16", "约 3:16": go there, do not search for the words
+  if (ref && !ref.bare) { $('q').value = ''; goRef(ref); return; }
   loaded.search = null;                          // always fetch fresh results
   go({ search:q, focus:null });
 }
@@ -867,6 +953,12 @@ function aboutHtml(r) {
 <li>A curved line between two outer nodes means those two are also connected to each other: two verses that cite one another, a person named in a verse, a person who took part in an event. Point at a node to pick out its own lines. This is what a list cannot show.</li>
 <li>&ldquo;Showing 9 of 83&rdquo; means 83 connections exist and these 9 ranked highest.</li>
 <li>Select any node to make it the centre. The trail above the title shows the way you came, and each step can be selected to go back.</li>
+<li>A person or place in focus is highlighted wherever the chapter you are reading names it.</li>
+</ul>
+<h3>Getting around</h3>
+<ul>
+<li>Type a reference in the search box and press Enter to go straight there: <i>John 3:16</i>, <i>Jn 3</i>, <i>1 Sam 17:49</i>, <i>Psalm 23</i>, or in Chinese <i>约翰福音 3:16</i>, <i>约 3:16</i>, <i>诗篇 23</i>.</li>
+<li>Left and right arrows turn the chapter. With a verse selected, up and down move to the next verse. <b>/</b> jumps to the search box.</li>
 </ul>
 <h3>Connect to&hellip;: how two nodes are joined</h3>
 <ul>
@@ -897,12 +989,18 @@ $('about-close').onclick = hideAbout;
 $('about').addEventListener('click', (e) => { if (e.target === $('about')) hideAbout(); });
 $('f-close').onclick = () => go({ focus:null });
 
-// Left / right arrows turn the chapter, "/" jumps to the search box, Escape closes what is open.
+// Left / right arrows turn the chapter, up / down move the selected verse, "/" jumps to the search box, Escape closes what is open.
 document.addEventListener('keydown', (e) => {
   const typing = e.target instanceof Element && e.target.closest('input, select, textarea');
   if (e.ctrlKey || e.metaKey || e.altKey || typing) return;
   if (!$('about').hidden) { if (e.key === 'Escape') hideAbout(); return; }
   if (e.key === 'Escape' && state.focus && isNarrow()) go({ focus:null });
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !state.search && state.focus && state.focus.type === 'verse') {
+    // With a verse selected, up and down move the selection to the neighbouring verse.
+    const here = document.querySelector('.v.on');
+    const next = here && (e.key === 'ArrowDown' ? here.nextElementSibling : here.previousElementSibling);
+    if (next && next.classList.contains('v')) { e.preventDefault(); focusOn('verse', next.dataset.ref); }
+  }
   else if (e.key === 'ArrowLeft' && !state.search) step(-1);
   else if (e.key === 'ArrowRight' && !state.search) step(1);
   else if (e.key === '/') { e.preventDefault(); $('q').focus(); }
@@ -910,15 +1008,21 @@ document.addEventListener('keydown', (e) => {
 
 // ---- start -----------------------------------------------------------------
 (async function start() {
+  // The online server sleeps when idle and takes a few seconds to wake: say so instead of showing nothing.
+  const waking = setTimeout(() => {
+    $('page').innerHTML = `<div class="sub" style="margin-top:20px">Waking the server. The first visit after a pause takes a few seconds&hellip;</div>`;
+  }, 1200);
   try {
     const seen = new Set();   // never list a book twice, whatever the API returns
     books = (await api('/api/books'))
       .filter((b) => !seen.has(b.id) && seen.add(b.id))
       .map((b) => ({ id:b.id, title:b.title, chapterCount:b.chapterCount }));
   } catch (e) {
+    clearTimeout(waking);
     $('page').innerHTML = `<div class="err">Could not reach the VerseNet API: ${esc(e.message)}</div>`;
     return;
   }
+  clearTimeout(waking);
   $('book').innerHTML = books.map((b) => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('');
   let saved = '';
   try { saved = localStorage.getItem('versenet.read') || ''; } catch (e) { /* ignore */ }
