@@ -84,12 +84,17 @@ VERSE_LIST_PAGE = 150    # verses returned at a time when listing every verse th
 # other groups, in the same order, until k nodes are chosen.
 QUOTAS: dict[str, list[tuple[str, int]]] = {
     "verse": [("cross_ref", 4), ("event", 2), ("person", 2), ("place", 1)],
-    "person": [("event", 3), ("verse", 2), ("family", 2), ("place", 1), ("cited", 1), ("group", 0)],
-    "place": [("born", 2), ("died", 1), ("person", 3), ("verse", 3)],
+    # "with" = the people named in the same verses (Saul and Jonathan for David). It was missing
+    # until 2026-11-17: 732 people showed nothing but their verses. To make room, events went
+    # from 3 to 2, and "cited" only fills places that are otherwise free.
+    "person": [("event", 2), ("verse", 2), ("family", 2), ("with", 2), ("place", 1), ("cited", 0), ("group", 0)],
+    # "near" = the places named in the same verses. Accad is named once, with Babel, Erech and
+    # Calneh, and showed nothing but that verse. It has no place by right: it fills what is free.
+    "place": [("born", 2), ("died", 1), ("person", 3), ("verse", 3), ("near", 0)],
     "event": [("person", 3), ("sequence", 2), ("verse", 2), ("place", 1), ("event", 1)],
 }
 # A group never grows past this, however many slots are free.
-GROUP_CAPS = {"cross_ref": 6, "verse": 6, "event": 4, "family": 5, "person": 5, "cited": 3}
+GROUP_CAPS = {"cross_ref": 6, "verse": 6, "event": 4, "family": 5, "person": 5, "with": 4, "cited": 3, "near": 4}
 
 
 class NotFound(Exception):
@@ -745,6 +750,12 @@ def focus_person(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
         for g in sorted(set(x for x in person["memberOf"] if x))
     ]
 
+    with_rows = [] if person["slug"] in GENERIC_PEOPLE else co_people(run, "Person", slug, person["mentions"])
+    named_with = [
+        {"type": "person", "id": r["id"], "label": r["label"], "rel": "MENTIONED_WITH",
+         "score": r["score"], "together": r["together"], "reason": together_reason(r)}
+        for r in with_rows
+    ]
     cited_rows = [] if person["slug"] in GENERIC_PEOPLE else run(
         CITED_PEOPLE_QUERY, {"slug": slug, "votes": MIN_VOTES, "generic": sorted(GENERIC_PEOPLE),
                              "limit": CITED_CANDIDATES})
@@ -760,17 +771,55 @@ def focus_person(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
               "definition": center_definition(run, person.get("name"), person.get("description"), person.get("isPrimary"))}
     return _response(
         run, center,
-        {"family": family, "event": event_nodes, "verse": verse_nodes, "place": places, "cited": cited,
-         "group": groups_nodes},
+        {"family": family, "event": event_nodes, "verse": verse_nodes, "with": named_with, "place": places,
+         "cited": cited, "group": groups_nodes},
         k,
-        {"family": len(family), "event": len(event_nodes), "verse": person["mentions"],
+        {"family": len(family), "event": len(event_nodes), "verse": person["mentions"], "with": len(named_with),
          "place": len(places), "cited": len(cited), "group": len(groups_nodes)},
     )
 
 
 # --- Place -------------------------------------------------------------------
-def rank_place_people(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """People named with a place, the ones who belong to it first.
+def co_minimum(mentions: int | None) -> int:
+    """How many verses two names must share to count as belonging together.
+
+    Normally MIN_CO_MENTIONS: once can be chance. But 1,683 people and 612 places are named
+    in a single verse; for them once is all there is, and the others in that verse are the
+    only company the text gives them.
+    """
+    return max(1, min(MIN_CO_MENTIONS, int(mentions or 0)))
+
+
+def together_reason(row: dict[str, Any]) -> str:
+    if row["together"] == 1:
+        return "Named in the same verse"
+    return (f"Named together in {_plural(row['together'], 'verse')}, "
+            f"{max(1, round(100 * row['share']))}% of all their mentions")
+
+
+CO_PEOPLE_QUERY = """
+MATCH (c:{label} {{slug: $slug}})<-[:MENTIONS]-(v:Verse)-[:MENTIONS]->(p:{other})
+WHERE p <> c AND NOT p.slug IN $generic
+WITH p, count(DISTINCT v) AS together
+WHERE together >= $min
+RETURN p.slug AS id, p.name AS label, together,
+       COUNT {{ (p)<-[:MENTIONS]-(:Verse) }} AS total
+ORDER BY together DESC, label
+LIMIT $limit
+"""
+
+
+def co_people(run: RunQuery, label: str, slug: str, mentions: int | None, other: str = "Person") -> list[dict[str, Any]]:
+    """The people (or, with other="Place", the places) named in the same verses as a person or a
+    place, the ones who belong first."""
+    minimum = co_minimum(mentions)
+    rows = run(CO_PEOPLE_QUERY.format(label=label, other=other),
+               {"slug": slug, "generic": sorted(GENERIC_PEOPLE), "min": minimum, "limit": PLACE_CANDIDATES})
+    return rank_place_people(rows, minimum)
+
+
+def rank_place_people(rows: list[dict[str, Any]], minimum: int = MIN_CO_MENTIONS) -> list[dict[str, Any]]:
+    """People named with a place (or with a person), the ones who belong to it first.
 
     rows: {id, label, together, total}: verses naming both, and every verse naming
     the person. Adds share (together / total) and score; see PLACE_SHARE_POWER.
@@ -779,7 +828,7 @@ def rank_place_people(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     for row in rows:
         together = int(row.get("together") or 0)
         total = max(int(row.get("total") or 0), together)
-        if together < MIN_CO_MENTIONS:
+        if together < minimum:
             continue
         score = together * (together / (total + PLACE_SMOOTHING)) ** PLACE_SHARE_POWER
         ranked.append({**row, "together": together, "total": total,
@@ -808,20 +857,7 @@ def focus_place(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
         raise NotFound(f"Place not found: {slug}")
     place = found[0]
 
-    co_rows = run(
-        """
-        MATCH (pl:Place {slug: $slug})<-[:MENTIONS]-(v:Verse)-[:MENTIONS]->(p:Person)
-        WHERE NOT p.slug IN $generic
-        WITH p, count(DISTINCT v) AS together
-        WHERE together >= $min
-        RETURN p.slug AS id, p.name AS label, together,
-               COUNT { (p)<-[:MENTIONS]-(:Verse) } AS total
-        ORDER BY together DESC, label
-        LIMIT $limit
-        """,
-        {"slug": slug, "generic": sorted(GENERIC_PEOPLE), "min": MIN_CO_MENTIONS, "limit": PLACE_CANDIDATES},
-    )
-    co_rows = rank_place_people(co_rows)
+    co_rows = co_people(run, "Place", slug, place["mentions"])
     verse_rows = run(
         """
         MATCH (pl:Place {slug: $slug})<-[:MENTIONS]-(v:Verse)
@@ -843,19 +879,21 @@ def focus_place(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
              "score": r.get("mentions") or 0, "reason": "Died here"} for r in by_mentions(place["died"])]
     together = [{"type": "person", "id": r["id"], "label": r["label"], "rel": "MENTIONED_WITH",
                  "score": r["score"], "together": r["together"],
-                 "reason": f"Named together in {_plural(r['together'], 'verse')}, "
-                           f"{max(1, round(100 * r['share']))}% of all their mentions"}
+                 "reason": together_reason(r)}
                 for r in co_rows]
     verses = [{"type": "verse", "id": v["ref"], "label": v["ref"], "text": v["text"], "rel": "MENTIONS",
                "score": v.get("importance") or 0, "reason": "Most-cited verse naming this place"}
               for v in verse_rows]
+    near = [{"type": "place", "id": r["id"], "label": r["label"], "rel": "MENTIONED_WITH",
+             "score": r["score"], "together": r["together"], "reason": together_reason(r)}
+            for r in co_people(run, "Place", slug, place["mentions"], other="Place")]
 
     center = {"type": "place", "id": place["slug"], "label": place["label"], "featureType": place.get("featureType"),
               "latitude": place.get("latitude"), "longitude": place.get("longitude"), "mentions": place["mentions"],
               "definition": center_definition(run, place.get("label"), place.get("description"), place.get("isPrimary"))}
     return _response(
-        run, center, {"born": born, "died": died, "person": together, "verse": verses}, k,
-        {"born": len(born), "died": len(died), "person": len(co_rows), "verse": place["mentions"]},
+        run, center, {"born": born, "died": died, "person": together, "verse": verses, "near": near}, k,
+        {"born": len(born), "died": len(died), "person": len(co_rows), "verse": place["mentions"], "near": len(near)},
     )
 
 

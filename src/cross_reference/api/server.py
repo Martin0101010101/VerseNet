@@ -412,6 +412,8 @@ SEARCH_TOKEN = re.compile(r"[A-Za-z0-9]+")
 NAME_TYPE_LIMITS = {"Person": 10, "Place": 5, "Event": 5, "Book": 5, "Dictionary": 5}
 # A name typed exactly lists everyone who has it: 26 people are called Zechariah, and with
 # the limit of 10 the other 16 could not be reached by searching for their own name.
+# A title that begins with the name counts as the name: the patriarch is stored as name "Israel",
+# title "Jacob (Israel)", and a search for Jacob used to open a Jacob named in two verses.
 EXACT_NAME_LIMIT = 40
 VERSE_LIMIT = 20
 VERSE_MORE = 50          # verses added by each "show more" in the results
@@ -487,7 +489,8 @@ RETURN type,
                  WHEN 'Book' THEN toString(node.bookOrder)
                  ELSE null END AS extra,
        mentions, node.alsoCalled AS also,
-       toLower(coalesce(node.name, node.title, node.term)) IN $exact AS exact,
+       (toLower(coalesce(node.name, node.title, node.term)) IN $exact
+        OR any(e IN $exact WHERE toLower(coalesce(node.title, '')) STARTS WITH e + ' (')) AS exact,
        score * (1 + log10(1 + mentions) / 2) AS rank
 ORDER BY exact DESC, CASE WHEN exact THEN mentions ELSE 0 END DESC, rank DESC
 """

@@ -256,10 +256,82 @@ class CitedPeople(unittest.TestCase):
 
     def test_it_is_one_group_of_the_person_graph_with_a_small_share(self):
         quota = dict(focus.QUOTAS["person"])
-        self.assertEqual(quota["cited"], 1)
+        self.assertEqual(quota["cited"], 0)                      # only where a place is free
         self.assertLess(focus.GROUP_CAPS["cited"], focus.GROUP_CAPS["family"])
         order = [name for name, _ in focus.QUOTAS["person"]]
-        self.assertLess(order.index("family"), order.index("cited"))   # the story comes first
+        self.assertLess(order.index("with"), order.index("cited"))   # what the text says comes first
+
+    def test_free_places_go_to_the_people_the_story_does_not_reach(self):
+        # Elijah: one event, no family, no place. The free places are shared out.
+        person = lambda i, group: {"type": "person", "id": f"{group}{i}", "label": f"{group}{i}"}
+        groups = {"event": [{"type": "event", "id": "Prophecies of Elijah"}],
+                  "verse": [{"type": "verse", "id": f"1Kgs.18.{i}"} for i in range(5)],
+                  "with": [person(i, "with") for i in range(6)], "cited": [person(i, "cited") for i in range(6)]}
+        chosen = focus.allocate(groups, focus.QUOTAS["person"], 9)
+        counts = {g: sum(1 for n in chosen if n["group"] == g) for g in ("event", "verse", "with", "cited")}
+        self.assertEqual(counts, {"event": 1, "verse": 4, "with": 3, "cited": 1})
+
+    def test_a_full_graph_has_no_place_for_them(self):
+        # David: events, verses, family, companions and a place fill all nine.
+        node = lambda kind, group, i: {"type": kind, "id": f"{group}{i}"}
+        groups = {"event": [node("event", "event", i) for i in range(3)], "verse": [node("verse", "verse", i) for i in range(5)],
+                  "family": [node("person", "family", i) for i in range(5)], "with": [node("person", "with", i) for i in range(5)],
+                  "place": [node("place", "place", 0)], "cited": [node("person", "cited", i) for i in range(5)]}
+        chosen = focus.allocate(groups, focus.QUOTAS["person"], 9)
+        self.assertEqual([n["group"] for n in chosen],
+                         ["event", "event", "verse", "verse", "family", "family", "with", "with", "place"])
+
+
+class NamedTogether(unittest.TestCase):
+    """People named in the same verses as a person or a place."""
+
+    def test_once_is_enough_only_for_a_name_that_appears_once(self):
+        self.assertEqual(focus.co_minimum(1), 1)
+        self.assertEqual(focus.co_minimum(2), 2)
+        self.assertEqual(focus.co_minimum(896), focus.MIN_CO_MENTIONS)
+        self.assertEqual(focus.co_minimum(0), 1)
+        self.assertEqual(focus.co_minimum(None), 1)
+
+    def test_people_in_the_one_verse_of_an_obscure_name(self):
+        rows = [{"id": "a", "label": "Abda", "together": 1, "total": 2}]
+        self.assertEqual(focus.rank_place_people(rows), [])                 # the usual floor of two
+        ranked = focus.rank_place_people(rows, 1)
+        self.assertEqual(focus.together_reason(ranked[0]), "Named in the same verse")
+
+    def test_davids_company_on_the_real_counts(self):
+        rows = [{"id": "jesus", "label": "Jesus", "together": 60, "total": 1832},
+                {"id": "saul", "label": "Saul", "together": 111, "total": 265},
+                {"id": "jonathan", "label": "Jonathan", "together": 35, "total": 83},
+                {"id": "solomon", "label": "Solomon", "together": 53, "total": 273}]
+        ranked = focus.rank_place_people(rows)
+        self.assertEqual([r["id"] for r in ranked], ["saul", "solomon", "jonathan", "jesus"])
+        self.assertEqual(focus.together_reason(ranked[0]), "Named together in 111 verses, 42% of all their mentions")
+
+    def test_the_query_asks_with_the_floor_for_that_name(self):
+        asked = []
+
+        def run(cypher, params=None):
+            asked.append((cypher, params))
+            return [{"id": "amittai", "label": "Amittai", "together": 1, "total": 2}]
+        found = focus.co_people(run, "Person", "obscure_1", 1)
+        self.assertEqual(asked[0][1]["min"], 1)
+        self.assertIn("(c:Person {slug: $slug})", asked[0][0])
+        self.assertEqual(len(found), 1)
+        self.assertEqual(focus.co_people(run, "Place", "jerusalem_636", 800), [])   # once is not enough there
+        self.assertEqual(asked[1][1]["min"], focus.MIN_CO_MENTIONS)
+        focus.co_people(run, "Place", "accad_7", 1, other="Place")                  # the towns named with a town
+        self.assertIn("->(p:Place)", asked[2][0])
+
+    def test_places_nearby_only_fill_what_is_free(self):
+        self.assertEqual(dict(focus.QUOTAS["place"])["near"], 0)
+        full = {"born": [{"type": "person", "id": f"b{i}"} for i in range(3)], "died": [{"type": "person", "id": "d0"}],
+                "person": [{"type": "person", "id": f"p{i}"} for i in range(5)],
+                "verse": [{"type": "verse", "id": f"v{i}"} for i in range(6)],
+                "near": [{"type": "place", "id": f"n{i}"} for i in range(5)]}
+        self.assertNotIn("near", [n["group"] for n in focus.allocate(full, focus.QUOTAS["place"], 9)])
+        sparse = {"verse": [{"type": "verse", "id": "Gen.10.10"}], "near": full["near"]}
+        self.assertEqual([n["group"] for n in focus.allocate(sparse, focus.QUOTAS["place"], 9)],
+                         ["verse", "near", "near", "near", "near"])
 
 
 class ReaderRules(unittest.TestCase):

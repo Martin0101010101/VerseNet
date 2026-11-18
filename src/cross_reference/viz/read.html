@@ -247,7 +247,7 @@ const COLOR = { verse:'var(--verse)', person:'var(--person)', place:'var(--place
 const GROUP_TITLE = {
   cross_ref:'Cross-references', event:'Events', person:'People', place:'Places', family:'Family',
   verse:'Key verses', group:'Tribe or group', born:'Born here', died:'Died here',
-  sequence:'Before and after', cited:'Joined by cross-references',
+  sequence:'Before and after', cited:'Joined by cross-references', with:'Named together', near:'Named in the same verses',
 };
 const KIND = { verse:'Verse', person:'Person', place:'Place', event:'Event', group:'Tribe or group' };
 const K_DEFAULT = 9, K_MORE = 15;
@@ -1099,6 +1099,7 @@ function aboutHtml(r) {
 <li><b>Events</b> they took part in, longest first.</li>
 <li><b>Key verses</b>: the most-cited verse, naming them, from each of those events. (Simply taking the most-cited verses that mention a famous name gave verses about someone else.)</li>
 <li><b>Family</b>: parents first, then the spouse or children named most often.</li>
+<li><b>Named together</b>: the people named in the same verses, ranked like the people at a place. For David: Saul and Jonathan. Someone named in a single verse is shown with the others in that verse.</li>
 <li><b>Joined by cross-references</b>, with a <b>dashed line</b>: people whose verses are cross-referenced with this person&rsquo;s verses at least ${r.citedMinPairs} times. Elijah has no family in the data and shares his event with no one; the cross-references join him to John the Baptist, Enoch and Elisha. Ranked like the people at a place, so that the most-named people are not first for everyone. Use <b>Connect to&hellip;</b> to see the verses.</li>
 <li>Where they were born and where they died.</li>
 </ul>
@@ -1107,6 +1108,7 @@ function aboutHtml(r) {
 <li>People born there and people who died there.</li>
 <li>The people who belong to the place: named in the same verses at least ${r.minCoMentions} times, and ranked by how often together with how large a share of that person&rsquo;s own mentions it is. Counting alone put Moses above Rahab at Jericho, because Moses is named everywhere.</li>
 <li>The most-cited verses that name it.</li>
+<li>Where there is room, the places named in the same verses. A town named once, in a list of towns, is shown with the towns beside it.</li>
 </ul>
 <h3>${dot('event')}When you select an event</h3>
 <ul>

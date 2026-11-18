@@ -191,6 +191,29 @@ What they cannot test: drawing, clicking, layout, the phone. Those still need a 
 
 **Takeaway**: before building on a conclusion, go back and verify it. If "no event at all" had not been checked, this round's help text would have repeated the mistake. And once tests are written, ask "can they catch an error?"; the way to find out is to break something on purpose.
 
+### 13. Round 7: David's graph had no Saul in it (already past midnight)
+
+When the last round ended, 1,271 people still had graphs with only one or two nodes. Claude had written "probably people who appear once or twice, but that has not been checked". This round it checked.
+
+**It had guessed half right.** Of those 1,271 people, 1,132 really do appear in only one verse. But "so there is nothing to show" was wrong: most of them appear in that verse together with others, four other people on average. A person's graph had never used the information "people in the same verse". A place's graph had it from the first day ("the people who belong to this place"); a person's never did.
+
+**Only then did it turn out this was not just about minor people.** David's graph had no Saul and no Jonathan. Elijah's had no Ahab. Esther's had no Mordecai. Paul's had no Barnabas. These people have no family link, and often no shared event; they simply appear in the same verses again and again. Nobody had noticed until now.
+
+Now a person has one more group, "Named together":
+
+- David: Saul, Solomon, Jonathan, Abner, Joab
+- Elijah: Ahab, Elisha, Jesus, Baal, Jezebel
+- Esther: Mordecai, Haman
+- Paul: Barnabas, Silas, Timothy
+
+**This time there was a cost, and Claude told me straight:** the nine places are fixed, so adding this group took events from 3 down to 2. "Death of David" is no longer among David's first nine (it is still there under Show more). The group added last round, "people joined by cross-references", also dropped a level and appears only when the graph has room. Its reason: what the text says outright comes before what the cross-references suggest. I agree.
+
+**The result on all the data:** people with only one or two nodes went from 1,271 to 228, places from 793 to 303. Not one graph has fewer nodes than before.
+
+**One more caught on the way:** searching "Jacob" gave, first, a Jacob who appears twice. The real Jacob is stored under the name "Israel"; only his title is "Jacob (Israel)". Fixed now. It also means the "Jacob" among the 44 well-known people in round 5 was the wrong man, and Claude said it did not recompute that round's totals.
+
+**Takeaway**: the biggest gap was not found at the edges. It came from working backwards from a dull question, "why do these 1,271 people have nothing?", and then finding David was missing something too. And writing down "not checked" was useful: it became the next round's question.
+
 ---
 
 ## 2026-11-16 · The first complete version
