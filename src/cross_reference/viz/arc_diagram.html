@@ -165,7 +165,8 @@ function testament(bookId) {
   return b && (b.testament || '').includes('New') ? 'NT' : 'OT';
 }
 function bookTitle(id) { return (books.find((b) => b.id === id) || {}).title || id; }
-function prettyRef(osis) { const [b, c, v] = String(osis).split('.'); return v ? `${bookTitle(b)} ${c}:${v}` : osis; }
+// One psalm is a Psalm: "Psalm 37:4", as the reader writes it.
+function prettyRef(osis) { const [b, c, v] = String(osis).split('.'); return v ? `${b === 'Ps' ? 'Psalm' : bookTitle(b)} ${c}:${v}` : osis; }
 const readerLink = (osis) => { const [b, c] = String(osis).split('.'); return `/#${b}.${c}/verse/${encodeURIComponent(osis)}`; };
 
 // ---- Colour: blue = within the Old Testament, green = within the New,

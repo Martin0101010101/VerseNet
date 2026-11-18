@@ -567,6 +567,24 @@ def people_who(run: Callable[..., list[dict[str, Any]]], slugs: list[str]) -> di
             for r in run(PERSON_WHO_QUERY, {"slugs": slugs})}
 
 
+# Which Gibeah? 192 of the 1,274 places share a name with another, and the graph records
+# nothing to tell them apart but where the text first names them and how often.
+PLACE_WHERE_QUERY = """
+MATCH (p:Place) WHERE p.slug IN $slugs
+OPTIONAL MATCH (p)<-[:MENTIONS]-(v:Verse)
+WITH p, v ORDER BY v.verseId
+RETURN p.slug AS slug, count(v) AS mentions, head(collect(v.osisRef)) AS first
+"""
+
+
+def places_where(run: Callable[..., list[dict[str, Any]]], slugs: list[str]) -> dict[str, dict[str, Any]]:
+    """{slug: {first, mentions}} for the places in a list of search results."""
+    if not slugs:
+        return {}
+    return {r["slug"]: {"first": r.get("first"), "mentions": r.get("mentions") or 0}
+            for r in run(PLACE_WHERE_QUERY, {"slugs": slugs})}
+
+
 def rank_family(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Parents first, then spouses and children by how often they are named."""
     best: dict[str, dict[str, Any]] = {}

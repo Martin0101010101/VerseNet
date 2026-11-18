@@ -180,6 +180,7 @@ class SearchQueryBuilderTests(unittest.TestCase):
     def test_tokens_strip_lucene_syntax(self):
         self.assertEqual(server.search_tokens('Moses* OR "x"~3 (AND) ^9'), ["moses", "or", "x", "3", "and", "9"])
         self.assertEqual(server.search_tokens("  !!!  "), [])
+        self.assertEqual(server.search_tokens("David's house, Zion\u2019s sake"), ["david", "house", "zion", "sake"])
 
     def test_name_query_is_strict_unless_fuzzy_requested(self):
         self.assertEqual(server.name_lucene_query(["jesus"]), "(jesus^4 OR jesus*^2)")
@@ -211,8 +212,10 @@ class FullTextSearchTests(unittest.TestCase):
         def fake_run_query(cypher, params=None):
             params = params or {}
             calls.append((cypher, params))
-            if "p.slug IN $slugs" in cypher:      # who each person in the results is
+            if "(p:Person) WHERE p.slug IN $slugs" in cypher:      # who each person in the results is
                 return who_rows or []
+            if "(p:Place) WHERE p.slug IN $slugs" in cypher:
+                return []
             if "entity_name_ft" in cypher:
                 return name_rows
             if "verse_text_ft" in cypher:
@@ -246,7 +249,7 @@ class FullTextSearchTests(unittest.TestCase):
         self.assertEqual(list(payload["results"]), ["Person", "Verse"])
 
     def test_duplicates_removed_and_type_limits_applied(self):
-        rows = [self.person(f"Person {i}", f"p_{i}") for i in range(15)] + [self.person("Person 0", "p_0")]
+        rows = [self.person(f"Person {i}", f"p_{i}", exact=False) for i in range(15)] + [self.person("Person 0", "p_0", exact=False)]
         rows += [{"type": "Dictionary", "label": "Abda", "id": "Abda", "description": "x", "extra": None,
                   "mentions": 0, "exact": True, "rank": 1.0}] * 3
         fake, _ = self.fake_db(rows, {})
@@ -298,6 +301,27 @@ class FullTextSearchTests(unittest.TestCase):
         self.assertEqual(people[0]["first"], "Matt.27.56")
         self.assertEqual(people[0]["mentions"], 14)
         self.assertEqual(people[0]["description"], "")   # the count is not said twice
+
+    def test_everyone_with_the_exact_name_is_listed(self):
+        rows = [self.person("Zechariah", f"zechariah_{i}", 30 - i) for i in range(26)]
+        rows += [self.person(f"Zechariah the {i}th", f"other_{i}", exact=False) for i in range(15)]
+        fake, _ = self.fake_db(rows, {})
+        with patch.object(server, "run_query", side_effect=fake):
+            people = self.client.get("/api/search", params={"q": "Zechariah"}).json()["results"]["Person"]
+        self.assertEqual(len(people), 26)                       # all the exact ones, and no padding after them
+        self.assertTrue(all(p["id"].startswith("zechariah_") for p in people))
+
+    def test_places_with_one_name_are_told_apart(self):
+        def fake_run_query(cypher, params=None):
+            if "entity_name_ft" in cypher:
+                return [FuzzyNameFallbackTests.place("Gibeah", "gibeah_466"), FuzzyNameFallbackTests.place("Gibeah", "gibeah_467")]
+            if "(p:Place) WHERE p.slug IN $slugs" in cypher:
+                return [{"slug": "gibeah_466", "mentions": 41, "first": "Josh.18.28"},
+                        {"slug": "gibeah_467", "mentions": 2, "first": "Josh.15.57"}]
+            return []
+        with patch.object(server, "run_query", side_effect=fake_run_query):
+            places = self.client.get("/api/search", params={"q": "Gibeah"}).json()["results"]["Place"]
+        self.assertEqual([(p["first"], p["mentions"]) for p in places], [("Josh.18.28", 41), ("Josh.15.57", 2)])
 
     def test_a_line_of_scripture_puts_verses_first(self):
         god = self.person("God", "god_1324", 4000, exact=False)
@@ -375,7 +399,7 @@ class FuzzyNameFallbackTests(unittest.TestCase):
             if "entity_name_ft" in cypher:
                 name_queries.append(params["q"])
                 return fuzzy_rows if "~" in params["q"] else strict_rows
-            if "verse_text_ft" in cypher:
+            if "verse_text_ft" in cypher or "WHERE p.slug IN $slugs" in cypher:
                 return []
             raise AssertionError("Unexpected query: " + cypher)
 
@@ -408,6 +432,8 @@ class FuzzyNameFallbackTests(unittest.TestCase):
                 return [{"total": 74}]
             if "verse_text_ft" in cypher:
                 return [verse]
+            if "WHERE p.slug IN $slugs" in cypher:
+                return []
             raise AssertionError("Unexpected query: " + cypher)
 
         with patch.object(server, "run_query", side_effect=fake_run_query):

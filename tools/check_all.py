@@ -16,7 +16,9 @@ What it does:
     4. asks for the verse list of every person, place and event it checked, and
        compares its length with the number the focus graph shows ("Named in 896 verses");
     5. counts the verses each chapter marks as its most cross-referenced;
-    6. with --verses, also asks for the focus graph of every verse (slow).
+    6. searches for the name of every person and place it checked, and looks for
+       that person or place among the results (skip with --no-search);
+    7. with --verses, also asks for the focus graph of every verse (slow).
 
 It only reads. It needs nothing but Python: no database password, no packages.
 
@@ -28,6 +30,7 @@ A run FAILS (exit code 1) when it finds something that is always a fault:
     - an event "before" that is later than the event, or "after" that is earlier
     - a verse list whose length is not the number shown under the title
     - a chapter that marks more key verses than the rule allows, or a weak one
+    - a person or place that a search for its own name does not find
 Everything else is printed for a person to judge: how many nodes the graphs
 show, the slowest requests, and how many before/after steps are uneven.
 
@@ -189,6 +192,35 @@ def check_lists(base, kind, answers, workers, report):
                 report.failures.append(("list", node_id, "list is empty"))
 
 
+def check_search(base, kind, answers, workers, report):
+    """Searching for a name must find everyone who has it (26 people are called Zechariah)."""
+    group = "Person" if kind == "person" else "Place"
+    by_name = {}
+    for node_id, data in answers.items():
+        center = data.get("center") or {}
+        name = center.get("name") or center.get("label")
+        if name:
+            by_name.setdefault(name, []).append(node_id)
+
+    def one(name):
+        return name, get(base, "/api/search?q=" + quote(name))
+
+    not_first = 0
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for name, (status, data, seconds) in pool.map(one, list(by_name)):
+            report.checked["search"] = report.checked.get("search", 0) + 1
+            report.times.setdefault("search", []).append((seconds, name))
+            if status != 200 or data is None:
+                report.failures.append(("search", name, "no answer" if status == 0 else f"HTTP {status}"))
+                continue
+            found = [item.get("id") for item in (data.get("results") or {}).get(group) or []]
+            for node_id in by_name[name]:
+                if node_id not in found:
+                    report.failures.append(("search", node_id, f"a search for its own name does not find it: {name}"))
+            not_first += 1 if found and found[0] not in by_name[name] else 0
+    return len(by_name), not_first
+
+
 def read_chapters(base, workers, limit):
     """Every (book, chapter): the names linked in the text and the verse references."""
     status, books, _ = get(base, "/api/books")
@@ -265,6 +297,7 @@ def main():
     parser.add_argument("--url", default=LOCAL, help=f"address of the API (default {LOCAL})")
     parser.add_argument("--online", action="store_true", help=f"check the deployed site, {ONLINE}")
     parser.add_argument("--verses", action="store_true", help="also check every verse (several minutes)")
+    parser.add_argument("--no-search", action="store_true", help="skip searching for every name")
     parser.add_argument("--workers", type=int, default=6, help="requests at the same time (default 6)")
     parser.add_argument("--limit", type=int, default=0, help="check only the first N of each kind (a quick run)")
     args = parser.parse_args()
@@ -297,6 +330,10 @@ def main():
     for kind, answers in (("person", people), ("place", places), ("event", events)):
         check_lists(base, kind, answers, args.workers, report)
 
+    searched = None
+    if not args.no_search:
+        searched = [check_search(base, kind, answers, args.workers, report) for kind, answers in (("person", people), ("place", places))]
+
     if args.verses:
         run_all(base, "verse", verses[:args.limit or None], args.workers, report)
 
@@ -306,6 +343,10 @@ def main():
         if kind in report.sizes or (kind in report.checked and kind != "list"):
             sizes = report.sizes.get(kind, {})
             print(f"  {kind:8}{report.checked[kind]:>9,}" + "".join(f"{sizes.get(b, 0):>8,}" for b in ("0", "1-2", "3-6", "7+")))
+
+    if searched:
+        print(f"\nSearch: {searched[0][0]:,} names of people and {searched[1][0]:,} names of places searched; "
+              f"for {searched[0][1] + searched[1][1]} of them the first result is something else with a similar name")
 
     print("\nSpeed (seconds per request, with several running at once)")
     for kind, times in report.times.items():

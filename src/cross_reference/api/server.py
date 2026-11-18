@@ -410,6 +410,9 @@ def health() -> dict[str, str]:
 # ---------------------------------------------------------------------------
 SEARCH_TOKEN = re.compile(r"[A-Za-z0-9]+")
 NAME_TYPE_LIMITS = {"Person": 10, "Place": 5, "Event": 5, "Book": 5, "Dictionary": 5}
+# A name typed exactly lists everyone who has it: 26 people are called Zechariah, and with
+# the limit of 10 the other 16 could not be reached by searching for their own name.
+EXACT_NAME_LIMIT = 40
 VERSE_LIMIT = 20
 VERSE_MORE = 50          # verses added by each "show more" in the results
 SEARCH_TYPE_ORDER = ["Person", "Place", "Event", "Book", "Dictionary", "Verse"]
@@ -418,6 +421,7 @@ SEARCH_TYPE_ORDER = ["Person", "Place", "Event", "Book", "Dictionary", "Verse"]
 def search_tokens(q: str) -> list[str]:
     """Lowercase word tokens. Only letters and digits survive, so user input can
     never inject Lucene syntax; lowercase 'and'/'or' are not Lucene operators."""
+    q = re.sub(r"['\u2019]s\b", "", q)   # "David's" is a search for David, not for David and the letter s
     return [t.lower() for t in SEARCH_TOKEN.findall(q)][:8]
 
 
@@ -483,7 +487,7 @@ RETURN type,
                  WHEN 'Book' THEN toString(node.bookOrder)
                  ELSE null END AS extra,
        mentions, node.alsoCalled AS also,
-       toLower(coalesce(node.name, node.title, node.term)) = $exact AS exact,
+       toLower(coalesce(node.name, node.title, node.term)) IN $exact AS exact,
        score * (1 + log10(1 + mentions) / 2) AS rank
 ORDER BY exact DESC, rank DESC
 """
@@ -595,7 +599,8 @@ def _fulltext_search(query: str, verse_offset: int = 0) -> dict[str, Any]:
     if verse_offset:
         return {"results": grouped, "true_verse_count": 0, "verse_match": None}
 
-    exact = " ".join(tokens)
+    # The name as typed and as split into words: "Egypt's" is a place of its own in the data.
+    exact = sorted({" ".join(tokens), query.strip().lower()})
     name_rows = run_query(NAME_SEARCH_CYPHER, {"q": name_lucene_query(tokens), "exact": exact})
     name_match = "exact"
     if len(name_rows) < NAME_FUZZY_THRESHOLD and verse_match != "all":
@@ -610,7 +615,8 @@ def _fulltext_search(query: str, verse_offset: int = 0) -> dict[str, Any]:
         if item_type not in NAME_TYPE_LIMITS or row["id"] is None:
             continue
         key = (item_type, row["id"])
-        if key in seen or len(grouped.get(item_type, [])) >= NAME_TYPE_LIMITS[item_type]:
+        limit = EXACT_NAME_LIMIT if row.get("exact") else NAME_TYPE_LIMITS[item_type]
+        if key in seen or len(grouped.get(item_type, [])) >= limit:
             continue
         seen.add(key)
         description = row["description"] or ""
@@ -634,6 +640,15 @@ def _fulltext_search(query: str, verse_offset: int = 0) -> dict[str, Any]:
             person.update(known)
             if person["description"].startswith("Mentioned in "):
                 person["description"] = ""   # the count is shown with the first verse instead
+
+    places = grouped.get("Place", [])
+    where = focus.places_where(run_query, [p["id"] for p in places])
+    for place in places:
+        known = where.get(place["id"])
+        if known:
+            place.update(known)
+            if place["description"].startswith("Mentioned in "):
+                place["description"] = ""
 
     names = [item for items in grouped.values() for item in items]
     if verses:

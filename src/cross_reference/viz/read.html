@@ -458,7 +458,7 @@ const hasCjk = (s) => /[\u3400-\u9fff]/.test(s);
 function resultRow(it, type) {
   const name = type === 'verse' ? prettyRef(it.id) : it.label;
   const tag = type === 'place' && it.extra ? it.extra : type === 'event' && it.extra ? (it.extra < 0 ? Math.abs(it.extra) + ' BC' : 'AD ' + it.extra) : '';
-  const who = type === 'person' ? personLine(it) : '';
+  const who = type === 'person' || type === 'place' ? personLine(it) : '';   // a place has no family: first verse and count
   return `<div class="res" data-type="${type}" data-id="${esc(it.id)}"><b>${esc(name)}</b>` +
     (tag ? `<span class="tag">${esc(tag)}</span>` : '') +
     (who ? `<div class="who">${esc(who)}</div>` : '') +
@@ -701,7 +701,7 @@ function openConnect(box) {
           const items = (data.results[key] || []).slice(0, max);
           if (items.length) html += `<h4>${key === 'Person' ? 'People' : key + 's'}</h4>` + items.map((it) =>
             `<div class="hit" data-type="${type}" data-id="${esc(it.id)}">${esc(type === 'verse' ? prettyRef(it.id) : it.label)}` +
-            ((type === 'person' && personLine(it)) || it.description ? `<small>${esc((type === 'person' && personLine(it)) || plainText(it.description))}</small>` : '') + `</div>`).join('');
+            (personLine(it) || it.description ? `<small>${esc(personLine(it) || plainText(it.description))}</small>` : '') + `</div>`).join('');
         }
         list.innerHTML = html || `<div class="empty">Nothing found for &ldquo;${esc(q)}&rdquo;</div>`;
       } catch (e) { list.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
@@ -1021,7 +1021,7 @@ async function runSearch(q) {
       if (!items.length) continue;
       html += `<h4>${key === 'Person' ? 'People' : key + 's'}</h4>` + items.map((it) =>
         `<div class="hit" data-type="${type}" data-id="${esc(it.id)}">${esc(type === 'verse' ? prettyRef(it.id) : it.label)}` +
-        ((type === 'person' && personLine(it)) || it.description ? `<small>${esc((type === 'person' && personLine(it)) || plainText(it.description))}</small>` : '') + `</div>`).join('');
+        (personLine(it) || it.description ? `<small>${esc(personLine(it) || plainText(it.description))}</small>` : '') + `</div>`).join('');
     }
     box.innerHTML = html ? html + `<div class="all">Press Enter to see all results</div>` : `<div class="empty">Nothing found for &ldquo;${esc(q)}&rdquo;</div>`;
   } catch (e) {
