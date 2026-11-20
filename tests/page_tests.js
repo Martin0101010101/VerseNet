@@ -221,6 +221,34 @@ test('links inside a description are shown as their words only', () => {
   assert.strictEqual(page(`plainText('cut in the words [Ru')`), 'cut in the words Ru');
 });
 
+test('a label in the picture never runs past the edge', () => {
+  const W = 560;
+  // rightmost node of the picture: the label starts at 461 and has 99 units left
+  const room = page(`labelRoom('start', 461, ${W}, false)`);
+  assert.ok(room >= 12 && room <= 16, `about 14 letters fit, got ${room}`);
+  assert.strictEqual(page(`fitLabel('Matthias replaces Judas', null, ${room}, false)`).length, room);
+  assert.ok(page(`fitLabel('Matthias replaces Judas', null, ${room}, false)`).endsWith('\u2026'));
+  // a verse keeps its chapter and verse: the short form, not a cut
+  assert.strictEqual(page(`fitLabel('1 Corinthians 15:55', '1Cor 15:55', ${room}, false)`), '1Cor 15:55');
+  assert.strictEqual(page(`fitLabel('John 3:16', 'John 3:16', ${room}, false)`), 'John 3:16');
+  // a label above or below a node is centred and has the whole width
+  assert.strictEqual(page(`fitLabel('Matthias replaces Judas', null, labelRoom('middle', 280, ${W}, false), false)`), 'Matthias replaces Judas');
+  // on the left the room is what lies before the label
+  assert.ok(page(`labelRoom('end', 99, ${W}, false)`) === room);
+  // on a phone the type is larger, so fewer letters fit, and a verse is always short
+  assert.ok(page(`labelRoom('start', 461, ${W}, true)`) < room);
+  assert.strictEqual(page(`fitLabel('1 Corinthians 15:55', '1Cor 15:55', 14, true)`), '1Cor 15:55');
+});
+
+test('only close spellings and a suggestion: nothing is opened by itself', () => {
+  const fuzzy = results({ query: 'shepard', suggest: 'Shepherd', name_match: 'fuzzy', verse_match: null,
+    results: { Person: [{ label: 'Shear-jashub', id: 'shear_1' }] } });
+  assert.strictEqual(page(`topResult(${JSON.stringify(fuzzy)})`), null);
+  const withVerses = results({ query: 'Jerusalam', suggest: 'Jerusalem', name_match: 'fuzzy', verse_match: 'fuzzy',
+    results: { Place: [{ label: 'Jerusalem', id: 'jerusalem_636' }], Verse: [verse('Ps.122.6')] } });
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(page(`topResult(${JSON.stringify(withVerses)})`))), { type: 'place', id: 'jerusalem_636' });
+});
+
 test('a path has an address made of its two ends', () => {
   const id = page(`pathId({ type:'person', id:'ruth_2450' }, { type:'person', id:'david_994' })`);
   assert.strictEqual(id, 'person:ruth_2450|person:david_994');

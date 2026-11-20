@@ -547,6 +547,16 @@ RETURN p.slug AS slug, p.gender AS gender, p.alsoCalled AS alsoCalled, mentions,
 """
 
 
+def other_names(also_called: Any) -> list[str]:
+    """The other names of a person, from the data's alsoCalled.
+
+    That field also holds common nouns ("mother" for Mary, the mother of Jesus), and the page
+    printed "also called mother". A name starts with a capital letter; the rest is left out.
+    """
+    names = [n.strip() for n in str(also_called or "").split(",")]
+    return [n for n in names if n[:1].isupper()]
+
+
 def person_who(row: dict[str, Any]) -> str:
     """'also called Magdalene', 'wife of Cleophas', 'son of Jesse'. Empty when nothing is recorded.
 
@@ -554,9 +564,7 @@ def person_who(row: dict[str, Any]) -> str:
     are known), else a spouse, else up to two children.
     """
     parts = []
-    # alsoCalled also holds common nouns ("mother" for Mary); a name starts with a capital.
-    names = [n.strip() for n in str(row.get("alsoCalled") or "").split(",")]
-    names = [n for n in names if n[:1].isupper()][:2]
+    names = other_names(row.get("alsoCalled"))[:2]
     if names:
         parts.append("also called " + ", ".join(names))
     gender = row.get("gender")
@@ -767,7 +775,7 @@ def focus_person(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
     ]
 
     center = {"type": "person", "id": person["slug"], "label": person["label"],
-              "alsoCalled": person.get("alsoCalled"), "mentions": person["mentions"],
+              "alsoCalled": ",".join(other_names(person.get("alsoCalled"))) or None, "mentions": person["mentions"],
               "definition": center_definition(run, person.get("name"), person.get("description"), person.get("isPrimary"))}
     return _response(
         run, center,

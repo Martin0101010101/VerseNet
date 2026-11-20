@@ -10,6 +10,25 @@ Entries before October 2026 were reconstructed from project notes and file histo
 
 ---
 
+## 2026-11-20 · Looking at the page
+
+**Finishing and checking: the first time the page was looked at as a picture**
+- **Why only now**: through rounds 2 to 7 every screenshot of the local page timed out, so each change to the page was checked by reading its structure (which elements exist, what text they hold) and never by eye. Each of those entries says so. Today a screenshot of the deployed site worked, and the views added in those rounds were looked at one by one: a verse, Elijah, the search for "Mary", a line of scripture, a misspelling, a path, the list of David's verses, the help panel, and three phone-sized frames
+- **What looked right**: the mark beside key verses, the dashed lines and their legend, the line that says which Mary, the small row of names above a line of scripture, "Did you mean", the cross-reference pairs in a path, the verse list, the help panel
+- **What was wrong, and could not have been seen in the structure:**
+  - **A label ran off the edge of the picture.** "Matthias replaces Judas", on the right of Mary's graph, was cut by the frame after "J". Labels were cut at 24 letters wherever they stood, but a label at the far right has room for about 14. Measured on the page: letters are 5.2 to 6.7 units wide. Now each label is fitted to the room between its start and the edge; a verse that does not fit is written short ("1Cor 15:55", which keeps chapter and verse) and anything else is cut with a mark. The picture is also 600 units wide instead of 560, which gives the two sides about three letters more
+  - **"also called mother".** Under "Mary (Mother of Jesus)". Round 3 had already found that the data's `alsoCalled` holds common nouns and filtered them from the search results; the title of the panel was not filtered. One function now serves both
+  - **A path was titled "Elijah → John".** Which John? The ends of a path now use the title when there is one: "John the Baptist"
+  - **A misspelling opened a stranger.** "shepard" showed "Did you mean Shepherd?" on the left and, on the right, the graph of Shear-jashub, the first of the close spellings. When there are only close spellings and a suggestion, nothing is opened
+  - **The trail kept growing across searches**: "John 3:16 › Elijah › Mary › Psalm 23:1 › Shear-jashub › David" after four unrelated searches. The trail is the way from node to node; a new search now starts it again
+  - **On a phone, a search opened the panel over its own results**, because the best match is opened straight away. On a phone it no longer is
+  - **Opened straight on a search, the book and chapter boxes said "Genesis" and nothing.** They now always say where the reading is
+- **Kept from happening again**: three page tests added (a label never passes the edge and a verse keeps its numbers; only close spellings open nothing; the frame in the HTML and the size the script draws in must agree, since they are written in two places)
+- **Not verified**: these fixes were made without a running local server, so they have been checked by the tests and not yet by eye. That is the first thing to do after deploying. A real phone is still untried: the three frames were 390 pixels wide on a laptop
+- Tests: 134 -> 135 in Python; the page's own tests 16 -> 18
+
+---
+
 ## 2026-11-18 · The people a person is named with
 
 **Using it as a reader would: round 7 (who are the 1,271 people with almost nothing to show?)**

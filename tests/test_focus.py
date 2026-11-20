@@ -206,6 +206,9 @@ class WhichPerson(unittest.TestCase):
 
     def test_a_common_noun_is_not_a_name(self):
         self.assertEqual(focus.person_who(self.row(alsoCalled="mother")), "")
+        self.assertEqual(focus.other_names("mother"), [])
+        self.assertEqual(focus.other_names("Lord,Son, Christ"), ["Lord", "Son", "Christ"])
+        self.assertEqual(focus.other_names(None), [])
 
     def test_father_before_mother(self):
         row = self.row(gender="Male", parents=[{"name": "Bathsheba", "gender": "Female"}, {"name": "David", "gender": "Male"}])

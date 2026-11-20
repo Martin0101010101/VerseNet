@@ -206,8 +206,10 @@ def resolve(run: RunQuery, node_type: str, node_id: str) -> dict[str, Any]:
                    "ORDER BY CASE WHEN e.title = $id THEN 0 ELSE 1 END LIMIT 1", {"id": node_id})
     elif node_type in ("person", "place"):
         label = "Person" if node_type == "person" else "Place"
+        # The title when there is one: "John the Baptist" and "Mary (Mother of Jesus)" say who is
+        # meant; the bare names "John" and "Mary" do not.
         rows = run(f"MATCH (n:{label}) WHERE n.slug = $id OR toLower(n.name) = toLower($id) "
-                   "RETURN n.slug AS id, n.name AS label, n.gender AS gender, null AS text "
+                   "RETURN n.slug AS id, coalesce(n.title, n.name) AS label, n.gender AS gender, null AS text "
                    "ORDER BY CASE WHEN n.slug = $id THEN 0 ELSE 1 END, COUNT { (n)<-[:MENTIONS]-(:Verse) } DESC LIMIT 1",
                    {"id": node_id})
     else:

@@ -62,6 +62,15 @@ class PageStructure(unittest.TestCase):
         groups = {name for quota in focus.QUOTAS.values() for name, _ in quota}
         self.assertEqual(sorted(groups - titled), [])
 
+    def test_the_picture_is_drawn_in_the_frame_the_page_gives_it(self):
+        """The frame is written in the HTML and the drawing size in the script: they must agree,
+        or everything is drawn off-centre and the labels on one side are cut."""
+        frame = re.search(r'<svg id="graph" viewBox="0 0 (\d+) (\d+)"', self.html)
+        drawn = re.search(r"const W = (\d+), H = (\d+), cx = W / 2", self.script)
+        self.assertIsNotNone(frame)
+        self.assertIsNotNone(drawn)
+        self.assertEqual(frame.groups(), drawn.groups())
+
     def test_nothing_is_left_for_the_console(self):
         self.assertEqual(re.findall(r"\bconsole\.log\(|\bdebugger\b|\balert\(", self.script), [])
 

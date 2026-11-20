@@ -220,7 +220,7 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
   <aside id="focus">
     <button id="f-close" aria-label="Close the connections panel">&times;</button>
     <div id="f-head"></div>
-    <svg id="graph" viewBox="0 0 560 420" role="img" aria-label="Focus graph"></svg>
+    <svg id="graph" viewBox="0 0 600 420" role="img" aria-label="Focus graph"></svg>
     <div id="f-list"></div>
   </aside>
 </main>
@@ -410,9 +410,7 @@ async function loadChapter() {
     $('p-next').onclick = () => step(1);
     loaded = { book:data.book, chapter:data.chapter, search:null };
     $('reader').scrollTop = 0;
-    $('book').value = data.book;
-    $('chapter').innerHTML = Array.from({ length:b ? b.chapterCount : data.chapter }, (_, i) => `<option>${i + 1}</option>`).join('');
-    $('chapter').value = data.chapter;
+    showPlace();
     const pos = position();
     $('prev').disabled = pos.first; $('next').disabled = pos.last;
     $('p-prev').style.visibility = pos.first ? 'hidden' : ''; $('p-next').style.visibility = pos.last ? 'hidden' : '';
@@ -519,6 +517,9 @@ async function moreSearchVerses() {
   } catch (e) { button.disabled = false; button.textContent = `${e.message}. Try again`; }
 }
 function topResult(data) {
+  // Only close spellings, and a suggestion on offer: open nothing. "shepard" used to open
+  // Shear-jashub, a name that merely looks similar, beside "Did you mean Shepherd?".
+  if (data.suggest && data.name_match === 'fuzzy' && !(data.results.Verse || []).length) return null;
   for (const [key, , type] of resultGroups(data)) {
     if (type === 'book' || type === 'word') continue;
     const first = (data.results[key] || [])[0];
@@ -535,7 +536,7 @@ async function loadSearch() {
     page.innerHTML = searchHtml(data);
     loaded = { book:null, chapter:null, search:state.search };
     $('reader').scrollTop = 0;
-    if (!state.focus) {            // open the best match straight away
+    if (!state.focus && !isNarrow()) {   // open the best match straight away; on a phone the panel would cover the results
       const top = topResult(data);
       if (top) {
         state.focus = top;
@@ -588,6 +589,25 @@ async function loadList(more) {
     if (!more) page.innerHTML = `<a class="back">&lsaquo; Back to reading</a><div class="err">${esc(e.message)}</div>`;
     loaded = { book:null, chapter:null, search:null, list:null };
   }
+}
+
+// ---- labels in the picture ----
+// How many letters fit between where a label starts and the edge of the picture.
+// A label on the right starts at tx and runs to the right edge; on the left it ends at tx;
+// above or below a node it is centred. Letters are about 6.4 units wide (9.1 on a phone,
+// where the type is larger). Found 2026-11-20: "Matthias replaces Judas" ran off the edge.
+function labelRoom(side, tx, width, narrow) {
+  const room = side === 'start' ? width - tx : side === 'end' ? tx : 2 * Math.min(tx, width - tx);
+  return Math.max(4, Math.floor((room - 4) / (narrow ? 9.1 : 6.4)));
+}
+// The label that fits: the full one, else the short form of a verse (1Cor 15:55, which keeps
+// chapter and verse where cutting "1 Corinthians 15:55" would lose them), else cut with a mark.
+function fitLabel(full, short, room, narrow) {
+  const max = Math.min(room, narrow ? 14 : 24);
+  if (narrow && short) return short.length > max ? short.slice(0, max - 1) + '\u2026' : short;
+  if (full.length <= max) return full;
+  if (short && short.length <= max) return short;
+  return full.slice(0, max - 1) + '\u2026';
 }
 
 function markSelected() {
@@ -823,7 +843,8 @@ function drawFocus(data) {
 
   // Graph: centre in the middle, neighbours evenly on an ellipse, grouped by kind.
   const svg = $('graph'); svg.style.display = '';
-  const W = 560, H = 420, cx = W / 2, cy = H / 2, rx = 168, ry = 138, n = nodes.length;
+  // 600 wide (it was 560): the labels at the two sides get 20 units more, about three letters.
+  const W = 600, H = 420, cx = W / 2, cy = H / 2, rx = 168, ry = 138, n = nodes.length;
   const maxScore = {};
   nodes.forEach((x) => { maxScore[x.group] = Math.max(maxScore[x.group] || 0, x.score || 0); });
   let edges = '', dots = '';
@@ -839,10 +860,7 @@ function drawFocus(data) {
     const side = Math.cos(a) > 0.25 ? 'start' : Math.cos(a) < -0.25 ? 'end' : 'middle';
     const tx = side === 'start' ? x1 + 13 : side === 'end' ? x1 - 13 : x1;
     const ty = side === 'middle' ? (Math.sin(a) < 0 ? y1 - 14 : y1 + 24) : y1 + 4;
-    // On a phone the picture is small: larger type, so shorter labels (1Cor 15:55, not 1 Corinthians 15:55).
-    const maxLen = narrow ? 14 : 24;
-    let text = narrow && x.type === 'verse' ? shortRef(x.id) : label(x);
-    if (text.length > maxLen) text = text.slice(0, maxLen - 1) + '…';
+    const text = fitLabel(label(x), x.type === 'verse' ? shortRef(x.id) : null, labelRoom(side, tx, W, narrow), narrow);
     dots += `<g class="node fade${x.type === 'group' ? ' static' : ''}" data-i="${i}" data-key="${esc(x.type + ':' + x.id)}" style="animation-delay:${i * 35}ms; transform-origin:${x1.toFixed(0)}px ${y1.toFixed(0)}px">` +
       `<title>${esc(label(x))} — ${esc(x.reason)}</title>` +
       `<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="8.5" fill="${COLOR[x.type]}"/>` +
@@ -936,6 +954,8 @@ async function go(change) {
   // Leaving the chapter for a search or a list: remember it, so Back returns there
   // and not to the chapter of whichever verse was looked at last.
   if ((change.search || change.list) && !state.search && !state.list) returnTo = { book:state.book, chapter:state.chapter };
+  // A new search is a new start: the trail is the way from node to node, and typing is not a step on it.
+  if (change.search && change.search !== state.search) trail = [];
   Object.assign(state, change, { k:K_DEFAULT });
   writeHash();
   await render();
@@ -946,7 +966,16 @@ function setTitle() {
     : f && f.type === 'verse' ? prettyRef(f.id) : `${chapterTitle(state.book)} ${state.chapter}`;
   document.title = `${where} \u2014 VerseNet`;
 }
+// The book and chapter boxes always say where the reading is, also while a search or a list
+// is on the left. Opened straight on a search, they used to show Genesis and an empty chapter.
+function showPlace() {
+  const b = books.find((x) => x.id === state.book);
+  $('book').value = state.book;
+  $('chapter').innerHTML = Array.from({ length:b ? b.chapterCount : state.chapter }, (_, i) => `<option>${i + 1}</option>`).join('');
+  $('chapter').value = state.chapter;
+}
 async function render() {
+  showPlace();
   if (state.search) await loadSearch(); else if (state.list) await loadList(); else await loadChapter();
   setTitle();
   markSelected();
