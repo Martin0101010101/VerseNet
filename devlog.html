@@ -397,6 +397,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#looking-at-the-page">2026-11-20 · Looking at the page</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-people-a-person-is-named-with">2026-11-18 · The people a person is named with</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#after-the-repair-measuring-again">2026-11-17 · After the repair: measuring again</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#focus-graph-reader-dictionary">2026-11-16 · Focus graph, reader, dictionary</a></li>
@@ -427,6 +428,29 @@ document.write(`
 <p class="admonition-title">Note</p>
 <p>Entries before October 2026 were reconstructed from project notes and file history, so their dates are approximate.</p>
 </div>
+<hr class="docutils" />
+<section id="looking-at-the-page">
+<h2>2026-11-20 · Looking at the page<a class="headerlink" href="#looking-at-the-page" title="Permalink to this heading">#</a></h2>
+<p><strong>Finishing and checking: the first time the page was looked at as a picture</strong></p>
+<ul class="simple">
+<li><p><strong>Why only now</strong>: through rounds 2 to 7 every screenshot of the local page timed out, so each change to the page was checked by reading its structure (which elements exist, what text they hold) and never by eye. Each of those entries says so. Today a screenshot of the deployed site worked, and the views added in those rounds were looked at one by one: a verse, Elijah, the search for “Mary”, a line of scripture, a misspelling, a path, the list of David’s verses, the help panel, and three phone-sized frames</p></li>
+<li><p><strong>What looked right</strong>: the mark beside key verses, the dashed lines and their legend, the line that says which Mary, the small row of names above a line of scripture, “Did you mean”, the cross-reference pairs in a path, the verse list, the help panel</p></li>
+<li><p><strong>What was wrong, and could not have been seen in the structure:</strong></p>
+<ul>
+<li><p><strong>A label ran off the edge of the picture.</strong> “Matthias replaces Judas”, on the right of Mary’s graph, was cut by the frame after “J”. Labels were cut at 24 letters wherever they stood, but a label at the far right has room for about 14. Measured on the page: letters are 5.2 to 6.7 units wide. Now each label is fitted to the room between its start and the edge; a verse that does not fit is written short (“1Cor 15:55”, which keeps chapter and verse) and anything else is cut with a mark. The picture is also 600 units wide instead of 560, which gives the two sides about three letters more</p></li>
+<li><p><strong>“also called mother”.</strong> Under “Mary (Mother of Jesus)”. Round 3 had already found that the data’s <code class="docutils literal notranslate"><span class="pre">alsoCalled</span></code> holds common nouns and filtered them from the search results; the title of the panel was not filtered. One function now serves both</p></li>
+<li><p><strong>A path was titled “Elijah → John”.</strong> Which John? The ends of a path now use the title when there is one: “John the Baptist”</p></li>
+<li><p><strong>A misspelling opened a stranger.</strong> “shepard” showed “Did you mean Shepherd?” on the left and, on the right, the graph of Shear-jashub, the first of the close spellings. When there are only close spellings and a suggestion, nothing is opened</p></li>
+<li><p><strong>The trail kept growing across searches</strong>: “John 3:16 › Elijah › Mary › Psalm 23:1 › Shear-jashub › David” after four unrelated searches. The trail is the way from node to node; a new search now starts it again</p></li>
+<li><p><strong>On a phone, a search opened the panel over its own results</strong>, because the best match is opened straight away. On a phone it no longer is</p></li>
+<li><p><strong>Opened straight on a search, the book and chapter boxes said “Genesis” and nothing.</strong> They now always say where the reading is</p></li>
+</ul>
+</li>
+<li><p><strong>Kept from happening again</strong>: three page tests added (a label never passes the edge and a verse keeps its numbers; only close spellings open nothing; the frame in the HTML and the size the script draws in must agree, since they are written in two places)</p></li>
+<li><p><strong>Not verified</strong>: these fixes were made without a running local server, so they have been checked by the tests and not yet by eye. That is the first thing to do after deploying. A real phone is still untried: the three frames were 390 pixels wide on a laptop</p></li>
+<li><p>Tests: 134 -&gt; 135 in Python; the page’s own tests 16 -&gt; 18</p></li>
+</ul>
+</section>
 <hr class="docutils" />
 <section id="the-people-a-person-is-named-with">
 <h2>2026-11-18 · The people a person is named with<a class="headerlink" href="#the-people-a-person-is-named-with" title="Permalink to this heading">#</a></h2>
@@ -1408,6 +1432,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#looking-at-the-page">2026-11-20 · Looking at the page</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-people-a-person-is-named-with">2026-11-18 · The people a person is named with</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#after-the-repair-measuring-again">2026-11-17 · After the repair: measuring again</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#focus-graph-reader-dictionary">2026-11-16 · Focus graph, reader, dictionary</a></li>

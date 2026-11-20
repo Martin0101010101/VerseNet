@@ -397,6 +397,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#really-seeing-the-page-for-the-first-time">2026-11-20 · Really seeing the page for the first time</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#after-fixing-the-data-measuring-again">2026-11-17 · After fixing the data, measuring again</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#measuring-again-empty-places-went-from-265-to-0">1. Measuring again: empty places went from 265 to 0</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#slow-queries-for-common-names-there-was-no-such-thing">2. “Slow queries for common names”: there was no such thing</a></li>
@@ -452,6 +453,27 @@ document.write(`
 <h1>Personal log<a class="headerlink" href="#personal-log" title="Permalink to this heading">#</a></h1>
 <p>My own notes on the project: what was hard, what I got wrong first, and how the project got from one idea to the next. The <a class="reference internal" href="devlog.html"><span class="doc std std-doc">dev log</span></a> is the formal record, with the numbers.</p>
 <p>I write these notes in Chinese mixed with English, the way I actually think. This page is an English translation; the original is the <a class="reference internal" href="devlog-personal-zh.html"><span class="doc std std-doc">Chinese version</span></a>. Newest first.</p>
+<hr class="docutils" />
+<section id="really-seeing-the-page-for-the-first-time">
+<h2>2026-11-20 · Really seeing the page for the first time<a class="headerlink" href="#really-seeing-the-page-for-the-first-time" title="Permalink to this heading">#</a></h2>
+<p>Back after two days. I chose “finishing and checking”, not more features.</p>
+<p><strong>Something I had not taken in before:</strong> from round 2 to round 7, every screenshot Claude tried timed out, so every change it made to the page was confirmed by reading the page’s structure (which element is there, what text is in it). <strong>Not once did it actually see the picture.</strong> It wrote “I have not seen how the page looks” in its report every round; that sentence appeared six rounds in a row.</p>
+<p>Today it opened the deployed site in a new tab and the screenshot worked. Claude went through everything added in those rounds, one view at a time.</p>
+<p><strong>What looked fine:</strong> the ◆ marks, the dashed lines and their legend, the “which Mary” line, the small row of names above a verse search, Did you mean, the cross-references in a path, the verse list, the help panel.</p>
+<p><strong>Problems that could only be found by looking:</strong></p>
+<ol class="arabic simple">
+<li><p><strong>Text ran out of the picture.</strong> On the right of Mary’s graph there is an event called “Matthias replaces Judas”; the picture showed only “Matthias replaces J”, the rest cut off by the frame. The cause: labels were cut at 24 letters wherever they were, but that rightmost position has room for only about 14.</p></li>
+<li><p><strong>“also called mother”.</strong> Under the title of the panel for the mother of Jesus. Round 3 had in fact found that this field in the data contains common nouns, but filtered it only in the search results; the panel title was not filtered.</p></li>
+<li><p><strong>A path was titled “Elijah → John”.</strong> Which John? Now it says “John the Baptist”.</p></li>
+<li><p><strong>Searching shepard, the left side said “Did you mean Shepherd?” while the right side opened someone called Shear-jashub.</strong></p></li>
+<li><p><strong>The trail kept getting longer</strong>: after four unrelated searches it read “John 3:16 › Elijah › Mary › Psalm 23:1 › Shear-jashub › David”.</p></li>
+<li><p><strong>On a phone, a search made the panel cover the search results.</strong></p></li>
+<li><p><strong>Opening a search link directly, the book box at the top showed “Genesis” and a blank.</strong></p></li>
+</ol>
+<p>All seven are fixed, with three tests added.</p>
+<p><strong>One thing Claude was clear about:</strong> my local server was not running while it fixed these, so these seven fixes are <strong>again confirmed only by tests, not yet by eye</strong>. The first thing after deploying is to look again.</p>
+<p><strong>Takeaway</strong>: “the structure is right” and “it looks right” are two different things. With 134 tests passing and the full check passing, a label still ran outside the frame. And the sentence that kept coming back in the reports, “I have not verified X”, is not politeness; it is an IOU.</p>
+</section>
 <hr class="docutils" />
 <section id="after-fixing-the-data-measuring-again">
 <h2>2026-11-17 · After fixing the data, measuring again<a class="headerlink" href="#after-fixing-the-data-measuring-again" title="Permalink to this heading">#</a></h2>
@@ -913,6 +935,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#really-seeing-the-page-for-the-first-time">2026-11-20 · Really seeing the page for the first time</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#after-fixing-the-data-measuring-again">2026-11-17 · After fixing the data, measuring again</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#measuring-again-empty-places-went-from-265-to-0">1. Measuring again: empty places went from 265 to 0</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#slow-queries-for-common-names-there-was-no-such-thing">2. “Slow queries for common names”: there was no such thing</a></li>

@@ -6,6 +6,34 @@ I write these notes in Chinese mixed with English, the way I actually think. Thi
 
 ---
 
+## 2026-11-20 · Really seeing the page for the first time
+
+Back after two days. I chose "finishing and checking", not more features.
+
+**Something I had not taken in before:** from round 2 to round 7, every screenshot Claude tried timed out, so every change it made to the page was confirmed by reading the page's structure (which element is there, what text is in it). **Not once did it actually see the picture.** It wrote "I have not seen how the page looks" in its report every round; that sentence appeared six rounds in a row.
+
+Today it opened the deployed site in a new tab and the screenshot worked. Claude went through everything added in those rounds, one view at a time.
+
+**What looked fine:** the ◆ marks, the dashed lines and their legend, the "which Mary" line, the small row of names above a verse search, Did you mean, the cross-references in a path, the verse list, the help panel.
+
+**Problems that could only be found by looking:**
+
+1. **Text ran out of the picture.** On the right of Mary's graph there is an event called "Matthias replaces Judas"; the picture showed only "Matthias replaces J", the rest cut off by the frame. The cause: labels were cut at 24 letters wherever they were, but that rightmost position has room for only about 14.
+2. **"also called mother".** Under the title of the panel for the mother of Jesus. Round 3 had in fact found that this field in the data contains common nouns, but filtered it only in the search results; the panel title was not filtered.
+3. **A path was titled "Elijah → John".** Which John? Now it says "John the Baptist".
+4. **Searching shepard, the left side said "Did you mean Shepherd?" while the right side opened someone called Shear-jashub.**
+5. **The trail kept getting longer**: after four unrelated searches it read "John 3:16 › Elijah › Mary › Psalm 23:1 › Shear-jashub › David".
+6. **On a phone, a search made the panel cover the search results.**
+7. **Opening a search link directly, the book box at the top showed "Genesis" and a blank.**
+
+All seven are fixed, with three tests added.
+
+**One thing Claude was clear about:** my local server was not running while it fixed these, so these seven fixes are **again confirmed only by tests, not yet by eye**. The first thing after deploying is to look again.
+
+**Takeaway**: "the structure is right" and "it looks right" are two different things. With 134 tests passing and the full check passing, a label still ran outside the frame. And the sentence that kept coming back in the reports, "I have not verified X", is not politeness; it is an IOU.
+
+---
+
 ## 2026-11-17 · After fixing the data, measuring again
 
 In the morning I ran `fix_missing_mentions.py` on the local and the online database, which restored 1,280 relationships, deployed, and sent the site to my professor. In the evening I had Claude do the three things left over from yesterday. The result was interesting: only one of the three was really "doing something"; for the other two the conclusion was **no change needed**.
