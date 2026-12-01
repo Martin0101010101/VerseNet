@@ -444,7 +444,7 @@ document.write(`
 <li><p>Before it touched anything real, its file handling was tried on fake files shaped like the real ones: only the password line changes, Windows line endings and every other line are kept, the YAML still reads, and passwords that would not fit in both files (spaces, quotes, under 12 characters) are refused</p></li>
 </ul>
 </li>
-<li><p><strong>Not verified</strong>: the online pages were checked by their answers (200, and the right content for John 3 and David), not looked at; the keep-alive has not run on GitHub yet; whether Aura counts a read as use is not known, so it may not keep the instance awake. That the old password no longer works was not tried: only the shared chat holds it</p></li>
+<li><p><strong>Not verified</strong>: whether Aura counts a read as use is not known, so the keep-alive may not keep the instance awake; that takes a week to see. Run once by hand on GitHub after the push: success in 8 seconds, log “attempt 1: {“status”:”ok”,”neo4j”:”connected”}”. After the redeploy the online page John 3:16 was looked at, not only its answers. That the old password no longer works was not tried: only the shared chat holds it</p></li>
 <li><p>Tests: unchanged, 135 in Python and 18 for the page, all passing</p></li>
 </ul>
 <p><strong>Using it as a reader would: round 8 (as the professor would open it first)</strong></p>
