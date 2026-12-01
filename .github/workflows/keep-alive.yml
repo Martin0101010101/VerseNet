@@ -1,0 +1,42 @@
+name: Keep the online database awake
+
+# Why (2026-11-30): AuraDB Free pauses an instance after a few days with no use,
+# and deletes it after 30 days paused. Between 2026-11-20 and 2026-11-30 nobody
+# opened the site, the instance paused, and the online reader showed nothing.
+# Once a day this asks the deployed API for /api/health, which runs one query
+# on the database ("RETURN 1"), so the instance is used every day.
+#
+# Not yet known: whether Aura counts a read like this as use. If the instance
+# still pauses with this running, this does not work and something else is needed.
+
+on:
+  schedule:
+    - cron: "0 13 * * *"   # every day at 13:00 UTC (8 in the morning in Michigan, in winter)
+  workflow_dispatch:       # can also be run by hand from the Actions tab
+
+permissions:
+  contents: read           # reads nothing from the repository; needs no more
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Ask the API to query the database
+        run: |
+          url="https://versenet-657723931017.us-central1.run.app/api/health"
+          # Cloud Run may be asleep: the first request can take several seconds, so try a few times.
+          for attempt in 1 2 3 4 5; do
+            body=$(curl -s --max-time 60 "$url" || true)
+            echo "attempt $attempt: $body"
+            # /api/health answers 200 even when the database is unreachable, with
+            # {"status": "error", ...}. Only "connected" means the query ran.
+            if echo "$body" | grep -q '"neo4j": *"connected"'; then
+              echo "The database answered."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::The database did not answer. Is the Aura instance paused? See docs/guide/deployment.md"
+          exit 1

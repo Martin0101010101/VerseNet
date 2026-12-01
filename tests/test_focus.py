@@ -595,6 +595,9 @@ class FocusEndpoint(unittest.TestCase):
         self.assertEqual(home.status_code, 200)
         self.assertIn("id=\"reader\"", home.text)
         self.assertEqual(self.client.get("/read").text, home.text)
+        # A browser must ask whether the page changed: after a deploy, an old copy with the new API is broken.
+        for address in ("/", "/read", "/arc"):
+            self.assertEqual(self.client.get(address).headers.get("cache-control"), "no-cache", address)
         # The separate search page is retired: its address redirects to the reader.
         plain = self.client.get("/search", follow_redirects=False)
         self.assertEqual((plain.status_code, plain.headers["location"]), (307, "/"))

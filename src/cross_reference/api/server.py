@@ -181,9 +181,20 @@ def is_safe_rel_type(rel_type: str) -> bool:
     return bool(re.fullmatch(r"[A-Z_][A-Z0-9_]*", rel_type))
 
 
+# "no-cache" means: keep a copy, but ask the server whether it is still current before using it.
+# Without it a browser decides for itself how long a page stays fresh, and after a deploy a
+# returning reader got the old page with the new API (seen 2026-11-20: the page from before
+# the deploy was still shown an hour after it). The cost: the page, about 80 KB, is sent on every visit.
+PAGE_HEADERS = {"Cache-Control": "no-cache"}
+
+
+def _page(name: str) -> FileResponse:
+    return FileResponse(VIZ_DIR / name, headers=PAGE_HEADERS)
+
+
 @app.get("/")
 def serve_home() -> FileResponse:
-    return FileResponse(VIZ_DIR / "read.html")
+    return _page("read.html")
 
 
 @app.get("/search")
@@ -198,12 +209,12 @@ def serve_search(q: str = "") -> RedirectResponse:
 
 @app.get("/arc")
 def serve_arc() -> FileResponse:
-    return FileResponse(VIZ_DIR / "arc_diagram.html")
+    return _page("arc_diagram.html")
 
 
 @app.get("/read")
 def serve_reader() -> FileResponse:
-    return FileResponse(VIZ_DIR / "read.html")
+    return _page("read.html")
 
 
 @app.get("/api/chapter/{book}/{chapter}")
