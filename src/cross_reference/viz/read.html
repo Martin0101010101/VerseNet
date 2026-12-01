@@ -42,6 +42,8 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
 .page { max-width:640px; margin:0 auto; font-family:var(--serif); }
 .page h1 { font-weight:400; font-size:30px; margin-bottom:6px; }
 .page .sub { font-family:var(--sans); font-size:12px; color:var(--muted); margin-bottom:26px; }
+/* Who the data says wrote the chapter: a tradition, so it says so. Under the title, once per chapter. */
+.page .by { font-family:var(--serif); font-style:italic; font-size:15px; color:var(--ink2); margin:-2px 0 8px; }
 .text { font-size:19px; line-height:1.85; }
 .v { cursor:pointer; border-radius:3px; padding:2px 0; transition:background .15s; }
 .v:hover { background:#f2ead8; }
@@ -95,6 +97,8 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
 .c-event { background:var(--event); } .c-group { background:var(--group); }
 #f-title { font-family:var(--serif); font-size:24px; font-weight:400; margin:8px 0 4px; }
 #f-sub { font-size:13px; color:var(--ink2); line-height:1.55; font-family:var(--serif); font-style:italic; }
+#f-wrote { font-size:13px; color:var(--ink2); line-height:1.55; margin-top:3px; }
+#f-wrote a { color:var(--verse); border-bottom:1px dotted var(--verse); cursor:pointer; }
 #f-meta { font-size:12px; color:var(--muted); margin:6px 0 0; }
 #graph { width:100%; height:auto; display:block; margin:6px 0 2px; }
 .edge { stroke:#cfc4ae; fill:none; }
@@ -401,6 +405,30 @@ function renderVerseText(v) {
   return out + plain(md.slice(last));
 }
 
+// Who the data says wrote this chapter, under its title. These are traditional attributions
+// (Moses for Genesis and Job, Paul for Hebrews), so the line says "traditionally". Measured on
+// 2026-11-30: as a node in every verse's graph the writer would be the same on 90% of all verses,
+// so it is shown once per chapter instead. The name opens the person, like any underlined name.
+function writersLine(writers) {
+  const ws = (writers || []).filter((w) => w && w.id);
+  if (!ws.length) return '';
+  const names = ws.map((w) => `<span class="ent person" data-type="person" data-id="${esc(w.id)}">${esc(w.name || w.id)}</span>`);
+  const list = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  return `<div class="by">Traditionally attributed to ${list}</div>`;
+}
+
+// What a person is traditionally held to have written, under their title; each opens that book.
+// A whole book is named ("Romans"); part of one is counted ("76 Psalms"), or named if one chapter ("Proverbs 30").
+function wroteLine(wrote) {
+  const ws = (wrote || []).filter((w) => w && w.book);
+  if (!ws.length) return '';
+  const name = (w) => w.chapters >= w.of ? w.title
+    : w.chapters === 1 ? `${chapterTitle(w.book)} ${w.first}`
+    : w.book === 'Ps' ? `${w.chapters} Psalms` : `${w.chapters} chapters of ${w.title}`;
+  return '<div id="f-wrote">By tradition the writer of ' + ws.map((w) =>
+    `<a class="wrote-book" data-book="${esc(w.book)}" data-chapter="${Number(w.first) || 1}">${esc(name(w))}</a>`).join(', ') + '</div>';
+}
+
 const POETRY = new Set(['Job', 'Ps', 'Prov', 'Song', 'Lam']);   // set one verse per line
 async function loadChapter() {
   if (loaded.book === state.book && loaded.chapter === state.chapter) return;
@@ -411,7 +439,7 @@ async function loadChapter() {
     state.book = data.book;
     const b = books.find((x) => x.id === data.book);
     page.innerHTML =
-      `<h1>${esc(data.book === 'Ps' ? 'Psalm' : data.title)} ${data.chapter}</h1>` +
+      `<h1>${esc(data.book === 'Ps' ? 'Psalm' : data.title)} ${data.chapter}</h1>` + writersLine(data.writers) +
       `<div class="sub">King James Version &middot; ${data.verses.length} verses &middot; select a verse or an underlined name &middot; double-click a word to look it up` +
       (data.verses.some((v) => v.key) ? ` &middot; <span class="keynote">&#9670;</span> the chapter&rsquo;s most cross-referenced verses` : '') + `</div>` +
       `<div class="text${POETRY.has(data.book) ? ' poetry' : ''}">` +
@@ -852,7 +880,8 @@ function drawFocus(data) {
   const c = data.center, nodes = data.nodes, meta = data.meta;
   $('f-head').innerHTML = trailHtml(c) +
     `<span class="chip c-${c.type}">${c.type}</span>` +
-    `<h2 id="f-title">${esc(label(c))}</h2><div id="f-sub">${centerSubtitle(c)}</div>` + connectBlock(c) + definitionBlock(c.definition);
+    `<h2 id="f-title">${esc(label(c))}</h2><div id="f-sub">${centerSubtitle(c)}</div>` +
+    (c.type === 'person' ? wroteLine(c.wrote) : '') + connectBlock(c) + definitionBlock(c.definition);
 
   // Graph: centre in the middle, neighbours evenly on an ellipse, grouped by kind.
   const svg = $('graph'); svg.style.display = '';
@@ -1037,6 +1066,13 @@ $('focus').addEventListener('click', (e) => {
     go(isNarrow() ? { list, focus:null } : { list });   // on a phone, close the panel so the list can be seen
     return;
   }
+  const wrote = e.target.closest('.wrote-book');
+  if (wrote) {
+    // Open the book where the person's part of it begins; the person stays in focus, so their name lights up.
+    const chapter = { search:null, book:wrote.dataset.book, chapter:+wrote.dataset.chapter || 1 };
+    go(isNarrow() ? { ...chapter, focus:null } : chapter);   // on a phone, close the panel so the chapter can be seen
+    return;
+  }
   const connect = e.target.closest('.connect-open');
   if (connect) { openConnect(connect.parentElement); return; }
   const swap = e.target.closest('.swap');
@@ -1179,7 +1215,8 @@ function aboutHtml(r) {
 <li>A path never passes through God, who is linked to nearly everything, and never uses a place as a bridge in a long chain (26 kings died in Jerusalem); two people born in the same town are still shown.</li>
 <li>&ldquo;No connection recorded&rdquo; means the graph has none, not that there is none: family and events are recorded far more fully for some people than for others.</li>
 </ul>
-<p class="note">Text: King James Version. People, places and events: the viz.bible data set. Cross-references and votes: OpenBible.info. Double-click a word in the text to look it up in the Bible dictionary.</p>`;
+<p class="note">Text: King James Version. People, places and events: the viz.bible data set. Cross-references and votes: OpenBible.info. Double-click a word in the text to look it up in the Bible dictionary.</p>
+<p class="note">The writer under a chapter&rsquo;s title, and the books under a person&rsquo;s name, are the data set&rsquo;s traditional attributions, not settled facts: it gives Genesis and Job to Moses, the books of Kings to Jeremiah and Hebrews to Paul. Psalms without a heading have none. The writer is not put in each verse&rsquo;s graph: it would be the same node on nine verses in ten.</p>`;
 }
 async function showAbout() {
   const box = $('about');

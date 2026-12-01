@@ -219,14 +219,22 @@ def serve_reader() -> FileResponse:
 
 @app.get("/api/chapter/{book}/{chapter}")
 def get_chapter(book: str, chapter: int) -> dict[str, Any]:
-    """One chapter in one query: every verse with its text and linked text (mdText)."""
+    """One chapter in one query: every verse with its text and linked text (mdText).
+
+    writers: who the data says wrote the chapter (Person -[:WROTE]-> Chapter), shown under the
+    title. These are traditional attributions (Moses for Genesis, Paul for Hebrews), recorded for
+    1,132 of the 1,189 chapters; the 57 without are anonymous psalms. Measured on 2026-11-30: put
+    in every verse's graph, the writer would have been the same node on 90% of all verses, so it
+    belongs to the chapter, not to the verse.
+    """
     rows = run_query(
         """
         MATCH (b:Book)-[:CONTAINS]->(c:Chapter {chapterNum: $chapter})-[:CONTAINS]->(v:Verse)
         WHERE toLower(b.osisRef) = toLower($book)
         RETURN b.osisRef AS book, b.title AS title, v.osisRef AS osisRef,
                toInteger(v.verseNum) AS num, v.verseText AS text, v.mdText AS mdText,
-               COUNT { (v)-[r:CROSS_REF]-() WHERE r.votes >= $strong } AS strong
+               COUNT { (v)-[r:CROSS_REF]-() WHERE r.votes >= $strong } AS strong,
+               [(p:Person)-[:WROTE]->(c) | {id: p.slug, name: coalesce(p.title, p.name)}] AS writers
         ORDER BY v.verseId
         """,
         {"book": book, "chapter": chapter, "strong": focus.MIN_VOTES},
@@ -234,10 +242,12 @@ def get_chapter(book: str, chapter: int) -> dict[str, Any]:
     if not rows:
         raise HTTPException(status_code=404, detail=f"Chapter not found: {book} {chapter}")
     key = focus.key_verses(rows)
+    writers = {w["id"]: w for w in (rows[0].get("writers") or []) if w.get("id")}
     return {
         "book": rows[0]["book"],
         "title": rows[0]["title"],
         "chapter": chapter,
+        "writers": sorted(writers.values(), key=lambda w: w.get("name") or ""),
         # key: one of the chapter's most cross-referenced verses, marked in the text
         "verses": [{"osisRef": r["osisRef"], "num": r["num"], "text": r["text"], "mdText": r["mdText"],
                     "strong": r.get("strong") or 0, "key": r["osisRef"] in key} for r in rows],

@@ -37,8 +37,20 @@ So it downloaded every past version of that file on GitHub and compared them one
 
 **Two small problems fixed along the way in this round.** One was that the underline of a name also covered the punctuation after it, "Nicodemus,", "God:", because the links in the data wrap the punctuation inside them. Before changing anything, Claude counted: of 40,710 links, 19,605 include punctuation, and it is only ever one of six marks, `, . : ; ? !`. Another 18 end in a curly apostrophe, "Moses’ face"; that is a possessive, part of the name itself, so it stays underlined. The other was the address: typing `#John.3.16` was not understood, and the page quietly went back to the last place I had been reading. Both are fixed now, each with a test, and it first checked that both tests fail on the old page.
 
+**Writers: the plan changed after measuring.** I asked Claude what it thinks of the graph now. It read six graphs: what is chosen well is very good, for example Romans 8:28 joined to Genesis 50:20 (Joseph saying "ye thought evil against me; but God meant it unto good"); the weak points are the data, for example Psalm 23:4 shows only six verses and not a single person.
+
+Then it found that the database actually has "who wrote this chapter" (`WROTE`): 1,132 of the 1,189 chapters have a writer, and the page did not use it at all. Its first idea was to put the writer into every verse's graph, so Psalm 23:4 would show David. Following the rule, it first measured on every verse: 90% of the graphs would gain a person, sixteen thousand of them graphs that had been empty. The numbers looked great.
+
+**But it saw the problem in that 90% itself:** the writer belongs to a whole book, not to one verse. Genesis has 1,533 verses, and every one of them would show the same Moses. Our rules rank people by "rarity" precisely to push down names that are everywhere, like God; by the same reasoning, "the writer of this book" is the least informative node any verse could have. So the plan became: show it under the chapter's title ("Traditionally attributed to David") and under a person's title in the graph (Paul: "By tradition the writer of Romans, 1 Corinthians…", 14 books), and both can be clicked.
+
+One more thing to be careful about: many of the writers are **tradition**, not something the text itself says. Job is given to Moses, Kings to Jeremiah, Hebrews to Paul. So the page says "traditionally attributed" for all of them and does not decide for any book. Claude drafted a sorting into three groups and put it among the questions for my professor.
+
+**Deployed on 1 December.** Aura already had `WROTE`, so no data had to be copied. More than a dozen answers asked online were exactly the local ones. Claude clicked through it in Chrome: David under Psalm 23 opens David, his "76 Psalms" opens Psalm 2, and David stays on the right with his name lit under the title. After that the full online check was run as well (24 minutes): everything passed, and not one number changed.
+
 **Takeaway**:
 
+- Measuring first is not only for deciding "whether to build it" but also "where to put it". The 90% showed that it is background, not a connection.
+- How to tell whether something belongs in the graph: does it change with the verse I select? What changes is a connection; what does not is context.
 - "Looks cut off" and "is actually an old version" look exactly the same from inside the database. Looking only at the latest version gives the wrong conclusion.
 - The repair script's rule, "first check that the existing data matches the source, and stop if not", saved us this time: otherwise 2026 events would have been attached to 2023 dates.
 - "The address can't be found" and "it was deleted" are two different things. Before seeing the console, all one can say is "maybe".

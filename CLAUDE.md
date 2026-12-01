@@ -36,7 +36,7 @@ of junk, and each kind of node has its own rules.
 | `src/cross_reference/api/paths.py` | "Connect to…": how two nodes are joined |
 | `src/cross_reference/viz/read.html` | The reader. One file, script inside, no build step |
 | `src/cross_reference/viz/arc_diagram.html` | The arc diagram of cross-references between books |
-| `tests/` | `python -m unittest discover -s tests -t .` Currently 135 tests. `tests/test_page.py` runs `tests/page_tests.js` in Node (20 checks of the page's own functions) and skips it if Node is missing |
+| `tests/` | `python -m unittest discover -s tests -t .` Currently 138 tests. `tests/test_page.py` runs `tests/page_tests.js` in Node (22 checks of the page's own functions) and skips it if Node is missing |
 | `tools/check_all.py` | The full check through the API: every person, place and event that can be opened, every verse list, a search for every name. Read-only |
 | `tools/fix_*.py` | One repair per fault found in the base data. Preview by default, `--apply` to change, `--aura` for the online database, a backup file each time, safe to run twice |
 | `docs/` | Jupyter Book, published to GitHub Pages on push |
@@ -99,10 +99,11 @@ python tools/check_all.py --online                       # about 25 minutes
   "How it works" text in `read.html` (it reads its numbers from `/api/focus-rules`), a title
   in `GROUP_TITLE` if it is a new group, and `docs/features/reader.md`.
 
-## State on 2026-11-30
+## State on 2026-12-01
 
-- Online: everything is deployed (revision `versenet-00021-tg6`), with the new Aura password
-  and `Cache-Control: no-cache` on the pages. The site was down for some days before that:
+- Online: everything is deployed (revision `versenet-00023-dw4`, 2026-12-01, with the writers
+  under chapter titles and person names), with the new Aura password and
+  `Cache-Control: no-cache` on the pages. The site was down for some days before that:
   the Google Cloud billing account had closed and the Aura instance had paused. How it was
   found and fixed is in `docs/devlog.md` and `docs/guide/deployment.md` ("If every address answers 503").
 - **Working from Claude Code now**, not claude.ai: Claude runs the tests, the local API
@@ -129,3 +130,10 @@ python tools/check_all.py --online                       # about 25 minutes
     nation, so it turns up beside many people.
   - Of 946 pairs among 44 well-known people, a chain, a shared verse or a cross-reference
     joins 46%. The rest have nothing in the data.
+  - Writers (`WROTE`, 1,132 of 1,189 chapters) are shown everywhere as "traditionally
+    attributed". A draft, from Claude's own knowledge and not checked against sources, to
+    discuss whether some deserve a firmer label: (1) the book names its writer: Paul's 13
+    letters, James, 1–2 Peter, Jude, Revelation, most prophets, Nehemiah, Proverbs, Song,
+    psalms with headings; (2) the person is in the book but the writing is tradition: Genesis
+    to Deuteronomy, Joshua, Daniel, Ezra, Ecclesiastes, Jonah, Lamentations; (3) anonymous:
+    Judges, Ruth, Samuel, Kings, Chronicles, Esther, Job, the Gospels, Acts, Hebrews, 1–3 John.

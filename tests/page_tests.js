@@ -160,6 +160,28 @@ test('the underline of a name in the text leaves out the punctuation after it', 
   assert.ok(html.includes('data-id="nicodemus_2204"') && html.includes('data-type="place"'), 'the links still lead to the node');
 });
 
+test('the writer under a chapter title says it is a tradition, and opens the person', () => {
+  const one = page(`writersLine([{ id: 'david_994', name: 'David' }])`);
+  assert.ok(one.startsWith('<div class="by">Traditionally attributed to '), one);
+  assert.ok(one.includes('class="ent person" data-type="person" data-id="david_994">David</span>'), 'the name opens David like any underlined name');
+  const three = page(`writersLine([{ id: 'gad_1', name: 'Gad' }, { id: 'nathan_2', name: 'Nathan' }, { id: 'samuel_3', name: 'Samuel' }])`);
+  assert.ok(/>Gad<\/span>, <span[^>]*>Nathan<\/span> and <span[^>]*>Samuel<\/span><\/div>$/.test(three), three);
+  assert.strictEqual(page(`writersLine([])`), '', 'an anonymous psalm shows no line');
+  assert.ok(!page(`writersLine([{ id: 'x', name: '<b>bad</b>' }])`).includes('<b>'), 'text from the data cannot become markup');
+});
+
+test('what a person wrote: whole books named, part of a book counted, one chapter named', () => {
+  const html = page(`wroteLine([
+    { book: 'Rom', title: 'Romans', chapters: 16, of: 16, first: 1 },
+    { book: 'Ps', title: 'Psalms', chapters: 76, of: 150, first: 3 },
+    { book: 'Prov', title: 'Proverbs', chapters: 1, of: 31, first: 30 },
+    { book: '1Sam', title: '1 Samuel', chapters: 6, of: 31, first: 25 }])`);
+  const links = [...html.matchAll(/data-book="([^"]+)" data-chapter="(\d+)">([^<]+)</g)].map((m) => [m[1], +m[2], m[3]]);
+  assert.deepStrictEqual(links, [['Rom', 1, 'Romans'], ['Ps', 3, '76 Psalms'], ['Prov', 30, 'Proverbs 30'], ['1Sam', 25, '6 chapters of 1 Samuel']]);
+  assert.ok(html.startsWith('<div id="f-wrote">By tradition the writer of '), html);
+  assert.strictEqual(page('wroteLine(undefined)'), '', 'someone who wrote nothing shows no line');
+});
+
 test('an address that means nothing is refused', () => {
   for (const hash of ['', '#', '#nonsense', '#verses/verse/John.3.16', '#verses/book/Gen', '#John']) {
     assert.strictEqual(page(`readHash(${JSON.stringify(hash)})`), false, hash);

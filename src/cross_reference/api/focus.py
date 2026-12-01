@@ -672,6 +672,26 @@ def pick_event_verses(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return picked
 
 
+def written_books(rows: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """The books a person is traditionally held to have written, in Bible order.
+
+    rows: one per chapter, {book, title, order, chapter, of}, where `of` is how many chapters the
+    book has. Returned per book: {book, title, chapters, of, first}. Paul has 14 books, each whole;
+    David has 76 of the 150 Psalms, first Psalm 3. Shown under the person's title, not as nodes of
+    the graph: the writer is a fact about a book, and most of these people's graphs are full already.
+    """
+    books: dict[str, dict[str, Any]] = {}
+    for r in rows or []:
+        if not r.get("book") or r.get("chapter") is None:
+            continue
+        b = books.setdefault(r["book"], {"book": r["book"], "title": r.get("title") or r["book"],
+                                         "order": r.get("order") or 0, "of": r.get("of") or 0, "chapters": set()})
+        b["chapters"].add(int(r["chapter"]))
+    return [{"book": b["book"], "title": b["title"], "chapters": len(b["chapters"]), "of": b["of"],
+             "first": min(b["chapters"])}
+            for b in sorted(books.values(), key=lambda b: (b["order"], b["book"]))]
+
+
 def focus_person(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
     found = run(
         """
@@ -691,7 +711,9 @@ def focus_person(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
                     verses: COUNT { (e)<-[:DESCRIBES]-(:Verse) }}] AS events,
                [(p)-[:BORN_IN]->(x:Place) | {id: x.slug, label: x.name}] AS born,
                [(p)-[:DIED_IN]->(x:Place) | {id: x.slug, label: x.name}] AS died,
-               [(p)-[:MEMBER_OF]->(g:PeopleGroup) | coalesce(g.name, g.title)] AS memberOf
+               [(p)-[:MEMBER_OF]->(g:PeopleGroup) | coalesce(g.name, g.title)] AS memberOf,
+               [(p)-[:WROTE]->(c:Chapter)<-[:CONTAINS]-(b:Book) | {book: b.osisRef, title: b.title,
+                    order: b.bookOrder, chapter: c.chapterNum, of: COUNT { (b)-[:CONTAINS]->(:Chapter) }}] AS wrote
         """,
         {"slug": slug},
     )
@@ -776,6 +798,7 @@ def focus_person(run: RunQuery, slug: str, k: int) -> dict[str, Any]:
 
     center = {"type": "person", "id": person["slug"], "label": person["label"],
               "alsoCalled": ",".join(other_names(person.get("alsoCalled"))) or None, "mentions": person["mentions"],
+              "wrote": written_books(person.get("wrote")),
               "definition": center_definition(run, person.get("name"), person.get("description"), person.get("isPrimary"))}
     return _response(
         run, center,

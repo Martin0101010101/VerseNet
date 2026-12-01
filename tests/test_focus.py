@@ -520,6 +520,28 @@ def fake_verse_db(cypher, params=None):
     raise AssertionError("Unexpected query: " + cypher)
 
 
+class Writers(unittest.TestCase):
+    """What a person is traditionally held to have written: grouped by book, in Bible order."""
+
+    def row(self, book, title, order, chapter, of):
+        return {"book": book, "title": title, "order": order, "chapter": chapter, "of": of}
+
+    def test_whole_books_in_bible_order(self):
+        rows = [self.row("Heb", "Hebrews", 58, c, 13) for c in range(13, 0, -1)] + \
+               [self.row("Rom", "Romans", 45, c, 16) for c in range(1, 17)]
+        self.assertEqual(focus.written_books(rows), [
+            {"book": "Rom", "title": "Romans", "chapters": 16, "of": 16, "first": 1},
+            {"book": "Heb", "title": "Hebrews", "chapters": 13, "of": 13, "first": 1}])
+
+    def test_part_of_a_book_is_counted_from_its_first_chapter(self):
+        rows = [self.row("Ps", "Psalms", 19, c, 150) for c in (51, 3, 23, 23)]   # a chapter given twice counts once
+        self.assertEqual(focus.written_books(rows), [{"book": "Ps", "title": "Psalms", "chapters": 3, "of": 150, "first": 3}])
+
+    def test_nothing_written_and_incomplete_rows(self):
+        self.assertEqual(focus.written_books(None), [])
+        self.assertEqual(focus.written_books([{"book": None, "chapter": 1}, {"book": "Job", "chapter": None}]), [])
+
+
 class FocusVerse(unittest.TestCase):
     def test_verse_focus_shape(self):
         result = focus.build_focus(fake_verse_db, "verse", "John.3.16", 9)
@@ -578,15 +600,24 @@ class FocusEndpoint(unittest.TestCase):
         self.assertEqual(response.json()["entries"], [{"term": "Coney", "text": "an animal"}])
 
     def test_chapter_endpoint(self):
+        # Every row of the query carries the chapter's writers; the endpoint gives them once, by name.
+        writers = [{"id": "samuel_2577", "name": "Samuel"}, {"id": "nathan_2178", "name": "Nathan"},
+                   {"id": "samuel_2577", "name": "Samuel"}, {"id": None, "name": "nobody"}]
         rows = [{"book": "John", "title": "John", "osisRef": "John.3.16", "num": 16, "text": "For God",
-                 "mdText": "For [God](/person/god_1324)", "strong": 64},
-                {"book": "John", "title": "John", "osisRef": "John.3.17", "num": 17, "text": "For God sent", "mdText": "", "strong": 4}]
+                 "mdText": "For [God](/person/god_1324)", "strong": 64, "writers": writers},
+                {"book": "John", "title": "John", "osisRef": "John.3.17", "num": 17, "text": "For God sent", "mdText": "",
+                 "strong": 4, "writers": writers}]
         with patch.object(self.server, "run_query", return_value=rows):
             response = self.client.get("/api/chapter/john/3")
         self.assertEqual(response.status_code, 200)
         verses = response.json()["verses"]
         self.assertEqual(verses[0]["osisRef"], "John.3.16")
         self.assertEqual([(v["strong"], v["key"]) for v in verses], [(64, True), (4, False)])
+        self.assertEqual(response.json()["writers"], [{"id": "nathan_2178", "name": "Nathan"}, {"id": "samuel_2577", "name": "Samuel"}])
+        for row in rows:   # an anonymous psalm: no writer
+            row["writers"] = []
+        with patch.object(self.server, "run_query", return_value=rows):
+            self.assertEqual(self.client.get("/api/chapter/john/3").json()["writers"], [])
         with patch.object(self.server, "run_query", return_value=[]):
             self.assertEqual(self.client.get("/api/chapter/john/99").status_code, 404)
 
