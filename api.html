@@ -459,7 +459,7 @@ document.write(`
 <tbody>
 <tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/chapter/{book}/{chapter}</span></code></p></td>
-<td><p>One chapter: every verse with its text and linked text, its number of strong cross-references (<code class="docutils literal notranslate"><span class="pre">strong</span></code>) and whether it is a key verse of the chapter (<code class="docutils literal notranslate"><span class="pre">key</span></code>)</p></td>
+<td><p>One chapter: every verse with its text and linked text, its number of strong cross-references (<code class="docutils literal notranslate"><span class="pre">strong</span></code>) and whether it is a key verse of the chapter (<code class="docutils literal notranslate"><span class="pre">key</span></code>); and <code class="docutils literal notranslate"><span class="pre">writers</span></code>, who the data traditionally credits with the chapter (<code class="docutils literal notranslate"><span class="pre">id</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>), empty for an anonymous psalm</p></td>
 </tr>
 <tr class="row-odd"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/verses/{person|place|event}/{id}?offset=0&amp;limit=150</span></code></p></td>
@@ -467,7 +467,7 @@ document.write(`
 </tr>
 <tr class="row-even"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/focus/{verse|person|place|event}/{id}?k=9</span></code></p></td>
-<td><p>The few most relevant neighbours of one node, with the reason for each (<a class="reference internal" href="features/reader.html"><span class="doc std std-doc">details</span></a>)</p></td>
+<td><p>The few most relevant neighbours of one node, with the reason for each (<a class="reference internal" href="features/reader.html"><span class="doc std std-doc">details</span></a>). For a person, <code class="docutils literal notranslate"><span class="pre">center.wrote</span></code> lists the books traditionally credited to them (<code class="docutils literal notranslate"><span class="pre">book</span></code>, <code class="docutils literal notranslate"><span class="pre">title</span></code>, <code class="docutils literal notranslate"><span class="pre">chapters</span></code>, <code class="docutils literal notranslate"><span class="pre">of</span></code>, <code class="docutils literal notranslate"><span class="pre">first</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>GET</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/api/focus-rules</span></code></p></td>

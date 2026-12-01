@@ -490,31 +490,34 @@ document.write(`
 <tr class="row-even"><td><p>Select the count under a title (<strong>Named in 896 verses</strong>)</p></td>
 <td><p>Every one of those verses on the left, in Bible order, 150 at a time. Select one to see its graph; <strong>Read in context</strong> opens its chapter; <strong>Back to reading</strong> returns to the chapter you were in</p></td>
 </tr>
-<tr class="row-odd"><td><p>Look for the small <code class="docutils literal notranslate"><span class="pre">◆</span></code> beside a verse number</p></td>
+<tr class="row-odd"><td><p>Read the line under a chapter’s title (<em>Traditionally attributed to David</em>), or under a person’s name (<em>By tradition the writer of Romans, 1 Corinthians…</em>)</p></td>
+<td><p>Who the data credits with the chapter; select the name to open that person, or a book to open it where their part begins. These are traditional attributions, and the lines say so (see Limits)</p></td>
+</tr>
+<tr class="row-even"><td><p>Look for the small <code class="docutils literal notranslate"><span class="pre">◆</span></code> beside a verse number</p></td>
 <td><p>Up to three verses per chapter with the most strong cross-references: good places to start</p></td>
 </tr>
-<tr class="row-even"><td><p>Select a step in the trail above the title (<code class="docutils literal notranslate"><span class="pre">John</span> <span class="pre">3:16</span> <span class="pre">›</span> <span class="pre">Jesus</span> <span class="pre">›</span> <span class="pre">Bethlehem</span></code>)</p></td>
+<tr class="row-odd"><td><p>Select a step in the trail above the title (<code class="docutils literal notranslate"><span class="pre">John</span> <span class="pre">3:16</span> <span class="pre">›</span> <span class="pre">Jesus</span> <span class="pre">›</span> <span class="pre">Bethlehem</span></code>)</p></td>
 <td><p>Go back to that step</p></td>
 </tr>
-<tr class="row-odd"><td><p>Double-click any word</p></td>
+<tr class="row-even"><td><p>Double-click any word</p></td>
 <td><p>Its entry in the Bible dictionary, and a link to every verse that uses the word. About one word in five has an entry</p></td>
 </tr>
-<tr class="row-even"><td><p>Type a name in the search box and press Enter (<code class="docutils literal notranslate"><span class="pre">Mary</span></code>)</p></td>
+<tr class="row-odd"><td><p>Type a name in the search box and press Enter (<code class="docutils literal notranslate"><span class="pre">Mary</span></code>)</p></td>
 <td><p>Everyone and everything with that name on the left, the best match’s graph on the right. People who share a name are told apart: <code class="docutils literal notranslate"><span class="pre">also</span> <span class="pre">called</span> <span class="pre">Magdalene</span> <span class="pre">·</span> <span class="pre">first</span> <span class="pre">named</span> <span class="pre">in</span> <span class="pre">Matthew</span> <span class="pre">27:56</span> <span class="pre">·</span> <span class="pre">14</span> <span class="pre">verses</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Type a line of scripture (<code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">Lord</span> <span class="pre">is</span> <span class="pre">my</span> <span class="pre">shepherd</span></code>)</p></td>
+<tr class="row-even"><td><p>Type a line of scripture (<code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">Lord</span> <span class="pre">is</span> <span class="pre">my</span> <span class="pre">shepherd</span></code>)</p></td>
 <td><p>The verses first; names that only share a word with it are small, above them</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>Show 50 more</strong> under the verses of a search</p></td>
+<tr class="row-odd"><td><p><strong>Show 50 more</strong> under the verses of a search</p></td>
 <td><p>The next verses of the same search</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Did you mean Shepherd?</strong></p></td>
+<tr class="row-even"><td><p><strong>Did you mean Shepherd?</strong></p></td>
 <td><p>Shown when a single word was found only by a close spelling</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>Show more</strong></p></td>
+<tr class="row-odd"><td><p><strong>Show more</strong></p></td>
 <td><p>Up to 15 connections instead of 9</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>How it works</strong> in the header</p></td>
+<tr class="row-even"><td><p><strong>How it works</strong> in the header</p></td>
 <td><p>The rules below, in plain language</p></td>
 </tr>
 </tbody>
@@ -999,6 +1002,7 @@ document.write(`
 <li><p>The before/after rule was run on all 395 events: 270 of the 271 scenes have an event before and 270 have one after, and none is out of order by year. But some steps are not symmetric (A’s next is B, yet B’s previous is not A). This is where two books tell the same year in parallel and then join: the event they both lead to has two events before it and shows one. It is left that way on purpose, because putting all events in one line would state an order between Matthew’s and Luke’s events that the data does not have. Also, 78 of the 124 periods have no neighbouring period because the data gives them no parent.</p></li>
 <li><p>The events are the Theographic Bible Metadata’s version of 2025-04-26 (416 events). The database was built from its version of 2023-12-15 (395); the 21 added on 2026-11-30 (<code class="docutils literal notranslate"><span class="pre">tools/fix_missing_events.py</span></code>) are the ones a later version added without changing any existing event. The gospel events still stop at the Light of the World discourse (John 8) and resume in Acts 1, so the last supper, the crucifixion and the resurrection have no event: they exist only in the source’s versions from November 2026, which also change 220 details of the events already here (dates, titles, links). Matthew 27:35, “And they crucified him”, therefore shows no Jesus. Esther, Ezra and Nehemiah have no events for the same reason. Titles are the source’s own, misspellings included (“The Transfiguation”).</p></li>
 <li><p>Dictionary entries are matched to people and places by name; they are not yet connected in the graph. An entry is attached only to the best-known bearer of a name, so a minor Zechariah is not given the prophet’s entry.</p></li>
+<li><p><strong>Writers are traditional attributions.</strong> The data credits a writer for 1,132 of the 1,189 chapters (the other 57 are psalms with no heading). Some the books state themselves (the opening of Paul’s letters and of most prophets), many are tradition: Moses for Genesis to Deuteronomy and for Job, Jeremiah for 1–2 Kings, Samuel for Judges and Ruth, Ezra for 1–2 Chronicles, Mordecai for Esther, Paul for Hebrews. The text data has no psalm headings, so which is which cannot be told automatically; the page calls them all “traditionally attributed” rather than decide. The writer is not a node of a verse’s graph: measured on every verse (2026-11-30), it would be a new node on 27,899 of 31,089 graphs (90%), the same node for a whole book, which says nothing about the verse in particular.</p></li>
 <li><p>The dictionary is a Bible dictionary. It has <em>coney</em> and <em>ephod</em>, not everyday old-English words such as <em>verily</em>.</p></li>
 </ul>
 </section>
