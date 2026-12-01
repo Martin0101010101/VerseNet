@@ -406,6 +406,7 @@ document.write(`
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-api-on-google-cloud-run">The API on Google Cloud Run</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deploying-a-new-version">Deploying a new version</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-time-setup-already-done">One-time setup (already done)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#if-every-address-answers-503">If every address answers 503</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#local-and-online-give-the-same-focus-graph">Local and online give the same focus graph</a></li>
 </ul>
 </li>
@@ -479,7 +480,9 @@ document.write(`
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Unused AuraDB Free instances are paused, and <strong>deleted after 30 days of inactivity</strong>. Nothing is lost if that happens: create a new instance, update <code class="docutils literal notranslate"><span class="pre">.env.aura</span></code>, and rerun the migration.</p>
+<p>While it is paused the online reader shows nothing, and its address does not even resolve (<code class="docutils literal notranslate"><span class="pre">DNS</span> <span class="pre">name</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">exist</span></code>), which looks like a deleted instance but is not. This happened between 2026-11-20 and 2026-11-30, when nobody opened the site.</p>
 </div>
+<p><strong>Keeping it awake.</strong> <code class="docutils literal notranslate"><span class="pre">.github/workflows/keep-alive.yml</span></code> asks the deployed <code class="docutils literal notranslate"><span class="pre">/api/health</span></code> once a day (13:00 UTC). That endpoint runs one query on the database, so the instance is used every day. The run fails, and GitHub sends an email, when the database does not answer. Not yet known: whether Aura counts a read like this as use; if the instance still pauses with this running, it does not. It can also be run by hand from the repository’s <strong>Actions</strong> tab. GitHub stops scheduled runs in a repository with no commits for 60 days.</p>
 </section>
 <section id="credentials">
 <h2>Credentials<a class="headerlink" href="#credentials" title="Permalink to this heading">#</a></h2>
@@ -502,7 +505,7 @@ document.write(`
 </tbody>
 </table>
 </div>
-<p>The Aura password is shown only once, when the instance is created. If it is lost, reset it in the Aura console and update <code class="docutils literal notranslate"><span class="pre">.env.aura</span></code>.</p>
+<p>The Aura password is shown only once, when the instance is created. The console has no button to reset it, and its Query tab refuses <code class="docutils literal notranslate"><span class="pre">ALTER</span> <span class="pre">CURRENT</span> <span class="pre">USER</span></code>. To change it, run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/change_aura_password.py</span> <span class="pre">--apply</span></code> in your own terminal (with <code class="docutils literal notranslate"><span class="pre">.venv</span></code> active): it changes the password as the database user and updates <code class="docutils literal notranslate"><span class="pre">.env.aura</span></code> and <code class="docutils literal notranslate"><span class="pre">cloudrun.env.yaml</span></code>; then deploy. It needs the current password, so if that is lost the only way is a new instance and the migration.</p>
 </section>
 <section id="syncing-the-online-database">
 <h2>Syncing the online database<a class="headerlink" href="#syncing-the-online-database" title="Permalink to this heading">#</a></h2>
@@ -581,6 +584,23 @@ document.write(`
 </pre></div>
 </div>
 </li>
+</ol>
+</section>
+<section id="if-every-address-answers-503">
+<h3>If every address answers 503<a class="headerlink" href="#if-every-address-answers-503" title="Permalink to this heading">#</a></h3>
+<ol class="arabic">
+<li><p><strong>Look at the service’s log</strong>:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">gcloud</span> <span class="n">logging</span> <span class="n">read</span> <span class="s1">'resource.type="cloud_run_revision" AND resource.labels.service_name="versenet"'</span> <span class="p">-</span><span class="n">-limit</span> <span class="n">10</span> <span class="p">-</span><span class="n">-freshness</span> <span class="n">1h</span>
+</pre></div>
+</div>
+<p>“The request failed because billing is disabled for this project” means the billing account is closed. Reopen it in the console, under <strong>Billing</strong>. A request that reached the code leaves a line such as <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/health</span></code>, even when it fails; a request with no line at all, answered in about 0.1 s, was stopped by Google before the service.</p>
+</li>
+<li><p><strong>After billing is back, start a new revision.</strong> On 2026-11-30 the service still answered 503 for at least seven minutes after billing was reopened, while reporting Ready. A new revision with the same image and settings fixed it at once (about 20 seconds, no rebuild):</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">gcloud</span> <span class="n">run</span> <span class="n">services</span> <span class="n">update</span> <span class="n">versenet</span> <span class="p">-</span><span class="n">-region</span> <span class="n">us-central1</span> <span class="p">-</span><span class="n">-update-labels</span> <span class="n">restarted</span><span class="p">=</span><span class="n">YYYY-MM-DD</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>If <code class="docutils literal notranslate"><span class="pre">/api/health</span></code> answers 200 with <code class="docutils literal notranslate"><span class="pre">&quot;status&quot;:</span> <span class="pre">&quot;error&quot;</span></code></strong>, the service is up but the database is not: see “If the connection to Aura fails” above.</p></li>
 </ol>
 </section>
 <section id="local-and-online-give-the-same-focus-graph">
@@ -663,6 +683,7 @@ document.write(`
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-api-on-google-cloud-run">The API on Google Cloud Run</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deploying-a-new-version">Deploying a new version</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-time-setup-already-done">One-time setup (already done)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#if-every-address-answers-503">If every address answers 503</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#local-and-online-give-the-same-focus-graph">Local and online give the same focus graph</a></li>
 </ul>
 </li>

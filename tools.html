@@ -510,6 +510,14 @@ document.write(`
 <td><p>Copies the local graph to AuraDB, creates the indexes there and verifies every count. Leaves out cross-references with fewer than 3 votes, because AuraDB Free allows 400,000 relationships and the full graph has more</p></td>
 <td><p>To put a rebuilt or repaired local database online in one step. <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> only counts, <code class="docutils literal notranslate"><span class="pre">--verify</span></code> only compares</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fix_missing_events.py</span></code></p></td>
+<td><p>Adds the 21 events that the source (Theographic) added between its version of 2023-12-15, which the database was built from, and that of 2025-04-26, the last that changes no existing event. First checks that every event already in the database is identical in that version, and stops if not</p></td>
+<td><p>Once on a database built from the base data; <code class="docutils literal notranslate"><span class="pre">--aura</span></code> for the online one. A preview by default, <code class="docutils literal notranslate"><span class="pre">--apply</span></code> to change. Not a repair of a fault: see the 2026-11-30 dev log</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">change_aura_password.py</span></code></p></td>
+<td><p>Changes the password of the AuraDB database user and writes the new one into <code class="docutils literal notranslate"><span class="pre">.env.aura</span></code> and <code class="docutils literal notranslate"><span class="pre">cloudrun.env.yaml</span></code>. Asks for it without showing it; never prints it. The Aura console has no button for this, and its Query tab is refused</p></td>
+<td><p>When the password must change. Without <code class="docutils literal notranslate"><span class="pre">--apply</span></code> it only connects and says which user it is. Deploy afterwards, or the site cannot reach the database</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">build_dictionary_data.py</span></code></p></td>
 <td><p>Builds the data file of the older stand-alone dictionary page from the source files</p></td>
 <td><p>Only if that page’s source data changes</p></td>
@@ -528,10 +536,11 @@ document.write(`
 <span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">fix_dead_links</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-apply</span>
 <span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">fix_possessive_places</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-apply</span>
 <span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">fix_missing_mentions</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-apply</span>
+<span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">fix_missing_events</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-apply</span>
 <span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">search_indexes</span><span class="p">.</span><span class="n">py</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">fix_dead_links.py</span></code> comes before <code class="docutils literal notranslate"><span class="pre">fix_missing_mentions.py</span></code> so that the corrected names are covered when the missing relationships are added. The other steps do not depend on each other.</p>
+<p><code class="docutils literal notranslate"><span class="pre">fix_dead_links.py</span></code> comes before <code class="docutils literal notranslate"><span class="pre">fix_missing_mentions.py</span></code> so that the corrected names are covered when the missing relationships are added. <code class="docutils literal notranslate"><span class="pre">fix_missing_events.py</span></code> is not a repair: it brings the events up to the source’s version of 2025-04-26 (21 more), and stops if the base data is not the version of 2023-12-15. The other steps do not depend on each other.</p>
 <p>Then check, with the API running locally:</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">-m</span> <span class="n">unittest</span> <span class="n">discover</span> <span class="n">-s</span> <span class="n">tests</span> <span class="n">-t</span> <span class="p">.</span>
 <span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">check_all</span><span class="p">.</span><span class="n">py</span>

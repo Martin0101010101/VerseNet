@@ -21,7 +21,11 @@ AuraDB Free allows at most 200,000 nodes and 400,000 relationships, so the onlin
 
 :::{warning}
 Unused AuraDB Free instances are paused, and **deleted after 30 days of inactivity**. Nothing is lost if that happens: create a new instance, update `.env.aura`, and rerun the migration.
+
+While it is paused the online reader shows nothing, and its address does not even resolve (`DNS name does not exist`), which looks like a deleted instance but is not. This happened between 2026-11-20 and 2026-11-30, when nobody opened the site.
 :::
+
+**Keeping it awake.** `.github/workflows/keep-alive.yml` asks the deployed `/api/health` once a day (13:00 UTC). That endpoint runs one query on the database, so the instance is used every day. The run fails, and GitHub sends an email, when the database does not answer. Not yet known: whether Aura counts a read like this as use; if the instance still pauses with this running, it does not. It can also be run by hand from the repository's **Actions** tab. GitHub stops scheduled runs in a repository with no commits for 60 days.
 
 ## Credentials
 
@@ -30,7 +34,7 @@ Unused AuraDB Free instances are paused, and **deleted after 30 days of inactivi
 | `.env` | Local Neo4j | No (ignored) |
 | `.env.aura` | AuraDB instance (the credentials file Aura offers when an instance is created) | No (ignored) |
 
-The Aura password is shown only once, when the instance is created. If it is lost, reset it in the Aura console and update `.env.aura`.
+The Aura password is shown only once, when the instance is created. The console has no button to reset it, and its Query tab refuses `ALTER CURRENT USER`. To change it, run `python tools/change_aura_password.py --apply` in your own terminal (with `.venv` active): it changes the password as the database user and updates `.env.aura` and `cloudrun.env.yaml`; then deploy. It needs the current password, so if that is lost the only way is a new instance and the migration.
 
 ## Syncing the online database
 
@@ -104,6 +108,22 @@ It uploads the folder, builds the image and switches traffic to it, in about fou
    ```powershell
    gcloud projects add-iam-policy-binding versenet --member="serviceAccount:657723931017-compute@developer.gserviceaccount.com" --role="roles/run.builder"
    ```
+
+### If every address answers 503
+
+1. **Look at the service's log**:
+
+   ```powershell
+   gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="versenet"' --limit 10 --freshness 1h
+   ```
+
+   "The request failed because billing is disabled for this project" means the billing account is closed. Reopen it in the console, under **Billing**. A request that reached the code leaves a line such as `GET /api/health`, even when it fails; a request with no line at all, answered in about 0.1 s, was stopped by Google before the service.
+2. **After billing is back, start a new revision.** On 2026-11-30 the service still answered 503 for at least seven minutes after billing was reopened, while reporting Ready. A new revision with the same image and settings fixed it at once (about 20 seconds, no rebuild):
+
+   ```powershell
+   gcloud run services update versenet --region us-central1 --update-labels restarted=YYYY-MM-DD
+   ```
+3. **If `/api/health` answers 200 with `"status": "error"`**, the service is up but the database is not: see "If the connection to Aura fails" above.
 
 ### Local and online give the same focus graph
 

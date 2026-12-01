@@ -397,6 +397,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-site-was-down">2026-11-30 · The site was down</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#looking-at-the-page">2026-11-20 · Looking at the page</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-people-a-person-is-named-with">2026-11-18 · The people a person is named with</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#after-the-repair-measuring-again">2026-11-17 · After the repair: measuring again</a></li>
@@ -429,6 +430,71 @@ document.write(`
 <p>Entries before October 2026 were reconstructed from project notes and file history, so their dates are approximate.</p>
 </div>
 <hr class="docutils" />
+<section id="the-site-was-down">
+<h2>2026-11-30 · The site was down<a class="headerlink" href="#the-site-was-down" title="Permalink to this heading">#</a></h2>
+<p><strong>Back after nine days: every address of the online site answered 503</strong></p>
+<ul class="simple">
+<li><p><strong>First cause: the Google Cloud billing account had been closed.</strong> The Cloud Run log said “The request failed because billing is disabled for this project”; the project was still linked to its billing account, but the account itself was not open. Why it closed is not known here. Martin reopened it</p></li>
+<li><p><strong>Then still 503, for at least seven minutes after billing was back.</strong> The service reported Ready, yet 12 requests out of 12, five seconds apart, were refused in about 0.1 s, and none of them appears in the service’s log: they were stopped by Google before reaching the code. A new revision with the same image and the same settings (<code class="docutils literal notranslate"><span class="pre">gcloud</span> <span class="pre">run</span> <span class="pre">services</span> <span class="pre">update</span> <span class="pre">versenet</span> <span class="pre">--region</span> <span class="pre">us-central1</span> <span class="pre">--update-labels</span> <span class="pre">restarted=2026-11-30</span></code>, about 20 seconds, no rebuild) fixed it at once: 6 of 6 health checks answered 200 and reached the database. Revision <code class="docutils literal notranslate"><span class="pre">versenet-00020-r7j</span></code></p></li>
+<li><p><strong>Second cause: the Aura instance had paused.</strong> Its address did not resolve at all (“DNS name does not exist”), and I took that to mean the instance had been deleted. <strong>That was wrong</strong>: the console showed it there, paused. While paused its address is withdrawn; on 2026-11-16 the address resolved because the instance was already resuming. Resumed by Martin. With the saved login it answers with 43,891 nodes, which is the 43,896 copied on 2026-11-16 less the 5 possessive places removed in round 4, so nothing had to be copied again</p></li>
+<li><p><strong>Keeping it from pausing again: <code class="docutils literal notranslate"><span class="pre">.github/workflows/keep-alive.yml</span></code>.</strong> Once a day (13:00 UTC) GitHub asks the deployed <code class="docutils literal notranslate"><span class="pre">/api/health</span></code>, which runs one query on the database, so the instance is used every day. It counts as success only when the answer says <code class="docutils literal notranslate"><span class="pre">&quot;neo4j&quot;:</span> <span class="pre">&quot;connected&quot;</span></code>, because <code class="docutils literal notranslate"><span class="pre">/api/health</span></code> answers 200 even when the database is unreachable. Checked on the real answer and on three failing ones (the database down, Google’s 503 page, no answer). <a class="reference internal" href="guide/deployment.html"><span class="doc std std-doc">Deployment</span></a> says what it is for and what is not known</p></li>
+<li><p><strong>A baseline first: the full local check, before anything was changed.</strong> All checks passed, in 172 seconds. Every count is the one written on 2026-11-18: people with 1–2 nodes 228, places 303, people with 7 or more 1,034; 2,534 key verses in 977 chapters; 22 uneven before/after steps. One number moved: names whose first search result is something else, 20 to 21. The 21st is the Jacob of Matthew 1:15, named in two verses, who now comes after “Jacob (Israel)”: the change made in round 7, which was not recounted then. The slowest requests were the names starting with A, asked first while the database’s cache was cold, which is also why the run took 172 seconds and not about 120</p></li>
+<li><p><strong>The Aura password is changed at last.</strong> It was pasted into a chat on 2026-11-16, and that chat was later shared by link. The Aura console has no button for it: “Recover Database Credentials” only links to a page that suggests creating another user or cloning the instance, and <code class="docutils literal notranslate"><span class="pre">ALTER</span> <span class="pre">CURRENT</span> <span class="pre">USER</span> <span class="pre">SET</span> <span class="pre">PASSWORD</span></code> typed into the console’s Query tab was refused (<code class="docutils literal notranslate"><span class="pre">42NFF</span> <span class="pre">permission/access</span> <span class="pre">denied</span></code>). Most likely the console connects as the person signed in to the website, who has no database password; that was not checked. New script, <code class="docutils literal notranslate"><span class="pre">tools/change_aura_password.py</span></code>: it connects as the database user in <code class="docutils literal notranslate"><span class="pre">.env.aura</span></code> (the server confirms it is <code class="docutils literal notranslate"><span class="pre">2657bd1b</span></code>), asks for the new password twice without showing it, changes it, connects again with the new one, and only then replaces the password line in <code class="docutils literal notranslate"><span class="pre">.env.aura</span></code> and <code class="docutils literal notranslate"><span class="pre">cloudrun.env.yaml</span></code>. It never prints a password and writes no backup, since a backup would be one more file holding one. Run by Martin in his own terminal: it worked first time, so AuraDB Free does allow a user to change their own password, from a driver</p>
+<ul>
+<li><p>Before it touched anything real, its file handling was tried on fake files shaped like the real ones: only the password line changes, Windows line endings and every other line are kept, the YAML still reads, and passwords that would not fit in both files (spaces, quotes, under 12 characters) are refused</p></li>
+</ul>
+</li>
+<li><p><strong>Not verified</strong>: the online pages were checked by their answers (200, and the right content for John 3 and David), not looked at; the keep-alive has not run on GitHub yet; whether Aura counts a read as use is not known, so it may not keep the instance awake. That the old password no longer works was not tried: only the shared chat holds it</p></li>
+<li><p>Tests: unchanged, 135 in Python and 18 for the page, all passing</p></li>
+</ul>
+<p><strong>Using it as a reader would: round 8 (as the professor would open it first)</strong></p>
+<ul class="simple">
+<li><p><strong>Method</strong>: a fresh browser, no saved place, a laptop-sized window, and the passages a first visitor is likely to try. The home page (John 3:16) is right. Then Matthew 27:35, “And they crucified him”: <strong>no Jesus, no Golgotha, no event</strong>, only six cross-references. The verse says “him”, and the rule that adds the people of a scene works only through an event</p></li>
+<li><p><strong>Counted on every narrative book</strong>: whole runs of chapters have no event at all. Matthew 15–28, Mark 7–16, Luke 10–24, John 7–21, all of Ruth and Esther, Numbers but one chapter</p></li>
+<li><p><strong>First explanation, wrong</strong>: the events come from the Theographic Bible Metadata (Robert Rouse, the data behind viz.bible; github.com/robertrouse/theographic-bible-metadata). Its current file has 501 events, the database 395, and the missing ones are exactly eventID 398 to 511. That looked like the import stopping part way, as with the places in round 1 of 2026-11-17, and I said so. A repair script written on that idea stopped itself: it first checks that the 395 events already here are identical in the source, and 220 details were not (dates a year apart, other lengths, other links)</p></li>
+<li><p><strong>What it is</strong>: every version of the source file in its history was compared with the database by record id. The database is exactly the version of <strong>2023-12-15</strong>: 395 events, not one difference. Nothing was lost in the import. The author has added events since, in story order:</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Source version</p></th>
+<th class="head"><p>Events</p></th>
+<th class="head"><p>The 395 already here</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2023-12-15</p></td>
+<td><p>395</p></td>
+<td><p>identical: this is the database</p></td>
+</tr>
+<tr class="row-odd"><td><p>2024-03-26</p></td>
+<td><p>402</p></td>
+<td><p>identical</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>2025-04-26</strong></p></td>
+<td><p><strong>416</strong></p></td>
+<td><p><strong>identical</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>2025-04-29</p></td>
+<td><p>418</p></td>
+<td><p>changed (“Acts date shift, minus 3 years”)</p></td>
+</tr>
+<tr class="row-even"><td><p>2026-11-28</p></td>
+<td><p>501</p></td>
+<td><p>220 differences, six titles corrected; the Last Supper, the crucifixion, the resurrection and Esther exist only from November 2026</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>Decision (Martin)</strong>: take only what changes nothing already here, the version of 2025-04-26: 21 events, the middle of the Gospels from the Tradition discourse (Mark 7) to the Light of the World discourse (John 8): Peter’s confession, the Transfiguration, the Good Samaritan, the Lord’s Prayer, the woman caught in adultery. New script <code class="docutils literal notranslate"><span class="pre">tools/fix_missing_events.py</span></code>, same form as the repairs (preview by default, backup, safe to run twice), pinned to that version so a later change upstream cannot change what it adds; it stops if any existing event differs. Applied to the local database: 21 events, 462 DESCRIBES, 33 PARTICIPATED_IN; run again, “nothing to fix”</p></li>
+<li><p><strong>Measured, local, before and after</strong>: events 395 → 416, reached by walking 388 → 409; verses with no event 17,714 → 17,252; people whose graph has 7 or more nodes 1,034 → 1,035; uneven before/after steps 22 → 25 (more events in the year AD 29, told in parallel). Full check passed, 110 seconds; 135 tests and the 18 page tests pass. Seen by eye: Matthew 17:2 (“And was transfigured before them”) now shows the Transfiguration with Jesus, Elijah and Simon Peter as people in the scene, where before it had only cross-references</p></li>
+<li><p><strong>What it does not fix</strong>: Matthew 27:35 still shows no Jesus. The passion, the resurrection, Esther, Ezra and Nehemiah need the November 2026 version, and taking it means accepting its 220 changes to events already here. Titles are the source’s own, so one new event is spelled “The Transfiguation”</p></li>
+<li><p><strong>Two small things seen on the way, not fixed yet</strong>: the underline of a name in the text takes in the punctuation after it (“God:”, “Nicodemus,”); and an address typed as <code class="docutils literal notranslate"><span class="pre">#John.3.16</span></code> is ignored (the page reads only <code class="docutils literal notranslate"><span class="pre">#John.3/verse/John.3.16</span></code>) and silently opens the last place read</p></li>
+<li><p><strong>Online</strong>: the first online full check, started right after the deploy, was void: 427 of its chapters did not load in its first minutes, and the service logged none of those requests, the same sign as the 503s of the morning. It was stopped. Then the 21 events were added to AuraDB with the same script (its preview agreed with the local one exactly; run again, “nothing to fix”); no deploy is needed, the API reads Aura directly. Matthew 17:2 showed the Transfiguration online at once</p></li>
+<li><p><strong>The online full check, run again: all checks passed</strong>, in 1,495 seconds. All 1,189 chapters read, and every count equals the local run: people 228 / 1,797 / 1,035, places 303 / 651 / 263, events 409 reached, 25 uneven steps, 21 names whose first result is another. This is the first online full check since round 2. Online a person’s graph takes 0.96 s at the median with six requests at once (0.72 s in round 2); the slowest single request was 7.0 s</p></li>
+</ul>
+</section>
+<hr class="docutils" />
 <section id="looking-at-the-page">
 <h2>2026-11-20 · Looking at the page<a class="headerlink" href="#looking-at-the-page" title="Permalink to this heading">#</a></h2>
 <p><strong>Finishing and checking: the first time the page was looked at as a picture</strong></p>
@@ -447,7 +513,9 @@ document.write(`
 </ul>
 </li>
 <li><p><strong>Kept from happening again</strong>: three page tests added (a label never passes the edge and a verse keeps its numbers; only close spellings open nothing; the frame in the HTML and the size the script draws in must agree, since they are written in two places)</p></li>
-<li><p><strong>Not verified</strong>: these fixes were made without a running local server, so they have been checked by the tests and not yet by eye. That is the first thing to do after deploying. A real phone is still untried: the three frames were 390 pixels wide on a laptop</p></li>
+<li><p><strong>Seen after deploying</strong>: all seven looked at on the deployed site and right. Mary’s label reads “Matthias replaces…” inside the frame; her title no longer says “also called mother”; the path is “Elijah → John the Baptist”; “shepard” opens nothing; the trail starts again; on a phone-sized frame the results of a search are not covered and the boxes say John 3</p></li>
+<li><p><strong>One more, found by that look: the browser showed the old page after the deploy.</strong> The first visit after deploying still drew the picture 560 wide and cut the label, while the title was already corrected: an old page with a new API. The server sent the page with no instruction about keeping it, so the browser decided for itself. The pages are now sent with <code class="docutils literal notranslate"><span class="pre">Cache-Control:</span> <span class="pre">no-cache</span></code> (keep a copy, but ask first). The cost is that the page, about 80 KB, is sent on every visit. This one needs one more deploy, and the first load after it may still be the old copy</p></li>
+<li><p><strong>Not verified</strong>: a real phone is still untried: the frames were 390 pixels wide on a laptop</p></li>
 <li><p>Tests: 134 -&gt; 135 in Python; the page’s own tests 16 -&gt; 18</p></li>
 </ul>
 </section>
@@ -1432,6 +1500,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-site-was-down">2026-11-30 · The site was down</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#looking-at-the-page">2026-11-20 · Looking at the page</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-people-a-person-is-named-with">2026-11-18 · The people a person is named with</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#after-the-repair-measuring-again">2026-11-17 · After the repair: measuring again</a></li>
