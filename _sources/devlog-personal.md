@@ -35,6 +35,8 @@ So it downloaded every past version of that file on GitHub and compared them one
 
 **I chose B:** add only the part that changes no old data, that is, the 21 extra events of the 2025-04-26 version, the middle of the Gospels: Peter's confession, the Transfiguration, the Good Samaritan, the Lord's Prayer, the woman caught in adultery... After adding them, Matthew 17:2 "and was transfigured before them" shows The Transfiguration, with Jesus, Elijah and Peter. But Matthew 27 still has no Jesus. That waits until I decide whether to accept the new version's 220 changes to old events.
 
+**Two small problems fixed along the way in this round.** One was that the underline of a name also covered the punctuation after it, "Nicodemus,", "God:", because the links in the data wrap the punctuation inside them. Before changing anything, Claude counted: of 40,710 links, 19,605 include punctuation, and it is only ever one of six marks, `, . : ; ? !`. Another 18 end in a curly apostrophe, "Moses’ face"; that is a possessive, part of the name itself, so it stays underlined. The other was the address: typing `#John.3.16` was not understood, and the page quietly went back to the last place I had been reading. Both are fixed now, each with a test, and it first checked that both tests fail on the old page.
+
 **Takeaway**:
 
 - "Looks cut off" and "is actually an old version" look exactly the same from inside the database. Looking only at the latest version gives the wrong conclusion.

@@ -472,6 +472,7 @@ document.write(`
 <p><strong>Claude 先猜错了一次。</strong> 它找到了数据的来源：Theographic Bible Metadata，作者 Robert Rouse，就是 viz.bible 背后的数据，放在 GitHub 上。现在的版本有 501 个 event，我们只有 395 个，缺的正好是编号 398 到 511。它说”是导入时被截断了，和以前那 1,000 个地点一样”。结果它写的修复脚本自己停了下来：脚本先检查”我们已有的 395 个和来源是不是完全一样”，发现有 220 处不一样。</p>
 <p>然后它把这个文件在 GitHub 上的每一个历史版本都下载下来，逐个对比。答案是：<strong>我们的数据库正好是 2023 年 12 月 15 日那一版，一处都不差。</strong> 导入根本没有问题，是作者后来一直在往后补，受难、最后的晚餐、复活这些，2026 年 11 月才加进去。可是从 2025 年 4 月 29 日起，他也开始改旧的 event，比如把使徒行传的年份整体提前了 3 年。</p>
 <p><strong>我选了 B：</strong> 只加不会改动任何旧数据的那一部分，也就是 2025-04-26 版多出来的 21 个，福音书中段：彼得认信、登山变像、好撒玛利亚人、主祷文、行淫时被拿的妇人……加完以后，马太 17:2 “就在他们面前变了形像”，图里出现了 The Transfiguration，还有耶稣、以利亚、彼得。可是马太 27 章还是没有耶稣。要等我决定要不要接受新版对旧 event 的 220 处改动。</p>
+<p><strong>这一轮顺便修的两个小问题。</strong> 一个是名字的下划线把后面的标点也画进去了，”Nicodemus,”、”God:”，因为数据里的链接本来就把标点包在里面。Claude 改之前先数了一遍：40,710 个链接里有 19,605 个带标点，而且只会是 <code class="docutils literal notranslate"><span class="pre">,</span> <span class="pre">.</span> <span class="pre">:</span> <span class="pre">;</span> <span class="pre">?</span> <span class="pre">!</span></code> 这六种。还有 18 个结尾是弯引号，”Moses’ face”，那是所有格，属于名字本身，就留在下划线里。另一个是地址：手打 <code class="docutils literal notranslate"><span class="pre">#John.3.16</span></code> 页面不认，会悄悄回到上次读的地方。现在两个都修了，各加了一个测试，并且先确认这两个测试在旧页面上会失败。</p>
 <p><strong>Takeaway</strong>：</p>
 <ul class="simple">
 <li><p>“看起来像截断”和”其实是旧版本”，在数据库里看到的现象一模一样。只看最新的版本，就会得出错的结论。</p></li>
