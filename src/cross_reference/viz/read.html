@@ -365,6 +365,16 @@ function readHash(h) {
     state.k = K_DEFAULT;
     return true;
   }
+  // A verse's own id, #John.3.16, is what people type or share by hand. It used to be refused,
+  // and the page silently opened the last place read. It means that verse in its chapter.
+  const osis = /^#([^./]+)\.(\d+)\.(\d+)$/.exec(h || '');
+  if (osis) {
+    state.search = null; state.list = null;
+    state.book = osis[1]; state.chapter = +osis[2];
+    state.focus = { type:'verse', id:`${osis[1]}.${+osis[2]}.${+osis[3]}` };
+    state.k = K_DEFAULT;
+    return true;
+  }
   const m = /^#([^./]+)\.(\d+)(?:\/(verse|person|place|event|word|path)\/(.+))?$/.exec(h || '');
   if (!m) return false;
   state.search = null; state.list = null;
@@ -382,7 +392,10 @@ function renderVerseText(v) {
   let out = '', last = 0, m;
   while ((m = link.exec(md))) {
     out += plain(md.slice(last, m.index));
-    out += `<span class="ent ${m[2]}" data-type="${m[2]}" data-id="${esc(m[3])}">${plain(m[1])}</span>`;
+    // The data puts the punctuation after a name inside its link ("[God:](...)"): 19,605 of
+    // 40,710 links, always one of , . : ; ? !  The underline is for the name, so it stays outside.
+    const [, name, tail] = /^(.*?)([,.:;?!]*)$/s.exec(m[1]);
+    out += `<span class="ent ${m[2]}" data-type="${m[2]}" data-id="${esc(m[3])}">${plain(name)}</span>${plain(tail)}`;
     last = m.index + m[0].length;
   }
   return out + plain(md.slice(last));

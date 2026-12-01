@@ -139,6 +139,27 @@ test('every view has an address, and the address brings the view back', () => {
   }
 });
 
+test('a verse id typed as the address opens that verse in its chapter', () => {
+  // #John.3.16 used to be refused, and the page silently opened the last place read (round 8).
+  assert.strictEqual(page('readHash("#John.3.16")'), true, '#John.3.16 should be understood');
+  const state = JSON.parse(page('JSON.stringify(state)'));
+  assert.deepStrictEqual([state.book, state.chapter, state.focus, state.search, state.list],
+    ['John', 3, { type: 'verse', id: 'John.3.16' }, null, null]);
+  location.hash = '';
+  page('writeHash()');
+  assert.strictEqual(location.hash, '#John.3/verse/John.3.16', 'it is then written in the usual form');
+});
+
+test('the underline of a name in the text leaves out the punctuation after it', () => {
+  // The data puts it inside the link: "[God:](...)". 19,605 of 40,710 links (round 8).
+  const html = page(`renderVerseText({ mdText: "named [Nicodemus,]([/person/nicodemus_2204) a ruler. ` +
+    `from [God:]([/person/god_1324) for [Moses’]([/person/moses_2108) face [Jerusalem?]([/place/jerusalem_636) end" })`);
+  const names = [...html.matchAll(/<span class="ent [^"]*"[^>]*>([^<]*)<\/span>(.?)/g)].map((m) => [m[1], m[2]]);
+  assert.deepStrictEqual(names, [['Nicodemus', ','], ['God', ':'], ['Moses’', ' '], ['Jerusalem', '?']],
+    'the name is underlined, the punctuation follows it; a possessive apostrophe belongs to the name');
+  assert.ok(html.includes('data-id="nicodemus_2204"') && html.includes('data-type="place"'), 'the links still lead to the node');
+});
+
 test('an address that means nothing is refused', () => {
   for (const hash of ['', '#', '#nonsense', '#verses/verse/John.3.16', '#verses/book/Gen', '#John']) {
     assert.strictEqual(page(`readHash(${JSON.stringify(hash)})`), false, hash);

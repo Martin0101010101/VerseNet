@@ -36,7 +36,7 @@ of junk, and each kind of node has its own rules.
 | `src/cross_reference/api/paths.py` | "Connect to…": how two nodes are joined |
 | `src/cross_reference/viz/read.html` | The reader. One file, script inside, no build step |
 | `src/cross_reference/viz/arc_diagram.html` | The arc diagram of cross-references between books |
-| `tests/` | `python -m unittest discover -s tests -t .` Currently 135 tests. `tests/test_page.py` runs `tests/page_tests.js` in Node (18 checks of the page's own functions) and skips it if Node is missing |
+| `tests/` | `python -m unittest discover -s tests -t .` Currently 135 tests. `tests/test_page.py` runs `tests/page_tests.js` in Node (20 checks of the page's own functions) and skips it if Node is missing |
 | `tools/check_all.py` | The full check through the API: every person, place and event that can be opened, every verse list, a search for every name. Read-only |
 | `tools/fix_*.py` | One repair per fault found in the base data. Preview by default, `--apply` to change, `--aura` for the online database, a backup file each time, safe to run twice |
 | `docs/` | Jupyter Book, published to GitHub Pages on push |
