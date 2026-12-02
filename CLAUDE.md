@@ -36,7 +36,7 @@ of junk, and each kind of node has its own rules.
 | `src/cross_reference/api/paths.py` | "Connect to…": how two nodes are joined |
 | `src/cross_reference/viz/read.html` | The reader. One file, script inside, no build step |
 | `src/cross_reference/viz/arc_diagram.html` | The arc diagram of cross-references between books |
-| `tests/` | `python -m unittest discover -s tests -t .` Currently 142 tests. `tests/test_page.py` runs `tests/page_tests.js` in Node (23 checks of the page's own functions) and skips it if Node is missing |
+| `tests/` | `python -m unittest discover -s tests -t .` Currently 142 tests. `tests/test_page.py` runs `tests/page_tests.js` in Node (24 checks of the page's own functions) and skips it if Node is missing |
 | `tools/check_all.py` | The full check through the API: every person, place and event that can be opened, every verse list, a search for every name. Read-only |
 | `tools/fix_*.py` | One repair per fault found in the base data. Preview by default, `--apply` to change, `--aura` for the online database, a backup file each time, safe to run twice |
 | `docs/` | Jupyter Book, published to GitHub Pages on push |
@@ -101,8 +101,9 @@ python tools/check_all.py --online                       # about 25 minutes
 
 ## State on 2026-12-01
 
-- Online: everything is deployed (revision `versenet-00024-jtz`, 2026-12-01: the writers under
-  chapter titles and person names, and the words a verse shares with each cross-reference), with the new Aura password and
+- Online: everything is deployed (revision `versenet-00025-hsb`, 2026-12-01: the writers under
+  chapter titles and person names, and the words a verse shares with each cross-reference,
+  with the verse kept in sight above the list), with the new Aura password and
   `Cache-Control: no-cache` on the pages. The site was down for some days before that:
   the Google Cloud billing account had closed and the Aura instance had paused. How it was
   found and fixed is in `docs/devlog.md` and `docs/guide/deployment.md` ("If every address answers 503").

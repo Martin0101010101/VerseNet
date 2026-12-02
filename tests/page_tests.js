@@ -304,6 +304,19 @@ test('the words two verses share are marked, and nothing else', () => {
   assert.strictEqual(page(`sameLine({ type: 'person' })`), '', 'only cross-references get the line');
 });
 
+test('the selected verse is pinned above its cross-references, and nothing else is', () => {
+  const verse = { type: 'verse', id: 'Matt.27.35', label: 'Matt.27.35', text: 'And they <crucified> him' };
+  page(`pinVerse(${JSON.stringify(verse)}, [{ type: 'verse', shared: ['parted'] }])`);
+  const pin = page(`$('f-pin')`);
+  assert.strictEqual(pin.hidden, false);
+  assert.ok(pin.innerHTML.includes('Matthew 27:35') && pin.innerHTML.includes('&lt;crucified&gt;'), 'its name and its escaped text');
+  page(`pinVerse({ type: 'person', id: 'david_994', label: 'David' }, [])`);
+  assert.strictEqual(pin.hidden, true, 'a person has no verse to pin');
+  assert.strictEqual(pin.innerHTML, '');
+  page(`pinVerse(${JSON.stringify(verse)}, [{ type: 'person' }])`);
+  assert.strictEqual(pin.hidden, true, 'a verse with no cross-references has nothing to compare');
+});
+
 test('a path has an address made of its two ends', () => {
   const id = page(`pathId({ type:'person', id:'ruth_2450' }, { type:'person', id:'david_994' })`);
   assert.strictEqual(id, 'person:ruth_2450|person:david_994');

@@ -131,6 +131,10 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
 .card .q { font-family:var(--serif); font-size:13.5px; color:var(--ink2); line-height:1.5; margin-top:2px; }
 mark.same { background:var(--select); color:var(--ink); border-radius:2px; padding:0 1px; }
 .card .same-line { font-size:12px; color:var(--muted); margin-top:3px; }
+/* The selected verse, kept in sight above the list once its text at the top has scrolled away. */
+#f-pin { position:sticky; top:-22px; z-index:2; margin:0 -26px; padding:10px 26px 9px; background:var(--panel); border-bottom:1px solid var(--line); font-family:var(--serif); font-style:italic; font-size:13px; line-height:1.5; color:var(--ink2); display:none; }
+#f-pin.on { display:block; }
+#f-pin b { font-family:var(--sans); font-style:normal; font-size:12px; color:var(--verse); margin-right:4px; }
 .hint { color:var(--muted); font-size:14px; line-height:1.7; margin-top:30px; font-family:var(--serif); }
 .err { color:var(--accent); font-size:13px; margin-top:16px; }
 .c-word { background:var(--group); }
@@ -198,6 +202,7 @@ mark.same { background:var(--select); color:var(--ink); border-radius:2px; paddi
   .text { font-size:18px; }
   #focus { position:fixed; left:0; right:0; bottom:0; height:64vh; border-left:none; border-top:1px solid var(--line); border-radius:14px 14px 0 0; box-shadow:0 -10px 30px rgba(60,45,20,.18); transform:translateY(105%); transition:transform .25s ease; z-index:15; padding:16px 18px 30px; }
   body.has-focus #focus { transform:none; }
+  #f-pin { top:-16px; margin:0 -18px; padding:8px 18px; }
   #f-close { display:block; position:sticky; top:0; margin-left:auto; background:var(--paper); border:1px solid var(--line); border-radius:50%; width:32px; height:32px; font-size:20px; line-height:1; color:var(--ink2); cursor:pointer; z-index:2; }
   .sheet { padding:24px 20px; }
   .node text { font-size:17px; }
@@ -227,6 +232,7 @@ mark.same { background:var(--select); color:var(--ink); border-radius:2px; paddi
     <button id="f-close" aria-label="Close the connections panel">&times;</button>
     <div id="f-head"></div>
     <svg id="graph" viewBox="0 0 600 420" role="img" aria-label="Focus graph"></svg>
+    <div id="f-pin" hidden></div>
     <div id="f-list"></div>
   </aside>
 </main>
@@ -682,7 +688,7 @@ async function loadFocus() {
   document.body.classList.toggle('has-focus', !!state.focus);
   if (!state.focus) {
     head.innerHTML = `<div class="hint">Select a verse to see its strongest connections: the cross-references readers vote for most, and the people, places and events in it.<br><br>Select an underlined name to see that person or place, double-click any word to look it up in the dictionary, or search above.</div>`;
-    svg.innerHTML = ''; svg.style.display = 'none'; list.innerHTML = '';
+    svg.innerHTML = ''; svg.style.display = 'none'; pinVerse({}, []); list.innerHTML = '';
     return;
   }
   const token = ++focusToken;
@@ -720,7 +726,7 @@ function renderDict(s) {
 
 async function loadWord(word, token) {
   const head = $('f-head'), svg = $('graph'), list = $('f-list');
-  svg.innerHTML = ''; svg.style.display = 'none';
+  svg.innerHTML = ''; svg.style.display = 'none'; pinVerse({}, []);
   try {
     const data = await api(`/api/define/${encodeURIComponent(word)}`);
     if (token !== focusToken) return;
@@ -784,7 +790,7 @@ function openConnect(box) {
 
 async function loadPath(id, token) {
   const head = $('f-head'), svg = $('graph'), list = $('f-list');
-  svg.innerHTML = ''; svg.style.display = 'none';
+  svg.innerHTML = ''; svg.style.display = 'none'; pinVerse({}, []);
   const [a, b] = id.split('|');
   try {
     const data = await api('/api/path?' + new URLSearchParams({ a, b }));
@@ -893,6 +899,26 @@ function sameLine(x) {
     : 'No words in common: the link is in the meaning') + `</div>`;
 }
 
+// Keep the selected verse in sight while its cross-references are read: a copy of it sticks
+// above the list once the text at the top has scrolled out of the panel. Returns the element
+// that holds the text, so pointing at a cross-reference can mark the shared words there too.
+let pinWatch = null;
+function pinVerse(c, nodes) {
+  const pin = $('f-pin');
+  if (pinWatch) pinWatch.disconnect();
+  pin.classList.remove('on');
+  const show = c.type === 'verse' && nodes.some((x) => Array.isArray(x.shared));
+  pin.hidden = !show;
+  pin.innerHTML = show ? `<b>${esc(label(c))}</b><span class="pin-text">${esc(c.text)}</span>` : '';
+  if (!show) return null;
+  if (typeof IntersectionObserver !== 'undefined') {
+    pinWatch = new IntersectionObserver(([e]) => pin.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < e.rootBounds.top),
+      { root: $('focus') });
+    pinWatch.observe($('f-sub'));
+  }
+  return pin.querySelector('.pin-text');
+}
+
 function drawFocus(data) {
   const c = data.center, nodes = data.nodes, meta = data.meta;
   $('f-head').innerHTML = trailHtml(c) +
@@ -975,10 +1001,13 @@ function drawFocus(data) {
   // Pointing at a node (or its row) picks out the links that touch it.
   // ...and, for a cross-reference, marks in the verse at the top the words it shares with it.
   const sub = $('f-sub');
+  const pinned = pinVerse(c, nodes);
   const hot = (key, on) => {
     if (c.type === 'verse') {
       const node = on && nodes.find((x) => `${x.type}:${x.id}` === key);
-      sub.innerHTML = node && node.centerShared ? markWords(c.text, node.centerShared) : esc(c.text);
+      const html = node && node.centerShared ? markWords(c.text, node.centerShared) : esc(c.text);
+      sub.innerHTML = html;
+      if (pinned) pinned.innerHTML = html;
     }
     svg.classList.toggle('hover', on && links.length > 0);
     svg.querySelectorAll('.link').forEach((path) => path.classList.toggle('hot', on && (path.dataset.a === key || path.dataset.b === key)));

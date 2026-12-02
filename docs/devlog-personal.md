@@ -55,6 +55,8 @@ Then we thought of several directions: shared words, a strip beside the chapter,
 
 **Not done yet:** a phone has no "pointing", so only the marks in the list show; once the list is scrolled down, the verse at the top is out of sight. Deployed that evening (`versenet-00024-jtz`); the answers online match the local ones word for word.
 
+**Then the "verse out of sight" problem was fixed.** Pointing at a cross-reference used to mark the shared words in the verse at the top; but as soon as the list was scrolled down, that verse scrolled away, so the two could not be read together, which is the whole point of the feature. Now, once the list is scrolled down, the selected verse **sticks to the top of the panel**, and the shared words are marked there too. Scroll back up, open a person, or open a path or a search, and it goes away. A phone has no pointing, but at least you can read the marked words in the cards and still see the verse. Looked at at laptop width and at the narrow width. Deployed that evening too (`versenet-00025-hsb`).
+
 - Where a person thinks there is "no link", the program sometimes sees more clearly (good); where the program cannot see (raiment and garments mean the same), a person sees it at once. So the page only marks the words and draws no conclusion.
 
 ---
