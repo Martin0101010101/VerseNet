@@ -37,6 +37,8 @@ It stops there on purpose: once Jesus is reached, it does not go on to "Jesus, s
 
 **An unexpected gain:** round 8 found that Matthew 27:35, "And they crucified him", has no Jesus in its graph. Now Connect to offers Jesus there (through John 19:23). The graph itself has not changed, but the reader has somewhere to go. Deployed the same day too (`versenet-00028-4kh`); the answers online match the local ones.
 
+**After the deploy it was checked online again.** The full online check passed (24 minutes), with not one number changed. Claude went through the online page in Chrome as a first-time visitor: the three hints came at the right moments, Connect to on John 1:12 offered three people, and choosing Jesus showed three verses; phone width (a 400-pixel frame) was looked at too, which had not been done before. No errors the whole way.
+
 - The full check cannot find this kind of problem: it only looks at "does it open", not "does pressing it mean anything". I found this one myself by looking at the picture.
 
 **Takeaway**:
