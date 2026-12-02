@@ -18,7 +18,7 @@ Verses are identified by **OSIS references** such as `John.3.16` or `1Kgs.22.17`
 |---|---|---|
 | GET | `/api/chapter/{book}/{chapter}` | One chapter: every verse with its text and linked text, its number of strong cross-references (`strong`) and whether it is a key verse of the chapter (`key`); and `writers`, who the data traditionally credits with the chapter (`id`, `name`), empty for an anonymous psalm |
 | GET | `/api/verses/{person\|place\|event}/{id}?offset=0&limit=150` | Every verse naming a person or place, or describing an event, in Bible order, one page at a time, with the `total` |
-| GET | `/api/focus/{verse\|person\|place\|event}/{id}?k=9` | The few most relevant neighbours of one node, with the reason for each ([details](features/reader.md)). For a person, `center.wrote` lists the books traditionally credited to them (`book`, `title`, `chapters`, `of`, `first`) |
+| GET | `/api/focus/{verse\|person\|place\|event}/{id}?k=9` | The few most relevant neighbours of one node, with the reason for each ([details](features/reader.md)). For a verse, each cross-reference also carries `shared` (its words that the verse also uses) and `centerShared` (the verse's words that it uses), lower case, in text order. For a person, `center.wrote` lists the books traditionally credited to them (`book`, `title`, `chapters`, `of`, `first`) |
 | GET | `/api/focus-rules` | The numbers the focus rules use |
 | GET | `/api/define/{word}` | Dictionary entries for a word |
 

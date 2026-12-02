@@ -397,6 +397,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#is-the-graph-decoration">2026-12-01 · Is the graph decoration?</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-site-was-down">2026-11-30 · The site was down</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#really-seeing-the-page-for-the-first-time">2026-11-20 · Really seeing the page for the first time</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#after-fixing-the-data-measuring-again">2026-11-17 · After fixing the data, measuring again</a><ul class="nav section-nav flex-column">
@@ -454,6 +455,44 @@ document.write(`
 <h1>Personal log<a class="headerlink" href="#personal-log" title="Permalink to this heading">#</a></h1>
 <p>My own notes on the project: what was hard, what I got wrong first, and how the project got from one idea to the next. The <a class="reference internal" href="devlog.html"><span class="doc std std-doc">dev log</span></a> is the formal record, with the numbers.</p>
 <p>I write these notes in Chinese mixed with English, the way I actually think. This page is an English translation; the original is the <a class="reference internal" href="devlog-personal-zh.html"><span class="doc std std-doc">Chinese version</span></a>. Newest first.</p>
+<hr class="docutils" />
+<section id="is-the-graph-decoration">
+<h2>2026-12-01 · Is the graph decoration?<a class="headerlink" href="#is-the-graph-decoration" title="Permalink to this heading">#</a></h2>
+<p>After the writers were deployed, I told Claude something I had been thinking about for a while: VerseNet was meant to help people who read the Bible, or study it, or even pastors, get some insight from the graph beside the text. But the more I look at it, the more the graph <strong>feels like it is there for show</strong>. Does it really do anything? A friend of mine said the picture doesn’t have to be a circle with points placed evenly around it; thickness can show how strong a connection is, so could the <strong>length</strong> of a line stand for something too? And Logos is too expensive: is there even a slight chance of making something that could replace part of it? I asked it not to change any code yet and to treat this as a research question.</p>
+<p><strong>Its answer: the choosing is useful, the drawing is decoration.</strong> The test is simple: “replace the graph with a list; what does the reader lose?” Right now, almost nothing, because where a point sits on the circle doesn’t mean anything. Its example made sense to me at once: in David’s graph, Jesse (father), Solomon (son), Saul and Jonathan are four points at the same distance in the same colour, and <strong>you cannot tell the father from the son in the picture</strong>.</p>
+<p><strong>About the length of a line:</strong> it said the point is not to “give lines a length” but to <strong>give the picture an axis</strong>. Without an axis, long and short are an accident of the layout; with one, length means something by itself. And each kind of node should have its own axis: verses in the order of the Bible, events by time, places on a map, people by generations. That is the same thing I have always said, “each kind of node has its own rules”, only carried from choosing over to drawing. It checked whether the data is there: all 416 events have a date, 1,246 of the 1,269 places have coordinates, 2,035 of the 3,069 people have a family relationship; but only 75 people have a year of birth, so people cannot be put on a time line.</p>
+<p><strong>About Logos:</strong> it can’t be replaced, and it shouldn’t be the target. What protects it is tens of thousands of licensed books and the original-language tools, not an algorithm. What can be done is to be better than it, and free, at <strong>one step</strong>: “where else in the whole Bible does this verse echo”.</p>
+<p><strong>It drew a sketch:</strong> the six cross-references of Psalm 23:1, laid out at their real places in the Bible. All six point later: Isaiah, Jesus saying “I am the good shepherd”, Peter, Revelation. And something I had not expected: the one with the most votes (Philippians 4:19, 429 votes) has <strong>not a single line</strong> to the others in the data, because it is about the second half of the verse, “I shall not want”, not about the shepherd.</p>
+<p><strong>I chose “measure first”.</strong> It wrote a script that read the graphs of all 31,102 verses (288 seconds, not one failed), and added a comparison: the same number of verses, drawn at random from the whole Bible. The result was good and bad:</p>
+<ul class="simple">
+<li><p><strong>Good: it would not be a blob.</strong> Only 4.4% of the graphs have all their verses within 5% of the Bible.</p></li>
+<li><p><strong>Bad: Psalm 23:1 is not typical.</strong> Only 28% of the graphs point one way; 72% have verses on both sides. A random draw points one way more often (40%). It said so itself: that example was a good-looking one it had picked.</p></li>
+<li><p><strong>The pattern that really is in the data is “near and far”.</strong> Cross-references that stay in the verse’s own book are 7 times what chance gives; those that cross the testaments are half of chance. So a typical graph is a few verses close by, plus one or two very far away. Half of the graphs have at least one that crosses the testaments. Matthew 27:35 is like this: two long lines back to Psalm 22 (the prophecy), three short ones to Mark, Luke and John (the same moment told in parallel). <strong>The length separates two kinds of connection.</strong></p></li>
+<li><p><strong>Grouping only helps for verses with many cross-references.</strong> Of the graphs with six, 57.6% split into “a group plus something outside it”; of those with only three, half have not one line between them.</p></li>
+<li><p>23.5% of the verses (7,304) show fewer than three cross-references, and there is nothing to draw whichever way it is drawn.</p></li>
+</ul>
+<p><strong>What is still not known:</strong> these numbers only say “there is something to see on an axis”, not “the reader will learn more from it”. That needs people to try it. One more thing to be careful about: earlier and later in the Bible is not earlier and later in time (the Psalms and the prophets are not arranged by when they were written); only the step from the Old Testament to the New is.</p>
+<p><strong>Found on the way:</strong> 45 cross-references in the data lead from a verse to itself (for example Luke 6:20 → 6:20–24). The graph never shows them; nothing was changed.</p>
+<p>Nothing is decided yet, and not one line of the page has changed.</p>
+<p><strong>Takeaway</strong>:</p>
+<ul class="simple">
+<li><p>How to tell whether a picture is decoration: “replace it with a list; what is lost?”</p></li>
+<li><p>The database being a graph does not mean the picture has to be a graph.</p></li>
+<li><p>A good-looking example is not a typical one. Psalm 23:1 is beautiful, but 72% of the verses are not like it. You only know after measuring.</p></li>
+<li><p>Only with a random comparison can you tell “there really is a pattern” from “any set of verses would look like this”.</p></li>
+</ul>
+<p><strong>Then sketches, and the first change: the words two verses share.</strong></p>
+<p>Claude drew two sketches (only in the conversation, not built into the site). One is Matthew 27:35: a line for the whole Bible above, and below it the four Gospels enlarged and side by side. What I find most interesting: that side-by-side arrangement is the “synopsis of the Gospels” scholars have used for centuries, yet nobody laid it out here; it grew out of readers voting one link at a time. The other is Romans 8:28: one story far away (Joseph), and nearby a group of letters that cite each other.</p>
+<p>Then we thought of several directions: shared words, a strip beside the chapter, an axis for each kind of node, drawing the path walked on the Bible, saying where each connection comes from. I chose <strong>shared words</strong> first. The reason: 82% of cross-references have no person, place or event in common on both sides, so the graph only says “429 votes” and not why. And real learning happens when you compare two passages, while the page used to send you off to the other verse.</p>
+<p><strong>Measure first.</strong> All 343,510 cross-references against as many random pairs of verses: counting every content word, 69% of cross-references share one, and so do 15% of random pairs, mostly Lord and God. Leaving out the 17 common words used in more than 1,000 verses, it becomes 60% against 5.6%: of the words marked, roughly nine in ten are a real link.</p>
+<p><strong>What it looks like:</strong> under each cross-reference, the words it shares with the selected verse are marked, with a line “Same words: parted, garments, cast, lots”; if there are none, “No words in common: the link is in the meaning”. Pointing at it marks the same words in the verse at the top.</p>
+<p><strong>A test caught a mistake:</strong> at first “loveth” did not match “love”, because the rule wanted at least 4 letters left after cutting the ending. After the fix the measurement was run again with the new rule; the numbers above are from the second run.</p>
+<p><strong>Claude corrected itself once:</strong> drawing Romans 8:28, it said the verse about Joseph (Genesis 50:20) had “no words in common, a link of meaning”. Run through the program, it does share one: <strong>good</strong>. “God meant it unto good” and “work together for good”, which is exactly why the two are linked.</p>
+<p><strong>Not done yet:</strong> a phone has no “pointing”, so only the marks in the list show; once the list is scrolled down, the verse at the top is out of sight. Deployed that evening (<code class="docutils literal notranslate"><span class="pre">versenet-00024-jtz</span></code>); the answers online match the local ones word for word.</p>
+<ul class="simple">
+<li><p>Where a person thinks there is “no link”, the program sometimes sees more clearly (good); where the program cannot see (raiment and garments mean the same), a person sees it at once. So the page only marks the words and draws no conclusion.</p></li>
+</ul>
+</section>
 <hr class="docutils" />
 <section id="the-site-was-down">
 <h2>2026-11-30 · The site was down<a class="headerlink" href="#the-site-was-down" title="Permalink to this heading">#</a></h2>
@@ -974,6 +1013,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#is-the-graph-decoration">2026-12-01 · Is the graph decoration?</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-site-was-down">2026-11-30 · The site was down</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#really-seeing-the-page-for-the-first-time">2026-11-20 · Really seeing the page for the first time</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#after-fixing-the-data-measuring-again">2026-11-17 · After fixing the data, measuring again</a><ul class="nav section-nav flex-column">
