@@ -397,6 +397,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hints-for-the-first-visit">2026-12-02 · Hints for the first visit</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#is-the-graph-decoration">2026-12-01 · Is the graph decoration?</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-site-was-down">2026-11-30 · The site was down</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#really-seeing-the-page-for-the-first-time">2026-11-20 · Really seeing the page for the first time</a></li>
@@ -455,6 +456,33 @@ document.write(`
 <h1>Personal log<a class="headerlink" href="#personal-log" title="Permalink to this heading">#</a></h1>
 <p>My own notes on the project: what was hard, what I got wrong first, and how the project got from one idea to the next. The <a class="reference internal" href="devlog.html"><span class="doc std std-doc">dev log</span></a> is the formal record, with the numbers.</p>
 <p>I write these notes in Chinese mixed with English, the way I actually think. This page is an English translation; the original is the <a class="reference internal" href="devlog-personal-zh.html"><span class="doc std std-doc">Chinese version</span></a>. Newest first.</p>
+<hr class="docutils" />
+<section id="hints-for-the-first-visit">
+<h2>2026-12-02 · Hints for the first visit<a class="headerlink" href="#hints-for-the-first-visit" title="Permalink to this heading">#</a></h2>
+<p>Something occurred to me: when someone opens this site for the first time, nothing tells them that a verse can be selected, that names can be opened, or that Connect to exists. My first idea was something like Clash of Clans: a little figure, a speech bubble, Next, Next, Next, going through five features. The figure must not be a cartoon; it should look like a scholar, and its skin tone should be selectable, the way Apple’s emoji are.</p>
+<p><strong>Claude first drew a five-step mockup, and then overturned it itself.</strong> I asked it to think hard from the user’s side, from what real users do. It looked it up: research by the Nielsen Norman Group says tutorials shown on arrival are often skipped; in an experiment with 70 people, those who read the tutorial did no better at the tasks than those who skipped it (91% against 94%), and found them harder. Another company counted a great many product tours: three or four steps are finished about seven times in ten, five steps about two in ten. It said its own five steps fell into exactly these traps: they explained Connect to before the reader had opened a single person, and they covered the page they were explaining.</p>
+<p>It also said something I think is right: <strong>the Clash of Clans tutorial works because it has you do things yourself, not because of what the little figure says.</strong></p>
+<p><strong>What was built in the end is three sentences, not a tour.</strong> Each appears once, and only when it is of use, with the page left uncovered:</p>
+<ul class="simple">
+<li><p>On opening: “Select any verse to see what Scripture says elsewhere about it.”</p></li>
+<li><p>After I select a verse myself: “These are the few that matter most, out of 84. Marked words are what the two verses share.” (84 is that verse’s own number)</p></li>
+<li><p>After the first time a person is opened: a hint about Connect to, with Ruth to David as the example, and a pulsing outline round the button.</p></li>
+</ul>
+<p>The scholar stands beside each sentence; select him and the skin tone of his face and hands changes, six in all, and it is remembered. “How it works” has a link to see the hints again. The full tour and a Chinese version are left for later.</p>
+<p><strong>Still not known:</strong> whether these hints actually help. Only having people open the page for the first time can show that.</p>
+<p><strong>Then I noticed that “Connect to…” showed nothing at all.</strong> I was looking at that button on John 1:12: a bare “Connect to…”, with no idea what it does. Claude measured, and the problem was much worse than a button without an explanation: trying ten well-known people from John 1:12, Psalm 23:1, Romans 8:28 and Matthew 27:35, <strong>not one of the ten could be reached</strong>. The reason is that a verse is joined through “the people named in it”, and the rules never go through God; a verse that names only God has nowhere to start. Counted, there are <strong>10,332 such verses, a third of all</strong>. On those the button led nowhere, and the hints we had just built were sending people straight to it.</p>
+<p><strong>Three changes:</strong> the button is no longer shown on verses that cannot be joined; a line beside the button says what it is for; and opened, it is no longer empty but lists at once a few people who are <strong>confirmed to be reachable</strong>, for example on Ruth: David (3 generations), Jesus Christ, Mary. Choosing David shows the path straight away.</p>
+<p><strong>Not done:</strong> letting a verse be joined through its cross-references (John 1:12 through Galatians 3:26 and Romans 8:14), which would give that third of the verses a way out. But that changes a rule and has to be measured on all the data first.</p>
+<p>The hints and the Connect to changes were deployed together the same day (<code class="docutils literal notranslate"><span class="pre">versenet-00027-l7j</span></code>); the answers online match the local ones.</p>
+<ul class="simple">
+<li><p>The full check cannot find this kind of problem: it only looks at “does it open”, not “does pressing it mean anything”. I found this one myself by looking at the picture.</p></li>
+</ul>
+<p><strong>Takeaway</strong>:</p>
+<ul class="simple">
+<li><p>What I wanted was to “teach the user”, but the research says that if you teach on arrival, users don’t read it, and reading it doesn’t help. <strong>One sentence at the moment it is needed</strong> works better than five at the start.</p></li>
+<li><p>Asked to stand in the user’s place, Claude overturned its own plan from the round before. That is more useful than it agreeing with me.</p></li>
+</ul>
+</section>
 <hr class="docutils" />
 <section id="is-the-graph-decoration">
 <h2>2026-12-01 · Is the graph decoration?<a class="headerlink" href="#is-the-graph-decoration" title="Permalink to this heading">#</a></h2>
@@ -1029,6 +1057,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hints-for-the-first-visit">2026-12-02 · Hints for the first visit</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#is-the-graph-decoration">2026-12-01 · Is the graph decoration?</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-site-was-down">2026-11-30 · The site was down</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#really-seeing-the-page-for-the-first-time">2026-11-20 · Really seeing the page for the first time</a></li>

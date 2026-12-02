@@ -6,6 +6,40 @@ I write these notes in Chinese mixed with English, the way I actually think. Thi
 
 ---
 
+## 2026-12-02 · Hints for the first visit
+
+Something occurred to me: when someone opens this site for the first time, nothing tells them that a verse can be selected, that names can be opened, or that Connect to exists. My first idea was something like Clash of Clans: a little figure, a speech bubble, Next, Next, Next, going through five features. The figure must not be a cartoon; it should look like a scholar, and its skin tone should be selectable, the way Apple's emoji are.
+
+**Claude first drew a five-step mockup, and then overturned it itself.** I asked it to think hard from the user's side, from what real users do. It looked it up: research by the Nielsen Norman Group says tutorials shown on arrival are often skipped; in an experiment with 70 people, those who read the tutorial did no better at the tasks than those who skipped it (91% against 94%), and found them harder. Another company counted a great many product tours: three or four steps are finished about seven times in ten, five steps about two in ten. It said its own five steps fell into exactly these traps: they explained Connect to before the reader had opened a single person, and they covered the page they were explaining.
+
+It also said something I think is right: **the Clash of Clans tutorial works because it has you do things yourself, not because of what the little figure says.**
+
+**What was built in the end is three sentences, not a tour.** Each appears once, and only when it is of use, with the page left uncovered:
+- On opening: "Select any verse to see what Scripture says elsewhere about it."
+- After I select a verse myself: "These are the few that matter most, out of 84. Marked words are what the two verses share." (84 is that verse's own number)
+- After the first time a person is opened: a hint about Connect to, with Ruth to David as the example, and a pulsing outline round the button.
+
+The scholar stands beside each sentence; select him and the skin tone of his face and hands changes, six in all, and it is remembered. "How it works" has a link to see the hints again. The full tour and a Chinese version are left for later.
+
+**Still not known:** whether these hints actually help. Only having people open the page for the first time can show that.
+
+**Then I noticed that "Connect to…" showed nothing at all.** I was looking at that button on John 1:12: a bare "Connect to…", with no idea what it does. Claude measured, and the problem was much worse than a button without an explanation: trying ten well-known people from John 1:12, Psalm 23:1, Romans 8:28 and Matthew 27:35, **not one of the ten could be reached**. The reason is that a verse is joined through "the people named in it", and the rules never go through God; a verse that names only God has nowhere to start. Counted, there are **10,332 such verses, a third of all**. On those the button led nowhere, and the hints we had just built were sending people straight to it.
+
+**Three changes:** the button is no longer shown on verses that cannot be joined; a line beside the button says what it is for; and opened, it is no longer empty but lists at once a few people who are **confirmed to be reachable**, for example on Ruth: David (3 generations), Jesus Christ, Mary. Choosing David shows the path straight away.
+
+**Not done:** letting a verse be joined through its cross-references (John 1:12 through Galatians 3:26 and Romans 8:14), which would give that third of the verses a way out. But that changes a rule and has to be measured on all the data first.
+
+The hints and the Connect to changes were deployed together the same day (`versenet-00027-l7j`); the answers online match the local ones.
+
+- The full check cannot find this kind of problem: it only looks at "does it open", not "does pressing it mean anything". I found this one myself by looking at the picture.
+
+**Takeaway**:
+
+- What I wanted was to "teach the user", but the research says that if you teach on arrival, users don't read it, and reading it doesn't help. **One sentence at the moment it is needed** works better than five at the start.
+- Asked to stand in the user's place, Claude overturned its own plan from the round before. That is more useful than it agreeing with me.
+
+---
+
 ## 2026-12-01 · Is the graph decoration?
 
 After the writers were deployed, I told Claude something I had been thinking about for a while: VerseNet was meant to help people who read the Bible, or study it, or even pastors, get some insight from the graph beside the text. But the more I look at it, the more the graph **feels like it is there for show**. Does it really do anything? A friend of mine said the picture doesn't have to be a circle with points placed evenly around it; thickness can show how strong a connection is, so could the **length** of a line stand for something too? And Logos is too expensive: is there even a slight chance of making something that could replace part of it? I asked it not to change any code yet and to treat this as a research question.

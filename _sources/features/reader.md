@@ -35,6 +35,7 @@ The Bible is usually read in order, front to back. The graph offers another way 
 | **Did you mean Shepherd?** | Shown when a single word was found only by a close spelling |
 | **Show more** | Up to 15 connections instead of 9 |
 | **How it works** in the header | The rules below, in plain language |
+| Open the page for the first time | Three hints from a small guide, each shown once and when it is of use: on opening, after the first verse you select, after the first person you open. Select the guide to change its skin tone. **How it works** has a link to show them again |
 
 On a phone or a narrow window the text fills the screen and the connections slide up from the bottom.
 
@@ -147,6 +148,8 @@ It gives up to three answers, because they mean different things:
 | Joined by cross-references | A verse naming one that is cross-referenced (5 votes or more) with a verse naming the other; strongest first, each verse shown once, and not verses that already name both | Elijah and John the Baptist: Malachi 4:5 with Matthew 11:13; 2 Kings 1:8 with Mark 1:6. Joseph and Daniel: Genesis 39:21 with Daniel 1:9 |
 
 Either end can be a person, a place, an event or a verse. A verse is joined to the people, places and events in it.
+
+**Where it is offered, and what it offers (2026-12-02).** A verse that names nobody but God has nothing to be joined through: from John 1:12, Psalm 23:1, Romans 8:28 and Matthew 27:35, none of ten well-known people could be reached. That is 10,332 of the 31,102 verses (33%), and on those the button is not shown. Where it is shown it says what it is for, and when opened it lists under "Try" up to four well-known people that a chain really reaches from there, nearest first (`/api/path-suggestions`): on Ruth, David (3 generations), Jesus Christ and Mary. Joining such verses through their cross-references has not been built.
 
 The rules that keep the answers meaningful, each from a real case:
 

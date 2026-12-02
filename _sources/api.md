@@ -18,7 +18,7 @@ Verses are identified by **OSIS references** such as `John.3.16` or `1Kgs.22.17`
 |---|---|---|
 | GET | `/api/chapter/{book}/{chapter}` | One chapter: every verse with its text and linked text, its number of strong cross-references (`strong`) and whether it is a key verse of the chapter (`key`); and `writers`, who the data traditionally credits with the chapter (`id`, `name`), empty for an anonymous psalm |
 | GET | `/api/verses/{person\|place\|event}/{id}?offset=0&limit=150` | Every verse naming a person or place, or describing an event, in Bible order, one page at a time, with the `total` |
-| GET | `/api/focus/{verse\|person\|place\|event}/{id}?k=9` | The few most relevant neighbours of one node, with the reason for each ([details](features/reader.md)). For a verse, each cross-reference also carries `shared` (its words that the verse also uses) and `centerShared` (the verse's words that it uses), lower case, in text order. For a person, `center.wrote` lists the books traditionally credited to them (`book`, `title`, `chapters`, `of`, `first`) |
+| GET | `/api/focus/{verse\|person\|place\|event}/{id}?k=9` | The few most relevant neighbours of one node, with the reason for each ([details](features/reader.md)). For a verse, `center.connectable` says whether a path can start from it (false when it names nobody but God). For a verse, each cross-reference also carries `shared` (its words that the verse also uses) and `centerShared` (the verse's words that it uses), lower case, in text order. For a person, `center.wrote` lists the books traditionally credited to them (`book`, `title`, `chapters`, `of`, `first`) |
 | GET | `/api/focus-rules` | The numbers the focus rules use |
 | GET | `/api/define/{word}` | Dictionary entries for a word |
 
@@ -73,6 +73,8 @@ Returns `404` if the verse doesn't exist.
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/api/path?a=person:Ruth&b=person:David` | How the two are connected: cross-references between their verses (`cited`), the line of descent, the shortest connection through family and shared events, and the verses naming both; see [Reader and focus graph](features/reader.md) |
+
+| GET | `/api/path-suggestions?a=person:ruth_2450` | Up to four well-known people that a chain reaches from `a`, nearest first, each with `summary`; an empty list where none is reached |
 
 Each end is `type:id`, with type `person`, `place`, `event` or `verse`. A person or place may be given by slug or by name.
 
