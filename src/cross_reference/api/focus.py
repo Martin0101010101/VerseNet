@@ -352,6 +352,16 @@ def links_between(run: RunQuery, nodes: list[dict[str, Any]]) -> list[dict[str, 
     return pick_links(run(LINKS_QUERY, ids))
 
 
+_BOOK_NAMES = {"Ps": "Psalm", "Song": "Song of Solomon"}
+
+
+def pretty_ref(ref: str) -> str:
+    """Gal.3.26 -> Gal 3:26, for a sentence. (The page has the full book names; this has not.)"""
+    book, chapter, verse = (ref.split(".") + ["", ""])[:3]
+    book = _BOOK_NAMES.get(book, re.sub(r"^(\d)", r"\1 ", book))
+    return f"{book} {chapter}:{verse}" if verse else f"{book} {chapter}".strip()
+
+
 def _plural(n: int, word: str) -> str:
     return f"{n:,} {word}{'' if n == 1 else 's'}"
 
@@ -590,6 +600,15 @@ def focus_verse(run: RunQuery, ref: str, k: int) -> dict[str, Any]:
     # page does not offer it: 0 of 10 well-known people were reached from four such verses.
     connectable = bool(groups["event"] or groups["place"]
                        or any(p["id"] not in GENERIC_PEOPLE for p in groups["person"]))
+    if not connectable:
+        # ...unless a verse it is cross-referenced with names someone: 5,483 of those 10,332 verses.
+        connectable = bool(run(
+            """
+            MATCH (v:Verse {osisRef: $ref})-[r:CROSS_REF]-(w:Verse)-[:MENTIONS|DESCRIBES]->(n)
+            WHERE r.votes >= $votes AND w <> v AND NOT (n:Person AND n.slug IN $generic)
+            RETURN n.id AS id LIMIT 1
+            """,
+            {"ref": ref, "votes": MIN_VOTES, "generic": sorted(GENERIC_PEOPLE)}))
     center = {"type": "verse", "id": ref, "label": ref, "text": found[0]["text"], "connectable": connectable}
     return _response(run, center, groups, k, {
         "cross_ref": distinct_refs,

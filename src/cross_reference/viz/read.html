@@ -851,18 +851,25 @@ async function loadPath(id, token) {
     if (c.total) {
       const verse = (v) => `<div class="card hop-verse" data-type="verse" data-id="${esc(v.id)}"><span class="dot" style="background:${COLOR.verse}"></span><div>` +
         `<b>${esc(prettyRef(v.id))}</b><div class="q">${esc(v.text)}</div></div></div>`;
+      const end = from.type === 'verse' ? to : to.type === 'verse' ? from : null;   // one end is itself a verse
       html += `<div class="ptitle">Joined by cross-references</div><div class="psum">` +
-        (c.total === 1 ? `One cross-reference joins a verse naming ${esc(label(from))} to a verse naming ${esc(label(to))}`
+        (end ? `${esc(label(end === to ? from : to))} is cross-referenced with ${c.total === 1 ? 'one verse that names' : Number(c.total).toLocaleString() + ' verses that name'} ${esc(label(end))}` +
+          (c.total > c.pairs.length ? `. The strongest:` : '') : c.total === 1 ? `One cross-reference joins a verse naming ${esc(label(from))} to a verse naming ${esc(label(to))}`
           : `${Number(c.total).toLocaleString()} cross-references join a verse naming ${esc(label(from))} to a verse naming ${esc(label(to))}`) +
-        (c.total > c.pairs.length ? `. The strongest, each verse shown once:` : '') + `</div>` +
-        c.pairs.map((p) => `<div class="cited">${verse(p.a)}<div class="stepw">cross-reference, ${Number(p.votes).toLocaleString()} votes</div>${verse(p.b)}</div>`).join('');
+        (!end && c.total > c.pairs.length ? `. The strongest, each verse shown once:` : '') + `</div>` +
+        c.pairs.map((p) => end
+          ? `<div class="cited"><div class="stepw">cross-reference, ${Number(p.votes).toLocaleString()} votes</div>${verse(from.type === 'verse' ? p.b : p.a)}</div>`
+          : `<div class="cited">${verse(p.a)}<div class="stepw">cross-reference, ${Number(p.votes).toLocaleString()} votes</div>${verse(p.b)}</div>`).join('');
     }
     const far = data.tooFar ? `The nearest chain of family links and shared events between them is ${data.tooFar} steps long. Chains of more than ${data.maxSteps} steps are true but say little, so it is not shown.` : '';
     if (data.same) html = `<div class="hint">These are the same node.</div>`;
     else if (!data.paths.length && far) {
       html = `<div class="hint" style="margin-top:14px">No close connection between ${esc(label(from))} and ${esc(label(to))}. ${far}</div>` + html;
     } else if (!data.paths.length && !t.total && c.total) {
-      html = `<div class="hint" style="margin-top:14px">No chain of family links or shared events is recorded between them, and no verse names both. But verses about one are cross-referenced with verses about the other.</div>` + html;
+      const v = from.type === 'verse' ? from : to.type === 'verse' ? to : null, other = v === from ? to : from;
+      html = `<div class="hint" style="margin-top:14px">` + (v
+        ? `${esc(label(v))} does not name ${esc(label(other))}, and no chain of family links or shared events starts from it. But it is cross-referenced with verses that do.`
+        : `No chain of family links or shared events is recorded between them, and no verse names both. But verses about one are cross-referenced with verses about the other.`) + `</div>` + html;
     } else if (!data.paths.length && !t.total) {
       html = `<div class="hint">No connection is recorded between ${esc(label(from))} and ${esc(label(to))}.<br><br>` +
         `A connection is a chain of family links and shared events, a verse that names both, or a cross-reference between their verses. The graph records these for some people far more fully than for others, so &ldquo;none recorded&rdquo; does not mean there is none.</div>`;

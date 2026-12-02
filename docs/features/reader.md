@@ -149,7 +149,7 @@ It gives up to three answers, because they mean different things:
 
 Either end can be a person, a place, an event or a verse. A verse is joined to the people, places and events in it.
 
-**Where it is offered, and what it offers (2026-12-02).** A verse that names nobody but God has nothing to be joined through: from John 1:12, Psalm 23:1, Romans 8:28 and Matthew 27:35, none of ten well-known people could be reached. That is 10,332 of the 31,102 verses (33%), and on those the button is not shown. Where it is shown it says what it is for, and when opened it lists under "Try" up to four well-known people that a chain really reaches from there, nearest first (`/api/path-suggestions`): on Ruth, David (3 generations), Jesus Christ and Mary. Joining such verses through their cross-references has not been built.
+**Where it is offered, and what it offers (2026-12-02).** A verse that names nobody but God has nothing to be joined through: from John 1:12, Psalm 23:1, Romans 8:28 and Matthew 27:35, none of ten well-known people could be reached. That is 10,332 of the 31,102 verses (33%). Such a verse is joined instead through the verses it is cross-referenced with (5 votes or more): John 1:12 with 16 verses that name Jesus, Galatians 3:26 first. That gives 7,201 of them an answer; on the 3,131 with none the button is not shown. The person so reached is not followed on into a chain, which would join every verse to everyone. Where it is shown it says what it is for, and when opened it lists under "Try" up to four well-known people that a chain really reaches from there, nearest first (`/api/path-suggestions`): on Ruth, David (3 generations), Jesus Christ and Mary.
 
 The rules that keep the answers meaningful, each from a real case:
 

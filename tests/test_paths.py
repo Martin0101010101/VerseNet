@@ -100,7 +100,7 @@ class Cited(unittest.TestCase):
         self.assertEqual(len(paths.pick_cited(CITED[:2])), 1)
         self.assertEqual(paths.pick_cited([]), [])
 
-    def test_asked_with_the_vote_floor_and_not_for_a_verse_end(self):
+    def test_asked_with_the_vote_floor(self):
         asked = []
 
         def run(cypher, params=None):
@@ -111,8 +111,26 @@ class Cited(unittest.TestCase):
         self.assertEqual(found["total"], 5)
         self.assertEqual(len(found["pairs"]), paths.MAX_CITED)
         self.assertEqual(asked[0]["votes"], paths.focus.MIN_VOTES)
-        self.assertEqual(paths.verses_cited(run, person, {"type": "verse", "id": "John.3.16"}), {"total": 0, "pairs": []})
         self.assertEqual(len(asked), 1)
+
+    def test_a_verse_end_is_joined_through_the_verses_it_is_cross_referenced_with(self):
+        asked = []
+        best = [{"votes": 20, "a": {"id": "John.1.12", "text": "t"}, "b": {"id": "Gal.3.26", "text": "t"}}]
+
+        def run(cypher, params=None):
+            asked.append((cypher, params))
+            return [{"total": 4, "best": best}]
+        verse, jesus = {"type": "verse", "id": "John.1.12"}, {"type": "person", "id": "jesus_905"}
+        found = paths.verses_cited(run, verse, jesus)
+        self.assertEqual((found["total"], found["pairs"][0]["b"]["id"]), (4, "Gal.3.26"))
+        self.assertEqual(asked[0][1], {"v": "John.1.12", "b": "jesus_905", "votes": paths.focus.MIN_VOTES, "limit": paths.MAX_CITED})
+        self.assertIn("NOT (v)-[:MENTIONS|DESCRIBES]->(b)", asked[0][0])      # not a verse that names the other end itself
+        # asked the other way round, each pair is turned so that it still reads from the first end to the second
+        turned = paths.verses_cited(run, jesus, verse)
+        self.assertEqual((turned["pairs"][0]["a"]["id"], turned["pairs"][0]["b"]["id"]), ("Gal.3.26", "John.1.12"))
+        # two verses are joined by their own cross-reference, not this way; and none means none
+        self.assertEqual(paths.verses_cited(run, verse, {"type": "verse", "id": "Gal.3.26"}), {"total": 0, "pairs": []})
+        self.assertEqual(paths.verses_cited(lambda c, p=None: [{"total": 0, "best": []}], verse, jesus), {"total": 0, "pairs": []})
 
 
 def fake_db(verses_with_both=2):
@@ -128,6 +146,9 @@ def fake_db(verses_with_both=2):
             return [{"id": params["id"], "label": params["id"], "gender": None, "text": "And the Philistine..."}]
         if "[r:MENTIONS|DESCRIBES]->(n)" in cypher:   # the names in a verse that is one end
             return [{"type": "person", "id": "goliath", "label": "Goliath", "gender": "Male", "rel": "MENTIONS"}]
+        if "collect({ref: w.osisRef" in cypher:   # the people named in the verses a verse is cross-referenced with
+            return [{"id": "jesus", "label": "Jesus Christ", "ref": "Gal.3.26", "votes": 20},
+                    {"id": "david", "label": "David", "ref": "1Sam.17.50", "votes": 9}]
         if "size(pairs) AS total" in cypher:     # cross-references between their verses
             return [{"total": len(CITED), "best": CITED}]
         if "size(verses) AS total" in cypher:
@@ -165,6 +186,9 @@ class Suggestions(unittest.TestCase):
         with unittest.mock.patch.object(paths, "CONNECT_SUGGESTIONS", self.known):
             found = paths.suggestions(fake_db(), "verse", "1Sam.17.49", self.graph)   # the fake verse names Goliath
         self.assertEqual(found[0]["id"], "david")
+        # ...and where chains are too few, the people named in the verses it is cross-referenced with, each once
+        self.assertEqual([s["id"] for s in found], ["david", "jesus"])
+        self.assertEqual(found[1]["summary"], "named in Gal 3:26, which is cross-referenced with this verse")
 
 
 class BuildPaths(unittest.TestCase):

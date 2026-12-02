@@ -287,12 +287,57 @@ def pick_cited(pairs: list[dict[str, Any]], limit: int = MAX_CITED) -> list[dict
     return chosen
 
 
+# A verse that is itself one end: the verses it is cross-referenced with that name the other
+# end. John 1:12 ("as many as received him") names nobody but God, so no chain starts from
+# it; but it is cross-referenced with Galatians 3:26, which names Jesus. Measured on
+# 2026-12-02: of the 10,332 verses with nothing of their own to be joined through, 5,483 are
+# joined to someone this way, to two people at the median. It stops there: the people so
+# reached are not followed on into chains, which would join every verse to everyone.
+VERSE_CITED_QUERY = """
+MATCH (v:Verse {{osisRef: $v}})-[r:CROSS_REF]-(w:Verse)-[:MENTIONS|DESCRIBES]->(b {{{b_key}: $b}})
+WHERE b:{b_label} AND r.votes >= $votes AND w <> v AND NOT (v)-[:MENTIONS|DESCRIBES]->(b)
+WITH v, w, max(r.votes) AS votes
+ORDER BY votes DESC, w.verseId
+WITH collect({{votes: votes, a: {{id: v.osisRef, text: v.verseText}}, b: {{id: w.osisRef, text: w.verseText}}}}) AS pairs
+RETURN size(pairs) AS total, pairs[0..$limit] AS best
+"""
+
+CITED_PEOPLE_QUERY = """
+MATCH (v:Verse {osisRef: $v})-[r:CROSS_REF]-(w:Verse)-[:MENTIONS]->(p:Person)
+WHERE r.votes >= $votes AND w <> v AND NOT p.slug IN $generic AND NOT (v)-[:MENTIONS]->(p)
+WITH p, w, max(r.votes) AS votes
+ORDER BY votes DESC, w.verseId
+WITH p, collect({ref: w.osisRef, votes: votes})[0] AS best
+RETURN p.slug AS id, coalesce(p.title, p.name) AS label, best.ref AS ref, best.votes AS votes
+ORDER BY votes DESC, label
+LIMIT $limit
+"""
+
+
+def verse_cited(run: RunQuery, verse: dict[str, Any], other: dict[str, Any], verse_first: bool) -> dict[str, Any]:
+    """The verses this verse is cross-referenced with that name the other end, strongest first."""
+    label, key = LABELS[other["type"]]
+    rows = run(VERSE_CITED_QUERY.format(b_label=label, b_key=key),
+               {"v": verse["id"], "b": other["id"], "votes": focus.MIN_VOTES, "limit": MAX_CITED})
+    if not rows or not rows[0]["total"]:
+        return {"total": 0, "pairs": []}
+    pairs = rows[0]["best"] or []
+    if not verse_first:                       # keep each pair in the order the two ends were given
+        pairs = [{"votes": p["votes"], "a": p["b"], "b": p["a"]} for p in pairs]
+    return {"total": rows[0]["total"], "pairs": pairs}
+
+
 def verses_cited(run: RunQuery, a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
     """Cross-references between a verse naming one and a verse naming the other.
 
     Only verses that do not already name both (those are "named together"), and only
-    references with at least focus.MIN_VOTES votes. Not for a verse end.
+    references with at least focus.MIN_VOTES votes. When one end is itself a verse, the
+    verses it is cross-referenced with that name the other end (verse_cited).
     """
+    if a["type"] == "verse" and b["type"] in LABELS:
+        return verse_cited(run, a, b, True)
+    if b["type"] == "verse" and a["type"] in LABELS:
+        return verse_cited(run, b, a, False)
     if a["type"] not in LABELS or b["type"] not in LABELS:
         return {"total": 0, "pairs": []}
     (a_label, a_key), (b_label, b_key) = LABELS[a["type"]], LABELS[b["type"]]
@@ -430,4 +475,14 @@ def suggestions(run: RunQuery, a_type: str, a_id: str, graph: Graph | None = Non
             found.append({"type": "person", "id": slug, "label": name,
                           "summary": chains[0]["summary"], "length": chains[0]["length"]})
     found.sort(key=lambda s: s["length"])
-    return found[:MAX_SUGGESTIONS]
+    found = found[:MAX_SUGGESTIONS]
+    if a["type"] == "verse" and len(found) < MAX_SUGGESTIONS:
+        # A verse with too few chains to offer: the people named in the verses it is cross-referenced with.
+        have = {s["id"] for s in found}
+        for row in run(CITED_PEOPLE_QUERY, {"v": a["id"], "votes": focus.MIN_VOTES,
+                                            "generic": sorted(focus.GENERIC_PEOPLE), "limit": MAX_SUGGESTIONS}):
+            if row["id"] in have or len(found) == MAX_SUGGESTIONS:
+                continue
+            found.append({"type": "person", "id": row["id"], "label": row["label"], "length": None,
+                          "summary": f"named in {focus.pretty_ref(row['ref'])}, which is cross-referenced with this verse"})
+    return found

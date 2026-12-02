@@ -611,12 +611,24 @@ class FocusVerse(unittest.TestCase):
         # John 3:16 names Jesus and has an event; a verse naming only God can be joined to nothing
         self.assertTrue(focus.build_focus(fake_verse_db, "verse", "John.3.16", 9)["center"]["connectable"])
 
-        def only_god(cypher, params=None):
-            rows = fake_verse_db(cypher, params)
-            if "[r:MENTIONS|DESCRIBES]->(n)" in cypher:
-                return [r for r in rows if r.get("id") == "god_1324"]
-            return rows
-        self.assertFalse(focus.build_focus(only_god, "verse", "John.3.16", 9)["center"]["connectable"])
+        def only_god(named_in_a_cross_reference):
+            def run(cypher, params=None):
+                if "(w:Verse)-[:MENTIONS|DESCRIBES]->(n)" in cypher:      # does a cross-referenced verse name anyone?
+                    self.assertEqual(params["votes"], focus.MIN_VOTES)
+                    return [{"id": "x"}] if named_in_a_cross_reference else []
+                rows = fake_verse_db(cypher, params)
+                if "[r:MENTIONS|DESCRIBES]->(n)" in cypher:
+                    return [r for r in rows if r.get("id") == "god_1324"]
+                return rows
+            return run
+        self.assertFalse(focus.build_focus(only_god(False), "verse", "John.3.16", 9)["center"]["connectable"])
+        # John 1:12 names only God, but is cross-referenced with Galatians 3:26, which names Jesus
+        self.assertTrue(focus.build_focus(only_god(True), "verse", "John.3.16", 9)["center"]["connectable"])
+
+    def test_references_written_for_a_sentence(self):
+        self.assertEqual(focus.pretty_ref("Gal.3.26"), "Gal 3:26")
+        self.assertEqual(focus.pretty_ref("1Sam.17.49"), "1 Sam 17:49")
+        self.assertEqual(focus.pretty_ref("Ps.23.1"), "Psalm 23:1")
 
     def test_unknown_verse(self):
         with self.assertRaises(focus.NotFound):
