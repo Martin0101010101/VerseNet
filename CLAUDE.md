@@ -36,7 +36,7 @@ of junk, and each kind of node has its own rules.
 | `src/cross_reference/api/paths.py` | "Connect to…": how two nodes are joined |
 | `src/cross_reference/viz/read.html` | The reader. One file, script inside, no build step |
 | `src/cross_reference/viz/arc_diagram.html` | The arc diagram of cross-references between books |
-| `tests/` | `python -m unittest discover -s tests -t .` Currently 138 tests. `tests/test_page.py` runs `tests/page_tests.js` in Node (22 checks of the page's own functions) and skips it if Node is missing |
+| `tests/` | `python -m unittest discover -s tests -t .` Currently 142 tests. `tests/test_page.py` runs `tests/page_tests.js` in Node (23 checks of the page's own functions) and skips it if Node is missing |
 | `tools/check_all.py` | The full check through the API: every person, place and event that can be opened, every verse list, a search for every name. Read-only |
 | `tools/fix_*.py` | One repair per fault found in the base data. Preview by default, `--apply` to change, `--aura` for the online database, a backup file each time, safe to run twice |
 | `docs/` | Jupyter Book, published to GitHub Pages on push |
@@ -101,8 +101,8 @@ python tools/check_all.py --online                       # about 25 minutes
 
 ## State on 2026-12-01
 
-- Online: everything is deployed (revision `versenet-00023-dw4`, 2026-12-01, with the writers
-  under chapter titles and person names), with the new Aura password and
+- Online: everything is deployed (revision `versenet-00024-jtz`, 2026-12-01: the writers under
+  chapter titles and person names, and the words a verse shares with each cross-reference), with the new Aura password and
   `Cache-Control: no-cache` on the pages. The site was down for some days before that:
   the Google Cloud billing account had closed and the Aura instance had paused. How it was
   found and fixed is in `docs/devlog.md` and `docs/guide/deployment.md` ("If every address answers 503").
@@ -114,6 +114,14 @@ python tools/check_all.py --online                       # about 25 minutes
   not pause. Not yet known whether Aura counts that as use. If the instance pauses anyway
   (its address stops resolving: "DNS name does not exist"), it does not work.
 - **Open**
+  - **A research question since 2026-12-01: is the focus graph decoration?** Martin thinks the
+    picture adds little to the list under it. Proposed and not decided: give the picture an
+    axis, one per kind of node (verse: order of the Bible; event: time; place: map; person:
+    generations). Measured on all 31,102 verses: the cross-references of a graph are near
+    (own book, 7 times chance) and far (other testament, half of chance); one-directional
+    graphs like Psalm 23:1 are only 28%. Whether a reader learns more from it is not measured
+    and needs people. The numbers are in `docs/devlog.md`. The first thing built from it: the shared words
+    marked under each cross-reference (`focus.shared_words`).
   - A real phone has never been tried. The narrow layout was only seen in 390-pixel frames on a laptop.
   - The claude.ai chat that holds the old Aura password was shared by link; Martin should unshare it.
   - `docs/report.md`, the project report, is from late October and says nothing of the

@@ -129,6 +129,8 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 
 .card b { font-weight:600; font-size:14px; }
 .card .why { font-size:12px; color:var(--muted); }
 .card .q { font-family:var(--serif); font-size:13.5px; color:var(--ink2); line-height:1.5; margin-top:2px; }
+mark.same { background:var(--select); color:var(--ink); border-radius:2px; padding:0 1px; }
+.card .same-line { font-size:12px; color:var(--muted); margin-top:3px; }
 .hint { color:var(--muted); font-size:14px; line-height:1.7; margin-top:30px; font-family:var(--serif); }
 .err { color:var(--accent); font-size:13px; margin-top:16px; }
 .c-word { background:var(--group); }
@@ -876,6 +878,21 @@ function trailHtml(c) {
   )).join('<span class="sep">&rsaquo;</span>') + '</div>';
 }
 
+// The words two verses share, marked so they can be compared. The API chooses the words
+// (focus.shared_words); the page only marks every word of the text found in that list.
+function markWords(text, words) {
+  const keep = new Set((words || []).map((w) => String(w).toLowerCase()));
+  if (!keep.size) return esc(text);
+  return String(text ?? '').split(/([A-Za-z]+)/).map((part, i) =>
+    i % 2 && keep.has(part.toLowerCase()) ? `<mark class="same">${esc(part)}</mark>` : esc(part)).join('');
+}
+function sameLine(x) {
+  if (!Array.isArray(x.shared)) return '';
+  return `<div class="same-line">` + (x.shared.length
+    ? `Same words: ${x.shared.map(esc).join(', ')}`
+    : 'No words in common: the link is in the meaning') + `</div>`;
+}
+
 function drawFocus(data) {
   const c = data.center, nodes = data.nodes, meta = data.meta;
   $('f-head').innerHTML = trailHtml(c) +
@@ -948,7 +965,7 @@ function drawFocus(data) {
     if (x.group !== group) { group = x.group; html += `<div class="gtitle">${GROUP_TITLE[group] || group}</div>`; }
     html += `<div class="card${x.type === 'group' ? ' static' : ''}" data-i="${i}"><span class="dot" style="background:${COLOR[x.type]}"></span><div>` +
       `<b>${esc(label(x))}</b> <span class="why">&middot; ${esc(x.reason)}</span>` +
-      (x.text ? `<div class="q">${esc(x.text)}</div>` : '') + `</div></div>`;
+      (x.text ? `<div class="q">${markWords(x.text, x.shared)}</div>` + sameLine(x) : '') + `</div></div>`;
   });
   if (links.length) {
     html += `<div class="gtitle">Between these nodes</div>` + links.map((l) =>
@@ -956,7 +973,13 @@ function drawFocus(data) {
   }
   const list = $('f-list'); list.innerHTML = html;
   // Pointing at a node (or its row) picks out the links that touch it.
+  // ...and, for a cross-reference, marks in the verse at the top the words it shares with it.
+  const sub = $('f-sub');
   const hot = (key, on) => {
+    if (c.type === 'verse') {
+      const node = on && nodes.find((x) => `${x.type}:${x.id}` === key);
+      sub.innerHTML = node && node.centerShared ? markWords(c.text, node.centerShared) : esc(c.text);
+    }
     svg.classList.toggle('hover', on && links.length > 0);
     svg.querySelectorAll('.link').forEach((path) => path.classList.toggle('hot', on && (path.dataset.a === key || path.dataset.b === key)));
   };
@@ -1216,7 +1239,8 @@ function aboutHtml(r) {
 <li>&ldquo;No connection recorded&rdquo; means the graph has none, not that there is none: family and events are recorded far more fully for some people than for others.</li>
 </ul>
 <p class="note">Text: King James Version. People, places and events: the viz.bible data set. Cross-references and votes: OpenBible.info. Double-click a word in the text to look it up in the Bible dictionary.</p>
-<p class="note">The writer under a chapter&rsquo;s title, and the books under a person&rsquo;s name, are the data set&rsquo;s traditional attributions, not settled facts: it gives Genesis and Job to Moses, the books of Kings to Jeremiah and Hebrews to Paul. Psalms without a heading have none. The writer is not put in each verse&rsquo;s graph: it would be the same node on nine verses in ten.</p>`;
+<p class="note">The writer under a chapter&rsquo;s title, and the books under a person&rsquo;s name, are the data set&rsquo;s traditional attributions, not settled facts: it gives Genesis and Job to Moses, the books of Kings to Jeremiah and Hebrews to Paul. Psalms without a heading have none. The writer is not put in each verse&rsquo;s graph: it would be the same node on nine verses in ten.</p>` +
+  `<p class="note">Under each cross-reference, the words it shares with the verse you selected are marked, and pointing at it marks them in that verse too. Words are matched by their root, so &ldquo;parted&rdquo; meets &ldquo;part&rdquo; and &ldquo;loveth&rdquo; meets &ldquo;love&rdquo;, but a different word for the same thing (&ldquo;raiment&rdquo;, &ldquo;garments&rdquo;) is not found. Small words, and the 17 words found in more than 1,000 verses such as Lord, God and Israel, are never marked. &ldquo;No words in common&rdquo; means the link is in the meaning: compare the two and see what joins them.</p>`;
 }
 async function showAbout() {
   const box = $('about');

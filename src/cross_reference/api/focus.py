@@ -27,6 +27,7 @@ small pure functions, so it can be tested without a database.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Callable
 
 RunQuery = Callable[..., list[dict[str, Any]]]
@@ -79,6 +80,24 @@ CITED_CANDIDATES = 60
 KEY_VERSES_PER_CHAPTER = 3
 KEY_VERSE_MIN = 10
 VERSE_LIST_PAGE = 150    # verses returned at a time when listing every verse that names a node
+
+# The words a verse shares with each of its cross-references, marked in the list so the two can
+# be compared. Measured on 2026-12-01 over all 343,510 cross-references against as many random
+# pairs of verses: with every content word, 69% of cross-references share one and so do 15% of
+# random pairs (mostly "Lord" and "God"); leaving out the 17 stems used in more than 1,000
+# verses (COMMON_WORDS), 60% against 5.6%. Leaving out every stem in more than 300 verses drops
+# chance to 1.6% but loses too much (43%). Words are matched on a crude stem (word_stem), so
+# "parted" meets "part" and "loveth" meets "love", but "raiment" never meets "garments".
+SHARED_STOP_WORDS = frozenset("""a about after again against all also am among an and any are as at be because
+been before being between both but by came can come could did do doth does done down each even every for from
+had hast hath have he her here him himself his how i if in into is it its let made make man many may me men more
+most much must my neither no nor not now o of on one only or other our out over said saith say shall she should
+so some such than that the thee their them themselves then there therefore these they thine this those thou
+though through thus thy to unto up upon us was we were what when whence where wherefore which while who whom
+whose why will with within without ye yea yet you your went go gone take took put give gave given""".split())
+COMMON_WORDS = frozenset("behold children day father god hand hous israel king land lord peopl say shalt "
+                         "son thing word".split())   # as stems: "hous" is house, "peopl" people
+_WORD = re.compile(r"[A-Za-z]+")
 
 # Base quota per group, in priority order. Unused slots are handed to the
 # other groups, in the same order, until k nodes are chosen.
@@ -135,6 +154,44 @@ def is_adjacent(center: str, other: str, distance: int = ADJACENT_VERSES) -> boo
     except (ValueError, TypeError):
         return False
     return b1 == b2 and c1 == c2 and abs(v1 - v2) <= distance
+
+
+def word_stem(word: str) -> str:
+    """A crude stem for matching KJV words: love, loveth, lovest, loved, loves -> lov."""
+    w = word.lower()
+    for end in ("eth", "est", "ing", "ed", "es", "s"):
+        if len(w) >= len(end) + 3 and w.endswith(end):
+            w = w[:-len(end)]
+            break
+    return w[:-1] if len(w) > 3 and w.endswith("e") else w
+
+
+def _content_words(text: str | None) -> dict[str, set[str]]:
+    """Stem -> the words of the text with that stem, common words left out."""
+    found: dict[str, set[str]] = {}
+    for w in _WORD.findall(text or ""):
+        if len(w) < 3 or w.lower() in SHARED_STOP_WORDS:
+            continue
+        stem = word_stem(w)
+        if stem not in COMMON_WORDS:
+            found.setdefault(stem, set()).add(w.lower())
+    return found
+
+
+def shared_words(a: str | None, b: str | None) -> tuple[list[str], list[str]]:
+    """The words of `a` and of `b` that the other also uses (by stem), each in text order, lower case."""
+    wa, wb = _content_words(a), _content_words(b)
+    both = wa.keys() & wb.keys()
+
+    def in_order(text: str | None, words: dict[str, set[str]]) -> list[str]:
+        out: list[str] = []
+        for w in _WORD.findall(text or ""):
+            lw = w.lower()
+            if lw not in out and any(lw in words[s] for s in both):
+                out.append(lw)
+        return out
+
+    return in_order(a, wa), in_order(b, wb)
 
 
 def rank_cross_refs(center: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -472,13 +529,16 @@ def focus_verse(run: RunQuery, ref: str, k: int) -> dict[str, Any]:
         {"ref": ref},
     )
 
-    cross = [
-        {"type": "verse", "id": x["ref"], "label": x["ref"], "text": x["text"], "rel": "CROSS_REF",
-         "score": x["score"], "votes": x["votes"], "reciprocal": x["reciprocal"], "weak": x["weak"],
-         "reason": _plural(x["votes"], "vote") + (", cited both ways" if x["reciprocal"] else "")
-                   + (", weaker link" if x["weak"] else "")}
-        for x in rank_cross_refs(ref, ref_rows)
-    ]
+    center_text = found[0]["text"]
+    cross = []
+    for x in rank_cross_refs(ref, ref_rows):
+        in_center, in_other = shared_words(center_text, x["text"])
+        cross.append(
+            {"type": "verse", "id": x["ref"], "label": x["ref"], "text": x["text"], "rel": "CROSS_REF",
+             "score": x["score"], "votes": x["votes"], "reciprocal": x["reciprocal"], "weak": x["weak"],
+             "shared": in_other, "centerShared": in_center,
+             "reason": _plural(x["votes"], "vote") + (", cited both ways" if x["reciprocal"] else "")
+                       + (", weaker link" if x["weak"] else "")})
     groups: dict[str, list[dict[str, Any]]] = {"cross_ref": cross, "event": [], "person": [], "place": []}
     for row in entity_rows:  # already rarest first
         kind = (row["type"] or "").lower()

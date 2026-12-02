@@ -520,6 +520,31 @@ def fake_verse_db(cypher, params=None):
     raise AssertionError("Unexpected query: " + cypher)
 
 
+class SharedWords(unittest.TestCase):
+    """The words a verse shares with a cross-reference, for marking them side by side."""
+
+    MATT = ("And they crucified him, and parted his garments, casting lots: that it might be fulfilled which "
+            "was spoken by the prophet, They parted my garments among them, and upon my vesture did they cast lots.")
+
+    def test_a_quotation_shares_its_words_matched_by_stem(self):
+        center, other = focus.shared_words(self.MATT, "They part my garments among them, and cast lots upon my vesture.")
+        self.assertEqual(other, ["part", "garments", "cast", "lots", "vesture"])
+        self.assertEqual(center, ["parted", "garments", "casting", "lots", "vesture", "cast"])
+
+    def test_a_link_of_meaning_shares_nothing(self):
+        self.assertEqual(focus.shared_words(self.MATT, "they pierced my hands and my feet."), ([], []))
+
+    def test_common_and_small_words_are_never_marked(self):
+        # "LORD" and "God" are in thousands of verses; "and", "my" in nearly all
+        self.assertEqual(focus.shared_words("The LORD is my God and my shepherd", "my God, the LORD, and my shepherd"),
+                         (["shepherd"], ["shepherd"]))
+
+    def test_kjv_endings(self):
+        self.assertEqual({focus.word_stem(w) for w in ("love", "loveth", "lovest", "loved", "loves")}, {"lov"})
+        self.assertEqual(focus.word_stem("sin"), "sin")          # too short to cut
+        self.assertEqual(focus.shared_words(None, "text"), ([], []))
+
+
 class Writers(unittest.TestCase):
     """What a person is traditionally held to have written: grouped by book, in Bible order."""
 

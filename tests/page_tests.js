@@ -292,6 +292,18 @@ test('only close spellings and a suggestion: nothing is opened by itself', () =>
   assert.deepStrictEqual(JSON.parse(JSON.stringify(page(`topResult(${JSON.stringify(withVerses)})`))), { type: 'place', id: 'jerusalem_636' });
 });
 
+test('the words two verses share are marked, and nothing else', () => {
+  const html = page(`markWords('They part my garments among them, and cast lots upon my vesture.', ['part', 'garments', 'cast', 'lots'])`);
+  assert.ok(html.includes('<mark class="same">garments</mark>') && html.includes('<mark class="same">part</mark>'));
+  assert.ok(!html.includes('<mark class="same">among</mark>'), 'a word not in the list stays plain');
+  assert.ok(!page(`markWords('apart', ['part'])`).includes('<mark'), 'only whole words are marked');
+  assert.ok(page(`markWords('<b>Lots</b>', ['lots'])`).includes('&lt;b&gt;<mark class="same">Lots</mark>'), 'text is escaped; case is ignored');
+  assert.strictEqual(page(`markWords('a & b', [])`), 'a &amp; b');
+  assert.ok(page(`sameLine({ shared: ['garments', 'lots'] })`).includes('Same words: garments, lots'));
+  assert.ok(page(`sameLine({ shared: [] })`).includes('No words in common'));
+  assert.strictEqual(page(`sameLine({ type: 'person' })`), '', 'only cross-references get the line');
+});
+
 test('a path has an address made of its two ends', () => {
   const id = page(`pathId({ type:'person', id:'ruth_2450' }, { type:'person', id:'david_994' })`);
   assert.strictEqual(id, 'person:ruth_2450|person:david_994');
