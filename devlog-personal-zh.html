@@ -488,6 +488,7 @@ document.write(`
 <p><strong>测试抓到一个错：</strong> 一开始 loveth 和 love 对不上，因为规则要求去掉词尾后至少剩 4 个字母。改了以后用新规则重新量了一遍，上面的数字是第二次的。</p>
 <p><strong>Claude 更正了自己一次：</strong> 画罗马书 8:28 的时候它说约瑟那节（创世记 50:20）”没有共同的字，是意思上的呼应”。程序一跑，其实有：<strong>good</strong>。”God meant it unto good” 和 “work together for good”，这正是两节连在一起的原因。</p>
 <p><strong>还没做的：</strong> 手机上没有”指到”这个动作，只能看到列表里的标记；列表往下滚以后，顶上那节就看不到了。当天晚上部署了（<code class="docutils literal notranslate"><span class="pre">versenet-00024-jtz</span></code>），线上的答案和本地一个字都不差。</p>
+<p><strong>接着把”顶上那节看不见”修了。</strong> 原来鼠标指到一条 cross-reference，顶上那节经文会标出共同的字；可是列表一往下滚，那节就滚出去了，等于两节没法对着看，这正是这个功能的意义。现在列表滚下去以后，选中的那节会<strong>钉在面板顶上</strong>，共同的字也在那里标出来。滚回去、换成人物、或者打开路径和搜索，它就收起来。手机上虽然没有”指到”，至少一边看卡片里标出来的字，一边能看到原文。电脑宽度和窄屏都看过。当天晚上也部署了（<code class="docutils literal notranslate"><span class="pre">versenet-00025-hsb</span></code>）。</p>
 <ul class="simple">
 <li><p>人觉得”没有关系”的地方，程序有时比人看得清楚（good）；程序认不出的地方（raiment 和 garments 是同一个意思），人一眼就看出来。所以页面只标出来，不下结论。</p></li>
 </ul>
