@@ -607,6 +607,17 @@ class FocusVerse(unittest.TestCase):
         self.assertEqual(result["edges"][0], {"source": "verse:John.3.16", "target": "verse:Rom.5.8",
                                               "type": "CROSS_REF", "weight": 1434.0})
 
+    def test_a_verse_says_whether_a_path_can_start_from_it(self):
+        # John 3:16 names Jesus and has an event; a verse naming only God can be joined to nothing
+        self.assertTrue(focus.build_focus(fake_verse_db, "verse", "John.3.16", 9)["center"]["connectable"])
+
+        def only_god(cypher, params=None):
+            rows = fake_verse_db(cypher, params)
+            if "[r:MENTIONS|DESCRIBES]->(n)" in cypher:
+                return [r for r in rows if r.get("id") == "god_1324"]
+            return rows
+        self.assertFalse(focus.build_focus(only_god, "verse", "John.3.16", 9)["center"]["connectable"])
+
     def test_unknown_verse(self):
         with self.assertRaises(focus.NotFound):
             focus.build_focus(fake_verse_db, "verse", "Nope.1.1", 9)

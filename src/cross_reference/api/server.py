@@ -1149,6 +1149,16 @@ def _path_end(value: str) -> tuple[str, str]:
     return node_type, node_id.strip()
 
 
+@app.get("/api/path-suggestions")
+def get_path_suggestions(a: str) -> dict[str, Any]:
+    """Well-known people a chain reaches from a, to offer when "Connect to…" is opened. May be empty."""
+    a_type, a_id = _path_end(a)
+    try:
+        return {"suggestions": paths.suggestions(run_query, a_type, a_id)}
+    except focus.NotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @app.get("/api/path")
 def get_path(a: str, b: str) -> dict[str, Any]:
     """How a and b are connected: the line of descent, the shortest connection, and the verses naming both."""

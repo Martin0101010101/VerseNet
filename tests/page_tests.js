@@ -328,6 +328,28 @@ test('on a narrow screen, the address of a list of verses opens it with nothing 
   }
 });
 
+test('first-visit hints: each once, each at its own moment', () => {
+  assert.strictEqual(page(`coachFor('open', {})`), 'welcome');
+  assert.strictEqual(page(`coachFor('verse', { welcome: true })`), 'graph');
+  assert.strictEqual(page(`coachFor('person', {})`), 'connect');
+  assert.strictEqual(page(`coachFor('verse', { graph: true })`), null, 'a hint already shown is not shown again');
+  assert.strictEqual(page(`coachFor('place', {})`), null, 'nothing to say about a place');
+  assert.ok(page(`coachText('graph', { meta: { shown: 9, totalCandidates: 84 } })`).includes('out of 84'));
+  assert.ok(!page(`coachText('graph', { meta: { shown: 2, totalCandidates: 2 } })`).includes('out of'), 'no "few out of" when all are shown');
+  assert.ok(page(`coachText('connect')`).includes('Ruth, mother of Obed'));
+  const svg = page(`scholarSvg(SKIN_TONES[4])`);
+  assert.strictEqual(svg.split(page('SKIN_TONES[4]')).length - 1, 4, 'face, neck and both hands take the tone');
+});
+
+test('Connect to: not offered where nothing can be joined; suggestions when it is', () => {
+  assert.strictEqual(page(`connectBlock({ type: 'verse', id: 'John.1.12', connectable: false })`), '');
+  assert.ok(page(`connectBlock({ type: 'verse', id: 'John.3.16', connectable: true })`).includes('connect-open'));
+  assert.ok(page(`connectBlock({ type: 'person', id: 'ruth_2450' })`).includes('see how this is joined'), 'a person always has it, and it says what it is for');
+  const hits = page(`suggestionHits([{ type: 'person', id: 'david_994', label: 'David', summary: 'David descends from <Ruth>: 3 generations' }])`);
+  assert.ok(hits.includes('<h4>Try</h4>') && hits.includes('data-id="david_994"') && hits.includes('&lt;Ruth&gt;'));
+  assert.strictEqual(page(`suggestionHits([])`), '', 'nothing to offer shows nothing');
+});
+
 test('a path has an address made of its two ends', () => {
   const id = page(`pathId({ type:'person', id:'ruth_2450' }, { type:'person', id:'david_994' })`);
   assert.strictEqual(id, 'person:ruth_2450|person:david_994');

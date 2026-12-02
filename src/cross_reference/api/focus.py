@@ -585,7 +585,12 @@ def focus_verse(run: RunQuery, ref: str, k: int) -> dict[str, Any]:
         })
 
     distinct_refs = len({r["ref"] for r in ref_rows})
-    center = {"type": "verse", "id": ref, "label": ref, "text": found[0]["text"]}
+    # "Connect to…" joins a verse through the people, places and events in it, never through
+    # God. A verse with none of these (John 1:12, Psalm 23:1) can be joined to nothing, and the
+    # page does not offer it: 0 of 10 well-known people were reached from four such verses.
+    connectable = bool(groups["event"] or groups["place"]
+                       or any(p["id"] not in GENERIC_PEOPLE for p in groups["person"]))
+    center = {"type": "verse", "id": ref, "label": ref, "text": found[0]["text"], "connectable": connectable}
     return _response(run, center, groups, k, {
         "cross_ref": distinct_refs,
         "event": len(groups["event"]), "person": len(groups["person"]), "place": len(groups["place"]),

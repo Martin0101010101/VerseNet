@@ -164,6 +164,7 @@ mark.same { background:var(--select); color:var(--ink); border-radius:2px; paddi
 .connect { margin-top:12px; position:relative; }
 .connect-open { background:none; border:1px solid var(--line); border-radius:6px; padding:5px 11px; font-size:12px; color:var(--ink2); cursor:pointer; }
 .connect-open:hover { border-color:var(--accent); color:var(--accent); }
+.connect-what { font-size:12px; color:var(--muted); margin-left:9px; }
 .connect input { width:100%; background:var(--paper); border:1px solid var(--accent); border-radius:6px; padding:7px 11px; font-size:13px; outline:none; }
 .connect .results { left:0; right:auto; width:100%; }
 .c-path { background:var(--accent); }
@@ -190,6 +191,17 @@ mark.same { background:var(--select); color:var(--ink); border-radius:2px; paddi
 #about-close:hover { color:var(--accent); }
 
 /* Phones and narrow windows: the text fills the screen and the connections slide up from the bottom. */
+/* First-visit hints: one line at a time from a guide, each shown once, when it is needed. */
+#coach { position:fixed; z-index:30; right:26px; bottom:22px; width:340px; max-width:calc(100vw - 24px); background:var(--panel); border:1px solid #cbbf9f; border-radius:10px; box-shadow:0 8px 24px rgba(60,45,20,.16); padding:10px 12px; display:flex; gap:10px; align-items:flex-start; }
+#coach[hidden] { display:none; }
+#coach.at-text { right:auto; left:6vw; }
+#coach p { margin:0 0 6px; font-family:var(--serif); font-size:14px; line-height:1.5; color:var(--ink); }
+#coach .scholar { flex:none; border:0; background:none; padding:0; cursor:pointer; line-height:0; }
+#coach .ok { font-family:var(--sans); font-size:12px; padding:2px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink2); cursor:pointer; }
+#coach .ok:hover { border-color:var(--accent); color:var(--accent); }
+.coach-pulse { outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
+@media (prefers-reduced-motion: no-preference) { .coach-pulse { animation:coach-pulse 1.6s ease-in-out infinite; } }
+@keyframes coach-pulse { 50% { outline-offset:6px; outline-color:rgba(122,46,46,.35); } }
 @media (max-width: 860px) {
   header { flex-wrap:wrap; gap:8px; padding:8px 12px; }
   .search { order:5; width:100%; margin-left:0; }
@@ -202,6 +214,7 @@ mark.same { background:var(--select); color:var(--ink); border-radius:2px; paddi
   .text { font-size:18px; }
   #focus { position:fixed; left:0; right:0; bottom:0; height:64vh; border-left:none; border-top:1px solid var(--line); border-radius:14px 14px 0 0; box-shadow:0 -10px 30px rgba(60,45,20,.18); transform:translateY(105%); transition:transform .25s ease; z-index:15; padding:16px 18px 30px; }
   body.has-focus #focus { transform:none; }
+  #coach, #coach.at-text { left:12px; right:12px; bottom:12px; width:auto; }
   #f-pin { top:-16px; margin:0 -18px; padding:8px 18px; }
   #f-close { display:block; position:sticky; top:0; margin-left:auto; background:var(--paper); border:1px solid var(--line); border-radius:50%; width:32px; height:32px; font-size:20px; line-height:1; color:var(--ink2); cursor:pointer; z-index:2; }
   .sheet { padding:24px 20px; }
@@ -236,6 +249,8 @@ mark.same { background:var(--select); color:var(--ink); border-radius:2px; paddi
     <div id="f-list"></div>
   </aside>
 </main>
+
+<div id="coach" role="status" hidden></div>
 
 <div id="about" class="modal" hidden>
   <div class="sheet" role="dialog" aria-label="How VerseNet chooses what to show">
@@ -749,19 +764,32 @@ async function loadWord(word, token) {
 // ---- path between two nodes ---------------------------------------------------
 // The focus id of a path is "person:ruth_2450|person:david_994".
 const pathId = (a, b) => `${a.type}:${a.id}|${b.type}:${b.id}`;
+// A verse that names nobody but God can be joined to nothing (the API says so): no button there.
 function connectBlock(c) {
+  if (c.connectable === false) return '';
   return `<div class="connect" data-type="${c.type}" data-id="${esc(c.id)}">` +
-    `<button class="connect-open" title="Find how this is connected to another person, place, event or verse">Connect to&hellip;</button></div>`;
+    `<button class="connect-open" title="Find how this is connected to another person, place, event or verse">Connect to&hellip;</button>` +
+    `<span class="connect-what">see how this is joined to another person, place, event or verse</span></div>`;
+}
+// Opened, the box is not left empty: well-known people a chain really reaches from here.
+function suggestionHits(items) {
+  if (!items || !items.length) return '';
+  return `<h4>Try</h4>` + items.map((it) =>
+    `<div class="hit" data-type="${it.type}" data-id="${esc(it.id)}">${esc(it.label)}<small>${esc(it.summary)}</small></div>`).join('');
 }
 let connectTimer = null, connectToken = 0;
 function openConnect(box) {
   box.innerHTML = `<input type="search" placeholder="Connect to: a person, place, event or verse&hellip;" autocomplete="off"><div class="results"></div>`;
   const input = box.querySelector('input'), list = box.querySelector('.results');
   input.focus();
+  let tries = '';
+  const showTries = () => { if (!input.value.trim() && tries) { list.innerHTML = tries; list.classList.add('open'); } };
+  api(`/api/path-suggestions?a=${encodeURIComponent(box.dataset.type + ':' + box.dataset.id)}`)
+    .then((data) => { tries = suggestionHits(data.suggestions); showTries(); }).catch(() => {});
   input.addEventListener('input', () => {
     clearTimeout(connectTimer);
     const q = input.value.trim();
-    if (!q) { list.classList.remove('open'); return; }
+    if (!q) { list.classList.remove('open'); showTries(); return; }
     connectTimer = setTimeout(async () => {
       const token = ++connectToken;
       try {
@@ -883,6 +911,63 @@ function trailHtml(c) {
     ? `<span class="here">${esc(t.label)}</span>`
     : `<span class="crumb" data-type="${t.type}" data-id="${esc(t.id)}" title="Go back to ${esc(t.label)}">${esc(t.label)}</span>`
   )).join('<span class="sep">&rsaquo;</span>') + '</div>';
+}
+
+// ---- first-visit hints ---------------------------------------------------------
+// Three hints, each shown once and only when it is of use: on opening, after the first verse
+// is selected, after the first person is opened. Not a tour: tours shown on arrival are
+// skipped, and what they say is forgotten by the time it is needed (see the dev log, 2026-12-02).
+const COACH_EVENTS = { open:'welcome', verse:'graph', person:'connect' };
+const SKIN_TONES = ['#f6d9c3', '#eac39f', '#d1a27a', '#a8774f', '#7a5034', '#4f3424'];
+const stored = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; } };
+const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage may be unavailable */ } };
+let coachSeen = stored('versenet.coach', {});
+let coachArmed = false;        // false while the page first draws itself: only the reader's own steps count
+function coachFor(event, seen) { const key = COACH_EVENTS[event]; return key && !seen[key] ? key : null; }
+function coachText(key, data) {
+  if (key === 'welcome') return 'Select any verse to see what Scripture says elsewhere about it.';
+  if (key === 'graph') {
+    const meta = (data && data.meta) || {};
+    const few = meta.totalCandidates > meta.shown
+      ? `These are the few that matter most, out of ${Number(meta.totalCandidates).toLocaleString()}.` : 'These are its strongest connections.';
+    return few + ' Marked words are what the two verses share.';
+  }
+  return 'Wonder how two people are joined? Try <b>Connect to&hellip;</b> Ruth and David: Ruth, mother of Obed, father of Jesse, father of David.';
+}
+// The guide: a scholar with a book. Face and hands take the chosen tone; select the figure to change it.
+function scholarSvg(tone) {
+  const skin = `fill="${tone}"`;
+  return `<svg width="44" height="60" viewBox="0 0 58 78" aria-hidden="true">` +
+    `<path d="M8 78 L12 50 Q29 40 46 50 L50 78 Z" fill="#3b3a4a"/><rect x="25" y="34" width="8" height="10" ${skin}/><circle cx="29" cy="24" r="13" ${skin}/>` +
+    `<path d="M16 22 Q17 9 29 9 Q41 9 42 22 Q38 15 29 15 Q20 15 16 22 Z" fill="#5a4636"/>` +
+    `<g fill="none" stroke="#2b2622" stroke-width="1.3"><circle cx="24" cy="25" r="4"/><circle cx="34" cy="25" r="4"/><line x1="28" y1="25" x2="30" y2="25"/></g>` +
+    `<path d="M25 31 Q29 34 33 31" fill="none" stroke="#2b2622" stroke-width="1.2"/>` +
+    `<path d="M13 62 L29 66 L45 62 L45 73 L29 77 L13 73 Z" fill="#f3e6c6" stroke="#a37a1f" stroke-width="1"/>` +
+    `<circle cx="13" cy="67" r="4.5" ${skin}/><circle cx="45" cy="67" r="4.5" ${skin}/></svg>`;
+}
+function hideCoach() {
+  $('coach').hidden = true;
+  document.querySelectorAll('.coach-pulse').forEach((el) => el.classList.remove('coach-pulse'));
+}
+function coachEvent(event, data) {
+  const key = coachFor(event, coachSeen);
+  if (!key) return;
+  coachSeen[key] = true; store('versenet.coach', coachSeen);
+  hideCoach();
+  const box = $('coach'), tone = () => SKIN_TONES[stored('versenet.skin', 1) % SKIN_TONES.length];
+  box.innerHTML = `<button class="scholar" title="Change the guide's skin tone" aria-label="Change the guide's skin tone">${scholarSvg(tone())}</button>` +
+    `<div><p>${coachText(key, data)}</p><button class="ok">Got it</button></div>`;
+  box.classList.toggle('at-text', key === 'welcome');
+  box.hidden = false;
+  box.onclick = (e) => {
+    if (e.target.closest('.ok')) { hideCoach(); return; }
+    const figure = e.target.closest('.scholar');
+    if (!figure) return;
+    store('versenet.skin', (stored('versenet.skin', 1) + 1) % SKIN_TONES.length);
+    figure.innerHTML = scholarSvg(tone());
+  };
+  const target = key === 'connect' ? document.querySelector('#f-head .connect-open') : null;
+  if (target) target.classList.add('coach-pulse');
 }
 
 // The words two verses share, marked so they can be compared. The API chooses the words
@@ -1030,6 +1115,7 @@ function drawFocus(data) {
     el.onmouseleave = () => hot(key, false);
   });
   $('focus').scrollTop = 0;
+  if (coachArmed) coachEvent(c.type, data);
 }
 
 // ---- navigation ------------------------------------------------------------
@@ -1273,7 +1359,8 @@ function aboutHtml(r) {
 </ul>
 <p class="note">Text: King James Version. People, places and events: the viz.bible data set. Cross-references and votes: OpenBible.info. Double-click a word in the text to look it up in the Bible dictionary.</p>
 <p class="note">The writer under a chapter&rsquo;s title, and the books under a person&rsquo;s name, are the data set&rsquo;s traditional attributions, not settled facts: it gives Genesis and Job to Moses, the books of Kings to Jeremiah and Hebrews to Paul. Psalms without a heading have none. The writer is not put in each verse&rsquo;s graph: it would be the same node on nine verses in ten.</p>` +
-  `<p class="note">Under each cross-reference, the words it shares with the verse you selected are marked, and pointing at it marks them in that verse too. Words are matched by their root, so &ldquo;parted&rdquo; meets &ldquo;part&rdquo; and &ldquo;loveth&rdquo; meets &ldquo;love&rdquo;, but a different word for the same thing (&ldquo;raiment&rdquo;, &ldquo;garments&rdquo;) is not found. Small words, and the 17 words found in more than 1,000 verses such as Lord, God and Israel, are never marked. &ldquo;No words in common&rdquo; means the link is in the meaning: compare the two and see what joins them.</p>`;
+  `<p class="note">Under each cross-reference, the words it shares with the verse you selected are marked, and pointing at it marks them in that verse too. Words are matched by their root, so &ldquo;parted&rdquo; meets &ldquo;part&rdquo; and &ldquo;loveth&rdquo; meets &ldquo;love&rdquo;, but a different word for the same thing (&ldquo;raiment&rdquo;, &ldquo;garments&rdquo;) is not found. Small words, and the 17 words found in more than 1,000 verses such as Lord, God and Israel, are never marked. &ldquo;No words in common&rdquo; means the link is in the meaning: compare the two and see what joins them.</p>` +
+  `<p class="note"><a id="coach-again" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline">Show the first-visit hints again</a></p>`;
 }
 async function showAbout() {
   const box = $('about');
@@ -1290,6 +1377,10 @@ const hideAbout = () => { $('about').hidden = true; };
 $('how').onclick = showAbout;
 $('how').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showAbout(); } };
 $('about-close').onclick = hideAbout;
+$('about-body').addEventListener('click', (e) => {
+  if (!e.target.closest('#coach-again')) return;
+  coachSeen = {}; store('versenet.coach', coachSeen); hideAbout(); coachEvent('open');
+});
 $('about').addEventListener('click', (e) => { if (e.target === $('about')) hideAbout(); });
 $('f-close').onclick = () => go({ focus:null });
 
@@ -1336,6 +1427,8 @@ document.addEventListener('keydown', (e) => {
   // saved place, the address used to stay bare while the page showed Psalm 2 and David.
   writeHash(true);
   await render();
+  coachArmed = true;
+  coachEvent('open');
 })();
 </script>
 </body>

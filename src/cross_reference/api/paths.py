@@ -348,6 +348,17 @@ def build_paths(run: RunQuery, a_type: str, a_id: str, b_type: str, b_id: str,
     for hops in extra.values():
         hops.sort(key=lambda h: (REL_ORDER.get(h[1], 9), nodes[h[0]]["label"] or ""))
 
+    result["paths"], result["tooFar"] = routes(graph, a, b, nodes, extra)
+    result["together"] = verses_together(run, a, b)
+    result["cited"] = verses_cited(run, a, b)
+    return result
+
+
+def routes(graph: Graph, a: dict[str, Any], b: dict[str, Any], nodes: dict[str, dict[str, Any]],
+           extra: dict[str, list[Hop]]) -> tuple[list[dict[str, Any]], int | None]:
+    """The chains from a to b, shortest first, and how far apart they are when that is too far to show."""
+    start, goal = key_of(a["type"], a["id"]), key_of(b["type"], b["id"])
+    result: dict[str, Any] = {"paths": [], "tooFar": None}
     # God is named in 8,587 verses and recorded as the parent of Adam: a path through
     # him connects anything to anything. He may be an end of a path, never a step in it.
     blocked = {key_of("person", slug) for slug in focus.GENERIC_PEOPLE}
@@ -384,6 +395,39 @@ def build_paths(run: RunQuery, a_type: str, a_id: str, b_type: str, b_id: str,
         result["paths"].append(as_path("shortest", "Shortest connection", focus._plural(len(direct), "step"),
                                        nodes[start], direct, nodes))
     result["paths"].sort(key=lambda p: p["length"])
-    result["together"] = verses_together(run, a, b)
-    result["cited"] = verses_cited(run, a, b)
-    return result
+    return result["paths"], result["tooFar"]
+
+
+# Offered when "Connect to…" is opened, so the box is not empty: well-known people, and of
+# them only those a chain really reaches from here. Measured on 2026-12-02: from a verse that
+# names only God (John 1:12, Psalm 23:1) none of them is reached, and nothing is offered.
+# The names are written out: the graph's own labels are bare ("Simon", "Mary").
+CONNECT_SUGGESTIONS = {"abraham_58": "Abraham", "moses_2108": "Moses", "david_994": "David",
+                       "jesus_905": "Jesus Christ", "paul_2479": "Paul", "peter_2745": "Simon Peter",
+                       "mary_1938": "Mary (Mother of Jesus)", "elijah_1131": "Elijah", "adam_78": "Adam",
+                       "isaiah_617": "Isaiah"}
+MAX_SUGGESTIONS = 4
+
+
+def suggestions(run: RunQuery, a_type: str, a_id: str, graph: Graph | None = None) -> list[dict[str, Any]]:
+    """Well-known people joined to this node by a chain, nearest first, each with the chain in a few words."""
+    a = resolve(run, a_type, a_id)
+    graph = graph or load_graph(run)
+    start = key_of(a["type"], a["id"])
+    nodes = dict(graph.nodes)
+    nodes.setdefault(start, a)
+    extra: dict[str, list[Hop]] = {}
+    if a["type"] == "verse":
+        verse_extra(run, graph, a, extra, nodes)
+    found = []
+    for slug, name in CONNECT_SUGGESTIONS.items():
+        goal = key_of("person", slug)
+        b = graph.nodes.get(goal)
+        if b is None or goal == start:
+            continue
+        chains, _ = routes(graph, a, b, nodes, extra)
+        if chains:
+            found.append({"type": "person", "id": slug, "label": name,
+                          "summary": chains[0]["summary"], "length": chains[0]["length"]})
+    found.sort(key=lambda s: s["length"])
+    return found[:MAX_SUGGESTIONS]

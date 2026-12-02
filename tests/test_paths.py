@@ -1,5 +1,6 @@
 """Tests for the path between two nodes. No database needed: the graph is built from rows."""
 import unittest
+import unittest.mock
 
 from src.cross_reference.api import focus, paths
 
@@ -136,6 +137,34 @@ def fake_db(verses_with_both=2):
             return [{"votes": None}]
         raise AssertionError("Unexpected query: " + cypher)
     return run
+
+
+class Suggestions(unittest.TestCase):
+    """What "Connect to…" offers when it is opened: well-known people a chain really reaches."""
+
+    def setUp(self):
+        self.graph = paths.build_graph(ROWS)
+        self.known = {"david": "David", "jesus": "Jesus Christ", "esther": "Esther", "nobody": "Not in the graph"}
+
+    def test_only_people_a_chain_reaches_nearest_first(self):
+        with unittest.mock.patch.object(paths, "CONNECT_SUGGESTIONS", self.known):
+            found = paths.suggestions(fake_db(), "person", "ruth", self.graph)
+        # Jesus is joined to David only by a birthplace, which is no bridge in a longer chain; Esther to nobody here
+        self.assertEqual([s["id"] for s in found], ["david"])
+        self.assertEqual(found[0]["label"], "David")
+        self.assertEqual(found[0]["summary"], "David descends from Ruth: 3 generations")
+        self.assertTrue(all(s["type"] == "person" for s in found))
+
+    def test_the_node_itself_is_not_offered_and_no_more_than_the_limit(self):
+        with unittest.mock.patch.object(paths, "CONNECT_SUGGESTIONS", self.known):
+            found = paths.suggestions(fake_db(), "person", "david", self.graph)
+        self.assertNotIn("david", [s["id"] for s in found])
+        self.assertLessEqual(len(found), paths.MAX_SUGGESTIONS)
+
+    def test_a_verse_is_joined_through_the_names_in_it(self):
+        with unittest.mock.patch.object(paths, "CONNECT_SUGGESTIONS", self.known):
+            found = paths.suggestions(fake_db(), "verse", "1Sam.17.49", self.graph)   # the fake verse names Goliath
+        self.assertEqual(found[0]["id"], "david")
 
 
 class BuildPaths(unittest.TestCase):
