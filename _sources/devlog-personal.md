@@ -68,6 +68,8 @@ Then we thought of several directions: shared words, a strip beside the chapter,
 
 **Number 1 was only found in the narrow browser pane.** I had said to leave the phone aside, and the most serious problem turned out to happen only on a narrow screen. A test was added, and it was first checked to fail on the old page. The full local check passed, with not one number changed. Deployed that evening (`versenet-00026-7qj`).
 
+**After the deploy it was checked online again.** The full online check passed (24 minutes), with every number the same as locally and as the last online run. Claude went through the online page in Chrome again, this time not only by script but also with real clicks on verses, on nodes in the graph and on cards in the list, and by typing in the search box. Chrome's window could not be made narrower, so it put a 400-pixel frame inside the page and loaded the online site in it, as a phone width: the "every verse" address that used to stop the page now opens, the verse is pinned at the top, and the shared words are marked. Not one error the whole way. But a frame is not a real phone; touch has still not been tried.
+
 - "Leave the phone aside" does not mean "a narrow screen cannot break". A fault that only shows on a narrow screen can hide on a laptop for a long time.
 
 
