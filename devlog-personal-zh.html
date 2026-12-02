@@ -188,13 +188,13 @@ const thebe_selector_output = ".output, .cell_output"
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="features/reader.html">Reader and focus graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/search.html">Search engine</a></li>
-<li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A (retired)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/arc-diagram.html">Arc diagram</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/dictionary.html">Bible dictionary search</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a></li>
 </ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Experiments</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Retired and experimental</span></p>
 <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A (retired)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="experiments/universe.html">3D verse universe (experiment)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Course project</span></p>
@@ -500,6 +500,7 @@ document.write(`
 </ol>
 <p><strong>第 1 个是在窄屏的浏览器面板里才发现的。</strong> 我说先不管手机，结果最严重的问题恰恰只在窄屏出现。测试也加了，并且先确认这个测试在旧页面上会失败。本地全量检查通过，数字一个没变。当天晚上部署了（<code class="docutils literal notranslate"><span class="pre">versenet-00026-7qj</span></code>）。</p>
 <p><strong>部署完又在线上查了一遍。</strong> 线上全量检查通过（24 分钟），数字和本地、和上一次线上一个都不差。Claude 又在 Chrome 里把线上网页走了一遍，这次除了用脚本，也用真的鼠标去点经文、图上的点、列表卡片，在搜索框里打字。Chrome 窗口缩不小，它就在页面里放了一个 400 像素宽的小框加载线上网站，当成手机宽度来测：之前会卡住的”全部经文”链接现在能打开，经文钉在顶上，共同的字也标着。全程没有一个错误。不过小框不是真手机，触摸还是没试。</p>
+<p><strong>最后整理了一下仓库。</strong> 结构本身没问题，乱的是过时的东西。最明显的是 README：GitHub 上别人第一眼看到的就是它，可是里面 5 个链接打不开，还在介绍 11 月 17 日就删掉的搜索页和问答功能，完全没提阅读器和关系图。现在重写成了一页。另外删了一个没人用的旧代码文件（用 <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">rm</span></code>，历史里还在），以及我电脑上几样杂物（放错位置的构建文件夹、空的 notebooks 文件夹、4 月份的一段笔记）。文档目录里，已经删掉的问答页面挪到了”已删除和实验”那一组。<code class="docutils literal notranslate"><span class="pre">tools/</span></code> 分子文件夹、改包名这两件事，Claude 建议不做：牵动的地方太多，好处不大。</p>
 <ul class="simple">
 <li><p>“先不管手机”不等于”窄屏不会坏”。一个只在窄屏出现的错误，可以在电脑上藏很久。</p></li>
 <li><p>人觉得”没有关系”的地方，程序有时比人看得清楚（good）；程序认不出的地方（raiment 和 garments 是同一个意思），人一眼就看出来。所以页面只标出来，不下结论。</p></li>

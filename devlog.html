@@ -190,13 +190,13 @@ const thebe_selector_output = ".output, .cell_output"
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="features/reader.html">Reader and focus graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/search.html">Search engine</a></li>
-<li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A (retired)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/arc-diagram.html">Arc diagram</a></li>
 <li class="toctree-l1"><a class="reference internal" href="features/dictionary.html">Bible dictionary search</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a></li>
 </ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Experiments</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Retired and experimental</span></p>
 <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="features/qa.html">Graph-grounded Q&amp;A (retired)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="experiments/universe.html">3D verse universe (experiment)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Course project</span></p>
@@ -499,6 +499,16 @@ document.write(`
 <li><p><strong>At phone width, online</strong>: Chrome’s window could not be made narrower, so the online site was loaded in a 400-pixel frame inside the page. There the address <code class="docutils literal notranslate"><span class="pre">#verses/person/david_994</span></code>, which had stopped the page, opened the 150 verses; a verse opened the panel from the bottom and the close button shut it; Matthew 27:35 pinned the verse at the top of the panel with the shared words marked; search worked. No errors. A frame is not a phone: touch was not tried</p></li>
 </ul>
 </li>
+</ul>
+<p><strong>Tidying the repository</strong></p>
+<ul class="simple">
+<li><p><strong>Asked by Martin</strong>: organize the project. The layout itself was sound (<code class="docutils literal notranslate"><span class="pre">src/</span></code>, <code class="docutils literal notranslate"><span class="pre">tests/</span></code>, <code class="docutils literal notranslate"><span class="pre">tools/</span></code>, <code class="docutils literal notranslate"><span class="pre">docs/</span></code>); what confused was what had gone out of date, and loose files</p></li>
+<li><p><strong>README rewritten.</strong> It is the first page anyone sees on GitHub, and five of its links led nowhere (<code class="docutils literal notranslate"><span class="pre">docs/features/cross_reference/…</span></code>, <code class="docutils literal notranslate"><span class="pre">search.html</span></code>), it described the search page and the Q&amp;A endpoint removed on 2026-11-17, gave 395 events (416 now), and did not mention the reader or the focus graph at all. Now one page: what it is, what it can do, the data and where it comes from (counted again: 43,912 nodes, 433,245 relationships), how to run it, where things are, the documentation. Every link checked</p></li>
+<li><p><strong>Removed</strong>: <code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/disambig_snippet.py</span></code>, a fragment of an old query that nothing imports (with <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">rm</span></code>, so history keeps it). Outside git, from Martin’s computer only: a stray <code class="docutils literal notranslate"><span class="pre">_build/</span></code> at the root (a documentation build in the wrong place), an empty <code class="docutils literal notranslate"><span class="pre">notebooks/</span></code> folder, and <code class="docutils literal notranslate"><span class="pre">_extractBio_fix.txt</span></code>, a note from April</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code></strong> now lists <code class="docutils literal notranslate"><span class="pre">certifi</span></code>, as the requirements files already did</p></li>
+<li><p><strong>Documentation contents</strong>: the retired Q&amp;A page sat among the working features. It now sits with the 3D experiment under “Retired and experimental”; the file did not move, so every link to it still works</p></li>
+<li><p><strong>Left as it is, on purpose</strong>: <code class="docutils literal notranslate"><span class="pre">tools/</span></code> was not split into folders, because the scripts import each other and <code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code> and <code class="docutils literal notranslate"><span class="pre">docs/tools.md</span></code> give their paths in the commands to run; the package name <code class="docutils literal notranslate"><span class="pre">cross_reference</span></code>, though it names only the project’s first part, because renaming it touches deployment, tests and every document. <code class="docutils literal notranslate"><span class="pre">docs/report.md</span></code> is out of date and is a task of its own</p></li>
+<li><p><strong>Checked</strong>: the documentation builds (one warning, about highlighting Cypher, which was there before); 145 tests pass</p></li>
 </ul>
 </section>
 <hr class="docutils" />
