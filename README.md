@@ -1,135 +1,88 @@
 # VerseNet
 
-> A Biblical knowledge graph — search engine and arc diagram visualization — senior CS project
+A knowledge graph of the Bible, and a reader built on it. Senior project in computer science at Calvin University.
+
+**Online:** https://versenet-657723931017.us-central1.run.app
+
+Read the King James text on the left. Select a verse, a person, a place or an event, and the right side shows its **focus graph**: about nine connections, chosen by rules from hundreds, each with the reason it was chosen. Under each cross-reference, the words it shares with the selected verse are marked.
 
 ---
 
-## Quick links
+## What it can do
 
-| | Link |
+| | |
 |---|---|
-| **Online** (reader, search, arc diagram) | https://versenet-657723931017.us-central1.run.app |
-| Reader with focus graph (local) | http://127.0.0.1:8000 |
-| Search engine (live) | http://127.0.0.1:8000/search |
-| Arc diagram (live) | http://127.0.0.1:8000/arc |
-| API health check | http://127.0.0.1:8000/api/health |
-| API auto-docs | http://127.0.0.1:8000/docs |
-| Graph Q&A endpoint | POST http://127.0.0.1:8000/api/qa/ask |
-| Documentation source | [`docs/intro.md`](docs/intro.md) |
-| Cross-reference overview | [`docs/features/cross_reference/overview.md`](docs/features/cross_reference/overview.md) |
-| Database design | [`docs/features/cross_reference/database.md`](docs/features/cross_reference/database.md) |
-| Visualization | [`docs/features/cross_reference/visualization.md`](docs/features/cross_reference/visualization.md) |
-| Search engine | [`docs/features/cross_reference/search.md`](docs/features/cross_reference/search.md) |
-| API server | [`src/cross_reference/api/server.py`](src/cross_reference/api/server.py) |
-| Arc diagram | [`src/cross_reference/viz/arc_diagram.html`](src/cross_reference/viz/arc_diagram.html) |
-| Search page | [`src/cross_reference/viz/search.html`](src/cross_reference/viz/search.html) |
+| **Reader** | Every chapter, with people and places underlined. Arrow keys move between verses and chapters; up to three key verses per chapter are marked ◆ |
+| **Focus graph** | The strongest connections of whatever is selected, by rules of its own for each kind of node: cross-references by reader votes, the people of a scene, family, people named together, events before and after. The rules and their numbers are in [docs/features/reader.md](docs/features/reader.md) |
+| **Shared words** | What a verse and each of its cross-references have in common, so the two can be compared |
+| **Search** | A reference (`John 3:16`, `约 3:16`), a name (`Mary`, with the seven Marys told apart), or a line of scripture |
+| **Connect to…** | How two people, places, events or verses are joined: descent, family, shared events, cross-references |
+| **Arc diagram** | Cross-references between books, or the strongest single verse pairs ([/arc](https://versenet-657723931017.us-central1.run.app/arc)) |
 
 ---
 
-## What is VerseNet?
+## The data
 
-VerseNet models the Bible as a **knowledge graph** using Neo4j — where verses, people, places, events, and cross-references are all connected entities that can be queried relationally. It makes two things possible that no traditional Bible software does:
+A Neo4j graph of **43,912 nodes and 433,245 relationships**.
 
-1. **Search by entity** — search "Moses" and get a rich connected profile (774 verses, 7 life events, family tree, NT appearances) — not just a list of text matches
-
-2. **Visualize connections** — see 343,555 cross-reference arcs spanning all 66 books of the Bible, from Genesis to Revelation
-
-3. **Graph-grounded Q&A with citations** — ask natural-language questions and get answers grounded in retrieved graph evidence, with source citations and evidence strength labels
-
-The base graph database was provided by the [viz.bible](https://viz.bible) project through Professor Araújo. VerseNet extends it with cross-references, a live API backend, a search engine, and an arc diagram visualization.
-
----
-
-## Database
-
-| Category | Nodes | Relationships |
+| | Nodes | Source |
 |---|---|---|
-| Scripture hierarchy | Testament (2), Book (66), Chapter (1,189), Verse (31,102) | CONTAINS |
-| People & places | Person (3,069), Place (1,274), Event (395) | MENTIONS, DESCRIBES, PARTICIPATED_IN, BORN_IN, DIED_IN, CHILD_OF, PARENT_OF |
-| Cross-references | — | CROSS_REF (343,555) with `votes`, `confidence`, and range properties |
-| Reference | Dictionary (6,519), Year (266), PeopleGroup (20) | MEMBER_OF, WROTE |
+| Scripture | Testament, Division, Book (66), Chapter (1,189), Verse (31,102) | King James Version |
+| People, places, events | Person (3,069), Place (1,269), Event (416), Year, PeopleGroup | [Theographic Bible Metadata](https://github.com/robertrouse/theographic-bible-metadata) (the data behind [viz.bible](https://viz.bible)), provided through Professor Araújo |
+| Cross-references | 343,555 `CROSS_REF` relationships, each with reader votes | [OpenBible.info](https://www.openbible.info/labs/cross-references/) |
+| Dictionary | 6,519 entries | Easton's Bible Dictionary |
 
-**Total: 43,912 nodes · 431,547 relationships**
+The online copy (AuraDB Free) keeps the cross-references with 3 or more votes. Five faults found in the base data were repaired by the scripts in `tools/`; see [docs/tools.md](docs/tools.md).
 
 ---
 
-## Getting started
+## Running it
 
-### Prerequisites
-
-- Python 3.10+
-- Neo4j Desktop with VerseNet database running
-
-### Setup
+Windows, PowerShell, from the project root. Needs Python 3.10 or later, and a Neo4j database with the VerseNet data (credentials in `.env`; see `.env.example`).
 
 ```powershell
-git clone https://github.com/Martin0101010101/VerseNet.git
-cd VerseNet
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+uvicorn src.cross_reference.api.server:app --reload --port 8000   # then open http://127.0.0.1:8000
 ```
 
-### Run
+| | |
+|---|---|
+| Tests | `python -m unittest discover -s tests -t .` The database is mocked, so no Neo4j is needed. The page's own functions are tested in Node, if it is installed |
+| Full check | `python tools/check_all.py` asks the running API about every person, place, event and verse list (about two minutes) |
+| Documentation | Jupyter Book, which needs Python 3.12: `.venv312\Scripts\activate`, then `jb build docs/` |
+| Deployment | Google Cloud Run; see [docs/guide/deployment.md](docs/guide/deployment.md) |
 
-```powershell
-uvicorn src.cross_reference.api.server:app --reload --port 8000
+---
+
+## Where things are
+
 ```
-
-Then open http://127.0.0.1:8000 in your browser.
-
-### Run tests
-
-```powershell
-python -m unittest discover -s tests -t .
-```
-
-The tests mock the database, so they need neither Neo4j nor a `.env` file.
-
-### Build documentation
-
-```powershell
-.venv312\Scripts\activate
-.venv312\Scripts\jb build docs/
-start docs\_build\html\index.html
+src/cross_reference/
+  api/server.py      FastAPI: the pages and every endpoint
+  api/focus.py       the rules of the focus graph; every threshold is a constant at the top
+  api/paths.py       "Connect to…"
+  viz/read.html      the reader: one file, no build step
+  viz/arc_diagram.html
+  scripts/           the cross-reference import pipeline (export, clean, load)
+tests/               unit tests, and the page's functions tested in Node
+tools/               the full check, one repair script per data fault, moving data to AuraDB
+docs/                the documentation site, published to GitHub Pages
+experiments/         a 3D prototype, not part of the reader
 ```
 
 ---
 
-## Project structure
+## Documentation
 
-```
-VerseNet/
-├── docs/                              # Documentation site (Jupyter Book)
-│   ├── intro.md · devlog.md · api.md · report.md · team.md · resources.md
-│   ├── guide/                         # Getting started, architecture
-│   ├── data/                          # Data model, cross-reference pipeline
-│   ├── features/                      # Search, Q&A, arc diagram
-│   ├── experiments/                   # 3D universe write-up
-│   └── images/                        # Diagrams
-├── notebooks/                         # Jupyter notebooks (planned)
-├── src/cross_reference/
-│   ├── api/
-│   │   └── server.py                  # FastAPI backend
-│   ├── cypher/
-│   │   └── load_cross_refs.cypher     # Import queries
-│   ├── data/                          # Raw data files
-│   ├── scripts/
-│   │   ├── clean_cross_refs.py        # Data cleaning (v1, superseded)
-│   │   ├── export_verse_index.py      # Pipeline v2 step 1: export verse list
-│   │   ├── clean_cross_refs_v2.py     # Pipeline v2 step 2: clean + validate
-│   │   └── import_cross_refs_v2.py    # Pipeline v2 step 3: load into Neo4j
-│   └── viz/
-│       ├── arc_diagram.html           # Arc diagram
-│       └── search.html                # Search engine
-├── experiments/universe/            # 3D universe prototype (concept sketch)
-├── requirements.txt
-├── start_api.bat
-└── README.md
-```
+- [Dev log](docs/devlog.md): every change, with what was seen, the cause, the fix and what was measured
+- [Personal log](docs/devlog-personal.md) (and the [Chinese original](docs/devlog-personal-zh.md))
+- [Reader and focus graph](docs/features/reader.md), [Search](docs/features/search.md), [API](docs/api.md)
+- [Getting started](docs/guide/getting-started.md), [Architecture](docs/guide/architecture.md), [Deployment](docs/guide/deployment.md)
 
 ---
 
-## Inspiration
+## Acknowledgements
 
-Inspired by [viz.bible](https://viz.bible/bible-cross-references-gallery/) by Chris Harrison (Carnegie Mellon University) and Christoph Römhild (2007).
+The base graph of people, places and events comes from the Theographic Bible Metadata by Robert Rouse. The cross-references and their votes come from OpenBible.info. The arc diagram follows the cross-reference visualization by Chris Harrison and Christoph Römhild (2007).

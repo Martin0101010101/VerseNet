@@ -19,12 +19,12 @@ parts:
     chapters:
       - file: features/reader
       - file: features/search
-      - file: features/qa
       - file: features/arc-diagram
       - file: features/dictionary
       - file: api
-  - caption: Experiments
+  - caption: Retired and experimental
     chapters:
+      - file: features/qa
       - file: experiments/universe
   - caption: Course project
     chapters:

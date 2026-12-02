@@ -11,6 +11,7 @@ dependencies = [
   "fastapi==0.135.3",
   "neo4j==6.1.0",
   "uvicorn[standard]==0.44.0",
+  "certifi",  # certificate list used to verify the Neo4j Aura connection
 ]
 
 [project.optional-dependencies]
