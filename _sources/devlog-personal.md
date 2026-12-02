@@ -31,6 +31,12 @@ The scholar stands beside each sentence; select him and the skin tone of his fac
 
 The hints and the Connect to changes were deployed together the same day (`versenet-00027-l7j`); the answers online match the local ones.
 
+**Then D was built: letting a verse be joined through its cross-references.** Claude did not make a new rule; it carried an existing answer, "Joined by cross-references" (until now only between two people), over to verses: John 1:12, "as many as received him", names no one, but it is cross-referenced with 16 verses that name Jesus, Galatians 3:26 first (165 votes). Measured first: of the 10,332 verses that had no button, **7,201 now have an answer**, and 3,131 are left (Leviticus 11:5, for example).
+
+It stops there on purpose: once Jesus is reached, it does not go on to "Jesus, son of Mary…". Otherwise every verse could be joined to everyone, and it would mean nothing.
+
+**An unexpected gain:** round 8 found that Matthew 27:35, "And they crucified him", has no Jesus in its graph. Now Connect to offers Jesus there (through John 19:23). The graph itself has not changed, but the reader has somewhere to go. Deployed the same day too (`versenet-00028-4kh`); the answers online match the local ones.
+
 - The full check cannot find this kind of problem: it only looks at "does it open", not "does pressing it mean anything". I found this one myself by looking at the picture.
 
 **Takeaway**:

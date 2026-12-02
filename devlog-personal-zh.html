@@ -473,6 +473,9 @@ document.write(`
 <p><strong>改了三处：</strong> 连不出去的经文上不再显示按钮；按钮旁边加了一行字说它是干什么的；点开以后不再是空的，马上列出几个<strong>确认连得上</strong>的人，比如在 Ruth 上是 David（3 代）、Jesus Christ、Mary。点 David 直接看到路径。</p>
 <p><strong>没做的：</strong> 让经文通过 cross-reference 连出去（John 1:12 通过加拉太书 3:26、罗马书 8:14），这样那三分之一的经文就有出路了。但这是改规则，要先在全部数据上量。</p>
 <p>提示和 Connect to 的改动当天一起部署了（<code class="docutils literal notranslate"><span class="pre">versenet-00027-l7j</span></code>），线上的回答和本地一样。</p>
+<p><strong>然后做了 D：让经文通过 cross-reference 连出去。</strong> Claude 没有造新规则，而是把已有的那个答案”Joined by cross-references”（本来只用在两个人之间）延伸到经文：John 1:12 “凡接待他的” 没有提到任何人，但它和 16 节提到耶稣的经文互相引用，第一条是加拉太书 3:26（165 票）。先量过：原来没按钮的 10,332 节里，<strong>7,201 节现在有答案了</strong>，还剩 3,131 节（比如利未记 11:5）。</p>
+<p>它故意停在这一步：连到耶稣以后，不再往下接”耶稣是马利亚的儿子……”。不然每节经文都能连到所有人，就没意义了。</p>
+<p><strong>一个意外的收获：</strong> 第八轮发现马太福音 27:35 “And they crucified him” 图里没有耶稣。现在点 Connect to，耶稣会出现在建议里（通过约翰福音 19:23）。图本身没变，但读者有路可走了。当天也部署了（<code class="docutils literal notranslate"><span class="pre">versenet-00028-4kh</span></code>），线上的回答和本地一样。</p>
 <ul class="simple">
 <li><p>全量检查查不出这种问题：它只看”能不能打开”，不看”点下去有没有意义”。这是我自己看图看出来的。</p></li>
 </ul>
