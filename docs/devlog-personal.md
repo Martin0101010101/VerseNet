@@ -57,6 +57,20 @@ Then we thought of several directions: shared words, a strip beside the chapter,
 
 **Then the "verse out of sight" problem was fixed.** Pointing at a cross-reference used to mark the shared words in the verse at the top; but as soon as the list was scrolled down, that verse scrolled away, so the two could not be read together, which is the whole point of the feature. Now, once the list is scrolled down, the selected verse **sticks to the top of the panel**, and the shared words are marked there too. Scroll back up, open a person, or open a path or a search, and it goes away. A phone has no pointing, but at least you can read the marked words in the cards and still see the verse. Looked at at laptop width and at the narrow width. Deployed that evening too (`versenet-00025-hsb`).
 
+**Then I had Claude go through the whole web page in the browser.** I said to leave the phone aside for now, but the web version at least must have no problems at all. It opened the online site in Chrome and clicked through step by step like a reader: choosing verses, the arrow keys, turning chapters, a person, a place, an event, search (a name, a line of scripture, a misspelled word), the list of every verse, Connect to, How it works, a double-click for the dictionary, the arc diagram. Most of it worked. It found six problems, and all are fixed:
+
+1. **The most serious one:** on a narrow screen (a phone or a narrow window), opening the address of a list of every verse, such as `#verses/person/david_994`, made the page fail with an error and the list never came. The reason: on a narrow screen the list opens with nothing selected, and the next line asked "what type is the selected thing". At laptop width it cannot happen, so it was never noticed. In other words, reloading such an address on a phone, or opening one someone had shared, used to fail.
+2. **The address bar was empty:** opened from the last place, the page showed Psalm 2 and David, but the address had no `#…`, so it could not be copied and shared.
+3. **The search box kept old words:** after searching "shepard" and going on to David's verses, the box still said "shepard".
+4. **"art" counted as a shared word:** the "art" in "Thou art my Son" is just "are", a small word. The old KJV forms like it (wast, wilt, dost, didst…) were added to the words that are never marked. Measured again; the numbers did not change.
+5. **People's introductions started in mid-sentence:** David's began "beloved, the eighth and youngest son of Jesse". It was not cut short: Easton's dictionary writes "DAVID, beloved, …", and the name at the front was taken off at import. There are 172 like this (88 people, 84 places). The name is now put back when they are shown.
+6. **The arc diagram's slider showed the wrong number:** verse level uses a fifth of the slider (300 → 60); the line under it said 60, but beside the slider it still said 300.
+
+**Number 1 was only found in the narrow browser pane.** I had said to leave the phone aside, and the most serious problem turned out to happen only on a narrow screen. A test was added, and it was first checked to fail on the old page. The full local check passed, with not one number changed. Deployed that evening (`versenet-00026-7qj`).
+
+- "Leave the phone aside" does not mean "a narrow screen cannot break". A fault that only shows on a narrow screen can hide on a laptop for a long time.
+
+
 - Where a person thinks there is "no link", the program sometimes sees more clearly (good); where the program cannot see (raiment and garments mean the same), a person sees it at once. So the page only marks the words and draws no conclusion.
 
 ---

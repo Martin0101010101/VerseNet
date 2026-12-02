@@ -94,7 +94,8 @@ had hast hath have he her here him himself his how i if in into is it its let ma
 most much must my neither no nor not now o of on one only or other our out over said saith say shall she should
 so some such than that the thee their them themselves then there therefore these they thine this those thou
 though through thus thy to unto up upon us was we were what when whence where wherefore which while who whom
-whose why will with within without ye yea yet you your went go gone take took put give gave given""".split())
+whose why will with within without ye yea yet you your went go gone take took put give gave given
+art wast wert wilt dost didst hadst canst couldest shouldest wouldest mayest mightest""".split())   # KJV forms of be, do, have...
 COMMON_WORDS = frozenset("behold children day father god hand hous israel king land lord peopl say shalt "
                          "son thing word".split())   # as stems: "hous" is house, "peopl" people
 _WORD = re.compile(r"[A-Za-z]+")
@@ -456,6 +457,20 @@ def define(run: RunQuery, word: str) -> dict[str, Any]:
     return {"query": word, "term": None, "entries": []}
 
 
+def with_headword(name: str | None, text: str) -> str:
+    """Put back the name a description was cut from.
+
+    The descriptions come from Easton's Bible Dictionary with the entry's name taken off the
+    front ("DAVID, beloved, the eighth..." is stored as "beloved, the eighth..."), so 172 of
+    the 219 (88 people, 84 places) began in lower case or with a bracket, and read as broken
+    off. Seen on 2026-12-01.
+    """
+    text = text.strip()
+    if not name or not text or not (text[0].islower() or text[0] == "("):
+        return text
+    return f"{name} {text}" if text[0] == "(" else f"{name}, {text}"
+
+
 def center_definition(run: RunQuery, name: str | None, description: str | None,
                       is_primary: bool | None) -> dict[str, Any] | None:
     """A short introduction for a person or place.
@@ -465,7 +480,7 @@ def center_definition(run: RunQuery, name: str | None, description: str | None,
     minor Zechariah is not given the entry of the prophet.
     """
     if description and description.strip():
-        return {"source": "profile", "entries": [description.strip()]}
+        return {"source": "profile", "entries": [with_headword(name, description)]}
     if not name or not is_primary:
         return None
     entries = define(run, name)["entries"]

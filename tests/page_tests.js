@@ -317,6 +317,17 @@ test('the selected verse is pinned above its cross-references, and nothing else 
   assert.strictEqual(pin.hidden, true, 'a verse with no cross-references has nothing to compare');
 });
 
+test('on a narrow screen, the address of a list of verses opens it with nothing selected', () => {
+  page(`window.__wide = window.matchMedia; window.matchMedia = () => ({ matches: true })`);
+  try {
+    assert.strictEqual(page('readHash("#verses/person/david_994")'), true, 'it used to stop with "reading type of null"');
+    assert.strictEqual(page('state.focus'), null);
+    assert.strictEqual(page('state.list.id'), 'david_994');
+  } finally {
+    page('window.matchMedia = window.__wide');
+  }
+});
+
 test('a path has an address made of its two ends', () => {
   const id = page(`pathId({ type:'person', id:'ruth_2450' }, { type:'person', id:'david_994' })`);
   assert.strictEqual(id, 'person:ruth_2450|person:david_994');

@@ -201,7 +201,12 @@ function addText(svg, txt, x, y, fill, size, anchor) {
   return t;
 }
 
+// Verse pairs have far fewer votes than whole books, so verse level uses a fifth of the slider.
+// The number beside the slider is the one in use, so it matches the line under the diagram.
+const minInUse = () => (mode === 'verse' ? Math.floor(minV / 5) : minV);
+
 function render() {
+  document.getElementById('minVotesLabel').textContent = minInUse();
   const viz = document.getElementById('viz');
   viz.innerHTML = '';
   if (!books.length) return;
@@ -271,7 +276,7 @@ function render() {
   viz.appendChild(svg);
 
   document.getElementById('stats').textContent =
-    `${shown.toLocaleString()} ${isVerse ? 'verse-to-verse' : 'book-to-book'} connections with at least ${isVerse ? Math.floor(minV / 5) : minV} votes` +
+    `${shown.toLocaleString()} ${isVerse ? 'verse-to-verse' : 'book-to-book'} connections with at least ${minInUse()} votes` +
     (hlBook ? ` · showing only ${bookTitle(hlBook)} (select it again to show all)` : ' · select a book to show only its connections, or an arc for details');
 }
 
@@ -338,7 +343,7 @@ function setFilter(f, btn) {
 let sliderTimer = null;
 document.getElementById('minVotes').addEventListener('input', function () {
   minV = +this.value;
-  document.getElementById('minVotesLabel').textContent = this.value;
+  document.getElementById('minVotesLabel').textContent = minInUse();
   clearTimeout(sliderTimer);                   // wait until the slider rests before asking the API
   sliderTimer = setTimeout(refreshData, 250);
 });

@@ -365,7 +365,8 @@ function readHash(h) {
     state.list = { type:l[1], id:decodeURIComponent(l[2]) };
     // On a phone the focus panel covers the page, so the list opens with nothing in focus.
     state.focus = l[3] ? { type:l[3], id:decodeURIComponent(l[4]) } : isNarrow() ? null : { type:l[1], id:state.list.id };
-    if (state.focus.type === 'verse') Object.assign(state, verseChapter(state.focus.id));
+    // On a narrow screen focus is null here: reading .type of it stopped the page (seen 2026-12-01).
+    if (state.focus && state.focus.type === 'verse') Object.assign(state, verseChapter(state.focus.id));
     state.k = K_DEFAULT;
     return true;
   }
@@ -1067,6 +1068,9 @@ function showPlace() {
   $('book').value = state.book;
   $('chapter').innerHTML = Array.from({ length:b ? b.chapterCount : state.chapter }, (_, i) => `<option>${i + 1}</option>`).join('');
   $('chapter').value = state.chapter;
+  // The search box says what is searched: the words of the search on the left, or nothing.
+  // It kept "shepard" after the reader had gone on to David's verses. Not while typing.
+  if (document.activeElement !== $('q')) $('q').value = state.search || '';
 }
 async function render() {
   showPlace();
@@ -1328,7 +1332,9 @@ document.addEventListener('keydown', (e) => {
   try { saved = localStorage.getItem('versenet.read') || ''; } catch (e) { /* ignore */ }
   // First visit: open John 3 with verse 16 selected. On a phone the panel would cover the text, so start with none.
   if (!readHash(location.hash) && !readHash(saved)) state = { book:'John', chapter:3, focus:isNarrow() ? null : { type:'verse', id:'John.3.16' }, k:K_DEFAULT, search:null, list:null };
-  history.replaceState(null, '', location.pathname + location.search + location.hash);
+  // Write the address of the place opened, so it can be copied or reloaded. Opened from the
+  // saved place, the address used to stay bare while the page showed Psalm 2 and David.
+  writeHash(true);
   await render();
 })();
 </script>

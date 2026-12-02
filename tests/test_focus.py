@@ -539,10 +539,29 @@ class SharedWords(unittest.TestCase):
         self.assertEqual(focus.shared_words("The LORD is my God and my shepherd", "my God, the LORD, and my shepherd"),
                          (["shepherd"], ["shepherd"]))
 
+    def test_kjv_forms_of_be_and_do_are_small_words(self):
+        # Psalm 2:7 and Hebrews 1:5 were matched on "art" ("Thou art my Son")
+        self.assertEqual(focus.shared_words("Thou art my Son; this day have I begotten thee",
+                                            "Thou art my Son, this day have I begotten thee"),
+                         (["begotten"], ["begotten"]))
+
     def test_kjv_endings(self):
         self.assertEqual({focus.word_stem(w) for w in ("love", "loveth", "lovest", "loved", "loves")}, {"lov"})
         self.assertEqual(focus.word_stem("sin"), "sin")          # too short to cut
         self.assertEqual(focus.shared_words(None, "text"), ([], []))
+
+
+class Headword(unittest.TestCase):
+    """Easton's descriptions are stored without the name they begin with; it is put back."""
+
+    def test_name_put_back_before_a_lower_case_start(self):
+        self.assertEqual(focus.with_headword("David", " beloved, the eighth and youngest son of Jesse"),
+                         "David, beloved, the eighth and youngest son of Jesse")
+        self.assertEqual(focus.with_headword("God", "(A.S. and Dutch God), the name"), "God (A.S. and Dutch God), the name")
+
+    def test_a_description_that_reads_whole_is_left_alone(self):
+        self.assertEqual(focus.with_headword("Ruth", "A Moabitess, the wife of Mahlon."), "A Moabitess, the wife of Mahlon.")
+        self.assertEqual(focus.with_headword(None, "beloved"), "beloved")
 
 
 class Writers(unittest.TestCase):
