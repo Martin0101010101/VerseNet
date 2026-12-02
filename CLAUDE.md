@@ -125,8 +125,9 @@ python tools/check_all.py --online                       # about 25 minutes
     marked under each cross-reference (`focus.shared_words`).
   - A real phone has never been tried. The narrow layout was only seen in 390-pixel frames on a laptop.
   - The claude.ai chat that holds the old Aura password was shared by link; Martin should unshare it.
-  - `docs/report.md`, the project report, is from late October and says nothing of the
-    reader, the focus graph, paths or the rounds of checking.
+  - `docs/report.md`, the project report, was rewritten on 2026-12-01 (the four success
+    criteria kept as agreed). Not yet read by the advisor. The course book's citation was
+    changed to Schuurman (2013) from Claude's knowledge: Martin to confirm against the book.
   - A Chinese text (和合本) beside the English has been raised twice and not decided. It needs data.
 - **Questions for his professor, not to be settled alone**
   - The Dictionary nodes are linked to nothing.
