@@ -62,6 +62,8 @@ const thebe_selector_input = "pre"
 const thebe_selector_output = ".output, .cell_output"
 </script>
     <script async="async" src="_static/sphinx-thebe.js"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'report';</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -412,15 +414,17 @@ document.write(`
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#success-criteria">Success Criteria</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-1-graph-database-completeness">Criterion 1 — Graph database completeness</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-2-query-performance">Criterion 2 — Query performance</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-3-visualization">Criterion 3 — Visualization</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-4-search-engine">Criterion 4 — Search engine</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-1-graph-database-completeness">Criterion 1: Graph database completeness</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-2-query-performance">Criterion 2: Query performance</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-3-visualization">Criterion 3: Visualization</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-4-search-engine">Criterion 4: Search engine</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#beyond-the-original-criteria">Beyond the original criteria</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#approach-and-implementation">Approach and Implementation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-reader-does">What the reader does</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-focus-graph-rules-for-each-kind-of-node">The focus graph: rules for each kind of node</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#system-architecture">System architecture</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#architecture-diagram">Architecture diagram</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tech-stack">Tech stack</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#development-process">Development process</a></li>
 </ul>
@@ -449,71 +453,87 @@ document.write(`
 <div><p>This page fulfills the CS/DATA 396/398 Senior Project report requirements.
 <strong>Advisor:</strong> Professor Araújo · <strong>Evaluator:</strong> Professor Arnold · <strong>Institution:</strong> Calvin University</p>
 </div></blockquote>
-<blockquote>
-<div><p><strong>Update (October 2026):</strong> The figures below describe the project at Milestone 3 (spring 2026). The cross-reference data has since been rebuilt with a new cleaning pipeline: verse ranges are now kept and pairs with negative votes are excluded, giving <strong>343,555</strong> <code class="docutils literal notranslate"><span class="pre">CROSS_REF</span></code> relationships (previously 256,648) and <strong>431,547</strong> relationships in total. See <a class="reference internal" href="data/cross-references.html"><span class="doc std std-doc">Cross-reference data</span></a> and the <a class="reference internal" href="devlog.html"><span class="doc std std-doc">Dev log</span></a> for details.</p>
-</div></blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Rewritten on 2026-12-01. The October version described the project at Milestone 3: a search page and an arc diagram, run on one computer. Since then the project has become a reader with a focus graph, put online, and checked against all of its data. Every number below comes from a measurement recorded in the <a class="reference internal" href="devlog.html"><span class="doc std std-doc">Dev log</span></a>, with its date.</p>
+</div>
 <hr class="docutils" />
 <section id="title">
 <h2>Title<a class="headerlink" href="#title" title="Permalink to this heading">#</a></h2>
-<p><strong>VerseNet — A Visual Neo4j-Based Bible Knowledge Network</strong></p>
+<p><strong>VerseNet: A Visual Neo4j-Based Bible Knowledge Network</strong></p>
 </section>
 <hr class="docutils" />
 <section id="vision-statement">
 <h2>Vision Statement<a class="headerlink" href="#vision-statement" title="Permalink to this heading">#</a></h2>
-<p>VerseNet is an interactive graph database platform that transforms the Bible from a linear text into a queryable, visual knowledge network. By modeling every verse, person, place, event, and cross-reference as connected nodes in a Neo4j graph database, VerseNet enables a fundamentally new kind of Biblical exploration — one where users can discover not just what the Bible says, but how it connects to itself across 66 books and 3,000 years of history. This project matters because every existing Bible tool stores scripture as flat text and answers only the question “does this passage contain your keyword?” VerseNet answers a richer question: “what is this entity connected to?” — surfacing relationships, genealogies, prophecy-fulfillment patterns, and thematic echoes that are invisible in traditional study tools.</p>
+<p>VerseNet lets a reader of the Bible see, beside the verse they are reading, the few connections that matter most: the other passages readers have linked to it, the people and places in it, the event it belongs to, and how any two of these are joined. It models the Bible as a graph in Neo4j (every verse, person, place, event and cross-reference a connected node), but the point is not the graph itself. A verse can have hundreds of connections, and showing all of them buries the ones worth seeing. VerseNet chooses, by rules written for each kind of thing, and says why it chose each one. The aim is a free tool that helps a student, a teacher or a pastor notice how Scripture speaks to itself, in a way a list of cross-references or a keyword search does not.</p>
 </section>
 <hr class="docutils" />
 <section id="background">
 <h2>Background<a class="headerlink" href="#background" title="Permalink to this heading">#</a></h2>
 <section id="prior-work-and-competitors">
 <h3>Prior work and competitors<a class="headerlink" href="#prior-work-and-competitors" title="Permalink to this heading">#</a></h3>
-<p>The closest prior work is the <strong>viz.bible cross-reference poster</strong> created by Chris Harrison (Carnegie Mellon University) and Christoph Römhild in 2007. This visualization maps over 63,000 cross-references as a static arc diagram and is widely regarded as the most recognizable piece of data-driven Bible art. However, it is a fixed image — not queryable, not interactive, and not backed by a live database. The base graph database used in VerseNet was provided by the viz.bible project through Professor Araújo.</p>
-<p><strong>Bible Gateway</strong> (biblegateway.com) is the most widely used online Bible search tool. It stores scripture in relational SQL tables and supports keyword and phrase search across multiple translations. It has no graph structure, no entity profiles, and no relational queries across people, places, or events.</p>
-<p><strong>YouVersion</strong> has over 500 million downloads and supports 2,000+ Bible versions in 1,300 languages. It focuses on reading plans, community features, and daily engagement. Like Bible Gateway, it treats scripture as flat text with no graph layer.</p>
-<p><strong>Logos Bible Software</strong> is the most advanced academic Bible tool, offering commentaries, lexicons, Hebrew and Greek analysis, and semantic tagging. It is powerful but expensive, closed-source, and built on relational databases — not a graph. It cannot answer relational queries like “show me all people connected to the Exodus event.”</p>
-<p><strong>The fundamental gap</strong> across all existing tools: none model the Bible as a knowledge graph. The creator of viz.bible himself listed “graph database migration” as a wish-list item on his website, writing: <em>“Graph databases help you trace relational paths… I want a similar knowledge graph of biblical data.”</em> VerseNet builds exactly that.</p>
+<p><strong>The cross-reference visualization by Chris Harrison and Christoph Römhild (2007)</strong> draws 63,779 cross-references as arcs over the books of the Bible. It is the best-known picture of how the Bible refers to itself, and it is a fixed image: it cannot be asked about one verse. viz.bible has since remade it with tooltips and highlighting; CrossRefViz and similar projects make the arcs explorable. All of them show everything at once and choose nothing.</p>
+<p><strong>The Theographic Bible Metadata</strong> (Robert Rouse, the data behind viz.bible) records the people, places, events and family relationships of the Bible as linked data. VerseNet’s base graph comes from it, provided through Professor Araújo.</p>
+<p><strong>Bible Gateway, Blue Letter Bible and Bible Hub</strong> give the text, translations and lists of cross-references for a verse. A list says which verses are related; it does not say why, does not rank them for the reader, and does not connect people, places and events.</p>
+<p><strong>YouVersion</strong> focuses on reading plans and daily reading, with no graph of the text.</p>
+<p><strong>Logos Bible Software</strong> is the strongest tool for study: licensed commentaries, original-language tools and its own datasets. It is expensive (a subscription of about <span class="math notranslate nohighlight">\(10 to \)</span>20 a month, with books bought separately). VerseNet does not try to replace a library; it tries to do one step well and freely: where else in the Bible does this verse echo, and how is that shown.</p>
+<p><strong>The gap.</strong> Whole-Bible pictures show everything; verse lists explain nothing. Nothing found in a round of searching shows a chosen few connections beside the text with the reason for each (searching does not prove that nothing exists).</p>
 </section>
 <section id="key-technologies">
 <h3>Key technologies<a class="headerlink" href="#key-technologies" title="Permalink to this heading">#</a></h3>
 <ul class="simple">
-<li><p><strong>Neo4j</strong> — the leading graph database, used to model Biblical entities and their relationships</p></li>
-<li><p><strong>FastAPI</strong> — Python web framework for serving live data from Neo4j via REST API</p></li>
-<li><p><strong>D3.js / SVG</strong> — used for the arc diagram visualization</p></li>
-<li><p><strong>MyST Markdown / Jupyter Book</strong> — used for this documentation site</p></li>
-<li><p><strong>OpenBible cross-reference dataset</strong> — 340,000 community-voted cross-reference pairs</p></li>
+<li><p><strong>Neo4j</strong>: the graph database, with full-text indexes for search</p></li>
+<li><p><strong>Python, FastAPI</strong>: the API and the rules that choose the connections</p></li>
+<li><p><strong>HTML, SVG and plain JavaScript</strong>: the reader and the arc diagram, one file each, with no build step</p></li>
+<li><p><strong>Google Cloud Run and Neo4j AuraDB Free</strong>: the online site</p></li>
+<li><p><strong>GitHub Actions</strong>: publishing this documentation, and a daily request that keeps the online database from pausing</p></li>
+<li><p><strong>Jupyter Book (MyST Markdown)</strong>: this documentation site</p></li>
+<li><p><strong>OpenBible.info cross-references</strong>: 343,555 verse pairs, each with readers’ votes</p></li>
 </ul>
 </section>
 </section>
 <hr class="docutils" />
 <section id="normative-and-ethical-considerations">
 <h2>Normative and Ethical Considerations<a class="headerlink" href="#normative-and-ethical-considerations" title="Permalink to this heading">#</a></h2>
-<p>The design norms referenced in this section are drawn from <em>Shaping a Digital World</em> (Chapter 4) as required by the CS 396/398 course.</p>
+<p>The design norms in this section are drawn from <em>Shaping a Digital World</em> (Schuurman, 2013) as required by the course.</p>
 <section id="transparency">
 <h3>Transparency<a class="headerlink" href="#transparency" title="Permalink to this heading">#</a></h3>
-<p><strong>Risk of ignoring:</strong> The graph structure encodes meaning — the direction of a <code class="docutils literal notranslate"><span class="pre">CROSS_REF</span></code> relationship implicitly claims that verse A references verse B. If these choices are hidden, users may treat the system as a neutral authority when it reflects specific scholarly decisions.</p>
-<p><strong>Decision made:</strong> All data sources are documented — the OpenBible dataset is community-voted and openly licensed. The <code class="docutils literal notranslate"><span class="pre">votes</span></code> property makes confidence levels explicit and visible to users. The data cleaning process is documented in full. (At Milestone 3 the cleaning step removed range references; negatively voted pairs were imported unflagged. The October 2026 pipeline keeps ranges and excludes negatively voted pairs.)</p>
+<p><strong>Risk:</strong> a program that picks nine connections out of hundreds makes judgments for the reader. If the rules are hidden, the reader takes the choice as neutral or as the meaning of the text.</p>
+<p><strong>Decisions:</strong></p>
+<ul class="simple">
+<li><p>Every node in the graph says why it was chosen (“429 votes, cited both ways”; “Named together in 3 verses, 43% of all their mentions”), and every graph says how many connections it chose from (“Showing 9 of 84 connections”).</p></li>
+<li><p>The rules are written out with their numbers in the page’s “How it works” panel, which reads the numbers from the API, so the explanation cannot drift from the code. The full rules and the reasons for each are in <a class="reference internal" href="features/reader.html"><span class="doc std std-doc">Reader and focus graph</span></a>.</p></li>
+<li><p>Under each cross-reference the words it shares with the selected verse are marked, and when there are none the page says “No words in common: the link is in the meaning”, leaving the comparison to the reader.</p></li>
+</ul>
 </section>
 <section id="accuracy-and-interpretive-neutrality">
 <h3>Accuracy and Interpretive Neutrality<a class="headerlink" href="#accuracy-and-interpretive-neutrality" title="Permalink to this heading">#</a></h3>
-<p><strong>Risk of ignoring:</strong> Encoding relationships between verses can imply theological meaning. For example, linking Isaiah 7:14 to Matthew 1:23 as a “prophecy-fulfillment” connection reflects a specific Christian interpretive tradition.</p>
-<p><strong>Decision made:</strong> VerseNet uses the community-voted <code class="docutils literal notranslate"><span class="pre">votes</span></code> score from OpenBible rather than hand-curating theological connections. This grounds relationships in broad community consensus (OpenBible votes come from site users, not a scholarly panel) rather than individual interpretation. The system presents connections as data, not as theological conclusions.</p>
+<p><strong>Risk:</strong> a link between two verses can carry a theological claim, and a data set can state as fact what is only tradition.</p>
+<p><strong>Decisions:</strong></p>
+<ul class="simple">
+<li><p>Cross-references are ranked by OpenBible’s readers’ votes, not chosen by me. Votes are a broad consensus, not a scholarly panel, and the page shows the vote count rather than calling a link “prophecy” or “fulfillment”.</p></li>
+<li><p><strong>Writers are labelled as tradition.</strong> The data names a writer for 1,132 of the 1,189 chapters, many by tradition rather than by the text (Moses for Job, Paul for Hebrews). The page calls every one “traditionally attributed” rather than deciding which are certain. Whether some deserve a firmer label is a question for the advisor, not one I settled alone.</p></li>
+<li><p><strong>The data was checked, not trusted.</strong> Five faults in the base data were found by asking one question of every node, and each was repaired by a script that previews its change and keeps a backup: death places that were copies of birth places, 273 places never linked to their verses, links to misspelled ids, places stored with “‘s”, and broken characters. Where the data is wrong and cannot be repaired from itself (the person node “Moab” linked to “the plains of Moab”), the documentation says so.</p></li>
+<li><p><strong>What is not known is written down.</strong> The <a class="reference internal" href="devlog.html"><span class="doc std std-doc">Dev log</span></a> records what was measured and what was not verified for every change, including claims of mine that turned out wrong and were corrected.</p></li>
+</ul>
 </section>
 <section id="stewardship">
 <h3>Stewardship<a class="headerlink" href="#stewardship" title="Permalink to this heading">#</a></h3>
-<p><strong>Risk of ignoring:</strong> A system modeling sacred scripture could be used to manipulate, misrepresent, or trivialize Biblical text — for example, using graph connections out of context to make verses appear to say things they don’t.</p>
-<p><strong>Decision made:</strong> Every search result links directly to the full verse text, ensuring users always see the complete context. The system surfaces connections but does not interpret them — interpretation is left to the user.</p>
+<p><strong>Risk:</strong> connections shown out of context can make a verse seem to say what it does not.</p>
+<p><strong>Decisions:</strong> every connection opens the full verse in its chapter; the text on the left is always the whole chapter, never an excerpt. The graph surfaces connections and does not interpret them.</p>
 </section>
 <section id="privacy">
 <h3>Privacy<a class="headerlink" href="#privacy" title="Permalink to this heading">#</a></h3>
-<p><strong>Risk of ignoring:</strong> If VerseNet were deployed as a public web service, user search patterns (what topics they research, what questions they ask) could reveal sensitive personal or religious information.</p>
-<p><strong>Decision made:</strong> VerseNet currently runs locally with no user data collection. Any future deployment would need to consider a minimal-logging or no-logging policy for search queries.</p>
+<p><strong>Risk:</strong> what someone searches for in Scripture can reveal religious or personal concerns.</p>
+<p><strong>Decisions:</strong> there are no accounts and no cookies. The page remembers only the last place read, in the reader’s own browser. The online site runs on Google Cloud Run, which keeps standard request logs; those include the words of a search, because a search is sent to the API in its address. Nothing else is collected. The site is meant for private use and is not advertised.</p>
 </section>
 </section>
 <hr class="docutils" />
 <section id="success-criteria">
 <h2>Success Criteria<a class="headerlink" href="#success-criteria" title="Permalink to this heading">#</a></h2>
+<p>The four criteria agreed at the start, with their results as of December 2026.</p>
 <section id="criterion-1-graph-database-completeness">
-<h3>Criterion 1 — Graph database completeness<a class="headerlink" href="#criterion-1-graph-database-completeness" title="Permalink to this heading">#</a></h3>
+<h3>Criterion 1: Graph database completeness<a class="headerlink" href="#criterion-1-graph-database-completeness" title="Permalink to this heading">#</a></h3>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Level</p></th>
@@ -530,10 +550,10 @@ document.write(`
 </tbody>
 </table>
 </div>
-<p><strong>Result:</strong> ✅ Stretch level achieved — 256,648 CROSS_REF relationships imported, each with a <code class="docutils literal notranslate"><span class="pre">votes</span></code> property.</p>
+<p><strong>Result: stretch.</strong> 343,555 <code class="docutils literal notranslate"><span class="pre">CROSS_REF</span></code> relationships, each with its votes, after a second cleaning pipeline (October 2026) that keeps verse ranges and drops pairs readers voted against. The graph has 43,912 nodes and 433,245 relationships. Repairing the five faults restored, among others, 1,280 links from verses to 273 places.</p>
 </section>
 <section id="criterion-2-query-performance">
-<h3>Criterion 2 — Query performance<a class="headerlink" href="#criterion-2-query-performance" title="Permalink to this heading">#</a></h3>
+<h3>Criterion 2: Query performance<a class="headerlink" href="#criterion-2-query-performance" title="Permalink to this heading">#</a></h3>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Level</p></th>
@@ -550,10 +570,10 @@ document.write(`
 </tbody>
 </table>
 </div>
-<p><strong>Result:</strong> ✅ Stretch level achieved — with <code class="docutils literal notranslate"><span class="pre">verse_osisRef</span></code> index, the full import completed in <strong>7 seconds</strong>.</p>
+<p><strong>Result: stretch.</strong> With an index on <code class="docutils literal notranslate"><span class="pre">Verse.osisRef</span></code> the import took 7 seconds at Milestone 3, against 20 to 30 minutes without it; it was not timed again for the second pipeline. Measured over every person, place and event through the API, with several requests at once: locally a person’s focus graph takes 0.05 s at the median and 99% take under 0.10 s; online, 0.96 s at the median and 99% under 1.2 s. A search takes 0.04 s locally and 0.53 s online.</p>
 </section>
 <section id="criterion-3-visualization">
-<h3>Criterion 3 — Visualization<a class="headerlink" href="#criterion-3-visualization" title="Permalink to this heading">#</a></h3>
+<h3>Criterion 3: Visualization<a class="headerlink" href="#criterion-3-visualization" title="Permalink to this heading">#</a></h3>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Level</p></th>
@@ -565,15 +585,15 @@ document.write(`
 <td><p>A working arc diagram showing cross-reference connections between Bible books, with at least one interactive filter</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Stretch</strong></p></td>
-<td><p>Fully dynamic visualization with book-level and verse-level views, OT/NT filtering, click-to-highlight, drill-down panels, and verse text popups — all backed by a live API</p></td>
+<td><p>Fully dynamic visualization with book-level and verse-level views, OT/NT filtering, click-to-highlight, drill-down panels, and verse text popups, all backed by a live API</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><strong>Result:</strong> ✅ Stretch level achieved — arc diagram at <code class="docutils literal notranslate"><span class="pre">localhost:8000/arc</span></code> supports all stretch features.</p>
+<p><strong>Result: stretch.</strong> The arc diagram has all of these. The main visualization is now the focus graph (below).</p>
 </section>
 <section id="criterion-4-search-engine">
-<h3>Criterion 4 — Search engine<a class="headerlink" href="#criterion-4-search-engine" title="Permalink to this heading">#</a></h3>
+<h3>Criterion 4: Search engine<a class="headerlink" href="#criterion-4-search-engine" title="Permalink to this heading">#</a></h3>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Level</p></th>
@@ -590,63 +610,59 @@ document.write(`
 </tbody>
 </table>
 </div>
-<p><strong>Result:</strong> ✅ Stretch level achieved — search engine at <code class="docutils literal notranslate"><span class="pre">localhost:8000</span></code> queries all node types and uses schema-aware dynamic rendering.</p>
+<p><strong>Result: stretch.</strong> Search covers every node type with full-text indexes, ranks names by how often they are mentioned, matches whole words, tolerates a misspelling (“shepard”: “Did you mean Shepherd?”), recognizes a line of scripture, and goes straight to a reference, also in Chinese (“约 3:16”). It was checked by searching for the name of every person and place in the text (2,998 names): for 21 the first result is another with a similar name. The 15 of these looked at one by one (round 5) were each the better-known person of that name, with a longer title (“Joseph” gives “Joseph (son of Jacob)” first).</p>
+</section>
+<section id="beyond-the-original-criteria">
+<h3>Beyond the original criteria<a class="headerlink" href="#beyond-the-original-criteria" title="Permalink to this heading">#</a></h3>
+<p>The reader, the focus graph and “Connect to…” were not in the original plan; they came from the direction agreed with the advisor: a search that leads to a filtered view of the related nodes, because showing every connection is useless. They are described under Approach and Implementation and evaluated under Results, below.</p>
 </section>
 </section>
 <hr class="docutils" />
 <section id="approach-and-implementation">
 <h2>Approach and Implementation<a class="headerlink" href="#approach-and-implementation" title="Permalink to this heading">#</a></h2>
+<section id="what-the-reader-does">
+<h3>What the reader does<a class="headerlink" href="#what-the-reader-does" title="Permalink to this heading">#</a></h3>
+<p>The left side is the text of a chapter (King James Version), with people and places underlined. Selecting a verse, a name, or a node in the picture opens on the right its <strong>focus graph</strong>: about nine connections out of all that exist, each with its reason, and the lines among them that show which belong together. <strong>Connect to…</strong> answers how two nodes are joined. Under each cross-reference, the words it shares with the selected verse are marked.</p>
+</section>
+<section id="the-focus-graph-rules-for-each-kind-of-node">
+<h3>The focus graph: rules for each kind of node<a class="headerlink" href="#the-focus-graph-rules-for-each-kind-of-node" title="Permalink to this heading">#</a></h3>
+<p>The central design decision: <strong>the database fetches candidates; Python chooses.</strong> Every rule is a plain function in <code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/focus.py</span></code>, with its thresholds as constants at the top and unit tests that run without a database.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Centre</p></th>
+<th class="head"><p>What is chosen, and how</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Verse</p></td>
+<td><p>Cross-references by votes, × 1.5 when each verse cites the other, at most 2 from one book, none within 3 verses; at least 5 votes, topped up from 3 votes when a verse has fewer than 3. The people, places and events in it, rarest first; and the people of its scene who are not named (“the Philistine” in 1 Samuel 17:49 is Goliath)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Person</p></td>
+<td><p>Their events, the best verse of each, family (with the real relation word), the people named with them, birth and death places, and people joined to them only by cross-references</p></td>
+</tr>
+<tr class="row-even"><td><p>Place</p></td>
+<td><p>Who was born or died there; the people who belong to it, scored by <code class="docutils literal notranslate"><span class="pre">together</span> <span class="pre">×</span> <span class="pre">(together</span> <span class="pre">÷</span> <span class="pre">(total</span> <span class="pre">+</span> <span class="pre">5))^(1/3)</span></code> so that names found everywhere (Moses, Israel) do not crowd out Rahab at Jericho</p></td>
+</tr>
+<tr class="row-odd"><td><p>Event</p></td>
+<td><p>Its people, the event before and after (a scene with scenes, a period with periods, and inside one year only in the order of the book that tells it), its key verses, places and larger events</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Nine places are shared out by quota in priority order, and a group that cannot fill its places hands them on.</p>
+<p><strong>Connect to…</strong> (<code class="docutils literal notranslate"><span class="pre">paths.py</span></code>) reads the story graph (4,866 relationships of family, events and places) into memory and searches it breadth-first in Python, about 45 ms a request. It gives the line of descent, the shortest connection and the verses naming both, never through God (named in 8,587 verses and recorded as Adam’s parent) and never longer than 6 steps.</p>
+<p><strong>Shared words</strong> (<code class="docutils literal notranslate"><span class="pre">focus.shared_words</span></code>) match the two texts on a rough root (love, loveth, lovest and loved meet), leaving out small words and the 17 words found in more than 1,000 verses.</p>
+</section>
 <section id="system-architecture">
 <h3>System architecture<a class="headerlink" href="#system-architecture" title="Permalink to this heading">#</a></h3>
-<p>The system has three layers:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Browser (HTML/SVG/JS)
-        ↕  HTTP REST
-FastAPI server (Python, port 8000)
-        ↕  Bolt protocol
-Neo4j graph database (port 7687)
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Browser: read.html (reader and focus graph), arc_diagram.html
+        ↕  HTTP, JSON
+FastAPI (Python): server.py, focus.py, paths.py
+        ↕  Bolt
+Neo4j: local (Neo4j Desktop) for development; AuraDB Free online
 </pre></div>
 </div>
-<p><strong>Neo4j</strong> stores the full Biblical knowledge graph — 43,912 nodes and 344,640 relationships across 10 node types. All queries use Cypher, Neo4j’s graph query language.</p>
-<p><strong>FastAPI</strong> (<code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/server.py</span></code>) serves live data through REST endpoints. Key design decision: the <code class="docutils literal notranslate"><span class="pre">/api/entity/person/{name}</span></code> endpoint dynamically discovers all relationships for an entity at query time, so the API automatically adapts when the database grows.</p>
-<p><strong>Frontend</strong> consists of two HTML files served directly by FastAPI:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">search.html</span></code> — the search engine homepage and entity profile viewer</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">arc_diagram.html</span></code> — the cross-reference arc diagram visualization</p></li>
-</ul>
-<p>Both fetch from the API on every load — there is no hardcoded data anywhere in the frontend.</p>
-</section>
-<section id="architecture-diagram">
-<h3>Architecture diagram<a class="headerlink" href="#architecture-diagram" title="Permalink to this heading">#</a></h3>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>┌─────────────────────────────────────────────────────────┐
-│                    Browser (client)                      │
-│                                                          │
-│  ┌─────────────────┐      ┌───────────────────────────┐ │
-│  │  search.html    │      │   arc_diagram.html        │ │
-│  │  Search engine  │      │   Arc visualization       │ │
-│  └────────┬────────┘      └──────────┬────────────────┘ │
-└───────────┼──────────────────────────┼──────────────────┘
-            │ HTTP GET                 │ HTTP GET
-            ▼                          ▼
-┌─────────────────────────────────────────────────────────┐
-│              FastAPI server  (port 8000)                 │
-│                                                          │
-│  GET /           → search.html                          │
-│  GET /arc        → arc_diagram.html                     │
-│  GET /api/search → multi-entity search                  │
-│  GET /api/entity → dynamic entity profiles              │
-│  GET /api/cross-refs → cross-reference data             │
-│  GET /api/verse  → verse text lookup                    │
-└───────────────────────┬─────────────────────────────────┘
-                        │ Bolt (neo4j://)
-                        ▼
-┌─────────────────────────────────────────────────────────┐
-│              Neo4j graph database  (port 7687)           │
-│                                                          │
-│  Nodes:  43,912  (Verse, Person, Place, Event, ...)     │
-│  Rels:   344,640 (CROSS_REF, MENTIONS, CONTAINS, ...)   │
-└─────────────────────────────────────────────────────────┘
-</pre></div>
-</div>
+<p>Online, the API runs on Google Cloud Run and reads AuraDB, which holds the cross-references with 3 or more votes (168,414). A GitHub Actions workflow requests <code class="docutils literal notranslate"><span class="pre">/api/health</span></code> once a day so that the free database is used and does not pause; it counts as success only when the answer says the database is connected. This documentation is built with Jupyter Book and published to GitHub Pages on every push.</p>
 </section>
 <section id="tech-stack">
 <h3>Tech stack<a class="headerlink" href="#tech-stack" title="Permalink to this heading">#</a></h3>
@@ -654,33 +670,26 @@ Neo4j graph database (port 7687)
 <thead>
 <tr class="row-odd"><th class="head"><p>Layer</p></th>
 <th class="head"><p>Technology</p></th>
-<th class="head"><p>Purpose</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Graph database</p></td>
-<td><p>Neo4j 2026.x</p></td>
-<td><p>Store and query Biblical knowledge graph</p></td>
+<td><p>Neo4j (Desktop locally, AuraDB Free online), with full-text indexes</p></td>
 </tr>
-<tr class="row-odd"><td><p>API backend</p></td>
-<td><p>Python 3.13 + FastAPI</p></td>
-<td><p>Serve live data to frontend</p></td>
+<tr class="row-odd"><td><p>API and rules</p></td>
+<td><p>Python 3.13, FastAPI, the neo4j driver</p></td>
 </tr>
-<tr class="row-even"><td><p>DB driver</p></td>
-<td><p>neo4j Python driver</p></td>
-<td><p>Execute Cypher queries from Python</p></td>
+<tr class="row-even"><td><p>Pages</p></td>
+<td><p>HTML, CSS, SVG and plain JavaScript in one file per page</p></td>
 </tr>
-<tr class="row-odd"><td><p>Visualization</p></td>
-<td><p>Vanilla JavaScript + SVG</p></td>
-<td><p>Arc diagram rendering</p></td>
+<tr class="row-odd"><td><p>Hosting</p></td>
+<td><p>Google Cloud Run (API and pages), GitHub Pages (documentation)</p></td>
 </tr>
-<tr class="row-even"><td><p>Frontend</p></td>
-<td><p>HTML5 + CSS</p></td>
-<td><p>Search engine interface</p></td>
+<tr class="row-even"><td><p>Tests</p></td>
+<td><p>Python <code class="docutils literal notranslate"><span class="pre">unittest</span></code> with a mocked database; the page’s own functions run in Node</p></td>
 </tr>
 <tr class="row-odd"><td><p>Documentation</p></td>
-<td><p>MyST Markdown + Jupyter Book</p></td>
-<td><p>This documentation site</p></td>
+<td><p>Jupyter Book (Python 3.12, because it does not run on 3.13)</p></td>
 </tr>
 </tbody>
 </table>
@@ -688,15 +697,17 @@ Neo4j graph database (port 7687)
 </section>
 <section id="development-process">
 <h3>Development process<a class="headerlink" href="#development-process" title="Permalink to this heading">#</a></h3>
-<p><strong>Version control:</strong> Git with GitHub. All code committed with descriptive messages. <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> excludes virtual environments, build artifacts, and sensitive config files.</p>
-<p><strong>Environment management:</strong> Two Python virtual environments — <code class="docutils literal notranslate"><span class="pre">.venv</span></code> (Python 3.13) for the FastAPI server, <code class="docutils literal notranslate"><span class="pre">.venv312</span></code> (Python 3.12) for Jupyter Book documentation (Python 3.13 removed the <code class="docutils literal notranslate"><span class="pre">imghdr</span></code> module required by Jupyter Book).</p>
-<p><strong>Testing methodology:</strong> Manual testing via Neo4j Browser for all Cypher queries before integration. API endpoints tested via <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8000/docs</span></code> (FastAPI’s auto-generated Swagger UI). Frontend tested in Chrome with network request monitoring via Claude Desktop’s Chrome MCP integration.</p>
-<p><strong>Key challenges faced:</strong></p>
+<p><strong>Measure before adding.</strong> An idea was built only after it was counted on all the data, and several were dropped: verb forms in the dictionary would have helped 0.4% of lookups, many wrongly; a wider typo match brought 799 junk verses; putting each chapter’s writer into every verse’s graph would have added the same node to 90% of graphs, so the writer became a line under the chapter’s title instead.</p>
+<p><strong>Check on all the data, not on examples.</strong> Most of the faults were found by asking one question of every node. <code class="docutils literal notranslate"><span class="pre">tools/check_all.py</span></code> opens the graph of every person (3,060), place (1,217) and event (409) through the API, every list of verses, and a search for every name, and reports how many nodes each shows and how fast. It runs in about two minutes locally and 25 online, before each deployment.</p>
+<p><strong>Use it as a reader would.</strong> Eight rounds, each starting from what a first visitor would try, then counting how often what was seen happens across all the data. Round 7 asked why 1,271 people showed almost nothing; round 8 found that Matthew 27:35, “And they crucified him”, showed no Jesus, and traced it to the version of the source data. On 2026-12-01 the whole web page was gone through in a browser at laptop and phone width, which found six faults, the worst a page that stopped on a narrow screen.</p>
+<p><strong>Say what was not verified.</strong> For six rounds the page was changed without being looked at, because screenshots failed, and seven visible faults built up. Since then each log entry says what was checked by eye, by tests only, or not at all.</p>
+<p><strong>Tests.</strong> 145 Python tests and 25 tests of the page’s own functions. A test for a fault is first run on the code as it was, to see that it fails.</p>
+<p><strong>Key challenges:</strong></p>
 <ol class="arabic simple">
-<li><p><strong>Import performance</strong> — the initial bulk import of 256,648 cross-references took 20–30 minutes without indexing. Solved by creating a <code class="docutils literal notranslate"><span class="pre">verse_osisRef</span></code> index on the <code class="docutils literal notranslate"><span class="pre">Verse</span></code> node before import, reducing import time to 7 seconds.</p></li>
-<li><p><strong>Data cleaning</strong> — the raw OpenBible dataset contained range references (<code class="docutils literal notranslate"><span class="pre">Col.1.16-Col.1.17</span></code>) that do not match individual verse nodes. Solved by writing a Python cleaning script that filters these out before import.</p></li>
-<li><p><strong>Python version compatibility</strong> — Jupyter Book 0.15.1 requires the <code class="docutils literal notranslate"><span class="pre">imghdr</span></code> module which was removed in Python 3.13. Solved by maintaining a separate Python 3.12 virtual environment for documentation builds.</p></li>
-<li><p><strong>Browser CORS restrictions</strong> — opening HTML files via <code class="docutils literal notranslate"><span class="pre">file:///</span></code> protocol blocked API calls. Solved by serving both HTML files directly through FastAPI, so all content shares the same origin (<code class="docutils literal notranslate"><span class="pre">localhost:8000</span></code>).</p></li>
+<li><p><strong>Choosing, not filtering.</strong> The first rules showed what was most cited, and famous names won everywhere: David’s key verses were about Jonathan and “the house of David”, and Moses ranked above Rahab at Jericho. Each kind of node needed its own rule, found from a real case and then measured on all the data.</p></li>
+<li><p><strong>Faults in the base data.</strong> The import had linked only the first 1,000 places to their verses; every death place was a copy of the birth place. Each was found by a check over all nodes and repaired by a script that previews, keeps a backup and is safe to run twice.</p></li>
+<li><p><strong>A missing week of events.</strong> The events stopped in the middle of the Gospels. Comparing every version of the source file showed that the database was the version of 2023-12-15 and that later versions both add events and change 220 existing ones. Only the 21 events that change nothing were added; whether to take the rest is a question for the advisor.</p></li>
+<li><p><strong>Keeping the free online database alive.</strong> AuraDB Free pauses when unused and is deleted after 30 days paused. The site was down for nine days in November when the billing account closed and the database paused; the daily keep-alive request followed.</p></li>
 </ol>
 </section>
 </section>
@@ -705,72 +716,91 @@ Neo4j graph database (port 7687)
 <h2>Results<a class="headerlink" href="#results" title="Permalink to this heading">#</a></h2>
 <section id="demo">
 <h3>Demo<a class="headerlink" href="#demo" title="Permalink to this heading">#</a></h3>
-<p>The project produces two live interfaces accessible at <code class="docutils literal notranslate"><span class="pre">localhost:8000</span></code> when the FastAPI server is running:</p>
-<p><strong>Search engine</strong> (<code class="docutils literal notranslate"><span class="pre">localhost:8000</span></code>) — Users can search for any Biblical entity. Searching “Moses” returns a rich profile: 774 verses, 7 life events, family tree (Amram, Jochebed, Gershom, Eliezer), born in Egypt, wrote 230 chapters, with New Testament appearances in Acts, Hebrews, and John. Searching “apple” returns the Biblical dictionary definition (Hebrew <code class="docutils literal notranslate"><span class="pre">tappuah</span></code>, meaning fragrance) alongside the 5 verses containing the word.</p>
-<p><strong>Arc diagram</strong> (<code class="docutils literal notranslate"><span class="pre">localhost:8000/arc</span></code>) — Visualizes all 256,648 cross-reference connections across 66 books as arched curves on a baseline. Book-level view shows 2,364 aggregated connections; verse-level view shows individual verse pairs. Users can filter by OT-only, NT-only, or OT→NT connections, highlight a single book’s connections by clicking, and drill down to see individual verse text.</p>
+<p>Online at https://versenet-657723931017.us-central1.run.app (the arc diagram at <code class="docutils literal notranslate"><span class="pre">/arc</span></code>).</p>
+<ul class="simple">
+<li><p><strong>John 3:16</strong> shows Romans 5:8 and 1 John 4:9, which cite each other, Romans 8:32, 1 John 4:19 and John 11:25, the event “Jesus and Nicodemus”, and Nicodemus, who is spoken to but not named in the verse.</p></li>
+<li><p><strong>Matthew 27:35</strong> shows two cross-references back to Psalm 22, sharing the words “part”, “garments”, “cast”, “lots” and “vesture”, and three to the same moment in Mark, Luke and John.</p></li>
+<li><p><strong>Romans 8:28</strong> shows Genesis 50:20, Joseph’s “God meant it unto good”, linked by the word “good”, and a group of letters on trial and endurance that cite each other.</p></li>
+<li><p><strong>David</strong> shows his reign, David and Goliath, his key verses, Jesse, Solomon, Saul, Jonathan and Jerusalem, and “By tradition the writer of 76 Psalms”.</p></li>
+<li><p><strong>Connect to…</strong> from Ruth to David: Ruth, mother of Obed, father of Jesse, father of David.</p></li>
+</ul>
 </section>
 <section id="evaluation">
 <h3>Evaluation<a class="headerlink" href="#evaluation" title="Permalink to this heading">#</a></h3>
+<p><strong>The original criteria:</strong> all four at the stretch level.</p>
+<p><strong>Does every node show something?</strong> Measured through the API on all of them:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Criterion</p></th>
-<th class="head"><p>Minimum</p></th>
-<th class="head"><p>Stretch</p></th>
-<th class="head"><p>Achieved</p></th>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Opened</p></th>
+<th class="head"><p>Show nothing</p></th>
+<th class="head"><p>1–2 nodes</p></th>
+<th class="head"><p>3–6</p></th>
+<th class="head"><p>7 or more</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Graph database completeness</p></td>
-<td><p>✅</p></td>
-<td><p>✅</p></td>
-<td><p>Stretch</p></td>
+<tr class="row-even"><td><p>People</p></td>
+<td><p>3,060</p></td>
+<td><p>0</p></td>
+<td><p>228</p></td>
+<td><p>1,797</p></td>
+<td><p>1,035</p></td>
 </tr>
-<tr class="row-odd"><td><p>Query performance</p></td>
-<td><p>✅</p></td>
-<td><p>✅</p></td>
-<td><p>Stretch</p></td>
+<tr class="row-odd"><td><p>Places</p></td>
+<td><p>1,217</p></td>
+<td><p>0</p></td>
+<td><p>303</p></td>
+<td><p>651</p></td>
+<td><p>263</p></td>
 </tr>
-<tr class="row-even"><td><p>Visualization</p></td>
-<td><p>✅</p></td>
-<td><p>✅</p></td>
-<td><p>Stretch</p></td>
-</tr>
-<tr class="row-odd"><td><p>Search engine</p></td>
-<td><p>✅</p></td>
-<td><p>✅</p></td>
-<td><p>Stretch</p></td>
+<tr class="row-even"><td><p>Events</p></td>
+<td><p>409</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>108</p></td>
+<td><p>301</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>All four success criteria were met at the stretch level.</p>
+<p>Every event can be walked to from another by “before” and “after”, and no scene is left without a neighbour. On the verses, the rule that tops up a sparse verse from weaker cross-references cut the verses with an almost empty graph (two nodes or fewer) from 27% to 11%.</p>
+<p><strong>Connect to…:</strong> on every pair among 44 well-known people (946 pairs), a chain, a shared verse or a cross-reference joins 46%; the rest have nothing in the data, and the page says so rather than inventing a path.</p>
+<p><strong>Shared words:</strong> 60% of all cross-references share at least one marked word, against 5.6% of random pairs of verses, so a marked word is rarely chance.</p>
+<p><strong>Is the picture more than decoration?</strong> An honest open question. The choosing does work a list of cross-references cannot; whether the picture adds to the list under it is not shown. Measured on all 31,102 verses: the cross-references of a verse’s graph are near (in its own book, seven times what chance gives) and far (in the other testament, in half of the graphs), which an axis for the order of the Bible could show. Whether a reader learns more from such a picture needs a test with people, which has not been done.</p>
+<p><strong>What is not done or not known:</strong></p>
+<ul class="simple">
+<li><p>The site has not been tried on a real phone, only at phone width in a browser.</p></li>
+<li><p>17,252 verses have no event, so their unnamed people cannot be found; the passion, the resurrection, Esther, Ezra and Nehemiah have none.</p></li>
+<li><p>The dictionary entries are not linked to anything in the graph.</p></li>
+</ul>
 </section>
 </section>
 <hr class="docutils" />
 <section id="possible-future-work">
 <h2>Possible Future Work<a class="headerlink" href="#possible-future-work" title="Permalink to this heading">#</a></h2>
 <ol class="arabic simple">
-<li><p><strong>Geographic map visualization</strong> — 5,983 verses are already linked to Place nodes with real latitude/longitude coordinates. A D3.js choropleth or Leaflet.js map could show where Biblical events happened geographically.</p></li>
-<li><p><strong>Genealogy tree explorer</strong> — 1,785 <code class="docutils literal notranslate"><span class="pre">CHILD_OF</span></code> and <code class="docutils literal notranslate"><span class="pre">PARENT_OF</span></code> relationships already exist in the database. A D3.js tree layout could render interactive family trees from Adam to Jesus.</p></li>
-<li><p><strong>Biblical timeline</strong> — 395 Event nodes with <code class="docutils literal notranslate"><span class="pre">startDate</span></code> properties already exist. A horizontal timeline visualization could show the sequence of Biblical history.</p></li>
-<li><p><strong>AI-grounded question answering</strong> — An AI layer could sit on top of the graph database, answering questions like “what does the Bible say about forgiveness?” by querying the verified graph first, then explaining the results. Every answer would be traceable to specific verse nodes — avoiding hallucination.</p></li>
-<li><p><strong>Public deployment</strong> — Deploy the FastAPI backend on Railway or Render, the Neo4j database on AuraDB (free cloud tier), and the frontend on GitHub Pages — making VerseNet publicly accessible.</p></li>
-<li><p><strong>Full-text search index</strong> — Adding a Neo4j full-text index on <code class="docutils literal notranslate"><span class="pre">Verse.verseText</span></code> would enable fast substring and fuzzy search across all 31,102 verse texts.</p></li>
+<li><p><strong>A picture with an axis.</strong> Give each kind of node its own: verses on the order of the Bible, events on time (all 416 are dated), places on a map (1,246 of 1,269 have coordinates), people by generation. Then the length of a line means something.</p></li>
+<li><p><strong>A test with readers.</strong> Five to eight people, the same connections as a list and as a picture, asked the same questions, to see which helps them find and remember a link.</p></li>
+<li><p><strong>The rest of the events.</strong> The source’s 2026 version adds the passion, the resurrection, Esther, Ezra and Nehemiah, and changes 220 existing events; taking it needs a decision about those changes.</p></li>
+<li><p><strong>The Chinese text (和合本)</strong> beside the English, which needs a licensed or public-domain source.</p></li>
+<li><p><strong>Original-language links.</strong> Matching the Greek and Hebrew would find quotations the English hides (“raiment” and “garments”).</p></li>
+<li><p><strong>A chapter overview.</strong> A strip beside the text showing how far each verse reaches, so the reader can see where to stop.</p></li>
 </ol>
 </section>
 <hr class="docutils" />
 <section id="conclusion">
 <h2>Conclusion<a class="headerlink" href="#conclusion" title="Permalink to this heading">#</a></h2>
-<p>VerseNet successfully demonstrates that modeling the Bible as a graph database enables a qualitatively different kind of Biblical exploration — one based on relationships and connections rather than keyword matching. The project achieved all four success criteria at stretch level, producing a live search engine and arc diagram visualization backed by a Neo4j database with 43,912 nodes and 344,640 relationships.</p>
-<p>The key technical contributions are: (1) importing and indexing 256,648 cross-reference relationships from the OpenBible dataset with a performance-optimized import pipeline; (2) building a schema-aware dynamic API that automatically adapts to new relationships added to the database; and (3) building two interactive frontends — a search engine and an arc diagram — that fetch live data from Neo4j on every request.</p>
-<p><strong>Acknowledgements:</strong> The base Neo4j graph database was provided by the viz.bible project through Professor Araújo. Cross-reference data from OpenBible.info (CC-BY license). Inspired by the viz.bible cross-reference poster by Chris Harrison and Christoph Römhild (2007).</p>
+<p>VerseNet began as a graph database with a search page and an arc diagram, and became a reader whose central work is choosing: for any verse, person, place or event, about nine connections out of hundreds, by rules written for each kind of node, each with its reason. Its contributions are (1) a Neo4j graph of 43,912 nodes and 433,245 relationships, with 343,555 voted cross-references, its faults found by checking every node and repaired by repeatable scripts; (2) the rules of the focus graph, in plain tested functions, measured on all the data before they were kept; and (3) a reader and an API that are online, checked in full before each deployment, and documented with what was measured and what was not. The question it leaves open is whether a picture can do more for a reader than the list it is drawn from; the measurements say an axis would have something to show, and only readers can say whether it helps.</p>
+<p><strong>Acknowledgements:</strong> the base graph of people, places and events is the Theographic Bible Metadata by Robert Rouse (viz.bible), provided through Professor Araújo. Cross-references and votes from OpenBible.info. The dictionary is Easton’s Bible Dictionary. The arc diagram follows the visualization by Chris Harrison and Christoph Römhild (2007).</p>
 <p><strong>References:</strong></p>
 <ul class="simple">
-<li><p>Harrison, C., &amp; Roemhild, C. (2007). Bible cross references gallery. viz.bible. https://viz.bible/bible-cross-references-gallery/</p></li>
-<li><p>OpenBible.info. (2026). Bible cross references dataset. https://www.openbible.info/labs/cross-references/</p></li>
-<li><p>Neo4j, Inc. (2024). Neo4j graph database. https://neo4j.com</p></li>
-<li><p>FastAPI. (2024). FastAPI documentation. https://fastapi.tiangolo.com</p></li>
-<li><p>Croegaert, A. (2011). Shaping a digital world. IVP Academic.</p></li>
+<li><p>Harrison, C., &amp; Römhild, C. (2007). Bible cross-references. https://www.chrisharrison.net/index.php/Visualizations/BibleViz</p></li>
+<li><p>OpenBible.info. Bible cross references. https://www.openbible.info/labs/cross-references/</p></li>
+<li><p>Rouse, R. Theographic Bible Metadata. https://github.com/robertrouse/theographic-bible-metadata</p></li>
+<li><p>Neo4j, Inc. Neo4j graph database. https://neo4j.com</p></li>
+<li><p>FastAPI. https://fastapi.tiangolo.com</p></li>
+<li><p>Schuurman, D. C. (2013). <em>Shaping a digital world: Faith, culture and computer technology</em>. IVP Academic.</p></li>
 </ul>
 </section>
 </section>
@@ -854,15 +884,17 @@ Neo4j graph database (port 7687)
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#success-criteria">Success Criteria</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-1-graph-database-completeness">Criterion 1 — Graph database completeness</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-2-query-performance">Criterion 2 — Query performance</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-3-visualization">Criterion 3 — Visualization</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-4-search-engine">Criterion 4 — Search engine</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-1-graph-database-completeness">Criterion 1: Graph database completeness</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-2-query-performance">Criterion 2: Query performance</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-3-visualization">Criterion 3: Visualization</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-4-search-engine">Criterion 4: Search engine</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#beyond-the-original-criteria">Beyond the original criteria</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#approach-and-implementation">Approach and Implementation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-reader-does">What the reader does</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-focus-graph-rules-for-each-kind-of-node">The focus graph: rules for each kind of node</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#system-architecture">System architecture</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#architecture-diagram">Architecture diagram</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tech-stack">Tech stack</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#development-process">Development process</a></li>
 </ul>

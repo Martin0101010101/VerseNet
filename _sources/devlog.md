@@ -73,6 +73,14 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - **Left as it is, on purpose**: `tools/` was not split into folders, because the scripts import each other and `CLAUDE.md` and `docs/tools.md` give their paths in the commands to run; the package name `cross_reference`, though it names only the project's first part, because renaming it touches deployment, tests and every document. `docs/report.md` is out of date and is a task of its own
 - **Checked**: the documentation builds (one warning, about highlighting Cypher, which was there before); 145 tests pass
 
+**The project report rewritten**
+- **Asked by Martin.** `docs/report.md` was from October and described Milestone 3: a search page that no longer exists, a Q&A feature since removed, everything run on one computer, 256,648 cross-references. It said nothing of the reader, the focus graph, Connect to…, the deployment or the checking
+- **Kept**: the course's structure (vision, background, ethical considerations, success criteria, approach, results, future work, conclusion), the advisor and evaluator, and the **four success criteria exactly as agreed**, with their results brought up to date. The reader, the focus graph and Connect to… were not in the original plan, so they are given a section of their own ("Beyond the original criteria") instead of new criteria written after the fact
+- **New**: the rules of the focus graph for each kind of node; the architecture as it runs now (Cloud Run, AuraDB, the keep-alive, GitHub Pages); the way of working (measure before adding, check on all the data, use it as a reader would, say what was not verified) with the ideas dropped after counting; an evaluation from measurements on all the data, each from this log; the question of whether the picture is decoration, stated as open; future work from the research question
+- **Ethics, brought up to date**: the site is now online, so privacy says what Cloud Run's request logs keep (the words of a search, since a search is sent in the address); writers are labelled tradition; the data faults and how they were found
+- **A reference corrected**: the course book was cited as "Croegaert, A. (2011). *Shaping a digital world*". The book is by Derek C. Schuurman (IVP Academic, 2013), from my own knowledge and not checked against a library record; Martin should confirm it against the copy used in the course
+- **Checked**: every number was taken from this log or from `reader.md` and `search.md`, and three of my first sentences were narrowed on reading them back: all 21 names whose first search result is another had been called "looked at" (15 were, in round 5); the import time was given as current (it was measured at Milestone 3 only); the agreement with the advisor was dated (no date is recorded). The documentation builds. Not read by the advisor
+
 ---
 
 ## 2026-11-30 · The site was down
