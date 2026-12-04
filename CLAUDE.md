@@ -124,6 +124,27 @@ python tools/check_all.py --online                       # about 25 minutes
     graphs like Psalm 23:1 are only 28%. Whether a reader learns more from it is not measured
     and needs people. The numbers are in `docs/devlog.md`. The first thing built from it: the shared words
     marked under each cross-reference (`focus.shared_words`).
+  - **To do, asked by Martin on 2026-12-04 (not started)**
+    - **A graph for a range, not one verse**: a passage, a chapter or a whole book (all of
+      Genesis). Raised by Professor Araújo as part of a private workspace. Showing every node
+      and connection of a range is too much, so it needs its own rule for choosing. Measure
+      first: how many candidates a passage, a chapter and a book have, and how often a range
+      as a whole points at the same place. Accounts (open to everyone) come after this.
+      **Measured on 2026-12-04** (see the dev log): the middle chapter has 118 cross-references
+      to 74 other chapters. Against shuffled links: three verses pointing at one chapter is
+      mostly chance (87% real, 54% shuffled); five or more is not (51% against 16%; Matthew 27
+      at Mark 15 with 22 verses against 4). So a count must be set against what the target
+      would receive anyway, for passages, chapters and books alike. The place score (count x
+      share) ranks a range's people well. **But Martin asked for what is inside a range, not where
+      it points: do only that for now.** Inside: 85% of chapters have 20 nodes or fewer and can
+      be drawn whole; books must be chosen from (Genesis 584); the top 15 by the place score stay
+      connected. The outward counts below are kept for later. A rule tried (not built): surprise
+      (links − expected) ÷ √expected of 7 or more, from 3 or more verses of the range: chapters
+      86% against 5.8% by chance. Still to solve: own book apart from others; short ranges
+      (Psalm 23 loses John 10).
+    - **Send feedback**: an ordinary form with the sender's email, a message, and pictures
+      attached (screenshots of a problem), delivered to Martin's own email. His address must
+      not be written in the page or the repository, which are public.
   - A real phone has never been tried. The narrow layout was only seen in 390-pixel frames on a laptop.
   - The claude.ai chat that holds the old Aura password was shared by link; Martin should unshare it.
   - `docs/report.md`, the project report, was rewritten on 2026-12-01 (the four success

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="560" viewBox="0 0 680 560" role="img">
+<title>Genesis as a whole: its main people and places across its 50 chapters</title>
+<desc>Chapters 1 to 50 run left to right. Main events on top: creation and the fall, the flood, Sodom destroyed, Joseph in Egypt. One bar per main person in order of generation. Each thick bar covers the chapters holding most of that person's verses; the thin line runs from the first mention to the last. At the bottom, the places Haran, Sodom and Egypt.</desc>
+<style>
+  .th { font: 500 14px "Segoe UI", system-ui, sans-serif; fill: #2b2622; }
+  .ts { font: 400 12px "Segoe UI", system-ui, sans-serif; fill: #5d554b; }
+</style>
+<rect width="680" height="560" rx="12" fill="#f7f3ea"/>
+<text class="ts" x="200" y="46" text-anchor="middle">ch 1</text>
+<text class="ts" x="281" y="46" text-anchor="middle">10</text>
+<text class="ts" x="371" y="46" text-anchor="middle">20</text>
+<text class="ts" x="460" y="46" text-anchor="middle">30</text>
+<text class="ts" x="550" y="46" text-anchor="middle">40</text>
+<text class="ts" x="640" y="46" text-anchor="middle">50</text>
+<line x1="200" y1="56" x2="640" y2="56" stroke="#8f8576" stroke-width="0.5"/>
+<text class="ts" x="40" y="92">Events</text>
+<text class="ts" x="200" y="76">Creation, the Fall</text>
+<text class="ts" x="353" y="76">Sodom destroyed</text>
+<text class="ts" x="523" y="76">Joseph in Egypt</text>
+<rect x="200" y="84" width="18" height="8" rx="2" fill="#888780"/>
+<rect x="254" y="84" width="9" height="8" rx="2" fill="#888780"/>
+<rect x="353" y="84" width="9" height="8" rx="2" fill="#888780"/>
+<rect x="523" y="84" width="54" height="8" rx="2" fill="#888780"/>
+<text class="ts" x="254" y="110">Flood</text>
+<line x1="40" y1="128" x2="640" y2="128" stroke="#e3dac8" stroke-width="0.5"/>
+<g fill="#D85A30" stroke="#D85A30">
+<line x1="236" y1="150" x2="281" y2="150" stroke-width="1" opacity="0.5"/><rect x="245" y="145" width="27" height="10" rx="2" stroke="none"/>
+<line x1="290" y1="174" x2="640" y2="174" stroke-width="1" opacity="0.5"/><rect x="308" y="169" width="117" height="10" rx="2" stroke="none"/>
+<line x1="290" y1="198" x2="631" y2="198" stroke-width="1" opacity="0.5"/><rect x="299" y="193" width="108" height="10" rx="2" stroke="none"/>
+<line x1="344" y1="222" x2="640" y2="222" stroke-width="1" opacity="0.5"/><rect x="380" y="217" width="125" height="10" rx="2" stroke="none"/>
+<rect x="416" y="241" width="98" height="10" rx="2" stroke="none"/>
+<line x1="416" y1="270" x2="640" y2="270" stroke-width="1" opacity="0.5"/><rect x="433" y="265" width="189" height="10" rx="2" stroke="none"/>
+<line x1="451" y1="294" x2="631" y2="294" stroke-width="1" opacity="0.5"/><rect x="451" y="289" width="54" height="10" rx="2" stroke="none"/>
+<line x1="451" y1="318" x2="622" y2="318" stroke-width="1" opacity="0.5"/><rect x="451" y="313" width="54" height="10" rx="2" stroke="none"/>
+<line x1="407" y1="342" x2="604" y2="342" stroke-width="1" opacity="0.5"/><rect x="442" y="337" width="27" height="10" rx="2" stroke="none"/>
+<line x1="460" y1="366" x2="640" y2="366" stroke-width="1" opacity="0.5"/><rect x="523" y="361" width="117" height="10" rx="2" stroke="none"/>
+<line x1="541" y1="390" x2="640" y2="390" stroke-width="1" opacity="0.5"/><rect x="559" y="385" width="54" height="10" rx="2" stroke="none"/>
+</g>
+<text class="th" x="40" y="155">Noah</text>
+<text class="th" x="40" y="179">Abraham</text>
+<text class="th" x="40" y="203">Sarah</text><text class="ts" x="92" y="203">his wife</text>
+<text class="th" x="40" y="227">Isaac</text><text class="ts" x="88" y="227">their son</text>
+<text class="th" x="40" y="251">Esau</text><text class="ts" x="84" y="251">Isaac's son</text>
+<text class="th" x="40" y="275">Jacob</text><text class="ts" x="92" y="275">Isaac's son</text>
+<text class="th" x="40" y="299">Leah</text><text class="ts" x="84" y="299">Jacob's wife</text>
+<text class="th" x="40" y="323">Rachel</text><text class="ts" x="96" y="323">Jacob's wife</text>
+<text class="th" x="40" y="347">Laban</text><text class="ts" x="92" y="347">their father</text>
+<text class="th" x="40" y="371">Joseph</text><text class="ts" x="96" y="371">Rachel's son</text>
+<text class="th" x="40" y="395">Pharaoh</text><text class="ts" x="108" y="395">of Joseph</text>
+<line x1="40" y1="412" x2="640" y2="412" stroke="#e3dac8" stroke-width="0.5"/>
+<g fill="#639922" stroke="none">
+<rect x="290" y="435" width="179" height="10" rx="2"/>
+<rect x="308" y="459" width="54" height="10" rx="2"/>
+<rect x="380" y="483" width="233" height="10" rx="2"/>
+</g>
+<text class="ts" x="40" y="430">Places</text>
+<text class="th" x="40" y="445">Haran</text>
+<text class="th" x="40" y="469">Sodom</text>
+<text class="th" x="40" y="493">Egypt</text>
+<text class="ts" x="40" y="524">Thick bar: the chapters holding most of a name's verses · thin line: first to last mention</text>
+<text class="ts" x="40" y="544">Left out: "Canaan" the person, whom the data links where the land is meant</text>
+</svg>

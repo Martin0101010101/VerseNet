@@ -10,6 +10,91 @@ Entries before October 2026 were reconstructed from project notes and file histo
 
 ---
 
+## 2026-12-04 · A graph for a range of verses: measured, not built
+
+**What is asked for, and what was counted before anything is designed**
+- **Asked by Martin**, from a conversation with Professor Araújo: a private workspace in which a reader chooses a passage, a chapter or a whole book (all of Genesis) and sees its nodes and connections. Not all of them, which would be too much: a number chosen by a rule. Later, accounts open to anyone. Also asked for, and written in the to-do list in `CLAUDE.md`: a "Send feedback" form with the sender's email, a message and pictures, delivered to Martin's own email. Nothing was built
+- **My view**: these are two things of different size. The graph of a range needs no account and is of the kind already built four times (a rule in `focus.py`, tests, the page); the workspace with accounts open to everyone is the large part, and mostly engineering. And the centre is not "a chapter" but "a set of verses", of which a verse, a passage, a chapter and a book are sizes, so one rule can serve all
+- **Counted on every chapter (1,189) and every book (66)**, with cross-references of 5 votes or more. Read from the online database, because the local one was not running; the online copy holds every cross-reference of 3 votes or more, so these counts are the local ones
+
+| | The middle chapter | The middle book |
+|---|---|---|
+| Verses | 24 | 216 |
+| People, not counting God | 3 (208 chapters have none) | 18 |
+| Places | 2 (365 have none) | 12 |
+| Events | 0 (637 have none) | 1 (31 have none) |
+| Cross-references leaving it | 118 | 1,566 |
+| Other chapters, or books, they reach | 74 chapters | 58 of the 65 other books |
+| Its verses that point at the one it points at most | 5 (22% of its verses) | 82 (42%) |
+
+- **The cross-references cannot be shown one by one, and need not be.** A middle chapter has 118 of them to 74 other chapters. But a chapter as a whole does point somewhere: in 87% of chapters three or more of its verses point at one other chapter, in 51% five or more. (Compared with chance in the next entry: three or more happens by chance in 54% of chapters, so the 87% says little; five or more does not.) Counted that way the answer reads well: Matthew 27 points at Mark 15 (22 of its verses), Luke 23 (19), John 19 (16) and Isaiah 53 (10), the parallel accounts and the prophecy; Isaiah 53 at John 19, 1 Peter 2 and Matthew 27; Genesis 22 at Hebrews 11 and James 2; Leviticus 11 at Deuteronomy 14, where the same laws are given again
+- **People: the score already used for a place works for a range.** Count in the range, weighed by the share of the person's own verses. Matthew 27 by count alone: Jesus, Pilate, Barabbas, Elijah, Mary. By the score: Pilate, Jesus, Barabbas, Joseph of Arimathea, Mary. Ruth by count: Naomi, Boaz, Ruth, Moab, Elimelech; by the score Mahlon takes the place of Moab, which is the patriarch's node wrongly linked to the land. Genesis: Abraham, Joseph, Jacob, Isaac, Pharaoh
+- **What will not work as it is**
+  - **A book reaches nearly every other book** (58 of 65 at the middle), and the ones it points at most are simply the largest: Genesis at Psalms, Hebrews, Exodus, Isaiah; Romans at 1 Corinthians, Psalms, John, Isaiah. For a book the count has to be set against what the size of the other book would give by itself. Not done
+  - **Many ranges have little but cross-references**: Psalm 23 and Isaiah 53 name nobody but God, and more than half of the chapters have no event
+  - **Near and far are mixed**: John 3 points most at John 1, 6, 5 and 8, its own book. The measurement of 2026-12-01 showed these are two different things, and a rule should keep them apart
+- **Not measured**: a passage shorter than a chapter; what chance alone would give for "three verses point at one chapter", so 87% is a count and not yet evidence of a pattern; and whether any of this helps a reader. The measuring script is not in the repository
+
+**Measured again with chance beside it: the 87% was mostly chance**
+- **What was missing above**: nothing to compare with. So the same links were counted again with their far ends shuffled among all links (seed 1): each verse keeps its number of links and each chapter is pointed at as often as before; only which goes where is by chance. Passages were added: each chapter cut into runs of about 8 verses, 3,906 in all. And the range's own book was left out in a second count, to keep near apart from far
+- **Chapters: its verses that point at the one other chapter it points at most**
+
+| | 3 or more | 5 or more | 10 or more |
+|---|---|---|---|
+| As it is, any other chapter | 87% | 51% | 14% |
+| By chance | 54% | 16% | 0% |
+| As it is, another book only | 71% | 34% | 9% |
+| By chance | 53% | 15% | 0% |
+
+- **So "three verses point at one chapter" says little**: it happens by chance in more than half of the chapters, because some chapters are pointed at from everywhere. The 87% written above is a true count and was the wrong thing to lean on. What chance does not give is five verses or more (a third of chapters, into another book) and ten or more (9% against none)
+- **Two of my examples do not stand.** John 3 points most, outside its book, at 1 John 5 with 8 verses; shuffled, its best is 9. Romans 8 at Galatians 5 with 14; shuffled, 11. Those that do stand: Matthew 27 at Mark 15 with 22 verses against 4 by chance; Leviticus 11 at Deuteronomy 14 with 5 against 2; Genesis 22 at Hebrews 11 with 6 against 4, barely
+- **Passages**: three or more of a passage's verses point at one chapter in 44% (31% into another book), against 14% by chance; five or more in 10% against none. For a passage three is already a sign, and about a third of passages have it. Matthew 27:26–33 points at Mark 15 with 5 of its 8 verses, against 1 by chance
+- **What this means for a rule**: the number of verses pointing at a chapter cannot be used as it is. It has to be set against what that chapter would receive anyway, as was already seen for whole books; then the same rule serves a passage, a chapter and a book. And many ranges will have no chapter that stands out, which the page should say rather than fill
+- **Not measured**: the shuffle was made once; how a rule that sets the count against expectation would choose has not been tried; whether it helps a reader
+
+**A rule tried: count against expectation, and at least three verses**
+- **The rule**: a place (a chapter, or a book for a whole book) is shown for a range when the range sends it far more links than it would receive anyway, and several different verses of the range do so. Expected = the links leaving the range × that place's share of all links. Surprise = (links − expected) ÷ √expected. Tried on the real links and on three shuffles (seeds 1–3), for every passage (3,906), chapter (1,189) and book (66). Nothing built: a script outside the repository
+- **The surprise alone is not enough.** Expected counts are often below 1, and then one or two links give a large surprise by chance: with surprise 7 or more, a third of chapters pass by chance. **Asking that three or more verses of the range point there does most of the work**:
+
+| Ranges with at least one place shown | As it is | By chance |
+|---|---|---|
+| Chapter: surprise 7, 2 or more verses | 98% | 34% |
+| Chapter: surprise 7, **3 or more verses** | **86%** | **5.8%** |
+| Chapter: surprise 10, 3 or more verses | 82% | 0.6% |
+| Passage of about 8 verses: surprise 7, 3 or more verses | 42% | 1.8% |
+| Book: surprise 7, 2 or more verses | 100% | 0% (one shuffle) |
+
+- **So, as a first rule: surprise 7 or more, from 3 or more verses.** A chapter then shows 3 places at the middle; a passage shows something in 42% of cases and says it has nothing otherwise
+- **What it chooses**: Matthew 27: Mark 15 (22 verses), Luke 23, John 19, Psalm 22, John 18, the parallel accounts and the psalm the soldiers fulfil. Isaiah 53: Matthew 27, John 19, Mark 15, 1 Peter 2, Luke 23. Genesis 1: Psalm 148, Psalm 104, Psalm 8, Job 38, the other accounts of creation. Psalm 119: Psalm 19, Romans 7, Psalm 1. Leviticus 11: Deuteronomy 14. For books (2 verses or more): Revelation: Daniel, Ezekiel, Zechariah; Leviticus: Exodus, Deuteronomy, Numbers; 2 Peter: Jude; Romans: Galatians; Matthew: Luke, Mark; John: 1 John; Ruth: Genesis. The size of the other book no longer decides: Genesis no longer points first at Psalms
+- **What it does not yet do well**
+  - **Near and far are mixed**: John 3 points first at John 1, 6, 5 and 8; Romans 8 at Romans 7, 6, 5 beside Galatians 5; Ruth 1 at Ruth 2 and 3. As found on 2026-12-01, these are two different things; the rule should show the range's own book apart from the rest
+  - **A short range loses its best links.** Psalm 23 has 6 verses; John 10 (the good shepherd) and Ezekiel 34 are reached from 2 of them, so with "3 or more verses" Psalm 23 shows nothing. The number of verses may have to depend on the size of the range; not tried
+- **Not measured**: whether a reader is helped; how many places to show at most; people, places and events for a range (the place score was only looked at, on page 1 of this entry)
+
+**I had measured the wrong thing: what Martin asked for is what is inside a range**
+- **A misunderstanding, mine.** Everything above measures where a range points *outward* (Matthew 27 to Mark 15, Psalm 22). Martin asked for the connections *inside* a range: given a chapter or a book, its people, places and events, and how they are joined to each other within it. He said to do only that for now. The outward counts are kept above because they are true and may serve later (Psalm 23 has nothing inside, and only outward links to show), but they answer a different question
+- **Counted inside every chapter and book** (God left out; read from the online database). Nodes: the people, places and events named in the range. Links among them that the range itself holds: two named in the same verse of the range; parent, child or spouse, both named in it; a person named in it taking part in an event it describes. Also counted: cross-references between two verses of the range, 3 or more verses apart
+
+| | Chapters (1,189): quarter / middle / quarter | Books (66) |
+|---|---|---|
+| People, places, events | 3 / 7 / 15 (most 151) | 12 / 31 / 180 (Genesis 584) |
+| Pairs named in one verse | 1 / 6 / 27 | 12 / 57 / 520 |
+| Family links | 0 / 0 / 2 | 1 / 4 / 29 |
+| All links among them | 1 / 7 / 32 | 12 / 68 / 601 |
+| Cross-references inside, 3+ verses apart | 0 / 1 / 3 | 33 / 134 / 429 |
+
+- **Most chapters can be drawn whole**: 85% have 20 nodes or fewer, 67% ten or fewer. 116 chapters have nothing inside at all (Psalm 23 among them). Half of the books have more than 30, and Genesis 584: there it must be chosen
+- **Choosing for a large range**: keeping the top nodes by the place score (count in the range × the cube root of its share of the node's own verses) holds together. In the 181 chapters with more than 20 nodes, the top 15 have 36 links among them at the middle and almost none left without a link (0 at the middle). Genesis keeps Abraham, Joseph, Jacob, Isaac, Pharaoh, Esau, Laban, Sarah, Rachel, Egypt and the famine, the flood, Sodom; its strongest pairs: Abraham and Sarah (27 verses), Joseph and Egypt, Esau and Jacob, Abraham and Isaac. Ruth keeps all its family, twelve links among its top 15
+- **Each range is held together differently**: Matthew 27 by people named together (20 pairs, no family); John 3 by its events and by cross-references between its own verses (19); Ruth 1 by family (Elimelech and Naomi, their sons Mahlon and Chilion, married to Ruth and Orpah). So the picture needs all three kinds of line, and the layout may follow what holds a range together: generations where family does
+- **Things the counts showed**: in John the top 15 are mostly events (Feast of Tabernacles, Bread of Life Sermon), which crowd out the people; a share for each kind may be needed, as the focus graph has. Same-named nodes sit side by side and must be told apart on the page ("Moab" and "Moab", "Mary" and "Mary"). In Ruth 1 the data links "Moab" and "Judah" to the patriarchs, not the lands, and in Matthew 27 there is a place node named "Place"
+- **A sketch of Ruth 1, drawn whole**, shown in the conversation: the people by generation, married couples side by side, the two places below. Not built
+- **Not measured**: passages; which links to draw when a kept range still has many (36 at the middle); whether the cross-references inside a range belong in the same picture; whether a reader is helped. The scripts are not in the repository
+- **A sketch of Genesis, with the reader in mind first.** Martin asked that each step be judged by whether it is of use to a reader. Who opens a whole book: someone starting Genesis, or a pastor planning a series. What they need first: who the main people are, how they are related, in which chapters each one's story is told, and where it moves. A network of 15 nodes and 36 lines answers none of these at a glance. So the sketch is a chart along the book: chapters 1 to 50 from left to right, one bar per person (thick over the chapters that hold the middle 80% of their verses, thin from first to last), in order of generation (Noah, Abraham and Sarah, Isaac, Esau and Jacob, Leah, Rachel and their father Laban, Joseph, Pharaoh), the main events above (creation and the fall, the flood, Sodom, Joseph in Egypt) and three places below (Haran, Sodom, Egypt). Each person, place and event kind was given its own places, so that events do not crowd out people as they did in John. On the page each bar would open its chapters. Left out: "Canaan" the person, linked in the data where the land is meant. Whether a reader finds it useful is not known
+- **Kept in a new Gallery page.** Martin liked the Genesis chart and asked for it to be kept, like an exhibition. `docs/gallery.md`, under its own heading in the documentation, shows it as `docs/images/gallery-genesis-chapters.svg` (the same drawing, with its colours written into the file so that it shows outside the conversation), with what it answers, how it was made, what it leaves out and what is not known. The documentation builds; the file was looked at in the browser
+- **Nodes and connections back in.** Martin's point: the data is nodes and connections, and the chart hides the connections (family is only written beside a name). A second sketch, shown in the conversation and not kept yet: the same people as dots in the style of the focus graph, each placed where it means something (one row per generation; left to right roughly where their story starts, moved apart where they would overlap), with the connections drawn: family as a family tree, Joseph and Pharaoh joined for the 26 verses naming both, dotted lines to the flood and to Sodom, green lines to Sodom, Paddan-aram and Egypt with their width by the verses naming both (Joseph and Egypt, 29). Left to right is only approximate there; the chart's bars are exact
+
+---
+
 ## 2026-12-02 · First-visit hints
 
 **A guide for the first visit: three hints, not a tour**

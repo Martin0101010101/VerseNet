@@ -22,6 +22,9 @@ parts:
       - file: features/arc-diagram
       - file: features/dictionary
       - file: api
+  - caption: Gallery
+    chapters:
+      - file: gallery
   - caption: Retired and experimental
     chapters:
       - file: features/qa
