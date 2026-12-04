@@ -6,6 +6,59 @@ I write these notes in Chinese mixed with English, the way I actually think. Thi
 
 ---
 
+## 2026-12-04 · A graph for a passage, a chapter, a book: measured first, not built yet
+
+Talking with my professor yesterday, he raised the idea of something like a private workspace: the reader chooses a passage, or a chapter, or even a whole book (all of Genesis, say), and sees the nodes and connections in it. But showing all of them is too much, so an algorithm still has to choose. Later I want everyone to be able to have their own account. I think this is a very big piece of work. I also want a Send feedback form (email, a message, pictures that can be attached); that one is on the to-do list for now.
+
+**Claude said these are really two things, very different in size.** "The graph of a range" needs no account, and it is the same kind of thing that has been done four times already (verses, people, places and events each have their own rules); accounts and the workspace are the big part, and mostly engineering. It also said the centre should not be "a chapter" but "a set of verses": a verse, a passage, a chapter and a book are only different sizes, and one rule can serve them all.
+
+**What the counting showed:**
+- The middle chapter: 24 verses, 3 people, 2 places, 0 events, and yet **118 cross-references** reaching 74 other chapters. Drawing them one by one is impossible.
+- But **a chapter as a whole does point somewhere**: in 87% of chapters, three or more verses point at the same other chapter. The examples look good: Matthew 27 points at Mark 15 (22 verses), Luke 23 (19), John 19 (16) and Isaiah 53 (10), exactly the parallel accounts plus the prophecy; Leviticus 11 points at Deuteronomy 14, the same laws given again.
+- **For people, the score already used for places is enough.** Matthew 27 by count alone gives Jesus, Pilate, Barabbas, Elijah, Mary; by the score, Pilate comes first and Joseph of Arimathea comes in. In Ruth, by the score, Mahlon replaces Moab (that Moab is a person wrongly linked in the data).
+
+**What does not work:** a whole book is joined to nearly every other book, and the ones it points at most are just the largest (Psalms, Isaiah); it only means something once size is taken into account. Chapters like Psalm 23 and Isaiah 53 have no people at all besides God.
+
+**Not measured yet:** a "passage" shorter than a chapter; and whether "three verses point at the same chapter" would happen at random too. So 87% is only a number for now, not yet a pattern.
+
+**The comparison with chance was added, and most of the 87% is what chance gives too.** Claude shuffled the same links (each verse keeps its number of links, each chapter is pointed at as often as before, only which goes where is random) and counted again:
+
+- "Three or more verses point at the same chapter": 87% as it is, and **54% by chance**, because some chapters are cited from everywhere. So that number says nothing.
+- "Five or more": 51% as it is, 16% by chance. "Ten or more": 14% against 0%. **That is the real pattern**, but only about a third of the chapters have it.
+- Two of its examples do not stand: John 3 points at 1 John 5 with 8 verses, but shuffled, the most can be 9; Romans 8 is much the same. The ones that stand are Matthew 27 → Mark 15 (22 verses, only 4 by chance) and Leviticus 11 → Deuteronomy 14.
+- A "passage" (about 8 verses): three or more verses point at one chapter in 44%, against 14% by chance. So for a passage, three already counts.
+
+**Conclusion:** "how many verses point there" cannot be used directly to choose; it has to be compared with "how often that chapter would be pointed at anyway". Then a passage, a chapter and a book can share one rule. Also, many ranges have no direction that stands out, and the page should say so honestly instead of filling the space.
+
+- This is the second time: a good-looking number (last time Psalm 23:1, this time 87%) shrank once a random comparison was added.
+
+**Then a rule was tried.** A range (a passage, a chapter, a book) is shown as pointing at a chapter only when it points there far more than that chapter would be pointed at anyway, **and at least 3 different verses of the range point there**.
+
+- "Far more" alone is not enough: the expected number is often below 1, so one or two links already look striking, and a third of chapters pass even at random. **With "at least 3 verses" added, only 6% pass at random, while 86% do as it is.**
+- What it chooses looks very good to me: Matthew 27 → Mark 15, Luke 23, John 19, Psalm 22; Genesis 1 → Psalms 148, 104, 8, and Job 38, all about creation; for whole books, Revelation → Daniel, Ezekiel, Zechariah; 2 Peter → Jude. Genesis no longer points first at Psalms just because Psalms is large.
+
+**What is not good yet:**
+- Near and far are mixed: John 3 points first at John 1, 6, 5 and 8, all in its own book. "Within this book" and "other books" should be shown apart.
+- A short range loses its best link: Psalm 23 has only 6 verses, and John 10 (the good shepherd) is reached from only 2 of them, so with "at least 3 verses" it is not shown. Perhaps the number of verses should depend on the size of the range; not tried yet.
+
+**Then I found it had measured the wrong thing.** What I want is: given a chapter, or a whole book, draw all the connections **inside that chapter**; what it measured was where the chapter points **outward** (Matthew 27 → Mark 15, Psalm 22). I said to do only "inside" for now. It admitted it had misunderstood; the outward numbers stay in the log because they are correct and may be useful later (Psalm 23, for example, has nothing inside, only links outward).
+
+**Measuring "inside" again:**
+- **Most chapters can be drawn whole**: 85% of chapters have 20 or fewer people, places and events inside, two thirds 10 or fewer. 116 chapters have nothing inside.
+- **A whole book must be chosen from**: half the books have more than 30, Genesis has 584. Keeping the top 15 by the place score, what is left stays connected and does not fall apart into lone dots. For Genesis what remains is Abraham, Joseph, Jacob, Isaac, Pharaoh, Esau, Laban, Sarah, Rachel, Egypt, and the famine, the flood, Sodom.
+- **Each chapter is held together by something different**: Matthew 27 by people named together, John 3 by its events and by its own verses citing each other, Ruth 1 by family. So all three kinds of line are needed, and the layout can change with them: a chapter held together by family can be laid out by generation.
+- It drew a sketch of Ruth 1: Elimelech and Naomi, below them their two sons Mahlon and Chilion, married to Ruth and Orpah, and below that Moab and Bethlehem.
+
+- I wanted "inside" and it did "outside". A misunderstanding like that only shows when I see the result, so from now on, when it takes up a new request, it should first check with me using one concrete example.
+
+**The sketch of Genesis as a whole, thinking first about what the user wants.** I asked it to ask at every step: is this of use to the user, do they need it, what does it solve, is it the friendliest way. Its answer: the people who open a whole book are someone starting to read Genesis, or a pastor preparing a series; what they need first is **who the main people are, how they are related, in which chapters, and where the story goes**. A network of 15 dots and 36 lines answers none of that at a glance. So it drew **a chart along the chapters**: chapters 1 to 50 across, one bar per person, ordered by generation downward (Noah, Abraham and Sarah, Isaac, Esau and Jacob, Leah, Rachel and their father Laban, Joseph, Pharaoh), the main events above, and Haran, Sodom and Egypt below. People, places and events each get their own share, so events no longer crowd out people. Whether readers actually find it useful is not yet known.
+
+**I liked this chart very much and wanted to keep it, like an exhibition.** A new Gallery page was added to the documentation site, and this is its first picture, with what question it answers, how it was made, what it leaves out and what is not yet known.
+
+**But I said that at heart this is a database of nodes and connections.** That chart hides the connections; family is only written beside the names. Claude drew another version: the same people, in the style of the current focus graph (dots and lines), but with every dot standing somewhere meaningful: one row per generation, and left to right roughly the chapter where their story starts; and the connections are drawn back in: family as a family tree, a curve between Joseph and Pharaoh (26 verses naming both), and the thickest green line from Joseph to Egypt (29 verses).
+
+---
+
 ## 2026-12-02 · Hints for the first visit
 
 Something occurred to me: when someone opens this site for the first time, nothing tells them that a verse can be selected, that names can be opened, or that Connect to exists. My first idea was something like Clash of Clans: a little figure, a speech bubble, Next, Next, Next, going through five features. The figure must not be a cartoon; it should look like a scholar, and its skin tone should be selectable, the way Apple's emoji are.
