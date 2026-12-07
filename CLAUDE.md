@@ -33,10 +33,11 @@ of junk, and each kind of node has its own rules.
 |---|---|
 | `src/cross_reference/api/server.py` | FastAPI app: pages, chapter, search, verse lists, path, define |
 | `src/cross_reference/api/focus.py` | The rules of the focus graph. All the thresholds are constants at the top |
+| `src/cross_reference/api/feedback.py` | "Send feedback": checks a reader's message and pictures and emails them on. Settings only from environment variables |
 | `src/cross_reference/api/paths.py` | "Connect to…": how two nodes are joined |
 | `src/cross_reference/viz/read.html` | The reader. One file, script inside, no build step |
 | `src/cross_reference/viz/arc_diagram.html` | The arc diagram of cross-references between books |
-| `tests/` | `python -m unittest discover -s tests -t .` Currently 151 tests. `tests/test_page.py` runs `tests/page_tests.js` in Node (27 checks of the page's own functions) and skips it if Node is missing |
+| `tests/` | `python -m unittest discover -s tests -t .` Currently 164 tests. `tests/test_page.py` runs `tests/page_tests.js` in Node (28 checks of the page's own functions) and skips it if Node is missing |
 | `tools/check_all.py` | The full check through the API: every person, place and event that can be opened, every verse list, a search for every name. Read-only |
 | `tools/fix_*.py` | One repair per fault found in the base data. Preview by default, `--apply` to change, `--aura` for the online database, a backup file each time, safe to run twice |
 | `docs/` | Jupyter Book, published to GitHub Pages on push |
@@ -142,9 +143,14 @@ python tools/check_all.py --online                       # about 25 minutes
       (links − expected) ÷ √expected of 7 or more, from 3 or more verses of the range: chapters
       86% against 5.8% by chance. Still to solve: own book apart from others; short ranges
       (Psalm 23 loses John 10).
-    - **Send feedback**: an ordinary form with the sender's email, a message, and pictures
-      attached (screenshots of a problem), delivered to Martin's own email. His address must
-      not be written in the page or the repository, which are public.
+    - **The range graph was built and then set aside on 2026-12-04, uncommitted**: it is in
+      `git stash` ("Range graph for a chapter or a book"); `git stash pop` restores it (it also
+      edits the dev logs, so expect to merge those by hand).
+    - **Send feedback: built 2026-12-04, deployed 2026-12-06 (revision `versenet-00029-jqg`).**
+      Email, message, up to 3 pictures (attach or paste), `POST /api/feedback`, `feedback.py`.
+      **Sends through Resend**; `.env` and `cloudrun.env.yaml` both set, a test email received
+      locally and `sent: true` online. `FEEDBACK_FROM` is required with Resend (see
+      `docs/guide/deployment.md`). His address must never be written in the page or the repository.
   - A real phone has never been tried. The narrow layout was only seen in 390-pixel frames on a laptop.
   - The claude.ai chat that holds the old Aura password was shared by link; Martin should unshare it.
   - `docs/report.md`, the project report, was rewritten on 2026-12-01 (the four success

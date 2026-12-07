@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from neo4j import GraphDatabase
@@ -1147,6 +1147,30 @@ def _path_end(value: str) -> tuple[str, str]:
         raise HTTPException(status_code=422, detail="Give each end as type:id, with type one of "
                             + ", ".join(paths.NODE_TYPES) + ". For example a=person:Ruth&b=person:David")
     return node_type, node_id.strip()
+
+
+from . import feedback  # noqa: E402
+
+
+@app.post("/api/feedback")
+def post_feedback(request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    """A reader's email, message and up to three pictures, sent to Martin by email. Nothing is stored."""
+    conf = feedback.settings()
+    if conf is None:
+        raise HTTPException(status_code=503, detail="Feedback is not set up on this server yet.")
+    try:
+        fb = feedback.check(body)
+    except feedback.FeedbackError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    # Cloud Run puts the reader's address first in X-Forwarded-For
+    sender = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
+    if not feedback.allowed(sender or "unknown"):
+        raise HTTPException(status_code=429, detail="Thank you; that is enough for one hour. Please try again later.")
+    try:
+        feedback.send(fb, conf)
+    except Exception as exc:  # the mail server's own words are not shown to the reader
+        raise HTTPException(status_code=502, detail="Your message could not be sent just now. Please try again later.") from exc
+    return {"sent": True}
 
 
 @app.get("/api/path-suggestions")

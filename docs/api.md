@@ -80,6 +80,14 @@ Each end is `type:id`, with type `person`, `place`, `event` or `verse`. A person
 
 `POST /api/qa/ask` was removed on 2026-11-17; see [Q&A](features/qa.md).
 
+## Feedback
+
+| Method | Path | Returns |
+|---|---|---|
+| POST | `/api/feedback` | `{"sent": true}` once the message has been emailed on |
+
+The body is JSON: `email` (the reader's, for a reply), `message` (up to 5,000 characters), `pictures` (up to three, each `{name, data}` with `data` as base64 or a `data:` address, at most 3 MB each, PNG, JPEG, GIF or WebP judged by the first bytes), and `page` (the address the reader was on). A field `website` is hidden from people; a request that fills it is refused. Answers: 400 with a message the reader can act on, 429 after five in an hour from one address, 502 when the mail server fails, 503 when the server has no mail settings (see [Deployment](guide/deployment.md)). Nothing is stored.
+
 ## Health
 
 | Method | Path | Returns |

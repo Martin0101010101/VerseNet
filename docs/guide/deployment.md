@@ -90,6 +90,30 @@ NEO4J_PASSWORD: "<password>"
 NEO4J_DATABASE: "<database>"
 ```
 
+### Feedback mail (optional)
+
+"Send feedback" in the reader emails each message on. Until these are set, the form answers "Feedback is not set up on this server yet." The recipient's address lives only here, never in the page or the repository, which are public. Add them to `cloudrun.env.yaml` for the site, and to `.env` to try it locally:
+
+The site sends through **Resend** (resend.com):
+
+```yaml
+FEEDBACK_TO: "<the address the Resend account was made with>"
+FEEDBACK_FROM: "VerseNet <onboarding@resend.dev>"
+SMTP_HOST: "smtp.resend.com"
+SMTP_PORT: "587"
+SMTP_USER: "resend"
+SMTP_PASSWORD: "<a Resend API key, re_...>"
+```
+
+- The key is made under **API Keys → Create API Key**, with **Sending access**. It is shown once.
+- **`FEEDBACK_FROM` is required with Resend.** Without it the sender would be `SMTP_USER`, which for Resend is the word `resend`, not an address, and the message is refused.
+- Without a domain of its own, Resend's free plan sends only from `onboarding@resend.dev` and only **to the address the account was made with**, so `FEEDBACK_TO` must be that address. 100 a day, 3,000 a month.
+- The first messages may land in spam; marking one "Not spam" fixes that.
+
+Gmail works as well: `SMTP_HOST: "smtp.gmail.com"`, `SMTP_USER` and `FEEDBACK_FROM` the Gmail address, `SMTP_PASSWORD` an app password. The account needs 2-Step Verification first; until it has it, myaccount.google.com/apppasswords answers "The setting you are looking for is not available for your account".
+
+The reader's address goes in `Reply-To`, so answering the email answers the reader.
+
 ### Deploying a new version
 
 From the project root (the `.` in the command means "this folder"):

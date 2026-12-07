@@ -189,6 +189,28 @@ mark.same { background:var(--select); color:var(--ink); border-radius:2px; paddi
 .sheet .note { font-size:14px; color:var(--muted); margin-top:20px; border-top:1px solid var(--line); padding-top:14px; }
 #about-close { position:absolute; top:14px; right:18px; background:none; border:none; font-size:26px; color:var(--muted); cursor:pointer; line-height:1; }
 #about-close:hover { color:var(--accent); }
+/* Send feedback */
+#fb-close { position:absolute; top:14px; right:18px; background:none; border:none; font-size:26px; color:var(--muted); cursor:pointer; line-height:1; }
+#fb-close:hover { color:var(--accent); }
+#fb-form { max-width:560px; font-family:var(--sans); font-size:14px; }
+#fb-form h2 { font-family:var(--serif); }
+#fb-form label { display:block; margin:14px 0 4px; color:var(--ink2); font-weight:600; font-size:13px; }
+#fb-form input[type=email], #fb-form textarea { width:100%; box-sizing:border-box; font:inherit; font-size:15px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+#fb-form textarea { resize:vertical; min-height:110px; }
+#fb-form input:focus, #fb-form textarea:focus { outline:2px solid var(--accent); outline-offset:1px; }
+#fb-form .bad { border-color:var(--accent); }
+.fb-lead { color:var(--ink2); margin:0 0 4px; }
+.fb-hint { color:var(--muted); font-weight:400; font-size:12px; }
+.fb-trap { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+#fb-thumbs { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+#fb-thumbs figure { position:relative; margin:0; }
+#fb-thumbs img { width:96px; height:72px; object-fit:cover; border:1px solid var(--line); border-radius:6px; display:block; }
+#fb-thumbs button { position:absolute; top:-7px; right:-7px; width:20px; height:20px; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--ink2); cursor:pointer; line-height:1; padding:0; }
+.fb-foot { display:flex; align-items:center; gap:12px; margin-top:18px; }
+#fb-send { font:inherit; font-weight:600; padding:7px 20px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+#fb-send:disabled { opacity:.6; cursor:default; }
+#fb-status { color:var(--ink2); }
+#fb-status.err { color:var(--accent); }
 
 /* Phones and narrow windows: the text fills the screen and the connections slide up from the bottom. */
 /* First-visit hints: one line at a time from a guide, each shown once, when it is needed. */
@@ -208,6 +230,7 @@ mark.same { background:var(--select); color:var(--ink); border-radius:2px; paddi
   .results { left:0; right:0; width:auto; }
   .lnk[href] { display:none; }
   #how { margin-left:auto; }
+  #fb-open, .fb-paste { display:none; }
   main { display:block; }
   #reader { height:100%; padding:26px 20px 60px; }
   body.has-focus #reader { padding-bottom:68vh; }
@@ -237,6 +260,7 @@ mark.same { background:var(--select); color:var(--ink); border-radius:2px; paddi
     <div class="results" id="results"></div>
   </div>
   <span class="lnk" id="how" role="button" tabindex="0">How it works</span>
+  <span class="lnk" id="fb-open" role="button" tabindex="0" title="Report a problem or send an idea">Feedback</span>
   <a class="lnk" href="/arc">Arc diagram</a>
 </header>
 <main>
@@ -257,6 +281,24 @@ mark.same { background:var(--select); color:var(--ink); border-radius:2px; paddi
     <button id="about-close" aria-label="Close">&times;</button>
     <div id="about-body"></div>
   </div>
+</div>
+
+<div id="fb" class="modal" hidden>
+  <form class="sheet" id="fb-form" role="dialog" aria-labelledby="fb-title" novalidate>
+    <button type="button" id="fb-close" aria-label="Close">&times;</button>
+    <h2 id="fb-title">Send feedback</h2>
+    <p class="fb-lead">Something wrong, or missing, or an idea? Tell me. A screenshot helps: attach it<span class="fb-paste">, or paste it here with Ctrl+V</span>.</p>
+    <label for="fb-email">Your email, so that I can reply</label>
+    <input id="fb-email" type="email" autocomplete="email" maxlength="200" required>
+    <label for="fb-message">What did you see?</label>
+    <textarea id="fb-message" rows="6" maxlength="5000" required placeholder="For example: in the graph of Ruth 1, Moab is shown as a person."></textarea>
+    <label for="fb-files">Pictures <span class="fb-hint">(up to 3, optional)</span></label>
+    <input id="fb-files" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple>
+    <div id="fb-thumbs"></div>
+    <div class="fb-trap" aria-hidden="true"><label for="fb-website">Leave this empty</label><input id="fb-website" tabindex="-1" autocomplete="off"></div>
+    <p class="fb-hint" id="fb-where"></p>
+    <div class="fb-foot"><button type="submit" id="fb-send">Send</button><span id="fb-status" role="status"></span></div>
+  </form>
 </div>
 
 <script>
@@ -1367,7 +1409,8 @@ function aboutHtml(r) {
 <p class="note">Text: King James Version. People, places and events: the viz.bible data set. Cross-references and votes: OpenBible.info. Double-click a word in the text to look it up in the Bible dictionary.</p>
 <p class="note">The writer under a chapter&rsquo;s title, and the books under a person&rsquo;s name, are the data set&rsquo;s traditional attributions, not settled facts: it gives Genesis and Job to Moses, the books of Kings to Jeremiah and Hebrews to Paul. Psalms without a heading have none. The writer is not put in each verse&rsquo;s graph: it would be the same node on nine verses in ten.</p>` +
   `<p class="note">Under each cross-reference, the words it shares with the verse you selected are marked, and pointing at it marks them in that verse too. Words are matched by their root, so &ldquo;parted&rdquo; meets &ldquo;part&rdquo; and &ldquo;loveth&rdquo; meets &ldquo;love&rdquo;, but a different word for the same thing (&ldquo;raiment&rdquo;, &ldquo;garments&rdquo;) is not found. Small words, and the 17 words found in more than 1,000 verses such as Lord, God and Israel, are never marked. &ldquo;No words in common&rdquo; means the link is in the meaning: compare the two and see what joins them.</p>` +
-  `<p class="note"><a id="coach-again" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline">Show the first-visit hints again</a></p>`;
+  `<p class="note"><a id="coach-again" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline">Show the first-visit hints again</a>` +
+  ` &middot; <a id="fb-again" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline">Send feedback</a></p>`;
 }
 async function showAbout() {
   const box = $('about');
@@ -1385,17 +1428,109 @@ $('how').onclick = showAbout;
 $('how').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showAbout(); } };
 $('about-close').onclick = hideAbout;
 $('about-body').addEventListener('click', (e) => {
+  if (e.target.closest('#fb-again')) { hideAbout(); showFeedback(); return; }
   if (!e.target.closest('#coach-again')) return;
   coachSeen = {}; store('versenet.coach', coachSeen); hideAbout(); coachEvent('open');
 });
 $('about').addEventListener('click', (e) => { if (e.target === $('about')) hideAbout(); });
 $('f-close').onclick = () => go({ focus:null });
 
+// ---- send feedback ---------------------------------------------------------------
+// A reader's email, a message and up to three pictures, posted to /api/feedback, which
+// emails them on. The server checks everything again; these checks only say it sooner.
+const FB_MAX_PICTURES = 3, FB_MAX_BYTES = 3_000_000, FB_MAX_MESSAGE = 5000;
+let fbPictures = [];            // [{ name, data (a data: address) }]
+function feedbackProblem(f) {
+  if (!/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test((f.email || '').trim())) return ['fb-email', 'Enter your email address, so that I can reply.'];
+  if (!(f.message || '').trim()) return ['fb-message', 'Write a few words about what you saw.'];
+  if (f.message.length > FB_MAX_MESSAGE) return ['fb-message', `Keep the message under ${FB_MAX_MESSAGE.toLocaleString('en')} characters.`];
+  if ((f.pictures || []).length > FB_MAX_PICTURES) return ['fb-files', `Attach at most ${FB_MAX_PICTURES} pictures.`];
+  return null;
+}
+// What the reader is looking at, sent with the message so that a report can be found again.
+function feedbackWhere() {
+  const f = state.focus;
+  const what = state.search ? `search for "${state.search}"`
+    : f && f.type === 'verse' ? prettyRef(f.id)
+    : `${chapterTitle(state.book)} ${state.chapter}` + (f ? `, ${f.type} ${f.id}` : '');
+  return { label: what, page: location.href };
+}
+const readAsDataURL = (blob) => new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = fail; r.readAsDataURL(blob); });
+// A picture over the limit (a large screenshot) is made smaller here rather than refused.
+async function pictureData(file) {
+  if (file.size <= FB_MAX_BYTES) return readAsDataURL(file);
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
+  if (!blob || blob.size > FB_MAX_BYTES) throw new Error('too large');
+  return readAsDataURL(blob);
+}
+async function addPictures(files) {
+  for (const file of files) {
+    if (!/^image\/(png|jpeg|gif|webp)$/.test(file.type)) { fbSay(`${file.name || 'That file'} is not a PNG, JPEG, GIF or WebP picture.`, true); continue; }
+    if (fbPictures.length >= FB_MAX_PICTURES) { fbSay(`At most ${FB_MAX_PICTURES} pictures.`, true); break; }
+    try {
+      const data = await pictureData(file);
+      fbPictures.push({ name: file.name || `screenshot-${fbPictures.length + 1}.png`, data });
+    } catch (e) { fbSay(`${file.name || 'That picture'} could not be read, or is too large.`, true); }
+  }
+  drawThumbs();
+}
+function drawThumbs() {
+  $('fb-thumbs').innerHTML = fbPictures.map((p, i) =>
+    `<figure><img src="${p.data}" alt="${esc(p.name)}"><button type="button" data-i="${i}" aria-label="Remove ${esc(p.name)}">&times;</button></figure>`).join('');
+  $('fb-files').disabled = fbPictures.length >= FB_MAX_PICTURES;
+}
+function fbSay(text, bad) { $('fb-status').textContent = text; $('fb-status').className = bad ? 'err' : ''; }
+function showFeedback() {
+  $('fb').hidden = false;
+  $('fb-where').textContent = `The page you are on is sent with it: ${feedbackWhere().label}.`;
+  if (!$('fb-email').value) $('fb-email').value = stored('versenet.email', '');
+  ($('fb-email').value ? $('fb-message') : $('fb-email')).focus();
+}
+const hideFeedback = () => { $('fb').hidden = true; };
+$('fb-open').onclick = showFeedback;
+$('fb-open').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showFeedback(); } };
+$('fb-close').onclick = hideFeedback;
+$('fb').addEventListener('click', (e) => { if (e.target === $('fb')) hideFeedback(); });
+$('fb-files').onchange = (e) => { addPictures([...e.target.files]); e.target.value = ''; };
+$('fb-thumbs').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (b) { fbPictures.splice(+b.dataset.i, 1); drawThumbs(); } };
+$('fb-form').addEventListener('paste', (e) => {
+  const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/'));
+  if (files.length) { e.preventDefault(); addPictures(files); }
+});
+$('fb-form').addEventListener('input', (e) => {
+  if (e.target.classList.contains('bad')) { e.target.classList.remove('bad'); fbSay(''); }
+});
+$('fb-form').addEventListener('keydown', (e) => { if (e.key === 'Escape') hideFeedback(); });
+$('fb-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const body = { email: $('fb-email').value.trim(), message: $('fb-message').value, pictures: fbPictures,
+                 website: $('fb-website').value, page: feedbackWhere().page };
+  document.querySelectorAll('#fb-form .bad').forEach((el) => el.classList.remove('bad'));
+  const problem = feedbackProblem(body);
+  if (problem) { $(problem[0]).classList.add('bad'); $(problem[0]).focus(); fbSay(problem[1], true); return; }
+  $('fb-send').disabled = true; fbSay('Sending\u2026');
+  try {
+    const r = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `Could not send (${r.status}).`);
+    store('versenet.email', body.email);
+    $('fb-message').value = ''; fbPictures = []; drawThumbs();
+    fbSay('Thank you. Your message was sent.');
+  } catch (err) {
+    fbSay(err.message === 'Failed to fetch' ? 'Could not reach the server. Your message is still here: try again.' : err.message, true);
+  } finally { $('fb-send').disabled = false; }
+};
+
 // Left / right arrows turn the chapter, up / down move the selected verse, "/" jumps to the search box, Escape closes what is open.
 document.addEventListener('keydown', (e) => {
   const typing = e.target instanceof Element && e.target.closest('input, select, textarea');
   if (e.ctrlKey || e.metaKey || e.altKey || typing) return;
   if (!$('about').hidden) { if (e.key === 'Escape') hideAbout(); return; }
+  if (!$('fb').hidden) { if (e.key === 'Escape') hideFeedback(); return; }
   if (e.key === 'Escape' && state.focus && isNarrow()) go({ focus:null });
   else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !state.search && !state.list && state.focus && state.focus.type === 'verse') {
     // With a verse selected, up and down move the selection to the neighbouring verse.

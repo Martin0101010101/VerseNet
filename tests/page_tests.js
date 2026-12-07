@@ -355,6 +355,15 @@ test('a path has an address made of its two ends', () => {
   assert.strictEqual(id, 'person:ruth_2450|person:david_994');
 });
 
+test('feedback: the same refusals as the server, sooner, and the page sent with it', () => {
+  const ok = { email: 'reader@example.org', message: 'Moab is shown as a person.', pictures: [] };
+  assert.strictEqual(page(`feedbackProblem(${JSON.stringify(ok)})`), null);
+  assert.strictEqual(page(`feedbackProblem(${JSON.stringify({ ...ok, email: 'not an address' })})[0]`), 'fb-email');
+  assert.strictEqual(page(`feedbackProblem(${JSON.stringify({ ...ok, message: '   ' })})[0]`), 'fb-message');
+  assert.strictEqual(page(`feedbackProblem(${JSON.stringify({ ...ok, pictures: [{}, {}, {}, {}] })})[0]`), 'fb-files');
+  assert.strictEqual(page(`(state = { book: 'John', chapter: 3, focus: { type: 'verse', id: 'John.3.16' }, search: null }, feedbackWhere().label)`), 'John 3:16');
+});
+
 (async () => {
   await new Promise((resolve) => setTimeout(resolve, 50));   // let the page load its books
   assert.strictEqual(page('books.length'), 66, 'the page should have loaded the 66 books');
