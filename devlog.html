@@ -403,6 +403,8 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback-the-first-real-email-through-resend">2026-12-06 · Send feedback: the first real email, through Resend</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-graph-for-a-range-of-verses-measured-not-built">2026-12-04 · A graph for a range of verses: measured, not built</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#first-visit-hints">2026-12-02 · First-visit hints</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#is-the-graph-decoration">2026-12-01 · Is the graph decoration?</a></li>
@@ -438,6 +440,56 @@ document.write(`
 <p class="admonition-title">Note</p>
 <p>Entries before October 2026 were reconstructed from project notes and file history, so their dates are approximate.</p>
 </div>
+<hr class="docutils" />
+<section id="send-feedback-the-first-real-email-through-resend">
+<h2>2026-12-06 · Send feedback: the first real email, through Resend<a class="headerlink" href="#send-feedback-the-first-real-email-through-resend" title="Permalink to this heading">#</a></h2>
+<p><strong>What was done</strong></p>
+<ul class="simple">
+<li><p><strong>Martin chose Resend</strong> as the sender, after Gmail’s app-password page answered “not available for your account” (the account had no 2-Step Verification)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.env</span></code> switched to Resend: <code class="docutils literal notranslate"><span class="pre">SMTP_HOST</span></code>, <code class="docutils literal notranslate"><span class="pre">SMTP_PORT</span></code>, <code class="docutils literal notranslate"><span class="pre">SMTP_USER</span></code> and a new <code class="docutils literal notranslate"><span class="pre">FEEDBACK_FROM</span></code> were changed by Claude with line replacements, no value shown; <code class="docutils literal notranslate"><span class="pre">FEEDBACK_TO</span></code> and the key (<code class="docutils literal notranslate"><span class="pre">SMTP_PASSWORD</span></code>) were typed by Martin</p></li>
+<li><p><strong>A fault in the setup found before it bit</strong>: with Resend, <code class="docutils literal notranslate"><span class="pre">SMTP_USER</span></code> is the word <code class="docutils literal notranslate"><span class="pre">resend</span></code>, and the code takes the sender from it when <code class="docutils literal notranslate"><span class="pre">FEEDBACK_FROM</span></code> is unset (<code class="docutils literal notranslate"><span class="pre">feedback.py</span></code>, <code class="docutils literal notranslate"><span class="pre">settings()</span></code>), so every message would have been refused. The deployment guide did not say so. Now <a class="reference internal" href="guide/deployment.html"><span class="doc std std-doc">Deployment</span></a> and <code class="docutils literal notranslate"><span class="pre">.env.example</span></code> give the Resend settings in full, with <code class="docutils literal notranslate"><span class="pre">FEEDBACK_FROM</span></code> required, and Resend’s free-plan rule: only to the address the account was made with</p></li>
+</ul>
+<p><strong>Checked</strong></p>
+<ul class="simple">
+<li><p>Local API, Neo4j connected; <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/feedback</span></code> with a test message answered <code class="docutils literal notranslate"><span class="pre">{&quot;sent&quot;:</span> <span class="pre">true}</span></code>, and <strong>Martin received the email</strong>. The first real email through a real mail server</p></li>
+<li><p>In the browser, <strong>Feedback</strong> in the header opens the form, with the email, message and pictures fields. 164 tests pass</p></li>
+</ul>
+<p><strong>Deployed the same day</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cloudrun.env.yaml</span></code> switched to Resend the same way (Martin typed the key). <code class="docutils literal notranslate"><span class="pre">tools/check_all.py</span></code> on the local API: all checks passed (135 s). Deployed as revision <code class="docutils literal notranslate"><span class="pre">versenet-00029-jqg</span></code>; online <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/feedback</span></code> answered <code class="docutils literal notranslate"><span class="pre">{&quot;sent&quot;:</span> <span class="pre">true}</span></code>, and <strong>Feedback</strong> is in the header of the live page</p></li>
+</ul>
+<p><strong>Not done</strong></p>
+<ul class="simple">
+<li><p>A picture was not sent through the real server, only text. <code class="docutils literal notranslate"><span class="pre">check_all.py</span> <span class="pre">--online</span></code> (25 minutes) was not run after this deploy; only <code class="docutils literal notranslate"><span class="pre">/api/health</span></code> and the feedback call were tried online</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="send-feedback">
+<h2>2026-12-04 · Send feedback<a class="headerlink" href="#send-feedback" title="Permalink to this heading">#</a></h2>
+<p><strong>What is asked for</strong></p>
+<ul class="simple">
+<li><p><strong>Asked by Martin</strong>: a form in the reader with the sender’s email, a message and pictures (screenshots of a problem), delivered to his own email. His address must not appear in the page or the repository, which are public</p></li>
+<li><p>The graph of a range, built earlier the same day and checked on all 1,255 chapters and books, was set aside at Martin’s word before it was committed (“先不弄这个东西”): it is kept whole in a git stash (<code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">stash</span> <span class="pre">list</span></code>: “Range graph for a chapter or a book”), to be taken up later with <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">stash</span> <span class="pre">pop</span></code></p></li>
+</ul>
+<p><strong>What was built</strong></p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">src/cross_reference/api/feedback.py</span></code></strong> and <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/feedback</span></code>. Everything about the recipient comes from environment variables (<code class="docutils literal notranslate"><span class="pre">FEEDBACK_TO</span></code>, <code class="docutils literal notranslate"><span class="pre">SMTP_HOST</span></code>, <code class="docutils literal notranslate"><span class="pre">SMTP_PORT</span></code>, <code class="docutils literal notranslate"><span class="pre">SMTP_USER</span></code>, <code class="docutils literal notranslate"><span class="pre">SMTP_PASSWORD</span></code>), set in <code class="docutils literal notranslate"><span class="pre">.env</span></code> and <code class="docutils literal notranslate"><span class="pre">cloudrun.env.yaml</span></code> like the database password. Without them the form answers “Feedback is not set up on this server yet” instead of failing. The email goes by SMTP with STARTTLS; the reader’s address is the <code class="docutils literal notranslate"><span class="pre">Reply-To</span></code>, so answering the email answers the reader. Nothing is stored</p></li>
+<li><p><strong>What a stranger can send is checked on the server</strong>: an email address, a message of 1 to 5,000 characters, at most three pictures of at most 3 MB each, each judged a PNG, JPEG, GIF or WebP by its first bytes, not its name (a program renamed <code class="docutils literal notranslate"><span class="pre">.png</span></code> is refused). At most five messages an hour from one address, counted in memory (a restart forgets it). A field hidden from people catches robots that fill in every field. The mail server’s own error is never shown to the reader</p></li>
+<li><p><strong>The pictures arrive as base64 inside JSON</strong>, so no new package is needed to read a form upload (FastAPI needs <code class="docutils literal notranslate"><span class="pre">python-multipart</span></code> for that)</p></li>
+<li><p><strong>The form</strong> (<code class="docutils literal notranslate"><span class="pre">read.html</span></code>): <strong>Feedback</strong> in the header opens it; on a phone it is at the end of <strong>How it works</strong> instead, because in the header it took a line of its own and pushed the search box down. A screenshot can be attached or <strong>pasted with Ctrl+V</strong>, shown as a thumbnail with a button to take it off. A picture over 3 MB is made smaller in the browser (at most 2,000 pixels a side, JPEG) rather than refused: a large screenshot is the usual case. The form says which page is sent with it (“John 3:16”), and sends the full address so that it can be opened from the email. The email is remembered for next time. The same refusals as the server’s are given at once, beside the field, and cleared when the reader starts to fix it</p></li>
+</ul>
+<p><strong>Checked</strong></p>
+<ul class="simple">
+<li><p>13 tests in <code class="docutils literal notranslate"><span class="pre">tests/test_feedback.py</span></code> (checking, the limit, the settings, the email built, the order of the SMTP steps with a stand-in mail server, and the endpoint’s 200, 400, 429, 502 and 503), and one page check. 164 tests in all, 28 page checks</p></li>
+<li><p>In the browser, against a local server whose sending was replaced by writing the email to a file: an empty send names the missing email; a pasted picture and a message arrive as an email with the right <code class="docutils literal notranslate"><span class="pre">To</span></code>, <code class="docutils literal notranslate"><span class="pre">Reply-To</span></code>, subject, page and a PNG attachment; a 24 MB picture (noise, the worst case) arrived as a 1.45 MB JPEG; at phone width (375 pixels) the form fits, the header keeps two lines, and Escape closes it</p></li>
+</ul>
+<p><strong>Not verified</strong></p>
+<ul class="simple">
+<li><p><strong>No email has been sent through a real mail server.</strong> That needs Martin’s choice of sender (a Gmail account with an app password, or a service such as Resend) and his credentials, which he types himself. Until then the site answers “not set up”. The setup is in <a class="reference internal" href="guide/deployment.html"><span class="doc std std-doc">Deployment</span></a></p></li>
+<li><p>A real paste from the clipboard was simulated with a script, not done by hand; a real phone has not been tried</p></li>
+<li><p>Five an hour from one address: on Cloud Run each instance counts on its own, so with several instances a sender could get a few more</p></li>
+</ul>
+</section>
 <hr class="docutils" />
 <section id="a-graph-for-a-range-of-verses-measured-not-built">
 <h2>2026-12-04 · A graph for a range of verses: measured, not built<a class="headerlink" href="#a-graph-for-a-range-of-verses-measured-not-built" title="Permalink to this heading">#</a></h2>
@@ -1870,6 +1922,8 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback-the-first-real-email-through-resend">2026-12-06 · Send feedback: the first real email, through Resend</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-graph-for-a-range-of-verses-measured-not-built">2026-12-04 · A graph for a range of verses: measured, not built</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#first-visit-hints">2026-12-02 · First-visit hints</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#is-the-graph-decoration">2026-12-01 · Is the graph decoration?</a></li>

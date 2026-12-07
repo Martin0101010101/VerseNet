@@ -35,6 +35,7 @@ The Bible is usually read in order, front to back. The graph offers another way 
 | **Did you mean Shepherd?** | Shown when a single word was found only by a close spelling |
 | **Show more** | Up to 15 connections instead of 9 |
 | **How it works** in the header | The rules below, in plain language |
+| **Feedback** in the header (on a phone, at the end of **How it works**) | A form for a problem or an idea: your email, a message and up to three pictures, attached or pasted. It is emailed to the maintainer, with the page you were on; a reply goes to your address |
 | Open the page for the first time | Three hints from a small guide, each shown once and when it is of use: on opening, after the first verse you select, after the first person you open. Select the guide to change its skin tone. **How it works** has a link to show them again |
 
 On a phone or a narrow window the text fills the screen and the connections slide up from the bottom.

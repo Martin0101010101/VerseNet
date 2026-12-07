@@ -401,6 +401,8 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback-sends-a-real-email-for-the-first-time">2026-12-06 · Feedback sends a real email for the first time</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-graph-for-a-passage-a-chapter-a-book-measured-first-not-built-yet">2026-12-04 · A graph for a passage, a chapter, a book: measured first, not built yet</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hints-for-the-first-visit">2026-12-02 · Hints for the first visit</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#is-the-graph-decoration">2026-12-01 · Is the graph decoration?</a></li>
@@ -461,6 +463,30 @@ document.write(`
 <h1>Personal log<a class="headerlink" href="#personal-log" title="Permalink to this heading">#</a></h1>
 <p>My own notes on the project: what was hard, what I got wrong first, and how the project got from one idea to the next. The <a class="reference internal" href="devlog.html"><span class="doc std std-doc">dev log</span></a> is the formal record, with the numbers.</p>
 <p>I write these notes in Chinese mixed with English, the way I actually think. This page is an English translation; the original is the <a class="reference internal" href="devlog-personal-zh.html"><span class="doc std std-doc">Chinese version</span></a>. Newest first.</p>
+<hr class="docutils" />
+<section id="feedback-sends-a-real-email-for-the-first-time">
+<h2>2026-12-06 · Feedback sends a real email for the first time<a class="headerlink" href="#feedback-sends-a-real-email-for-the-first-time" title="Permalink to this heading">#</a></h2>
+<p>I meant to send through Gmail, but the app-password page said “not available for your account”, because my account has no 2-Step Verification. I didn’t want to turn that on just for this, so I switched to <strong>Resend</strong>: sign up, get an API key starting with <code class="docutils literal notranslate"><span class="pre">re_</span></code>, and not one line of code changes.</p>
+<p><strong>A trap I nearly fell into:</strong> with Resend, <code class="docutils literal notranslate"><span class="pre">SMTP_USER</span></code> is the word <code class="docutils literal notranslate"><span class="pre">resend</span></code>, and when <code class="docutils literal notranslate"><span class="pre">FEEDBACK_FROM</span></code> is not set the code takes the sender from <code class="docutils literal notranslate"><span class="pre">SMTP_USER</span></code>, so every message would have been refused. The deployment guide didn’t say this; now it does. Also, Resend’s free plan <strong>sends only to the address the account was made with</strong>, which suits me, since it only ever goes to me.</p>
+<p>The lines in <code class="docutils literal notranslate"><span class="pre">.env</span></code> that aren’t secrets were changed by Claude, without a single value shown; my address and the key I typed myself. I sent a test locally, and <strong>I received it</strong>. The first email that went through a real mail server.</p>
+<p>The same day <code class="docutils literal notranslate"><span class="pre">cloudrun.env.yaml</span></code> was changed the same way (I typed the key), the full check passed, and it was deployed. A test sent online answered <code class="docutils literal notranslate"><span class="pre">sent:</span> <span class="pre">true</span></code>, and <strong>Feedback</strong> is in the site’s header.</p>
+<p><strong>Not done yet:</strong> sending with a picture hasn’t been tried for real.</p>
+</section>
+<hr class="docutils" />
+<section id="send-feedback">
+<h2>2026-12-04 · Send feedback<a class="headerlink" href="#send-feedback" title="Permalink to this heading">#</a></h2>
+<p>Partway into the range graph, I decided to set it aside for now (“let’s not do this for now”) and get <strong>send feedback</strong> in first. The range graph was finished and checked on all 1,255 chapters and books, but not committed, so Claude put the whole of it in a <strong>git stash</strong>; <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">stash</span> <span class="pre">pop</span></code> brings it back later.</p>
+<p><strong>What I wanted is simple:</strong> a reader fills in their email, writes a few lines, can add pictures (a screenshot, say), and it goes to my private email. But my address <strong>must not be written in the page or the repository</strong>, because both are public.</p>
+<p><strong>How it was done:</strong></p>
+<ul class="simple">
+<li><p>My address and the account that sends are kept in <strong>environment variables</strong> (<code class="docutils literal notranslate"><span class="pre">.env</span></code> and <code class="docutils literal notranslate"><span class="pre">cloudrun.env.yaml</span></code>), like the database password. When they are not set, the form says “Feedback is not set up on this server yet” instead of failing.</p></li>
+<li><p>Replying is easy: the email’s <strong>Reply-To</strong> is the reader’s address, so answering it answers them.</p></li>
+<li><p>A public form draws robots, so the server checks everything: the email’s form, the length, at most 3 pictures, at most 3 MB each, each picture judged a real PNG/JPEG/GIF/WebP by <strong>its first bytes</strong> (a program renamed <code class="docutils literal notranslate"><span class="pre">.png</span></code> is refused), at most 5 an hour from one address, and a hidden field that people cannot see and only robots fill in. Nothing is stored: sent and forgotten.</p></li>
+<li><p>In the page: <strong>Feedback</strong> is in the header; on a phone it is at the end of <strong>How it works</strong>, because in the header it took a line of its own and pushed the search box down. A screenshot can be chosen as a file or simply <strong>pasted with Ctrl+V</strong>. A picture over 3 MB is made smaller in the browser rather than leaving the reader to shrink it, because a large screenshot is the usual case. The email carries a link to the page the reader was on, which I can open with one click.</p></li>
+</ul>
+<p><strong>Checked:</strong> 13 new tests (with a stand-in mail server), 164 tests in all, 28 page checks. In the browser, against a local server that “sends” by writing the email to a file, the whole path was walked: the pasted screenshot, To, Reply-To and the page link were all right; a 24 MB picture went out as 1.45 MB; at phone width the form fits.</p>
+<p><strong>Not done yet:</strong> <strong>no real email has been sent.</strong> That needs me to choose the sending account (Gmail with an app password, or a service like Resend), and I type the password in myself. Until then the site says “not set up”.</p>
+</section>
 <hr class="docutils" />
 <section id="a-graph-for-a-passage-a-chapter-a-book-measured-first-not-built-yet">
 <h2>2026-12-04 · A graph for a passage, a chapter, a book: measured first, not built yet<a class="headerlink" href="#a-graph-for-a-passage-a-chapter-a-book-measured-first-not-built-yet" title="Permalink to this heading">#</a></h2>
@@ -1113,6 +1139,8 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback-sends-a-real-email-for-the-first-time">2026-12-06 · Feedback sends a real email for the first time</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-graph-for-a-passage-a-chapter-a-book-measured-first-not-built-yet">2026-12-04 · A graph for a passage, a chapter, a book: measured first, not built yet</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hints-for-the-first-visit">2026-12-02 · Hints for the first visit</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#is-the-graph-decoration">2026-12-01 · Is the graph decoration?</a></li>

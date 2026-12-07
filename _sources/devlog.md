@@ -10,6 +10,48 @@ Entries before October 2026 were reconstructed from project notes and file histo
 
 ---
 
+## 2026-12-06 · Send feedback: the first real email, through Resend
+
+**What was done**
+- **Martin chose Resend** as the sender, after Gmail's app-password page answered "not available for your account" (the account had no 2-Step Verification)
+- `.env` switched to Resend: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and a new `FEEDBACK_FROM` were changed by Claude with line replacements, no value shown; `FEEDBACK_TO` and the key (`SMTP_PASSWORD`) were typed by Martin
+- **A fault in the setup found before it bit**: with Resend, `SMTP_USER` is the word `resend`, and the code takes the sender from it when `FEEDBACK_FROM` is unset (`feedback.py`, `settings()`), so every message would have been refused. The deployment guide did not say so. Now [Deployment](guide/deployment.md) and `.env.example` give the Resend settings in full, with `FEEDBACK_FROM` required, and Resend's free-plan rule: only to the address the account was made with
+
+**Checked**
+- Local API, Neo4j connected; `POST /api/feedback` with a test message answered `{"sent": true}`, and **Martin received the email**. The first real email through a real mail server
+- In the browser, **Feedback** in the header opens the form, with the email, message and pictures fields. 164 tests pass
+
+**Deployed the same day**
+- `cloudrun.env.yaml` switched to Resend the same way (Martin typed the key). `tools/check_all.py` on the local API: all checks passed (135 s). Deployed as revision `versenet-00029-jqg`; online `POST /api/feedback` answered `{"sent": true}`, and **Feedback** is in the header of the live page
+
+**Not done**
+- A picture was not sent through the real server, only text. `check_all.py --online` (25 minutes) was not run after this deploy; only `/api/health` and the feedback call were tried online
+
+---
+
+## 2026-12-04 · Send feedback
+
+**What is asked for**
+- **Asked by Martin**: a form in the reader with the sender's email, a message and pictures (screenshots of a problem), delivered to his own email. His address must not appear in the page or the repository, which are public
+- The graph of a range, built earlier the same day and checked on all 1,255 chapters and books, was set aside at Martin's word before it was committed ("先不弄这个东西"): it is kept whole in a git stash (`git stash list`: "Range graph for a chapter or a book"), to be taken up later with `git stash pop`
+
+**What was built**
+- **`src/cross_reference/api/feedback.py`** and `POST /api/feedback`. Everything about the recipient comes from environment variables (`FEEDBACK_TO`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`), set in `.env` and `cloudrun.env.yaml` like the database password. Without them the form answers "Feedback is not set up on this server yet" instead of failing. The email goes by SMTP with STARTTLS; the reader's address is the `Reply-To`, so answering the email answers the reader. Nothing is stored
+- **What a stranger can send is checked on the server**: an email address, a message of 1 to 5,000 characters, at most three pictures of at most 3 MB each, each judged a PNG, JPEG, GIF or WebP by its first bytes, not its name (a program renamed `.png` is refused). At most five messages an hour from one address, counted in memory (a restart forgets it). A field hidden from people catches robots that fill in every field. The mail server's own error is never shown to the reader
+- **The pictures arrive as base64 inside JSON**, so no new package is needed to read a form upload (FastAPI needs `python-multipart` for that)
+- **The form** (`read.html`): **Feedback** in the header opens it; on a phone it is at the end of **How it works** instead, because in the header it took a line of its own and pushed the search box down. A screenshot can be attached or **pasted with Ctrl+V**, shown as a thumbnail with a button to take it off. A picture over 3 MB is made smaller in the browser (at most 2,000 pixels a side, JPEG) rather than refused: a large screenshot is the usual case. The form says which page is sent with it ("John 3:16"), and sends the full address so that it can be opened from the email. The email is remembered for next time. The same refusals as the server's are given at once, beside the field, and cleared when the reader starts to fix it
+
+**Checked**
+- 13 tests in `tests/test_feedback.py` (checking, the limit, the settings, the email built, the order of the SMTP steps with a stand-in mail server, and the endpoint's 200, 400, 429, 502 and 503), and one page check. 164 tests in all, 28 page checks
+- In the browser, against a local server whose sending was replaced by writing the email to a file: an empty send names the missing email; a pasted picture and a message arrive as an email with the right `To`, `Reply-To`, subject, page and a PNG attachment; a 24 MB picture (noise, the worst case) arrived as a 1.45 MB JPEG; at phone width (375 pixels) the form fits, the header keeps two lines, and Escape closes it
+
+**Not verified**
+- **No email has been sent through a real mail server.** That needs Martin's choice of sender (a Gmail account with an app password, or a service such as Resend) and his credentials, which he types himself. Until then the site answers "not set up". The setup is in [Deployment](guide/deployment.md)
+- A real paste from the clipboard was simulated with a script, not done by hand; a real phone has not been tried
+- Five an hour from one address: on Cloud Run each instance counts on its own, so with several instances a sender could get a few more
+
+---
+
 ## 2026-12-04 · A graph for a range of verses: measured, not built
 
 **What is asked for, and what was counted before anything is designed**

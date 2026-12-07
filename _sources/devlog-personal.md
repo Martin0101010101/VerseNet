@@ -6,6 +6,38 @@ I write these notes in Chinese mixed with English, the way I actually think. Thi
 
 ---
 
+## 2026-12-06 · Feedback sends a real email for the first time
+
+I meant to send through Gmail, but the app-password page said "not available for your account", because my account has no 2-Step Verification. I didn't want to turn that on just for this, so I switched to **Resend**: sign up, get an API key starting with `re_`, and not one line of code changes.
+
+**A trap I nearly fell into:** with Resend, `SMTP_USER` is the word `resend`, and when `FEEDBACK_FROM` is not set the code takes the sender from `SMTP_USER`, so every message would have been refused. The deployment guide didn't say this; now it does. Also, Resend's free plan **sends only to the address the account was made with**, which suits me, since it only ever goes to me.
+
+The lines in `.env` that aren't secrets were changed by Claude, without a single value shown; my address and the key I typed myself. I sent a test locally, and **I received it**. The first email that went through a real mail server.
+
+The same day `cloudrun.env.yaml` was changed the same way (I typed the key), the full check passed, and it was deployed. A test sent online answered `sent: true`, and **Feedback** is in the site's header.
+
+**Not done yet:** sending with a picture hasn't been tried for real.
+
+---
+
+## 2026-12-04 · Send feedback
+
+Partway into the range graph, I decided to set it aside for now ("let's not do this for now") and get **send feedback** in first. The range graph was finished and checked on all 1,255 chapters and books, but not committed, so Claude put the whole of it in a **git stash**; `git stash pop` brings it back later.
+
+**What I wanted is simple:** a reader fills in their email, writes a few lines, can add pictures (a screenshot, say), and it goes to my private email. But my address **must not be written in the page or the repository**, because both are public.
+
+**How it was done:**
+- My address and the account that sends are kept in **environment variables** (`.env` and `cloudrun.env.yaml`), like the database password. When they are not set, the form says "Feedback is not set up on this server yet" instead of failing.
+- Replying is easy: the email's **Reply-To** is the reader's address, so answering it answers them.
+- A public form draws robots, so the server checks everything: the email's form, the length, at most 3 pictures, at most 3 MB each, each picture judged a real PNG/JPEG/GIF/WebP by **its first bytes** (a program renamed `.png` is refused), at most 5 an hour from one address, and a hidden field that people cannot see and only robots fill in. Nothing is stored: sent and forgotten.
+- In the page: **Feedback** is in the header; on a phone it is at the end of **How it works**, because in the header it took a line of its own and pushed the search box down. A screenshot can be chosen as a file or simply **pasted with Ctrl+V**. A picture over 3 MB is made smaller in the browser rather than leaving the reader to shrink it, because a large screenshot is the usual case. The email carries a link to the page the reader was on, which I can open with one click.
+
+**Checked:** 13 new tests (with a stand-in mail server), 164 tests in all, 28 page checks. In the browser, against a local server that "sends" by writing the email to a file, the whole path was walked: the pasted screenshot, To, Reply-To and the page link were all right; a 24 MB picture went out as 1.45 MB; at phone width the form fits.
+
+**Not done yet:** **no real email has been sent.** That needs me to choose the sending account (Gmail with an app password, or a service like Resend), and I type the password in myself. Until then the site says "not set up".
+
+---
+
 ## 2026-12-04 · A graph for a passage, a chapter, a book: measured first, not built yet
 
 Talking with my professor yesterday, he raised the idea of something like a private workspace: the reader chooses a passage, or a chapter, or even a whole book (all of Genesis, say), and sees the nodes and connections in it. But showing all of them is too much, so an algorithm still has to choose. Later I want everyone to be able to have their own account. I think this is a very big piece of work. I also want a Send feedback form (email, a message, pictures that can be attached); that one is on the to-do list for now.

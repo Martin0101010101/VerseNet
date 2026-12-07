@@ -408,6 +408,7 @@ document.write(`
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-api-on-google-cloud-run">The API on Google Cloud Run</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback-mail-optional">Feedback mail (optional)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deploying-a-new-version">Deploying a new version</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-time-setup-already-done">One-time setup (already done)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#if-every-address-answers-503">If every address answers 503</a></li>
@@ -571,6 +572,27 @@ document.write(`
 <span class="nt">NEO4J_DATABASE</span><span class="p">:</span><span class="w"> </span><span class="s">"&lt;database&gt;"</span>
 </pre></div>
 </div>
+<section id="feedback-mail-optional">
+<h3>Feedback mail (optional)<a class="headerlink" href="#feedback-mail-optional" title="Permalink to this heading">#</a></h3>
+<p>“Send feedback” in the reader emails each message on. Until these are set, the form answers “Feedback is not set up on this server yet.” The recipient’s address lives only here, never in the page or the repository, which are public. Add them to <code class="docutils literal notranslate"><span class="pre">cloudrun.env.yaml</span></code> for the site, and to <code class="docutils literal notranslate"><span class="pre">.env</span></code> to try it locally:</p>
+<p>The site sends through <strong>Resend</strong> (resend.com):</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">FEEDBACK_TO</span><span class="p">:</span><span class="w"> </span><span class="s">"&lt;the</span><span class="nv"> </span><span class="s">address</span><span class="nv"> </span><span class="s">the</span><span class="nv"> </span><span class="s">Resend</span><span class="nv"> </span><span class="s">account</span><span class="nv"> </span><span class="s">was</span><span class="nv"> </span><span class="s">made</span><span class="nv"> </span><span class="s">with&gt;"</span>
+<span class="nt">FEEDBACK_FROM</span><span class="p">:</span><span class="w"> </span><span class="s">"VerseNet</span><span class="nv"> </span><span class="s">&lt;onboarding@resend.dev&gt;"</span>
+<span class="nt">SMTP_HOST</span><span class="p">:</span><span class="w"> </span><span class="s">"smtp.resend.com"</span>
+<span class="nt">SMTP_PORT</span><span class="p">:</span><span class="w"> </span><span class="s">"587"</span>
+<span class="nt">SMTP_USER</span><span class="p">:</span><span class="w"> </span><span class="s">"resend"</span>
+<span class="nt">SMTP_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="s">"&lt;a</span><span class="nv"> </span><span class="s">Resend</span><span class="nv"> </span><span class="s">API</span><span class="nv"> </span><span class="s">key,</span><span class="nv"> </span><span class="s">re_...&gt;"</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The key is made under <strong>API Keys → Create API Key</strong>, with <strong>Sending access</strong>. It is shown once.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">FEEDBACK_FROM</span></code> is required with Resend.</strong> Without it the sender would be <code class="docutils literal notranslate"><span class="pre">SMTP_USER</span></code>, which for Resend is the word <code class="docutils literal notranslate"><span class="pre">resend</span></code>, not an address, and the message is refused.</p></li>
+<li><p>Without a domain of its own, Resend’s free plan sends only from <code class="docutils literal notranslate"><span class="pre">onboarding&#64;resend.dev</span></code> and only <strong>to the address the account was made with</strong>, so <code class="docutils literal notranslate"><span class="pre">FEEDBACK_TO</span></code> must be that address. 100 a day, 3,000 a month.</p></li>
+<li><p>The first messages may land in spam; marking one “Not spam” fixes that.</p></li>
+</ul>
+<p>Gmail works as well: <code class="docutils literal notranslate"><span class="pre">SMTP_HOST:</span> <span class="pre">&quot;smtp.gmail.com&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">SMTP_USER</span></code> and <code class="docutils literal notranslate"><span class="pre">FEEDBACK_FROM</span></code> the Gmail address, <code class="docutils literal notranslate"><span class="pre">SMTP_PASSWORD</span></code> an app password. The account needs 2-Step Verification first; until it has it, myaccount.google.com/apppasswords answers “The setting you are looking for is not available for your account”.</p>
+<p>The reader’s address goes in <code class="docutils literal notranslate"><span class="pre">Reply-To</span></code>, so answering the email answers the reader.</p>
+</section>
 <section id="deploying-a-new-version">
 <h3>Deploying a new version<a class="headerlink" href="#deploying-a-new-version" title="Permalink to this heading">#</a></h3>
 <p>From the project root (the <code class="docutils literal notranslate"><span class="pre">.</span></code> in the command means “this folder”):</p>
@@ -685,6 +707,7 @@ document.write(`
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-api-on-google-cloud-run">The API on Google Cloud Run</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback-mail-optional">Feedback mail (optional)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deploying-a-new-version">Deploying a new version</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-time-setup-already-done">One-time setup (already done)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#if-every-address-answers-503">If every address answers 503</a></li>
