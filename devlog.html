@@ -403,6 +403,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#arc-diagram-the-cross-testament-button-is-now-new-old">2026-12-08 · Arc diagram: the cross-testament button is now “New → Old”</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-seven-slides-from-a-written-talk">2026-12-08 · The final presentation: seven slides, from a written talk</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-built-from-code-no-chinese-on-the-search-box">2026-12-07 · The final presentation, built from code; no Chinese on the search box</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback-the-first-real-email-through-resend">2026-12-06 · Send feedback: the first real email, through Resend</a></li>
@@ -442,6 +443,14 @@ document.write(`
 <p class="admonition-title">Note</p>
 <p>Entries before October 2026 were reconstructed from project notes and file history, so their dates are approximate.</p>
 </div>
+<hr class="docutils" />
+<section id="arc-diagram-the-cross-testament-button-is-now-new-old">
+<h2>2026-12-08 · Arc diagram: the cross-testament button is now “New → Old”<a class="headerlink" href="#arc-diagram-the-cross-testament-button-is-now-new-old" title="Permalink to this heading">#</a></h2>
+<p><strong>What was seen</strong>: Martin asked why the button said “Old → New”, when the New Testament is the newer one.</p>
+<p><strong>What it did</strong>: the arrow is the direction of the cross-reference, not of time. The button kept only references listed under an Old Testament verse that point to the New. Counted on the local database: <strong>42,954</strong> go Old → New and <strong>29,917</strong> go New → Old, so the other half, the New Testament pointing back to the Old (Matthew 27:35 → Psalm 22:18, as in the demo), could not be shown on its own.</p>
+<p><strong>Fix, as Martin chose</strong>: the button is now “New → Old” and shows only that direction (<code class="docutils literal notranslate"><span class="pre">arc_diagram.html</span></code>, filter <code class="docutils literal notranslate"><span class="pre">NT-OT</span></code>; <code class="docutils literal notranslate"><span class="pre">docs/features/arc-diagram.md</span></code>). Showing both directions under “Old ↔ New” was offered and not chosen.</p>
+<p><strong>Checked</strong>: on the local page, at 300 votes, 167 book pairs are drawn, exactly the New → Old pairs (194 go Old → New). 164 tests pass. <code class="docutils literal notranslate"><span class="pre">tools/check_all.py</span></code> on the local API: all checks passed (129 s). <strong>Deployed</strong> as revision <code class="docutils literal notranslate"><span class="pre">versenet-00031-tn5</span></code>; online, <code class="docutils literal notranslate"><span class="pre">/api/health</span></code> is ok and the button shows 157 book pairs, all New → Old (fewer than locally: the online copy keeps only cross-references with 3 or more votes). <code class="docutils literal notranslate"><span class="pre">check_all.py</span> <span class="pre">--online</span></code> was not run</p>
+</section>
 <hr class="docutils" />
 <section id="the-final-presentation-seven-slides-from-a-written-talk">
 <h2>2026-12-08 · The final presentation: seven slides, from a written talk<a class="headerlink" href="#the-final-presentation-seven-slides-from-a-written-talk" title="Permalink to this heading">#</a></h2>
@@ -1977,6 +1986,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#arc-diagram-the-cross-testament-button-is-now-new-old">2026-12-08 · Arc diagram: the cross-testament button is now “New → Old”</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-seven-slides-from-a-written-talk">2026-12-08 · The final presentation: seven slides, from a written talk</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-built-from-code-no-chinese-on-the-search-box">2026-12-07 · The final presentation, built from code; no Chinese on the search box</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback-the-first-real-email-through-resend">2026-12-06 · Send feedback: the first real email, through Resend</a></li>

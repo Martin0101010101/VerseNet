@@ -401,6 +401,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-arc-diagram-s-button-is-now-new-old">2026-12-08 · The arc diagram’s button is now “New → Old”</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-the-talk-first-then-seven-slides">2026-12-08 · The final presentation: the talk first, then seven slides</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-made-with-code-no-chinese-on-the-search-box">2026-12-07 · The final presentation, made with code; no Chinese on the search box</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback-sends-a-real-email-for-the-first-time">2026-12-06 · Feedback sends a real email for the first time</a></li>
@@ -465,6 +466,12 @@ document.write(`
 <h1>Personal log<a class="headerlink" href="#personal-log" title="Permalink to this heading">#</a></h1>
 <p>My own notes on the project: what was hard, what I got wrong first, and how the project got from one idea to the next. The <a class="reference internal" href="devlog.html"><span class="doc std std-doc">dev log</span></a> is the formal record, with the numbers.</p>
 <p>I write these notes in Chinese mixed with English, the way I actually think. This page is an English translation; the original is the <a class="reference internal" href="devlog-personal-zh.html"><span class="doc std std-doc">Chinese version</span></a>. Newest first.</p>
+<hr class="docutils" />
+<section id="the-arc-diagram-s-button-is-now-new-old">
+<h2>2026-12-08 · The arc diagram’s button is now “New → Old”<a class="headerlink" href="#the-arc-diagram-s-button-is-now-new-old" title="Permalink to this heading">#</a></h2>
+<p>I asked: why is the button “Old → New”? The New Testament is the newer one. It turned out the arrow isn’t time, it’s <strong>the direction of the cross-reference</strong>: the button only showed references listed under Old Testament verses that point to the New (42,954), and the 29,917 that point from the New back to the Old couldn’t be seen on their own, like Matthew 27:35 → Psalm 22:18 in the demo.</p>
+<p>I chose to <strong>change it to New → Old only</strong>: now the button shows just the New pointing back to the Old. Seen locally: at 300+ votes, 167 book pairs are drawn, exactly the New → Old ones. The full check passed (129 s) and it was deployed (revision <code class="docutils literal notranslate"><span class="pre">versenet-00031-tn5</span></code>). Online it draws 157 pairs, all New → Old; fewer than locally because the online copy keeps only references with 3+ votes.</p>
+</section>
 <hr class="docutils" />
 <section id="the-final-presentation-the-talk-first-then-seven-slides">
 <h2>2026-12-08 · The final presentation: the talk first, then seven slides<a class="headerlink" href="#the-final-presentation-the-talk-first-then-seven-slides" title="Permalink to this heading">#</a></h2>
@@ -1170,6 +1177,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-arc-diagram-s-button-is-now-new-old">2026-12-08 · The arc diagram’s button is now “New → Old”</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-the-talk-first-then-seven-slides">2026-12-08 · The final presentation: the talk first, then seven slides</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-made-with-code-no-chinese-on-the-search-box">2026-12-07 · The final presentation, made with code; no Chinese on the search box</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback-sends-a-real-email-for-the-first-time">2026-12-06 · Feedback sends a real email for the first time</a></li>

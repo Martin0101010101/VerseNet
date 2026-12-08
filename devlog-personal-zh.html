@@ -401,6 +401,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#arc-diagram-new-old">2026-12-08 · Arc diagram 的按钮改成 “New → Old”</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#presentation-7">2026-12-08 · 期末 presentation：先写讲稿，再做 7 页</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#presentation">2026-12-07 · 用代码做期末 presentation；搜索框不再有中文</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback">2026-12-06 · Feedback 第一次真的发出了邮件</a></li>
@@ -464,6 +465,12 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="id1">
 <h1>个人笔记 · 中文原文<a class="headerlink" href="#id1" title="Permalink to this heading">#</a></h1>
 <p>我的个人笔记原文，中文为主，夹着英文，是我平时想事情的方式：做的时候哪里难、一开始哪里想错了、这个 project 是怎么一步步长出来的。英文翻译在 <a class="reference internal" href="devlog-personal.html"><span class="doc std std-doc">Personal log</span></a>，正式记录在 <a class="reference internal" href="devlog.html"><span class="doc std std-doc">Dev log</span></a>。新的在前。</p>
+<hr class="docutils" />
+<section id="arc-diagram-new-old">
+<h2>2026-12-08 · Arc diagram 的按钮改成 “New → Old”<a class="headerlink" href="#arc-diagram-new-old" title="Permalink to this heading">#</a></h2>
+<p>我问：按钮为什么叫 “Old → New”？新约比旧约新。原来箭头不是时间，是 <strong>cross-reference 的方向</strong>：这个按钮只显示旧约经文的列表里指向新约的那些（42,954 条），新约指回旧约的 29,917 条不能单独看，比如 demo 里的 Matthew 27:35 → Psalm 22:18。</p>
+<p>我选了<strong>只改成 New → Old</strong>：现在这个按钮只显示新约指回旧约的。本地看过：300 票以上画出 167 对书，正好是 New → Old 那些。完整检查全过（129 秒），部署了（revision <code class="docutils literal notranslate"><span class="pre">versenet-00031-tn5</span></code>）。线上画出 157 对，也全是 New → Old；比本地少，是因为线上只留了 3 票以上的。</p>
+</section>
 <hr class="docutils" />
 <section id="presentation-7">
 <h2>2026-12-08 · 期末 presentation：先写讲稿，再做 7 页<a class="headerlink" href="#presentation-7" title="Permalink to this heading">#</a></h2>
@@ -1167,6 +1174,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#arc-diagram-new-old">2026-12-08 · Arc diagram 的按钮改成 “New → Old”</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#presentation-7">2026-12-08 · 期末 presentation：先写讲稿，再做 7 页</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#presentation">2026-12-07 · 用代码做期末 presentation；搜索框不再有中文</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback">2026-12-06 · Feedback 第一次真的发出了邮件</a></li>

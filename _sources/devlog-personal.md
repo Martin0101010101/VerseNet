@@ -6,6 +6,14 @@ I write these notes in Chinese mixed with English, the way I actually think. Thi
 
 ---
 
+## 2026-12-08 · The arc diagram's button is now "New → Old"
+
+I asked: why is the button "Old → New"? The New Testament is the newer one. It turned out the arrow isn't time, it's **the direction of the cross-reference**: the button only showed references listed under Old Testament verses that point to the New (42,954), and the 29,917 that point from the New back to the Old couldn't be seen on their own, like Matthew 27:35 → Psalm 22:18 in the demo.
+
+I chose to **change it to New → Old only**: now the button shows just the New pointing back to the Old. Seen locally: at 300+ votes, 167 book pairs are drawn, exactly the New → Old ones. The full check passed (129 s) and it was deployed (revision `versenet-00031-tn5`). Online it draws 157 pairs, all New → Old; fewer than locally because the online copy keeps only references with 3+ votes.
+
+---
+
 ## 2026-12-08 · The final presentation: the talk first, then seven slides
 
 The 9-slide deck was too busy. I asked Claude to **write the talk first, no slides yet**, in the seven parts the course asks for: title, vision, demo, what I accomplished, design norms, problems, future work, about 7 minutes. The talk is in `slides/script.md`, and at the end there is a section of **how things work, for the questions**: how `check_all.py` opens every node, how the nine are chosen, what AI did and did not do.

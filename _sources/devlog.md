@@ -10,6 +10,18 @@ Entries before October 2026 were reconstructed from project notes and file histo
 
 ---
 
+## 2026-12-08 · Arc diagram: the cross-testament button is now "New → Old"
+
+**What was seen**: Martin asked why the button said "Old → New", when the New Testament is the newer one.
+
+**What it did**: the arrow is the direction of the cross-reference, not of time. The button kept only references listed under an Old Testament verse that point to the New. Counted on the local database: **42,954** go Old → New and **29,917** go New → Old, so the other half, the New Testament pointing back to the Old (Matthew 27:35 → Psalm 22:18, as in the demo), could not be shown on its own.
+
+**Fix, as Martin chose**: the button is now "New → Old" and shows only that direction (`arc_diagram.html`, filter `NT-OT`; `docs/features/arc-diagram.md`). Showing both directions under "Old ↔ New" was offered and not chosen.
+
+**Checked**: on the local page, at 300 votes, 167 book pairs are drawn, exactly the New → Old pairs (194 go Old → New). 164 tests pass. `tools/check_all.py` on the local API: all checks passed (129 s). **Deployed** as revision `versenet-00031-tn5`; online, `/api/health` is ok and the button shows 157 book pairs, all New → Old (fewer than locally: the online copy keeps only cross-references with 3 or more votes). `check_all.py --online` was not run
+
+---
+
 ## 2026-12-08 · The final presentation: seven slides, from a written talk
 
 **What was done**
