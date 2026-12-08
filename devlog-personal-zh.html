@@ -473,7 +473,7 @@ document.write(`
 </ul>
 <p><strong>顺便纠正了一个数字：</strong> 一开始说 John 3:16 有”几百个”连接，一数是 <strong>84 个候选</strong>（80 节经文、3 个人、1 个事件），显示 9 个。</p>
 <p>演讲是全英文的，所以 PPT 里的中文全部拿掉了。网站搜索框的提示原来写着 “约 3:16”，也换成了 “Psalm 23”。中文引用跳转这个功能还在（第 1 轮加的），只是不在提示里显示了。</p>
-<p><strong>还没做：</strong> QR code 还没用手机扫过；备用 demo 视频还没录；Schuurman (2013) 要对照课本核实；部署后发现<strong>线上 John 3:16 显示 “9 of 68”</strong>，不是 84：线上 Aura 只留了 3 票以上的 cross-references。选出来的 9 个一样，但 PPT 上写 84，demo 时观众会看到 68，还没决定要不要按线上数据重新生成。</p>
+<p><strong>还没做：</strong> QR code 还没用手机扫过；备用 demo 视频还没录；Schuurman (2013) 要对照课本核实；部署后发现<strong>线上 John 3:16 显示 “9 of 68”</strong>，不是 84：线上 Aura 只留了 3 票以上的 cross-references。选出来的 9 个一样，但 PPT 上写 84，demo 时观众会看到 68，当晚我决定<strong>按线上数据重做</strong>：用 <code class="docutils literal notranslate"><span class="pre">fetch_data.py</span> <span class="pre">--online</span></code> 重新拿数据，代码里写死的 84 都改成从数据读，现在 PPT 写的是 68，和 demo 一样。</p>
 <p>当晚完整检查全过，部署了（revision <code class="docutils literal notranslate"><span class="pre">versenet-00030-6ts</span></code>）。</p>
 </section>
 <hr class="docutils" />

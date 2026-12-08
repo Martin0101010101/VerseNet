@@ -17,7 +17,7 @@ Tuesday is the 8-minute final presentation. I asked that **everything in the sli
 
 The talk is all in English, so every bit of Chinese came out of the slides. The search box's hint used to say "约 3:16"; now it says "Psalm 23". Going to a reference typed in Chinese still works (added in round 1); it just isn't in the hint.
 
-**Not done yet:** the QR code hasn't been scanned with a phone; the backup demo video isn't recorded; Schuurman (2013) needs checking against the book; after deploying I found that **online, John 3:16 shows "9 of 68"**, not 84: the online Aura copy keeps only cross-references with 3+ votes. The nine chosen are the same, but the slides say 84 and the audience would see 68 in the demo; whether to rebuild the slides from the live data isn't decided.
+**Not done yet:** the QR code hasn't been scanned with a phone; the backup demo video isn't recorded; Schuurman (2013) needs checking against the book; after deploying I found that **online, John 3:16 shows "9 of 68"**, not 84: the online Aura copy keeps only cross-references with 3+ votes. The nine chosen are the same, but the slides say 84 and the audience would see 68 in the demo; that evening I chose to **rebuild them from the live data**: `fetch_data.py --online` fetched it again, every 84 typed into the code now comes from the data, and the slides say 68, as the demo does.
 
 That evening the full check passed and it was deployed (revision `versenet-00030-6ts`).
 

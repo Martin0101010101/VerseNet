@@ -27,9 +27,10 @@ Entries before October 2026 were reconstructed from project notes and file histo
 - `tools/check_all.py` on the local API: all checks passed (102 s). **Deployed** as revision `versenet-00030-6ts` (`slides/` added to `.dockerignore`, so the deck stays out of the image); online, `/api/health` is ok and the page shows the new hint
 
 **Found after deploying: the slides and the live demo give different counts.** Online, John 3:16 shows "Showing 9 of **68**", not 84: the Aura copy keeps only cross-references with 3 or more votes (64 of the 80). The nine chosen are the same. The slides were drawn from the local database, so the audience would see 84 on a slide and 68 in the demo
+- **Fixed the same evening, as Martin chose**: `slides/data.json` fetched again from the live site (`fetch_data.py --online`), and the places where 84 was typed into `build_slides.py` (a caption, the Transparency card, two speaker notes) now read the count from the data. Rebuilt and looked at: "A verse has 68 connections", 64 verses, 3 people, 1 event; no "84" left in the slides or notes. The Neo4j box on slide 5 still gives the whole graph (343,555 cross-references), as the report does
 
 **Not done**
-- The slides still say 84; rebuilding them from the live site (`fetch_data.py --online`) is not decided. The QR code was not scanned with a phone. The backup video of the demo is not recorded. The citation on the norms slide (Schuurman, 2013) is still to be confirmed against the book. `check_all.py --online` was not run after this deploy
+- The QR code was not scanned with a phone. The backup video of the demo is not recorded. The citation on the norms slide (Schuurman, 2013) is still to be confirmed against the book. `check_all.py --online` was not run after this deploy
 
 ---
 
