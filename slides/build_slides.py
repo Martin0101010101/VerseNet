@@ -42,6 +42,9 @@ from pptx.util import Emu, Pt
 HERE = pathlib.Path(__file__).parent
 DATA = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
 OUT = HERE / "VerseNet-final.pptx"
+# John 3:16's counts, as the data (and the live demo) give them: never typed by hand
+TOTAL = DATA["john316"]["totalCandidates"]
+CAND = DATA["john316"]["candidates"]
 
 # ---------------------------------------------------------------- what the deck says
 
@@ -372,7 +375,7 @@ def slide_1_title(prs):
           f"Advisor: {ADVISOR}"], size=14, color="dark_text", spacing=3,
          name="Presenter")
     draw_chosen(sh, 10.05, 3.75, 1.85, 0.42, labels=False, center_d=0.85, light=True)
-    text(sh, 8.4, 6.3, 3.3, 0.3, "John 3:16 in VerseNet: 9 of 84 connections",
+    text(sh, 8.4, 6.3, 3.3, 0.3, f"John 3:16 in VerseNet: 9 of {TOTAL} connections",
          size=10, color="muted", align="center", name="Caption")
 
 
@@ -552,7 +555,7 @@ def slide_5_how(prs):
         ("Python · focus.py", "chooses, by a rule for each kind", "accent_tint", "accent",
          ["plain functions", "thresholds as constants", "unit tests, no database needed"]),
         ("The reader", "shows about 9", "panel", "ink",
-         ["each with its reason:", "“956 votes, cited both ways”", "“Showing 9 of 84”"]),
+         ["each with its reason:", "“956 votes, cited both ways”", f"“Showing 9 of {TOTAL}”"]),
     ]
     for i, (head, verb, fill, col, lines) in enumerate(stages):
         x = x0 + i * (bw + gap)
@@ -563,14 +566,14 @@ def slide_5_how(prs):
         text(sh, x + 0.25, y0 + 0.6, bw - 0.5, 0.35, verb, size=13, italic=True,
              color="ink2")
         text(sh, x + 0.25, y0 + 1.05, bw - 0.5, 1.0, lines, size=13, color="ink")
-    # 84 grey dots between Neo4j and Python, 9 coloured between Python and the reader
+    # one grey dot per candidate between Neo4j and Python, 9 coloured between Python and the reader
     g = sh.add_group_shape()
-    g.name = "84 candidates"
+    g.name = f"{TOTAL} candidates"
     gx = x0 + bw + 0.12
     for k in range(DATA["john316"]["totalCandidates"]):
         r, c = divmod(k, 12)
         dot(g.shapes, gx + c * 0.11 + 0.05, y0 + 0.55 + r * 0.11, 0.075, "muted")
-    text(sh, gx - 0.05, y0 + 1.45, 1.4, 0.5, ["84 candidates", "for John 3:16"],
+    text(sh, gx - 0.05, y0 + 1.45, 1.4, 0.5, [f"{TOTAL} candidates", "for John 3:16"],
          size=11, color="ink2", align="center")
     g = sh.add_group_shape()
     g.name = "9 chosen"
@@ -681,9 +684,9 @@ def slide_7_norms(prs):
     sh = s.shapes
     title(s, "Design norms shaped the decisions")
     norms = [
-        ("T", "Transparency", "Picking 9 of 84 is a judgment made for the reader",
+        ("T", "Transparency", f"Picking 9 of {TOTAL} is a judgment made for the reader",
          "Every node says why it was chosen; the rules and their numbers are on the page",
-         "“Showing 9 of 84 connections”"),
+         f"“Showing 9 of {TOTAL} connections”"),
         ("A", "Accuracy", "Data can state tradition as fact, and can be wrong",
          "Ranked by readers’ votes, not by me; writers labelled as tradition; 5 data faults found and repaired",
          "“traditionally attributed”"),
@@ -802,8 +805,8 @@ NOTES = [
     "0:00–0:10. Hi, I'm Martin. My project is VerseNet: a reader for the Bible that "
     "shows, beside the verse you read, the few connections that matter.",
     # 2
-    "0:10–1:00. Take John 3:16. In my graph it has 84 connections: 80 verses that readers "
-    "linked to it, three people, one event. On the left is all of them. Showing all of them "
+    f"0:10–1:00. Take John 3:16. On the site it has {TOTAL} connections: {CAND['cross_ref']} verses "
+    f"that readers linked to it, {CAND['person']} people, {CAND['event']} event. On the left is all of them. Showing all of them "
     "shows nothing. On the right is what VerseNet shows: nine, chosen by rules, and each one "
     "says why it is there. That is the vision: choose, and say why.",
     # 3
@@ -832,8 +835,8 @@ NOTES = [
     "tolerates typos. Beyond the criteria: I opened every person, place and event, 4,686 of "
     "them, through the API. None shows an empty graph.",
     # 7
-    "5:40–6:20. The norms shaped decisions. Transparency: picking nine of 84 is a judgment, "
-    "so every node says why, and the page says 'showing 9 of 84'. Accuracy: links are ranked "
+    f"5:40–6:20. The norms shaped decisions. Transparency: picking nine of {TOTAL} is a judgment, "
+    f"so every node says why, and the page says 'showing 9 of {TOTAL}'. Accuracy: links are ranked "
     "by readers' votes, not by me, and writers are called 'traditionally attributed'. "
     "Stewardship: every link opens the whole chapter. Privacy: no accounts, no cookies.",
     # 8

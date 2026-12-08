@@ -151,7 +151,7 @@ python tools/check_all.py --online                       # about 25 minutes
       **Sends through Resend**; `.env` and `cloudrun.env.yaml` both set, a test email received
       locally and `sent: true` online. `FEEDBACK_FROM` is required with Resend (see
       `docs/guide/deployment.md`). His address must never be written in the page or the repository.
-  - **Final presentation, 2026-12-08 (8 minutes)**: `slides/build_slides.py` makes `slides/VerseNet-final.pptx` from `slides/data.json` (`slides/fetch_data.py`). Built from the local data (John 3:16: 84 candidates); the live site shows 68. Deployed revision `versenet-00030-6ts` (2026-12-07): the search box hint has no Chinese.
+  - **Final presentation, 2026-12-08 (8 minutes)**: `slides/build_slides.py` makes `slides/VerseNet-final.pptx` from `slides/data.json` (`slides/fetch_data.py`). Built from the live site's data (`fetch_data.py --online`; John 3:16: 68 candidates, as the demo shows). Deployed revision `versenet-00030-6ts` (2026-12-07): the search box hint has no Chinese.
   - A real phone has never been tried. The narrow layout was only seen in 390-pixel frames on a laptop.
   - The claude.ai chat that holds the old Aura password was shared by link; Martin should unshare it.
   - `docs/report.md`, the project report, was rewritten on 2026-12-01 (the four success

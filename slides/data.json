@@ -1,14 +1,14 @@
 {
- "source": "http://127.0.0.1:8000",
+ "source": "https://versenet-657723931017.us-central1.run.app",
  "john316": {
   "text": "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
   "candidates": {
-   "cross_ref": 80,
+   "cross_ref": 64,
    "event": 1,
    "person": 3,
    "place": 0
   },
-  "totalCandidates": 84,
+  "totalCandidates": 68,
   "chosen": [
    {
     "type": "verse",
@@ -416,74 +416,6 @@
    {
     "osisRef": "Heb.5.5",
     "votes": 3
-   },
-   {
-    "osisRef": "Luke.9.35",
-    "votes": 2
-   },
-   {
-    "osisRef": "Ezek.2.1",
-    "votes": 2
-   },
-   {
-    "osisRef": "John.5.43",
-    "votes": 2
-   },
-   {
-    "osisRef": "Prov.8.24",
-    "votes": 2
-   },
-   {
-    "osisRef": "Rom.1.3",
-    "votes": 2
-   },
-   {
-    "osisRef": "Rom.5.15",
-    "votes": 2
-   },
-   {
-    "osisRef": "Matt.17.5",
-    "votes": 2
-   },
-   {
-    "osisRef": "Isa.55.4",
-    "votes": 2
-   },
-   {
-    "osisRef": "2Cor.1.19",
-    "votes": 2
-   },
-   {
-    "osisRef": "Matt.26.63",
-    "votes": 2
-   },
-   {
-    "osisRef": "Matt.27.43",
-    "votes": 2
-   },
-   {
-    "osisRef": "Mark.12.6",
-    "votes": 2
-   },
-   {
-    "osisRef": "Ps.40.10",
-    "votes": 1
-   },
-   {
-    "osisRef": "Prov.8.35",
-    "votes": 1
-   },
-   {
-    "osisRef": "Heb.1.6",
-    "votes": 1
-   },
-   {
-    "osisRef": "Heb.11.17",
-    "votes": 1
-   },
-   {
-    "osisRef": "1John.5.10",
-    "votes": 1
    }
   ]
  },
