@@ -31,7 +31,7 @@ The amber OT → NT arcs span the greatest distance and form the tall arches tha
 |---|---|
 | Book / verse toggle | Switch views |
 | Minimum votes slider | Re-fetch from Neo4j with the new threshold |
-| All / OT / NT / OT→NT | Filter by testament |
+| All / OT / NT / NT→OT | Filter by testament. NT→OT: cross-references listed under a New Testament verse that point to the Old (until 2026-12-08 the button was OT→NT, the other direction) |
 | Click a book | Show only that book's arcs |
 | Hover an arc | Books or verses and vote count |
 | Click an arc (book view) | Drill down to the top verse pairs |

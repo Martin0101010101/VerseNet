@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-08 · Arc diagram 的按钮改成 "New → Old"
+
+我问：按钮为什么叫 "Old → New"？新约比旧约新。原来箭头不是时间，是 **cross-reference 的方向**：这个按钮只显示旧约经文的列表里指向新约的那些（42,954 条），新约指回旧约的 29,917 条不能单独看，比如 demo 里的 Matthew 27:35 → Psalm 22:18。
+
+我选了**只改成 New → Old**：现在这个按钮只显示新约指回旧约的。本地看过：300 票以上画出 167 对书，正好是 New → Old 那些。完整检查全过（129 秒），部署了（revision `versenet-00031-tn5`）。线上画出 157 对，也全是 New → Old；比本地少，是因为线上只留了 3 票以上的。
+
+---
+
 ## 2026-12-08 · 期末 presentation：先写讲稿，再做 7 页
 
 9 页的 PPT 太复杂了。我让 Claude **先写讲稿，不做 PPT**，按课程要求的 7 项来：title、vision、demo、what I accomplished、design norms、problems、future work，大约 7 分钟。讲稿在 `slides/script.md`，最后还有一节**答问用的原理**：`check_all.py` 怎么打开每一个节点，9 个是怎么挑的，AI 做了什么、没做什么。

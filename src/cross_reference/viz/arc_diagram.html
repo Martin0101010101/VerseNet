@@ -81,7 +81,7 @@ svg { display:block; }
     <button class="btn active" data-f="all" onclick="setFilter('all',this)">All</button>
     <button class="btn" data-f="OT" onclick="setFilter('OT',this)">Old Testament</button>
     <button class="btn" data-f="NT" onclick="setFilter('NT',this)">New Testament</button>
-    <button class="btn" data-f="OT-NT" onclick="setFilter('OT-NT',this)">Old &rarr; New</button>
+    <button class="btn" data-f="NT-OT" onclick="setFilter('NT-OT',this)">New &rarr; Old</button>
   </div>
 </div>
 
@@ -183,7 +183,8 @@ function passes(fb, tb) {
   const ft = testament(fb), tt = testament(tb);
   if (filter === 'OT') return ft === 'OT' && tt === 'OT';
   if (filter === 'NT') return ft === 'NT' && tt === 'NT';
-  if (filter === 'OT-NT') return ft === 'OT' && tt === 'NT';
+  // A New Testament verse whose list points back to the Old (Matthew 27:35 -> Psalm 22:18).
+  if (filter === 'NT-OT') return ft === 'NT' && tt === 'OT';
   return true;
 }
 
