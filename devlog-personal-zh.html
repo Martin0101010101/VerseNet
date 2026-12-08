@@ -401,6 +401,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#presentation">2026-12-07 · 用代码做期末 presentation；搜索框不再有中文</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback">2026-12-06 · Feedback 第一次真的发出了邮件</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">2026-12-04 · 一段经文、一章、一卷书的图：先量，还没做</a></li>
@@ -462,6 +463,19 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="id1">
 <h1>个人笔记 · 中文原文<a class="headerlink" href="#id1" title="Permalink to this heading">#</a></h1>
 <p>我的个人笔记原文，中文为主，夹着英文，是我平时想事情的方式：做的时候哪里难、一开始哪里想错了、这个 project 是怎么一步步长出来的。英文翻译在 <a class="reference internal" href="devlog-personal.html"><span class="doc std std-doc">Personal log</span></a>，正式记录在 <a class="reference internal" href="devlog.html"><span class="doc std std-doc">Dev log</span></a>。新的在前。</p>
+<hr class="docutils" />
+<section id="presentation">
+<h2>2026-12-07 · 用代码做期末 presentation；搜索框不再有中文<a class="headerlink" href="#presentation" title="Permalink to this heading">#</a></h2>
+<p>周二是 8 分钟的期末 presentation。我要求 PPT <strong>每样东西都来自代码</strong>，不要 AI 生成的图片，这样以后好改。Claude 解释了 PowerPoint 和网页幻灯片的区别：两种都能用代码生成，但 PowerPoint 既能改代码重新生成，也能直接用鼠标改，所以选了 PowerPoint。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">slides/fetch_data.py</span></code>：从本地 API 拿<strong>真实数据</strong>（John 3:16 的 graph、Matthew 27:35、Ruth 到 David），存成 <code class="docutils literal notranslate"><span class="pre">data.json</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">slides/build_slides.py</span></code>：用 <code class="docutils literal notranslate"><span class="pre">python-pptx</span></code> 画出全部 9 页。图是 PowerPoint 自己的圆和线，结果是原生图表，QR code 是一个个小方块。数字都在顶部的 <code class="docutils literal notranslate"><span class="pre">NUMBERS</span></code> 里，要讲的话在 speaker notes 里。<strong>注意：在 PowerPoint 里手改过再重新生成，会被覆盖</strong></p></li>
+</ul>
+<p><strong>顺便纠正了一个数字：</strong> 一开始说 John 3:16 有”几百个”连接，一数是 <strong>84 个候选</strong>（80 节经文、3 个人、1 个事件），显示 9 个。</p>
+<p>演讲是全英文的，所以 PPT 里的中文全部拿掉了。网站搜索框的提示原来写着 “约 3:16”，也换成了 “Psalm 23”。中文引用跳转这个功能还在（第 1 轮加的），只是不在提示里显示了。</p>
+<p><strong>还没做：</strong> QR code 还没用手机扫过；备用 demo 视频还没录；Schuurman (2013) 要对照课本核实；部署后发现<strong>线上 John 3:16 显示 “9 of 68”</strong>，不是 84：线上 Aura 只留了 3 票以上的 cross-references。选出来的 9 个一样，但 PPT 上写 84，demo 时观众会看到 68，还没决定要不要按线上数据重新生成。</p>
+<p>当晚完整检查全过，部署了（revision <code class="docutils literal notranslate"><span class="pre">versenet-00030-6ts</span></code>）。</p>
+</section>
 <hr class="docutils" />
 <section id="feedback">
 <h2>2026-12-06 · Feedback 第一次真的发出了邮件<a class="headerlink" href="#feedback" title="Permalink to this heading">#</a></h2>
@@ -1136,6 +1150,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#presentation">2026-12-07 · 用代码做期末 presentation；搜索框不再有中文</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback">2026-12-06 · Feedback 第一次真的发出了邮件</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">2026-12-04 · 一段经文、一章、一卷书的图：先量，还没做</a></li>

@@ -403,6 +403,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-built-from-code-no-chinese-on-the-search-box">2026-12-07 · The final presentation, built from code; no Chinese on the search box</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback-the-first-real-email-through-resend">2026-12-06 · Send feedback: the first real email, through Resend</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-graph-for-a-range-of-verses-measured-not-built">2026-12-04 · A graph for a range of verses: measured, not built</a></li>
@@ -440,6 +441,34 @@ document.write(`
 <p class="admonition-title">Note</p>
 <p>Entries before October 2026 were reconstructed from project notes and file history, so their dates are approximate.</p>
 </div>
+<hr class="docutils" />
+<section id="the-final-presentation-built-from-code-no-chinese-on-the-search-box">
+<h2>2026-12-07 · The final presentation, built from code; no Chinese on the search box<a class="headerlink" href="#the-final-presentation-built-from-code-no-chinese-on-the-search-box" title="Permalink to this heading">#</a></h2>
+<p><strong>What was done</strong></p>
+<ul class="simple">
+<li><p><strong>The slides for the 8-minute final presentation (2026-12-08)</strong>, 9 slides, as a PowerPoint file made entirely by code, so it can be changed and rebuilt. Martin asked that nothing be a generated image</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">slides/fetch_data.py</span></code> asks the local API once and keeps the answers in <code class="docutils literal notranslate"><span class="pre">slides/data.json</span></code>: the focus graph of John 3:16, all its cross-references, Matthew 27:35 and the path from Ruth to David</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">slides/build_slides.py</span></code> draws every slide with <code class="docutils literal notranslate"><span class="pre">python-pptx</span></code>: the graphs as ordinary circles and lines (each named in the Selection Pane), the results as a native chart, the QR code as squares. The numbers are in one place (<code class="docutils literal notranslate"><span class="pre">NUMBERS</span></code>), the words to say in the speaker notes. <code class="docutils literal notranslate"><span class="pre">--render</span></code> exports each slide as PNG through PowerPoint, to look at them. Rebuilding overwrites changes made by hand in PowerPoint</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python-pptx</span></code> and <code class="docutils literal notranslate"><span class="pre">qrcode</span></code> were installed in <code class="docutils literal notranslate"><span class="pre">.venv</span></code> only for this; the API does not need them, so <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> was not changed. <code class="docutils literal notranslate"><span class="pre">slides/render/</span></code> is in <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code></p></li>
+</ul>
+</li>
+<li><p><strong>A number corrected on the way</strong>: the slides first said John 3:16 had “hundreds” of connections. Counted: <strong>84 candidates</strong> (80 cross-referenced verses, 3 people, 1 event), of which 9 are shown. The report’s vision says a verse “can have hundreds”; that is true of some verses, not of John 3:16</p></li>
+<li><p><strong>No Chinese in the deck</strong>, at Martin’s request (the talk is in English): “also in Chinese” and “和合本” were taken out</p></li>
+<li><p><strong>The search box no longer shows Chinese</strong>: its hint was “John 3:16, 约 3:16”; now “John 3:16, Psalm 23”. Typing a Chinese reference still works (since round 1, 2026-11-17); it is still described in “How it works” and in <a class="reference internal" href="features/reader.html"><span class="doc std std-doc">Reader</span></a></p></li>
+</ul>
+<p><strong>Checked</strong></p>
+<ul class="simple">
+<li><p>Every slide exported through PowerPoint and looked at, twice; faults fixed: lines drawn with the theme’s shadow, overlapping labels, a title broken over two lines, the Events bar too short to read (the chart now shows shares, labelled with counts). No Chinese character left in the slides or the notes (counted by a script)</p></li>
+<li><p>164 tests pass; the local page shows the new hint</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tools/check_all.py</span></code> on the local API: all checks passed (102 s). <strong>Deployed</strong> as revision <code class="docutils literal notranslate"><span class="pre">versenet-00030-6ts</span></code> (<code class="docutils literal notranslate"><span class="pre">slides/</span></code> added to <code class="docutils literal notranslate"><span class="pre">.dockerignore</span></code>, so the deck stays out of the image); online, <code class="docutils literal notranslate"><span class="pre">/api/health</span></code> is ok and the page shows the new hint</p></li>
+</ul>
+<p><strong>Found after deploying: the slides and the live demo give different counts.</strong> Online, John 3:16 shows “Showing 9 of <strong>68</strong>”, not 84: the Aura copy keeps only cross-references with 3 or more votes (64 of the 80). The nine chosen are the same. The slides were drawn from the local database, so the audience would see 84 on a slide and 68 in the demo</p>
+<p><strong>Not done</strong></p>
+<ul class="simple">
+<li><p>The slides still say 84; rebuilding them from the live site (<code class="docutils literal notranslate"><span class="pre">fetch_data.py</span> <span class="pre">--online</span></code>) is not decided. The QR code was not scanned with a phone. The backup video of the demo is not recorded. The citation on the norms slide (Schuurman, 2013) is still to be confirmed against the book. <code class="docutils literal notranslate"><span class="pre">check_all.py</span> <span class="pre">--online</span></code> was not run after this deploy</p></li>
+</ul>
+</section>
 <hr class="docutils" />
 <section id="send-feedback-the-first-real-email-through-resend">
 <h2>2026-12-06 · Send feedback: the first real email, through Resend<a class="headerlink" href="#send-feedback-the-first-real-email-through-resend" title="Permalink to this heading">#</a></h2>
@@ -1922,6 +1951,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-built-from-code-no-chinese-on-the-search-box">2026-12-07 · The final presentation, built from code; no Chinese on the search box</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback-the-first-real-email-through-resend">2026-12-06 · Send feedback: the first real email, through Resend</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-graph-for-a-range-of-verses-measured-not-built">2026-12-04 · A graph for a range of verses: measured, not built</a></li>

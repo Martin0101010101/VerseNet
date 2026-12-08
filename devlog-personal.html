@@ -401,6 +401,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-made-with-code-no-chinese-on-the-search-box">2026-12-07 · The final presentation, made with code; no Chinese on the search box</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback-sends-a-real-email-for-the-first-time">2026-12-06 · Feedback sends a real email for the first time</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-graph-for-a-passage-a-chapter-a-book-measured-first-not-built-yet">2026-12-04 · A graph for a passage, a chapter, a book: measured first, not built yet</a></li>
@@ -463,6 +464,19 @@ document.write(`
 <h1>Personal log<a class="headerlink" href="#personal-log" title="Permalink to this heading">#</a></h1>
 <p>My own notes on the project: what was hard, what I got wrong first, and how the project got from one idea to the next. The <a class="reference internal" href="devlog.html"><span class="doc std std-doc">dev log</span></a> is the formal record, with the numbers.</p>
 <p>I write these notes in Chinese mixed with English, the way I actually think. This page is an English translation; the original is the <a class="reference internal" href="devlog-personal-zh.html"><span class="doc std std-doc">Chinese version</span></a>. Newest first.</p>
+<hr class="docutils" />
+<section id="the-final-presentation-made-with-code-no-chinese-on-the-search-box">
+<h2>2026-12-07 · The final presentation, made with code; no Chinese on the search box<a class="headerlink" href="#the-final-presentation-made-with-code-no-chinese-on-the-search-box" title="Permalink to this heading">#</a></h2>
+<p>Tuesday is the 8-minute final presentation. I asked that <strong>everything in the slides come from code</strong>, no AI-generated pictures, so they are easy to change later. Claude explained the difference between a PowerPoint file and web slides: both can be made by code, but PowerPoint can be changed either in the code and rebuilt, or directly with the mouse, so we chose PowerPoint.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">slides/fetch_data.py</span></code>: takes <strong>real data</strong> from the local API (the graph of John 3:16, Matthew 27:35, Ruth to David) and keeps it in <code class="docutils literal notranslate"><span class="pre">data.json</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">slides/build_slides.py</span></code>: draws all 9 slides with <code class="docutils literal notranslate"><span class="pre">python-pptx</span></code>. The graphs are PowerPoint’s own circles and lines, the results a native chart, the QR code small squares. The numbers are all in <code class="docutils literal notranslate"><span class="pre">NUMBERS</span></code> at the top, what to say in the speaker notes. <strong>Careful: changes made by hand in PowerPoint are overwritten when it is rebuilt</strong></p></li>
+</ul>
+<p><strong>A number corrected on the way:</strong> at first the slides said John 3:16 had “hundreds” of connections. Counted, it is <strong>84 candidates</strong> (80 verses, 3 people, 1 event), and 9 are shown.</p>
+<p>The talk is all in English, so every bit of Chinese came out of the slides. The search box’s hint used to say “约 3:16”; now it says “Psalm 23”. Going to a reference typed in Chinese still works (added in round 1); it just isn’t in the hint.</p>
+<p><strong>Not done yet:</strong> the QR code hasn’t been scanned with a phone; the backup demo video isn’t recorded; Schuurman (2013) needs checking against the book; after deploying I found that <strong>online, John 3:16 shows “9 of 68”</strong>, not 84: the online Aura copy keeps only cross-references with 3+ votes. The nine chosen are the same, but the slides say 84 and the audience would see 68 in the demo; whether to rebuild the slides from the live data isn’t decided.</p>
+<p>That evening the full check passed and it was deployed (revision <code class="docutils literal notranslate"><span class="pre">versenet-00030-6ts</span></code>).</p>
+</section>
 <hr class="docutils" />
 <section id="feedback-sends-a-real-email-for-the-first-time">
 <h2>2026-12-06 · Feedback sends a real email for the first time<a class="headerlink" href="#feedback-sends-a-real-email-for-the-first-time" title="Permalink to this heading">#</a></h2>
@@ -1139,6 +1153,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-made-with-code-no-chinese-on-the-search-box">2026-12-07 · The final presentation, made with code; no Chinese on the search box</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback-sends-a-real-email-for-the-first-time">2026-12-06 · Feedback sends a real email for the first time</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-graph-for-a-passage-a-chapter-a-book-measured-first-not-built-yet">2026-12-04 · A graph for a passage, a chapter, a book: measured first, not built yet</a></li>

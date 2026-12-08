@@ -10,6 +10,29 @@ Entries before October 2026 were reconstructed from project notes and file histo
 
 ---
 
+## 2026-12-07 · The final presentation, built from code; no Chinese on the search box
+
+**What was done**
+- **The slides for the 8-minute final presentation (2026-12-08)**, 9 slides, as a PowerPoint file made entirely by code, so it can be changed and rebuilt. Martin asked that nothing be a generated image
+  - `slides/fetch_data.py` asks the local API once and keeps the answers in `slides/data.json`: the focus graph of John 3:16, all its cross-references, Matthew 27:35 and the path from Ruth to David
+  - `slides/build_slides.py` draws every slide with `python-pptx`: the graphs as ordinary circles and lines (each named in the Selection Pane), the results as a native chart, the QR code as squares. The numbers are in one place (`NUMBERS`), the words to say in the speaker notes. `--render` exports each slide as PNG through PowerPoint, to look at them. Rebuilding overwrites changes made by hand in PowerPoint
+  - `python-pptx` and `qrcode` were installed in `.venv` only for this; the API does not need them, so `requirements.txt` was not changed. `slides/render/` is in `.gitignore`
+- **A number corrected on the way**: the slides first said John 3:16 had "hundreds" of connections. Counted: **84 candidates** (80 cross-referenced verses, 3 people, 1 event), of which 9 are shown. The report's vision says a verse "can have hundreds"; that is true of some verses, not of John 3:16
+- **No Chinese in the deck**, at Martin's request (the talk is in English): "also in Chinese" and "和合本" were taken out
+- **The search box no longer shows Chinese**: its hint was "John 3:16, 约 3:16"; now "John 3:16, Psalm 23". Typing a Chinese reference still works (since round 1, 2026-11-17); it is still described in "How it works" and in [Reader](features/reader.md)
+
+**Checked**
+- Every slide exported through PowerPoint and looked at, twice; faults fixed: lines drawn with the theme's shadow, overlapping labels, a title broken over two lines, the Events bar too short to read (the chart now shows shares, labelled with counts). No Chinese character left in the slides or the notes (counted by a script)
+- 164 tests pass; the local page shows the new hint
+- `tools/check_all.py` on the local API: all checks passed (102 s). **Deployed** as revision `versenet-00030-6ts` (`slides/` added to `.dockerignore`, so the deck stays out of the image); online, `/api/health` is ok and the page shows the new hint
+
+**Found after deploying: the slides and the live demo give different counts.** Online, John 3:16 shows "Showing 9 of **68**", not 84: the Aura copy keeps only cross-references with 3 or more votes (64 of the 80). The nine chosen are the same. The slides were drawn from the local database, so the audience would see 84 on a slide and 68 in the demo
+
+**Not done**
+- The slides still say 84; rebuilding them from the live site (`fetch_data.py --online`) is not decided. The QR code was not scanned with a phone. The backup video of the demo is not recorded. The citation on the norms slide (Schuurman, 2013) is still to be confirmed against the book. `check_all.py --online` was not run after this deploy
+
+---
+
 ## 2026-12-06 · Send feedback: the first real email, through Resend
 
 **What was done**
