@@ -1,0 +1,590 @@
+{
+ "source": "http://127.0.0.1:8000",
+ "john316": {
+  "text": "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
+  "candidates": {
+   "cross_ref": 80,
+   "event": 1,
+   "person": 3,
+   "place": 0
+  },
+  "totalCandidates": 84,
+  "chosen": [
+   {
+    "type": "verse",
+    "id": "Rom.5.8",
+    "label": "Rom.5.8",
+    "reason": "956 votes, cited both ways",
+    "group": "cross_ref"
+   },
+   {
+    "type": "verse",
+    "id": "1John.4.9",
+    "label": "1John.4.9",
+    "reason": "678 votes, cited both ways",
+    "group": "cross_ref"
+   },
+   {
+    "type": "verse",
+    "id": "Rom.8.32",
+    "label": "Rom.8.32",
+    "reason": "489 votes, cited both ways",
+    "group": "cross_ref"
+   },
+   {
+    "type": "verse",
+    "id": "1John.4.19",
+    "label": "1John.4.19",
+    "reason": "342 votes, cited both ways",
+    "group": "cross_ref"
+   },
+   {
+    "type": "verse",
+    "id": "John.11.25",
+    "label": "John.11.25",
+    "reason": "438 votes",
+    "group": "cross_ref"
+   },
+   {
+    "type": "event",
+    "id": "Jesus and Nicodemus",
+    "label": "Jesus and Nicodemus",
+    "reason": "Described in 21 verses",
+    "group": "event"
+   },
+   {
+    "type": "person",
+    "id": "jesus_905",
+    "label": "Jesus",
+    "reason": "Named in 1,832 verses",
+    "group": "person"
+   },
+   {
+    "type": "person",
+    "id": "god_1324",
+    "label": "God",
+    "reason": "Named in 8,594 verses",
+    "group": "person"
+   },
+   {
+    "type": "person",
+    "id": "nicodemus_2204",
+    "label": "Nicodemus",
+    "reason": "Not named in this verse, took part in Jesus and Nicodemus",
+    "group": "person"
+   }
+  ],
+  "links": [
+   {
+    "source": "event:Jesus and Nicodemus",
+    "target": "person:jesus_905"
+   },
+   {
+    "source": "event:Jesus and Nicodemus",
+    "target": "person:nicodemus_2204"
+   },
+   {
+    "source": "person:jesus_905",
+    "target": "verse:1John.4.9"
+   },
+   {
+    "source": "person:jesus_905",
+    "target": "verse:John.11.25"
+   },
+   {
+    "source": "person:jesus_905",
+    "target": "verse:Rom.5.8"
+   },
+   {
+    "source": "person:jesus_905",
+    "target": "verse:Rom.8.32"
+   },
+   {
+    "source": "verse:1John.4.9",
+    "target": "verse:John.11.25"
+   },
+   {
+    "source": "verse:1John.4.9",
+    "target": "verse:Rom.5.8"
+   },
+   {
+    "source": "verse:1John.4.9",
+    "target": "verse:Rom.8.32"
+   }
+  ],
+  "everyCrossRef": [
+   {
+    "osisRef": "Rom.5.8",
+    "votes": 956
+   },
+   {
+    "osisRef": "1John.4.9",
+    "votes": 678
+   },
+   {
+    "osisRef": "Rom.8.32",
+    "votes": 489
+   },
+   {
+    "osisRef": "John.3.15",
+    "votes": 483
+   },
+   {
+    "osisRef": "John.11.25",
+    "votes": 438
+   },
+   {
+    "osisRef": "John.6.40",
+    "votes": 381
+   },
+   {
+    "osisRef": "John.3.36",
+    "votes": 364
+   },
+   {
+    "osisRef": "1John.4.19",
+    "votes": 342
+   },
+   {
+    "osisRef": "John.10.28",
+    "votes": 313
+   },
+   {
+    "osisRef": "1Tim.1.15",
+    "votes": 280
+   },
+   {
+    "osisRef": "Rom.5.10",
+    "votes": 258
+   },
+   {
+    "osisRef": "John.1.29",
+    "votes": 233
+   },
+   {
+    "osisRef": "2Thess.2.16",
+    "votes": 221
+   },
+   {
+    "osisRef": "2Cor.5.19",
+    "votes": 206
+   },
+   {
+    "osisRef": "Eph.2.4",
+    "votes": 198
+   },
+   {
+    "osisRef": "Matt.9.13",
+    "votes": 183
+   },
+   {
+    "osisRef": "Rev.1.5",
+    "votes": 168
+   },
+   {
+    "osisRef": "John.1.14",
+    "votes": 164
+   },
+   {
+    "osisRef": "Gen.22.12",
+    "votes": 162
+   },
+   {
+    "osisRef": "Titus.3.4",
+    "votes": 158
+   },
+   {
+    "osisRef": "Rom.5.8",
+    "votes": 157
+   },
+   {
+    "osisRef": "John.1.18",
+    "votes": 147
+   },
+   {
+    "osisRef": "Mark.12.6",
+    "votes": 136
+   },
+   {
+    "osisRef": "Luke.2.14",
+    "votes": 128
+   },
+   {
+    "osisRef": "Rom.8.32",
+    "votes": 78
+   },
+   {
+    "osisRef": "1John.4.9",
+    "votes": 51
+   },
+   {
+    "osisRef": "1Cor.2.9",
+    "votes": 47
+   },
+   {
+    "osisRef": "John.4.10",
+    "votes": 45
+   },
+   {
+    "osisRef": "1John.3.1",
+    "votes": 45
+   },
+   {
+    "osisRef": "1John.4.19",
+    "votes": 44
+   },
+   {
+    "osisRef": "Gen.22.2",
+    "votes": 41
+   },
+   {
+    "osisRef": "1John.3.16",
+    "votes": 41
+   },
+   {
+    "osisRef": "John.5.24",
+    "votes": 29
+   },
+   {
+    "osisRef": "1Tim.1.15",
+    "votes": 27
+   },
+   {
+    "osisRef": "Isa.9.6",
+    "votes": 22
+   },
+   {
+    "osisRef": "Matt.7.11",
+    "votes": 22
+   },
+   {
+    "osisRef": "1John.4.10",
+    "votes": 20
+   },
+   {
+    "osisRef": "John.3.15",
+    "votes": 19
+   },
+   {
+    "osisRef": "Gal.2.20",
+    "votes": 19
+   },
+   {
+    "osisRef": "Rom.8.39",
+    "votes": 18
+   },
+   {
+    "osisRef": "2Cor.9.15",
+    "votes": 18
+   },
+   {
+    "osisRef": "John.1.14",
+    "votes": 17
+   },
+   {
+    "osisRef": "Col.1.15",
+    "votes": 16
+   },
+   {
+    "osisRef": "John.1.29",
+    "votes": 15
+   },
+   {
+    "osisRef": "Ps.2.7",
+    "votes": 14
+   },
+   {
+    "osisRef": "Gal.4.4",
+    "votes": 14
+   },
+   {
+    "osisRef": "1John.4.14",
+    "votes": 14
+   },
+   {
+    "osisRef": "Heb.2.9",
+    "votes": 10
+   },
+   {
+    "osisRef": "Col.3.3",
+    "votes": 9
+   },
+   {
+    "osisRef": "Ps.36.7",
+    "votes": 8
+   },
+   {
+    "osisRef": "John.6.47",
+    "votes": 8
+   },
+   {
+    "osisRef": "Rom.5.1",
+    "votes": 8
+   },
+   {
+    "osisRef": "Heb.1.2",
+    "votes": 8
+   },
+   {
+    "osisRef": "Gen.22.12",
+    "votes": 7
+   },
+   {
+    "osisRef": "John.6.29",
+    "votes": 7
+   },
+   {
+    "osisRef": "2Thess.2.16",
+    "votes": 7
+   },
+   {
+    "osisRef": "Luke.2.14",
+    "votes": 7
+   },
+   {
+    "osisRef": "Deut.30.15",
+    "votes": 6
+   },
+   {
+    "osisRef": "John.1.18",
+    "votes": 6
+   },
+   {
+    "osisRef": "John.1.34",
+    "votes": 6
+   },
+   {
+    "osisRef": "John.6.51",
+    "votes": 6
+   },
+   {
+    "osisRef": "2Cor.5.18",
+    "votes": 6
+   },
+   {
+    "osisRef": "Prov.8.4",
+    "votes": 5
+   },
+   {
+    "osisRef": "Heb.2.3",
+    "votes": 5
+   },
+   {
+    "osisRef": "Luke.20.13",
+    "votes": 4
+   },
+   {
+    "osisRef": "John.7.29",
+    "votes": 4
+   },
+   {
+    "osisRef": "John.14.4",
+    "votes": 4
+   },
+   {
+    "osisRef": "Matt.21.37",
+    "votes": 4
+   },
+   {
+    "osisRef": "Luke.1.78",
+    "votes": 4
+   },
+   {
+    "osisRef": "Rev.2.18",
+    "votes": 4
+   },
+   {
+    "osisRef": "Ezek.47.9",
+    "votes": 3
+   },
+   {
+    "osisRef": "Zech.9.17",
+    "votes": 3
+   },
+   {
+    "osisRef": "Mark.1.1",
+    "votes": 3
+   },
+   {
+    "osisRef": "Mark.1.11",
+    "votes": 3
+   },
+   {
+    "osisRef": "Mark.9.7",
+    "votes": 3
+   },
+   {
+    "osisRef": "Heb.5.5",
+    "votes": 3
+   },
+   {
+    "osisRef": "Luke.9.35",
+    "votes": 2
+   },
+   {
+    "osisRef": "Ezek.2.1",
+    "votes": 2
+   },
+   {
+    "osisRef": "John.5.43",
+    "votes": 2
+   },
+   {
+    "osisRef": "Prov.8.24",
+    "votes": 2
+   },
+   {
+    "osisRef": "Rom.1.3",
+    "votes": 2
+   },
+   {
+    "osisRef": "Rom.5.15",
+    "votes": 2
+   },
+   {
+    "osisRef": "Matt.17.5",
+    "votes": 2
+   },
+   {
+    "osisRef": "Isa.55.4",
+    "votes": 2
+   },
+   {
+    "osisRef": "2Cor.1.19",
+    "votes": 2
+   },
+   {
+    "osisRef": "Matt.26.63",
+    "votes": 2
+   },
+   {
+    "osisRef": "Matt.27.43",
+    "votes": 2
+   },
+   {
+    "osisRef": "Mark.12.6",
+    "votes": 2
+   },
+   {
+    "osisRef": "Ps.40.10",
+    "votes": 1
+   },
+   {
+    "osisRef": "Prov.8.35",
+    "votes": 1
+   },
+   {
+    "osisRef": "Heb.1.6",
+    "votes": 1
+   },
+   {
+    "osisRef": "Heb.11.17",
+    "votes": 1
+   },
+   {
+    "osisRef": "1John.5.10",
+    "votes": 1
+   }
+  ]
+ },
+ "matt2735": {
+  "text": "And they crucified him, and parted his garments, casting lots: that it might be fulfilled which was spoken by the prophet, They parted my garments among them, and upon my vesture did they cast lots.",
+  "refs": [
+   {
+    "id": "Ps.22.18",
+    "reason": "29 votes, cited both ways",
+    "shared": [
+     "part",
+     "garments",
+     "cast",
+     "lots",
+     "vesture"
+    ]
+   },
+   {
+    "id": "Ps.22.16",
+    "reason": "18 votes, cited both ways",
+    "shared": []
+   },
+   {
+    "id": "Mark.15.24",
+    "reason": "9 votes, cited both ways",
+    "shared": [
+     "crucified",
+     "parted",
+     "garments",
+     "casting",
+     "lots"
+    ]
+   },
+   {
+    "id": "John.19.23",
+    "reason": "8 votes, cited both ways",
+    "shared": [
+     "crucified",
+     "garments",
+     "parts",
+     "part"
+    ]
+   },
+   {
+    "id": "Luke.23.34",
+    "reason": "5 votes, cited both ways",
+    "shared": [
+     "parted",
+     "cast",
+     "lots"
+    ]
+   },
+   {
+    "id": "Acts.4.10",
+    "reason": "5 votes",
+    "shared": [
+     "crucified"
+    ]
+   }
+  ]
+ },
+ "ruthDavid": {
+  "kind": "descent",
+  "title": "Line of descent",
+  "summary": "David descends from Ruth: 3 generations",
+  "length": 3,
+  "nodes": [
+   {
+    "type": "person",
+    "id": "ruth_2450",
+    "label": "Ruth"
+   },
+   {
+    "type": "person",
+    "id": "obed_2228",
+    "label": "Obed"
+   },
+   {
+    "type": "person",
+    "id": "jesse_903",
+    "label": "Jesse"
+   },
+   {
+    "type": "person",
+    "id": "david_994",
+    "label": "David"
+   }
+  ],
+  "steps": [
+   {
+    "rel": "PARENT_OF",
+    "text": "Mother of"
+   },
+   {
+    "rel": "PARENT_OF",
+    "text": "Father of"
+   },
+   {
+    "rel": "PARENT_OF",
+    "text": "Father of"
+   }
+  ]
+ }
+}

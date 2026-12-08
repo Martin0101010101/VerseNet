@@ -6,6 +6,23 @@ I write these notes in Chinese mixed with English, the way I actually think. Thi
 
 ---
 
+## 2026-12-07 · The final presentation, made with code; no Chinese on the search box
+
+Tuesday is the 8-minute final presentation. I asked that **everything in the slides come from code**, no AI-generated pictures, so they are easy to change later. Claude explained the difference between a PowerPoint file and web slides: both can be made by code, but PowerPoint can be changed either in the code and rebuilt, or directly with the mouse, so we chose PowerPoint.
+
+- `slides/fetch_data.py`: takes **real data** from the local API (the graph of John 3:16, Matthew 27:35, Ruth to David) and keeps it in `data.json`
+- `slides/build_slides.py`: draws all 9 slides with `python-pptx`. The graphs are PowerPoint's own circles and lines, the results a native chart, the QR code small squares. The numbers are all in `NUMBERS` at the top, what to say in the speaker notes. **Careful: changes made by hand in PowerPoint are overwritten when it is rebuilt**
+
+**A number corrected on the way:** at first the slides said John 3:16 had "hundreds" of connections. Counted, it is **84 candidates** (80 verses, 3 people, 1 event), and 9 are shown.
+
+The talk is all in English, so every bit of Chinese came out of the slides. The search box's hint used to say "约 3:16"; now it says "Psalm 23". Going to a reference typed in Chinese still works (added in round 1); it just isn't in the hint.
+
+**Not done yet:** the QR code hasn't been scanned with a phone; the backup demo video isn't recorded; Schuurman (2013) needs checking against the book; after deploying I found that **online, John 3:16 shows "9 of 68"**, not 84: the online Aura copy keeps only cross-references with 3+ votes. The nine chosen are the same, but the slides say 84 and the audience would see 68 in the demo; whether to rebuild the slides from the live data isn't decided.
+
+That evening the full check passed and it was deployed (revision `versenet-00030-6ts`).
+
+---
+
 ## 2026-12-06 · Feedback sends a real email for the first time
 
 I meant to send through Gmail, but the app-password page said "not available for your account", because my account has no 2-Step Verification. I didn't want to turn that on just for this, so I switched to **Resend**: sign up, get an API key starting with `re_`, and not one line of code changes.

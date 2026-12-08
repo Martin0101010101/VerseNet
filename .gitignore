@@ -38,3 +38,6 @@ tools/fix_*_added_*.json
 # Local leftovers
 _extractBio_fix.txt
 .pytest_cache/
+
+# Slide previews made by slides/build_slides.py --render
+slides/render/

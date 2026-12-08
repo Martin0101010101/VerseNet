@@ -4,6 +4,23 @@
 
 ---
 
+## 2026-12-07 · 用代码做期末 presentation；搜索框不再有中文
+
+周二是 8 分钟的期末 presentation。我要求 PPT **每样东西都来自代码**，不要 AI 生成的图片，这样以后好改。Claude 解释了 PowerPoint 和网页幻灯片的区别：两种都能用代码生成，但 PowerPoint 既能改代码重新生成，也能直接用鼠标改，所以选了 PowerPoint。
+
+- `slides/fetch_data.py`：从本地 API 拿**真实数据**（John 3:16 的 graph、Matthew 27:35、Ruth 到 David），存成 `data.json`
+- `slides/build_slides.py`：用 `python-pptx` 画出全部 9 页。图是 PowerPoint 自己的圆和线，结果是原生图表，QR code 是一个个小方块。数字都在顶部的 `NUMBERS` 里，要讲的话在 speaker notes 里。**注意：在 PowerPoint 里手改过再重新生成，会被覆盖**
+
+**顺便纠正了一个数字：** 一开始说 John 3:16 有"几百个"连接，一数是 **84 个候选**（80 节经文、3 个人、1 个事件），显示 9 个。
+
+演讲是全英文的，所以 PPT 里的中文全部拿掉了。网站搜索框的提示原来写着 "约 3:16"，也换成了 "Psalm 23"。中文引用跳转这个功能还在（第 1 轮加的），只是不在提示里显示了。
+
+**还没做：** QR code 还没用手机扫过；备用 demo 视频还没录；Schuurman (2013) 要对照课本核实；部署后发现**线上 John 3:16 显示 "9 of 68"**，不是 84：线上 Aura 只留了 3 票以上的 cross-references。选出来的 9 个一样，但 PPT 上写 84，demo 时观众会看到 68，还没决定要不要按线上数据重新生成。
+
+当晚完整检查全过，部署了（revision `versenet-00030-6ts`）。
+
+---
+
 ## 2026-12-06 · Feedback 第一次真的发出了邮件
 
 本来打算用 Gmail 发信，结果 app password 的页面说 "not available for your account"，因为我的账号没开两步验证。我不想为这个去开，就改用 **Resend**：注册一下，拿一个 `re_` 开头的 API key，代码一行都不用改。

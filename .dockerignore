@@ -15,6 +15,7 @@ notebooks/
 experiments/
 tests/
 tools/
+slides/
 src/cross_reference/data/
 src/cross_reference/scripts/
 src/cross_reference/cypher/
