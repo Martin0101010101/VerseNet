@@ -10,6 +10,25 @@ Entries before October 2026 were reconstructed from project notes and file histo
 
 ---
 
+## 2026-12-08 · The final presentation: seven slides, from a written talk
+
+**What was done**
+- **The talk was written first**, at Martin's request (the 9-slide deck was too busy): `slides/script.md`, seven parts in the order the course asks for (title, vision, demo, what I accomplished, design norms, problems, future work), about 7 minutes at 130 words a minute, with a section of answers for the questions afterwards (how `check_all.py` works, how the nine are chosen, what AI did and did not do)
+- Martin's changes to the talk: the vision says the project is **the Bible turned into a graph database**, and the reader is one way of looking at it; 68 is said only about John 3:16 (other verses have other counts); Trust is about where the cross-references come from (OpenBible.info's reader votes, pairs voted wrong left out); the problems are how the nine are chosen against famous names and how the base data was checked node by node
+- **`slides/build_slides.py` rewritten to seven slides**, same look, fewer words. The demo slide is a single link that opens John 3:16 on the live site (`/#John.3/verse/John.3.16`). **The speaker notes are now read from `script.md`**, so the talk has one source. The unused chart and the 68-dot pictures were removed
+- **The demo slide shows what the graph holds**, at Martin's request: one sentence and a picture of how the four kinds of node are joined (Verse names Person and Place, describes Event, cites other verses; Person has family, took part in Event, was born and died in Place), each line with its count from the local database (asked once with Cypher: 28,283 / 7,286 / 14,615 / 343,555 / 1,993 / 814 / 122). The talk gains about 20 seconds before the first click, so it now runs about 7:25
+- **The typo-forgiving search was taken out of the talk and slide 4**, at Martin's request; slide 4 now explains the two checks only. The talk runs about 7:10
+- **The design norms now come from the Calvin sheet** (Transparency, Trust, Stewardship), cited as Schuurman and VanderLeest in *Creation Regained* (2026) and *Shaping a Digital World*, ch. 4, which replaces the unconfirmed "Schuurman (2013)" on the slide
+
+**Checked**
+- Every slide exported through PowerPoint and looked at; fixed: the subtitle broke over two lines, the linked words took the theme's blue (the link is now on the shapes), the typo example wrapped
+- The demo link opened John 3:16 on the live site. 164 tests pass. Martin scanned the QR code with his phone: it works
+
+**Not done**
+- The report still names Accuracy and Privacy as norms, which are not on the Calvin sheet, and its Stewardship means something else: to be brought in line. No backup video of the demo (Martin's choice). `check_all.py --online` was still not run after the deploy of 2026-12-07
+
+---
+
 ## 2026-12-07 · The final presentation, built from code; no Chinese on the search box
 
 **What was done**

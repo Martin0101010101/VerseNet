@@ -1,20 +1,21 @@
 """
 Build the final presentation (CS 398, 2026-12-08, 8 minutes) as a PowerPoint file.
+Seven slides, the seven parts the course asks for, written from slides/script.md.
 
 Why this exists (2026-12-07):
     Every shape, word, chart and picture on every slide comes from this file, so the
     deck can be changed here and rebuilt. Nothing is a generated image: the graphs are
     drawn from slides/data.json (real answers of the API, see fetch_data.py) as
-    ordinary PowerPoint circles and lines, the chart is a native chart, and the QR code
+    ordinary PowerPoint circles and lines, and the QR code
     is drawn as small squares. In PowerPoint every element can still be clicked,
     moved and recoloured; each has a name in the Selection Pane (Home > Arrange >
     Selection Pane).
 
 How to change the deck:
     - A number: NUMBERS below. Each is used on every slide that shows it.
-    - Words on a slide: the function for that slide (slide_1_title ... slide_9_thanks).
+    - Words on a slide: the function for that slide (slide_1_title ... slide_7_thanks).
     - Colours and fonts: COLOR and FONT below.
-    - The speaker notes (what to say, and when): NOTES at the bottom.
+    - The speaker notes: they are read from slides/script.md, the talk itself.
     Then: python slides/build_slides.py   ->   slides/VerseNet-final.pptx
     Note: rebuilding overwrites changes made by hand in PowerPoint.
 
@@ -28,23 +29,20 @@ import json
 import math
 import pathlib
 import random
+import re
 import sys
 
 import qrcode
 from pptx import Presentation
-from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.util import Emu, Pt
 
+
 HERE = pathlib.Path(__file__).parent
 DATA = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
 OUT = HERE / "VerseNet-final.pptx"
-# John 3:16's counts, as the data (and the live demo) give them: never typed by hand
-TOTAL = DATA["john316"]["totalCandidates"]
-CAND = DATA["john316"]["candidates"]
 
 # ---------------------------------------------------------------- what the deck says
 
@@ -52,21 +50,12 @@ NUMBERS = {
     "nodes": "43,912",
     "relationships": "433,245",
     "cross_refs": "343,555",
-    "cross_refs_goal": "256,000+",
     "import_time": "7 s",
-    "focus_local": "0.05 s",
-    "focus_online": "0.96 s",
     "people": 3060, "places": 1217, "events": 409,
-    # "Does every node show something?" (report, Evaluation): nodes shown per graph
-    "shows": {            # 1–2 nodes, 3–6, 7 or more   (none shows nothing)
-        "People": (228, 1797, 1035),
-        "Places": (303, 651, 263),
-        "Events": (0, 108, 301),
-    },
-    "people_pairs_joined": "46%",
 }
 SITE = "https://versenet-657723931017.us-central1.run.app"
 SITE_SHORT = "versenet-657723931017.us-central1.run.app"
+DEMO_URL = SITE + "/#John.3/verse/John.3.16"     # the demo starts here
 REPO = "github.com/Martin0101010101/VerseNet"
 PRESENTER = "Xuchen (Martin) Liu"
 ADVISOR = "Professor Araújo"
@@ -220,7 +209,7 @@ def title(slide, words, sub=None):
 
 
 def page_number(slide, n, dark=False):
-    text(slide.shapes, W - 1.6, H - 0.42, 1.1, 0.25, f"{n} / 9", size=10,
+    text(slide.shapes, W - 1.6, H - 0.42, 1.1, 0.25, f"{n} / 7", size=10,
          color="muted", align="right", name="Page number")
 
 
@@ -302,37 +291,6 @@ def draw_chosen(shapes, cx, cy, radius, d, labels=True, label_w=1.85, center_d=N
     return g
 
 
-def draw_everything(shapes, cx, cy, rmin, rmax):
-    """Every candidate of John 3:16: each cross-referenced verse placed by its book's
-    order around the circle (Genesis at the top, clockwise), stronger links nearer;
-    plus the people and the event."""
-    g = shapes.add_group_shape()
-    g.name = "Every candidate of John 3:16"
-    best = {}
-    for c in DATA["john316"]["everyCrossRef"]:
-        best[c["osisRef"]] = max(best.get(c["osisRef"], 0), c["votes"])
-    top = math.log(max(best.values()) + 1)
-    pts = []
-    for osis, votes in best.items():
-        book, ch = osis.split(".")[0], int(osis.split(".")[1])
-        frac = (BOOKS.index(book) + min(ch, 50) / 52) / len(BOOKS)
-        a = -math.pi / 2 + 2 * math.pi * frac
-        r = rmax - (rmax - rmin) * math.log(votes + 1) / top
-        pts.append((cx + r * math.cos(a), cy + r * math.sin(a), "verse"))
-    others = DATA["john316"]["candidates"]
-    rnd = random.Random(316)
-    for kind in ("person", "event", "place"):
-        for _ in range(others.get(kind, 0)):
-            a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(rmin * 0.9, rmin * 1.4)
-            pts.append((cx + r * math.cos(a), cy + r * math.sin(a), kind))
-    for x, y, _ in pts:
-        seg(g.shapes, cx, cy, x, y, "spoke", 0.5)
-    for x, y, kind in pts:
-        dot(g.shapes, x, y, 0.09, TYPE_COLOR[kind])
-    dot(g.shapes, cx, cy, 0.3, "accent", name="John 3:16")
-    return g, len(pts)
-
-
 def draw_qr(shapes, data, x, y, size, dark="ink", light="white"):
     """A QR code drawn as squares (one rectangle per run of dark modules in a row)."""
     qr = qrcode.QRCode(border=2, error_correction=qrcode.constants.ERROR_CORRECT_M)
@@ -363,45 +321,18 @@ def draw_qr(shapes, data, x, y, size, dark="ink", light="white"):
 def slide_1_title(prs):
     s = new_slide(prs, dark=True)
     sh = s.shapes
-    text(sh, 0.8, 1.9, 6.6, 1.1, "VerseNet", size=66, bold=True, font="head",
+    text(sh, 0.8, 2.0, 6.6, 1.1, "VerseNet", size=66, bold=True, font="head",
          color="white", name="Title")
-    text(sh, 0.8, 3.05, 6.4, 1.0, "Choosing the few connections that matter, beside the verse you read",
+    text(sh, 0.8, 3.15, 7.9, 1.0, "The Bible as a graph database, and a reader on top of it",
          size=22, color="dark_text", name="Subtitle")
-    text(sh, 0.8, 4.35, 6.4, 0.35, "A visual Neo4j-based Bible knowledge network",
-         size=14, color="muted", italic=True)
     text(sh, 0.8, 5.55, 6.6, 0.9,
          [[{"text": PRESENTER, "bold": True, "color": "white"}],
           f"CS 398 Senior Project · Calvin University · {DATE}",
           f"Advisor: {ADVISOR}"], size=14, color="dark_text", spacing=3,
          name="Presenter")
     draw_chosen(sh, 10.05, 3.75, 1.85, 0.42, labels=False, center_d=0.85, light=True)
-    text(sh, 8.4, 6.3, 3.3, 0.3, f"John 3:16 in VerseNet: 9 of {TOTAL} connections",
-         size=10, color="muted", align="center", name="Caption")
-
-
-def slide_2_problem(prs):
-    s = new_slide(prs)
-    sh = s.shapes
-    j = DATA["john316"]
-    title(s, f"A verse has {j['totalCandidates']} connections. A reader needs a few")
-    # left: everything
-    g, count = draw_everything(sh, 3.35, 3.95, 0.75, 2.05)
-    text(sh, 0.4, 6.15, 5.9, 0.6,
-         [[{"text": "Everything", "bold": True}],
-          f"{count} candidates for John 3:16: {j['candidates']['cross_ref']} cross-referenced "
-          f"verses, {j['candidates']['person']} people, {j['candidates']['event']} event"],
-         size=13, color="ink2", align="center", name="Caption left")
-    arrow(sh, 5.75, 3.7, 0.55, 0.5, "line", name="Arrow")
-    # right: the nine
-    draw_chosen(sh, 9.7, 3.85, 1.45, 0.4)
-    text(sh, 7.3, 6.15, 5.2, 0.6,
-         [[{"text": "VerseNet", "bold": True, "color": "accent"}],
-          "9 chosen by rules, each with its reason"],
-         size=13, color="ink2", align="center", name="Caption right")
-    text(sh, 0.6, 1.12, 12.1, 0.4,
-         "Showing every connection shows nothing. VerseNet chooses, and says why.",
-         size=16, color="ink2", name="Subtitle")
-    page_number(s, 2)
+    text(sh, 8.4, 6.3, 3.3, 0.3, "John 3:16 in the reader", size=10, color="muted",
+         align="center", name="Caption")
 
 
 def glyph_arcs(sh, x, y, w, h):
@@ -418,20 +349,6 @@ def glyph_arcs(sh, x, y, w, h):
         polyline(sh, pts, "verse", 0.5)
 
 
-def glyph_list(sh, x, y, w, h):
-    for i, f in enumerate((0.9, 0.75, 0.95, 0.6, 0.85, 0.7)):
-        box(sh, x, y + i * h / 6 + 0.04, w * f, 0.07, "muted",
-            shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-
-
-def glyph_books(sh, x, y, w, h):
-    hs = (0.95, 0.8, 1.0, 0.7, 0.9, 0.85, 1.0, 0.75)
-    bw = w / len(hs)
-    for i, f in enumerate(hs):
-        box(sh, x + i * bw, y + h * (1 - f), bw - 0.04, h * f,
-            "ink2" if i % 2 else "muted")
-
-
 def glyph_focus(sh, x, y, w, h):
     cx, cy, r = x + w / 2, y + h / 2, h / 2 - 0.09
     kinds = ("verse", "verse", "person", "event", "verse", "place")
@@ -443,412 +360,328 @@ def glyph_focus(sh, x, y, w, h):
     dot(sh, cx, cy, 0.28, "accent")
 
 
-def slide_3_gap(prs):
+def glyph_chain(sh, x, y, w, h):
+    """Connect to…: four people joined in a line."""
+    n = 4
+    cy = y + h / 2
+    xs = [x + 0.2 + k * (w - 0.4) / (n - 1) for k in range(n)]
+    for a, b in zip(xs, xs[1:]):
+        seg(sh, a, cy, b, cy, "person", 1.5)
+    for k, px in enumerate(xs):
+        dot(sh, px, cy, 0.3 if k in (0, n - 1) else 0.22, "person", "white")
+
+
+def slide_2_vision(prs):
     s = new_slide(prs)
     sh = s.shapes
-    title(s, "Pictures show everything. Lists explain nothing",
-          "What a reader of one verse can use today")
-    cards = [
-        ("Arc pictures", "Harrison & Römhild (2007), viz.bible",
-         "Shows every link at once; cannot be asked about one verse", glyph_arcs),
-        ("Verse lists", "Bible Gateway, Blue Letter Bible, Bible Hub",
-         "Says which verses are related, not why, and does not rank them", glyph_list),
-        ("Study software", "Logos Bible Software",
-         "Deep, with a library of commentaries; about $10–20 a month", glyph_books),
-        ("VerseNet", "this project",
-         "A chosen few beside the text, each with its reason. Free", glyph_focus),
-    ]
-    cw, gap, x0, y0, ch = 2.85, 0.3, 0.6, 1.85, 4.75
-    for i, (name, who, verdict, glyph) in enumerate(cards):
-        x = x0 + i * (cw + gap)
-        mine = name == "VerseNet"
-        box(sh, x, y0, cw, ch, "accent_tint" if mine else "panel",
+    title(s, "The Bible as a graph", "The reader is one way to look at it")
+    # bottom: the graph database
+    bx, by, bw, bh = 0.6, 4.55, 12.13, 2.25
+    box(sh, bx, by, bw, bh, "verse_tint", shape=MSO_SHAPE.ROUNDED_RECTANGLE,
+        name="Graph database", radius=0.06)
+    text(sh, bx + 0.35, by + 0.3, 3.6, 0.45, "Graph database", size=20, bold=True,
+         font="head", color="verse")
+    text(sh, bx + 0.35, by + 0.8, 3.6, 0.7,
+         [f"{NUMBERS['nodes']} nodes", f"{NUMBERS['relationships']} relationships"],
+         size=14, color="ink2")
+    for i, kind in enumerate(("verse", "person", "place", "event")):
+        lx = bx + 0.35 + (i % 2) * 1.55
+        ly = by + 1.55 + (i // 2) * 0.3
+        dot(sh, lx + 0.08, ly + 0.12, 0.14, kind)
+        text(sh, lx + 0.25, ly, 1.2, 0.25, kind.capitalize(), size=11, color="ink2")
+    g = sh.add_group_shape()
+    g.name = "Nodes and relationships"
+    rnd = random.Random(44)
+    kinds = ["verse"] * 6 + ["person"] * 2 + ["place", "event"]
+    pts = [(rnd.uniform(bx + 4.3, bx + bw - 0.3), rnd.uniform(by + 0.25, by + bh - 0.25),
+            rnd.choice(kinds)) for _ in range(110)]
+    for i, (x1, y1, _) in enumerate(pts):
+        for x2, y2, _ in pts[i + 1:]:
+            if math.hypot(x1 - x2, y1 - y2) < 0.62:
+                seg(g.shapes, x1, y1, x2, y2, "spoke", 0.6)
+    for x, y, kind in pts:
+        dot(g.shapes, x, y, 0.12, kind)
+    # top: windows onto it
+    windows = [("The reader", "about nine, each with its reason", glyph_focus, True),
+               ("Arc diagram", "every cross-reference between books", glyph_arcs, False),
+               ("Connect to…", "how two nodes are joined", glyph_chain, False)]
+    ww, gap, wy, wh = 3.55, 0.75, 1.7, 2.35
+    x0 = (W - 3 * ww - 2 * gap) / 2
+    for i, (head, sub, glyph, mine) in enumerate(windows):
+        x = x0 + i * (ww + gap)
+        seg(sh, x + ww / 2, wy + wh, x + ww / 2, by, "accent" if mine else "spoke",
+            2 if mine else 1.25)
+        box(sh, x, wy, ww, wh, "accent_tint" if mine else "panel",
             "accent" if mine else "line", MSO_SHAPE.ROUNDED_RECTANGLE,
-            name=f"Card {name}", radius=0.05)
-        g = sh.add_group_shape()
-        g.name = f"Picture {name}"
-        glyph(g.shapes, x + 0.35, y0 + 0.35, cw - 0.7, 1.35)
-        text(sh, x + 0.3, y0 + 2.0, cw - 0.6, 0.4, name, size=19, bold=True, font="head",
-             color="accent" if mine else "ink")
-        text(sh, x + 0.3, y0 + 2.45, cw - 0.6, 0.55, who, size=12, color="muted",
-             italic=True)
-        text(sh, x + 0.3, y0 + 3.1, cw - 0.6, 1.4, verdict, size=15,
-             color="ink" if mine else "ink2", bold=mine)
-    page_number(s, 3)
+            name=f"Window {head}", radius=0.06)
+        pic = sh.add_group_shape()
+        pic.name = f"Picture {head}"
+        glyph(pic.shapes, x + 0.9, wy + 0.25, ww - 1.8, 1.05)
+        text(sh, x + 0.2, wy + 1.42, ww - 0.4, 0.4, head, size=18, bold=True, font="head",
+             color="accent" if mine else "ink", align="center")
+        text(sh, x + 0.2, wy + 1.85, ww - 0.4, 0.35, sub, size=12, color="ink2",
+             align="center")
+    page_number(s, 2)
 
 
-def slide_4_demo(prs):
+def loop(shapes, cx, cy, r, start, end, color, width=1.5, name=None):
+    """An arc (a self-link) of radius r around (cx, cy), from angle start to end (degrees)."""
+    pts = [(cx + r * math.cos(math.radians(start + (end - start) * t / 24)),
+            cy + r * math.sin(math.radians(start + (end - start) * t / 24))) for t in range(25)]
+    return polyline(shapes, pts, color, width, name)
+
+
+def slide_3_demo(prs):
     s = new_slide(prs, dark=True)
     sh = s.shapes
-    text(sh, 0.6, 0.42, 8, 0.8, "Live demo", size=40, bold=True, font="head",
+    text(sh, 0.8, 1.25, 6.2, 1.0, "Live demo", size=54, bold=True, font="head",
          color="white", name="Title")
-    text(sh, 0.6, 1.2, 12, 0.4, SITE_SHORT, size=16, color="muted", name="Address")
-    cw, gap, x0, y0, ch = 3.85, 0.3, 0.6, 2.0, 4.6
-    heads = ["John 3:16", "Matthew 27:35", "Connect to…"]
-    for i, head in enumerate(heads):
-        x = x0 + i * (cw + gap)
-        box(sh, x, y0, cw, ch, "dark_panel", shape=MSO_SHAPE.ROUNDED_RECTANGLE,
-            name=f"Step {i + 1}", radius=0.04)
-        n = dot(sh, x + 0.55, y0 + 0.55, 0.55, "accent", name=f"Step number {i + 1}")
-        fill_text(n.text_frame, str(i + 1), size=20, bold=True, color="white",
+    text(sh, 0.8, 2.45, 6.0, 1.3,
+         "Every verse is linked to the people and places it names and the event it "
+         "describes; people to their family and their events; verses to each other. "
+         "The reader walks these links from whatever you select.",
+         size=16, color="dark_text", name="What is inside")
+    b = box(sh, 0.8, 4.25, 6.0, 0.95, "accent", shape=MSO_SHAPE.ROUNDED_RECTANGLE,
+            name="Link to John 3:16", radius=0.2)
+    b.click_action.hyperlink.address = DEMO_URL
+    tf = b.text_frame
+    tf.margin_left = E(0.35)
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    # The link is on the shapes, not on the words: a linked word takes the theme's blue.
+    fill_text(tf, "Open John 3:16 in VerseNet  →", size=22, bold=True, color="white")
+    a = text(sh, 0.8, 5.35, 6.2, 0.3, DEMO_URL, size=11, color="muted", name="Address")
+    a.click_action.hyperlink.address = DEMO_URL
+    # right: what the graph holds, and how it is joined (counts from the database)
+    g = sh.add_group_shape()
+    g.name = "What the graph holds"
+    nodes = {"verse": (10.15, 3.75, 1.25), "event": (10.15, 1.45, 0.95),
+             "person": (8.35, 5.75, 0.95), "place": (11.95, 5.75, 0.95)}
+    edges = [("verse", "event", "describes", "14,615", 0.85, -0.05),     # label offsets: off the lines
+             ("verse", "person", "names", "28,283", 0.45, 0.3),
+             ("verse", "place", "names", "7,286", 0.62, -0.25),
+             ("person", "place", "born, died in", "122", 0.0, 0.22),
+             ("person", "event", "took part in", "814", -0.95, 0.0)]
+    for a_, b_, verb, n, dx, dy in edges:
+        (x1, y1, _), (x2, y2, _) = nodes[a_], nodes[b_]
+        seg(g.shapes, x1, y1, x2, y2, "muted", 1.5, name=f"{a_} {verb} {b_}")
+        mx, my = (x1 + x2) / 2 + dx, (y1 + y2) / 2 + dy
+        text(g.shapes, mx - 0.8, my - 0.22, 1.6, 0.45,
+             [[{"text": verb, "color": "dark_text"}], [{"text": n, "color": "muted", "size": 10}]],
+             size=11, align="center", anchor="middle", name=f"Label {verb}")
+    vx, vy, vd = nodes["verse"]
+    loop(g.shapes, vx + vd / 2 + 0.05, vy, 0.42, -150, 150, "verse", 1.75, "cross-references")
+    text(g.shapes, vx + vd / 2 + 0.55, vy - 0.25, 1.6, 0.5,
+         [[{"text": "cross-references", "color": "dark_text"}],
+          [{"text": NUMBERS["cross_refs"], "color": "muted", "size": 10}]], size=11,
+         anchor="middle", name="Label cross-references")
+    px, py, pd = nodes["person"]
+    loop(g.shapes, px - pd / 2 - 0.05, py, 0.36, 30, 330, "person", 1.75, "family")
+    text(g.shapes, px - pd / 2 - 1.55, py + 0.38, 1.4, 0.45,
+         [[{"text": "family", "color": "dark_text"}],
+          [{"text": "1,993", "color": "muted", "size": 10}]], size=11, align="right",
+         anchor="middle", name="Label family")
+    for kind, (x, y, d) in nodes.items():
+        c = dot(g.shapes, x, y, d, kind, "dark", name=kind.capitalize())
+        fill_text(c.text_frame, kind.capitalize(), size=15 if kind == "verse" else 13,
+                  bold=True, color="white", align="center")
+        c.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+        c.text_frame.word_wrap = False
+    page_number(s, 3, dark=True)
+
+
+def slide_4_accomplished(prs):
+    s = new_slide(prs)
+    sh = s.shapes
+    title(s, "What I built, and how it is checked")
+    layers = [   # top to bottom
+        ("Online, free", "Cloud Run and AuraDB, free tiers", "panel", "ink"),
+        ("Reader · Search · Arc diagram · Connect to", "one page, no build step", "panel", "ink"),
+        ("API and rules", "FastAPI; the rules in plain Python", "panel", "ink"),
+        ("Graph database", f"Neo4j, {NUMBERS['nodes']} nodes", "verse_tint", "verse"),
+        ("Import", f"open data → graph in {NUMBERS['import_time']}", "panel", "ink"),
+    ]
+    lx, ly, lw, lh, lg = 0.6, 1.55, 5.4, 0.78, 0.13
+    for i, (head, sub, fill, col) in enumerate(layers):
+        y = ly + i * (lh + lg)
+        box(sh, lx, y, lw, lh, fill, "line", MSO_SHAPE.ROUNDED_RECTANGLE,
+            name=f"Layer {head}", radius=0.12)
+        text(sh, lx + 0.25, y + 0.1, lw - 0.5, 0.33, head, size=15, bold=True, color=col)
+        text(sh, lx + 0.25, y + 0.42, lw - 0.5, 0.28, sub, size=12, color="ink2")
+    text(sh, lx, ly + 5 * (lh + lg) + 0.05, lw, 0.3,
+         "All four success criteria met at the stretch level", size=12, italic=True,
+         color="muted", name="Criteria")
+    cards = [
+        ("Two kinds of tests", "164 + 1",
+         "164 unit tests of the rules, no database, under a second; "
+         "and check_all.py, which uses the site as a reader would"),
+        ("It opens everything", f"{NUMBERS['people'] + NUMBERS['places'] + NUMBERS['events']:,}",
+         "people, places and events, from every link in all 1,189 chapters. It fails if a "
+         "graph is empty, a node has no reason, or a node shows twice. None does"),
+    ]
+    cx, cw, ch, cg = 6.55, 6.18, 2.2, 0.3
+    for i, (head, big, line) in enumerate(cards):
+        y = ly + i * (ch + cg)
+        box(sh, cx, y, cw, ch, "panel", "line", MSO_SHAPE.ROUNDED_RECTANGLE,
+            name=f"Card {head}", radius=0.08)
+        n = dot(sh, cx + 0.45, y + 0.45, 0.46, "accent", name=f"Number {i + 1}")
+        fill_text(n.text_frame, str(i + 1), size=16, bold=True, color="white",
                   align="center", font="head")
         n.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        text(sh, x + 1.0, y0 + 0.3, cw - 1.2, 0.55, head, size=18, bold=True,
-             color="white", anchor="middle")
-    # step 1: the two things to point at
-    chosen = {n["id"]: n for n in DATA["john316"]["chosen"]}
-    items = [chosen["Rom.5.8"], chosen["nicodemus_2204"], chosen["Jesus and Nicodemus"]]
-    for k, n in enumerate(items):
-        yy = y0 + 1.35 + k * 0.95
-        dot(sh, x0 + 0.5, yy + 0.17, 0.26, TYPE_COLOR[n["type"]])
-        text(sh, x0 + 0.8, yy, cw - 1.0, 0.8,
-             [[{"text": node_label(n), "bold": True, "color": "white"}],
-              short_reason(n)], size=14, color="dark_text")
-    # step 2: Psalm 22:18 and the words it shares
-    x = x0 + cw + gap
-    m = DATA["matt2735"]
-    ps = [r for r in m["refs"] if r["id"] == "Ps.22.18"][0]
-    text(sh, x + 0.35, y0 + 1.25, cw - 0.6, 0.7,
-         [[{"text": "→ " + pretty(ps["id"]), "bold": True, "color": "white"}],
-          ps["reason"]], size=14, color="dark_text")
-    text(sh, x + 0.35, y0 + 2.1, cw - 0.6, 0.3, "Words they share, marked on the page:",
-         size=12, color="muted")
-    cx, cy = x + 0.35, y0 + 2.5
-    for word in ps["shared"]:
-        ww = 0.22 + 0.105 * len(word)
-        if cx + ww > x + cw - 0.3:
-            cx, cy = x + 0.35, cy + 0.5
-        c = box(sh, cx, cy, ww, 0.38, "event", shape=MSO_SHAPE.ROUNDED_RECTANGLE,
-                name=f"Word {word}", radius=0.3)
-        fill_text(c.text_frame, word, size=13, bold=True, color="white", align="center")
-        c.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        cx += ww + 0.12
-    others = [pretty(r["id"]).split(" ")[0] for r in m["refs"]
-              if r["id"].split(".")[0] in ("Mark", "Luke", "John")]
-    text(sh, x + 0.35, y0 + 3.65, cw - 0.6, 0.7,
-         "and the same moment in " + ", ".join(others[:-1]) + " and " + others[-1],
-         size=13, color="dark_text")
-    # step 3: the line of descent
-    x = x0 + 2 * (cw + gap)
-    p = DATA["ruthDavid"]
-    for k, node in enumerate(p["nodes"]):
-        yy = y0 + 1.35 + k * 0.78
-        dot(sh, x + 0.55, yy + 0.2, 0.36, "person", name=node["label"])
-        text(sh, x + 0.9, yy + 0.02, 1.6, 0.36, node["label"], size=15, bold=True,
-             color="white", anchor="middle")
-        if k < len(p["steps"]):
-            seg(sh, x + 0.55, yy + 0.38, x + 0.55, yy + 0.78 + 0.02, "muted", 1.5)
-            text(sh, x + 0.9, yy + 0.43, 2.0, 0.3, p["steps"][k]["text"].lower(),
-                 size=11, color="muted", italic=True)
-    page_number(s, 4, dark=True)
+        text(sh, cx + 0.85, y + 0.18, 2.6, 0.55, head, size=15, bold=True, anchor="middle")
+        text(sh, cx + 2.9, y + 0.18, cw - 3.1, 0.55, big, size=20 if len(big) < 12 else 17,
+             bold=True, font="head",
+             color="verse", align="right", anchor="middle")
+        text(sh, cx + 0.85, y + 0.9, cw - 1.1, 1.1, line, size=15, color="ink2")
+    page_number(s, 4)
 
 
-def slide_5_how(prs):
+def slide_5_norms(prs):
     s = new_slide(prs)
     sh = s.shapes
-    title(s, "The database fetches candidates; Python chooses")
-    bw, gap, x0, y0, bh = 3.0, 1.55, 0.6, 1.5, 2.15
-    stages = [
-        ("Neo4j", "fetches candidates", "verse_tint", "verse",
-         [f"{NUMBERS['nodes']} nodes", f"{NUMBERS['relationships']} relationships",
-          f"{NUMBERS['cross_refs']} cross-references"]),
-        ("Python · focus.py", "chooses, by a rule for each kind", "accent_tint", "accent",
-         ["plain functions", "thresholds as constants", "unit tests, no database needed"]),
-        ("The reader", "shows about 9", "panel", "ink",
-         ["each with its reason:", "“956 votes, cited both ways”", f"“Showing 9 of {TOTAL}”"]),
-    ]
-    for i, (head, verb, fill, col, lines) in enumerate(stages):
-        x = x0 + i * (bw + gap)
-        box(sh, x, y0, bw, bh, fill, shape=MSO_SHAPE.ROUNDED_RECTANGLE,
-            name=f"Stage {head}", radius=0.06)
-        text(sh, x + 0.25, y0 + 0.18, bw - 0.5, 0.4, head, size=18, bold=True,
-             font="head", color=col)
-        text(sh, x + 0.25, y0 + 0.6, bw - 0.5, 0.35, verb, size=13, italic=True,
-             color="ink2")
-        text(sh, x + 0.25, y0 + 1.05, bw - 0.5, 1.0, lines, size=13, color="ink")
-    # one grey dot per candidate between Neo4j and Python, 9 coloured between Python and the reader
-    g = sh.add_group_shape()
-    g.name = f"{TOTAL} candidates"
-    gx = x0 + bw + 0.12
-    for k in range(DATA["john316"]["totalCandidates"]):
-        r, c = divmod(k, 12)
-        dot(g.shapes, gx + c * 0.11 + 0.05, y0 + 0.55 + r * 0.11, 0.075, "muted")
-    text(sh, gx - 0.05, y0 + 1.45, 1.4, 0.5, [f"{TOTAL} candidates", "for John 3:16"],
-         size=11, color="ink2", align="center")
-    g = sh.add_group_shape()
-    g.name = "9 chosen"
-    gx = x0 + 2 * bw + gap + 0.45
-    for k, n in enumerate(DATA["john316"]["chosen"]):
-        r, c = divmod(k, 3)
-        dot(g.shapes, gx + c * 0.24 + 0.1, y0 + 0.5 + r * 0.24, 0.17, TYPE_COLOR[n["type"]])
-    text(sh, gx - 0.4, y0 + 1.45, 1.4, 0.5, ["9 chosen", "by type quota"],
-         size=11, color="ink2", align="center")
-    # one rule per kind of node
-    rules = [
-        ("verse", "Verse", "Cross-references by readers’ votes, ×1.5 when each cites the other, at most 2 from one book"),
-        ("person", "Person", "Their events, family with the real relation word, the people named with them"),
-        ("place", "Place", "People scored by together × share, so Moses and Israel do not crowd out Rahab at Jericho"),
-        ("event", "Event", "Its people, the event before and after, its key verses and places"),
-    ]
-    text(sh, 0.6, 4.0, 12, 0.4, "Each kind of node has its own rule", size=18, bold=True,
-         font="head")
-    for i, (kind, name, rule) in enumerate(rules):
-        r, c = divmod(i, 2)
-        x, y = 0.6 + c * 6.2, 4.6 + r * 1.15
-        dot(sh, x + 0.2, y + 0.2, 0.32, kind, name=f"Rule dot {name}")
-        text(sh, x + 0.55, y, 5.4, 1.0,
-             [[{"text": name, "bold": True, "color": kind}], rule], size=14, color="ink")
-    page_number(s, 5)
-
-
-def slide_6_results(prs):
-    s = new_slide(prs)
-    sh = s.shapes
-    title(s, "All four success criteria met at the stretch level")
-    cards = [
-        ("1 · Database", NUMBERS["cross_refs"], 30,
-         f"cross-references, each with its votes (goal: {NUMBERS['cross_refs_goal']})"),
-        ("2 · Performance", NUMBERS["import_time"], 30,
-         f"to import 340,000 rows (goal: under 1 min). A focus graph: "
-         f"{NUMBERS['focus_local']} locally, {NUMBERS['focus_online']} online"),
-        ("3 · Visualization", "Arc diagram", 24,
-         "book and verse views, OT/NT filter, click to highlight, live API"),
-        ("4 · Search", "“shepard” → Shepherd", 18,
-         "every node type, typos, lines of scripture, references"),
-    ]
-    cw, chh, x0, y0, gap = 2.95, 2.4, 0.6, 1.55, 0.25
-    for i, (label, big, bigsize, desc) in enumerate(cards):
-        r, c = divmod(i, 2)
-        x, y = x0 + c * (cw + gap), y0 + r * (chh + gap)
-        box(sh, x, y, cw, chh, "panel", "line", MSO_SHAPE.ROUNDED_RECTANGLE,
-            name=f"Criterion {label}", radius=0.05)
-        text(sh, x + 0.22, y + 0.2, 1.7, 0.3, label, size=12, bold=True, color="muted")
-        b = box(sh, x + cw - 1.05, y + 0.18, 0.85, 0.3, "place",
-                shape=MSO_SHAPE.ROUNDED_RECTANGLE, name="Stretch badge", radius=0.5)
-        fill_text(b.text_frame, "STRETCH", size=9, bold=True, color="white", align="center")
-        b.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        text(sh, x + 0.22, y + 0.6, cw - 0.4, 0.6, big, size=bigsize, bold=True,
-             font="head", color="verse", anchor="middle")
-        text(sh, x + 0.22, y + 1.3, cw - 0.4, 1.0, desc, size=12, color="ink2")
-    # right: every node shows something (native chart)
-    total = NUMBERS["people"] + NUMBERS["places"] + NUMBERS["events"]
-    text(sh, 7.15, 1.55, 5.6, 0.4, "Beyond the criteria: every node shows something",
-         size=17, bold=True, font="head")
-    text(sh, 7.15, 1.98, 5.6, 0.35,
-         f"All {total:,} people, places and events opened: none shows an empty graph",
-         size=13, color="ink2")
-    cd = CategoryChartData()
-    cats = list(NUMBERS["shows"])
-    cd.categories = [f"{c} ({NUMBERS[c.lower()]:,})" for c in cats]
-    for k, name in enumerate(("1–2 nodes", "3–6 nodes", "7 or more")):
-        cd.add_series(name, [NUMBERS["shows"][c][k] for c in cats])
-    gf = sh.add_chart(XL_CHART_TYPE.BAR_STACKED_100, E(7.0), E(2.45), E(5.8), E(4.3), cd)
-    gf.name = "Chart: nodes shown per graph"
-    ch = gf.chart
-    ch.font.size = Pt(12)
-    ch.font.name = FONT["body"]
-    ch.font.color.rgb = rgb("ink2")
-    ch.has_legend = True
-    ch.legend.position = XL_LEGEND_POSITION.BOTTOM
-    ch.legend.include_in_layout = False
-    ch.category_axis.reverse_order = True
-    ch.category_axis.format.line.color.rgb = rgb("line")
-    ch.category_axis.has_major_gridlines = False
-    va = ch.value_axis
-    va.has_major_gridlines = True
-    va.major_gridlines.format.line.color.rgb = rgb("line")
-    va.format.line.fill.background()
-    va.tick_labels.font.size = Pt(10)
-    va.tick_labels.number_format = '0%'
-    va.tick_labels.number_format_is_linked = False
-    va.tick_labels.font.color.rgb = rgb("muted")
-    plot = ch.plots[0]
-    plot.gap_width = 60
-    plot.overlap = 100
-    for ser, fill, fc in zip(plot.series, ("D3DCE7", "8AA0BC", "3D5A80"),
-                             ("ink", "white", "white")):
-        ser.format.fill.solid()
-        ser.format.fill.fore_color.rgb = rgb(fill)
-        ser.data_labels.show_value = True
-        ser.data_labels.number_format = '#,##0;;;'      # hide zeros
-        ser.data_labels.number_format_is_linked = False
-        ser.data_labels.position = XL_LABEL_POSITION.CENTER
-        ser.data_labels.font.size = Pt(11)
-        ser.data_labels.font.bold = True
-        ser.data_labels.font.color.rgb = rgb(fc)
-    page_number(s, 6)
-
-
-def slide_7_norms(prs):
-    s = new_slide(prs)
-    sh = s.shapes
-    title(s, "Design norms shaped the decisions")
+    title(s, "How the design norms shaped it")
     norms = [
-        ("T", "Transparency", f"Picking 9 of {TOTAL} is a judgment made for the reader",
-         "Every node says why it was chosen; the rules and their numbers are on the page",
-         f"“Showing 9 of {TOTAL} connections”"),
-        ("A", "Accuracy", "Data can state tradition as fact, and can be wrong",
-         "Ranked by readers’ votes, not by me; writers labelled as tradition; 5 data faults found and repaired",
-         "“traditionally attributed”"),
-        ("S", "Stewardship", "A link out of context can make a verse say what it does not",
-         "Every connection opens the whole chapter; the graph shows, it does not interpret",
-         "“the whole chapter, never an excerpt”"),
-        ("P", "Privacy", "What someone searches for in Scripture is personal",
-         "No accounts and no cookies; only the last place read, in the reader’s browser",
-         "“no accounts, no cookies”"),
+        ("T", "Transparency",
+         "Every node says why it was chosen; every graph says how many it chose from",
+         "A hidden filter: the few shown look like the meaning of the verse"),
+        ("T", "Trust",
+         "Cross-references from OpenBible.info, voted on by readers; pairs voted wrong left out, the rest ranked by votes",
+         "Which verses are linked would be my opinion"),
+        ("S", "Stewardship",
+         "Free to use, on free services; a few chosen links, not a wall of them",
+         "Cost keeps out students and pastors; a wall of links wastes their time"),
     ]
-    cw, gap, x0, y0, ch = 2.85, 0.3, 0.6, 1.5, 4.25
-    for i, (letter, name, risk, so, quote) in enumerate(norms):
+    cw, gap, x0, y0, ch = 3.85, 0.29, 0.6, 1.5, 4.5
+    for i, (letter, name, did, without) in enumerate(norms):
         x = x0 + i * (cw + gap)
         box(sh, x, y0, cw, ch, "panel", "line", MSO_SHAPE.ROUNDED_RECTANGLE,
             name=f"Norm {name}", radius=0.05)
-        c = dot(sh, x + 0.55, y0 + 0.6, 0.56, "accent", name=f"Icon {name}")
-        fill_text(c.text_frame, letter, size=20, bold=True, color="white",
+        c = dot(sh, x + 0.6, y0 + 0.6, 0.6, "accent", name=f"Icon {name}")
+        fill_text(c.text_frame, letter, size=22, bold=True, color="white",
                   font="head", align="center")
         c.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        text(sh, x + 0.95, y0 + 0.35, cw - 1.05, 0.5, name, size=18, bold=True,
+        text(sh, x + 1.05, y0 + 0.35, cw - 1.2, 0.5, name, size=21, bold=True,
              font="head", anchor="middle")
-        text(sh, x + 0.27, y0 + 1.15, cw - 0.5, 1.15,
-             [[{"text": "RISK  ", "bold": True, "color": "muted", "size": 10}, risk]],
-             size=13, color="ink2")
-        text(sh, x + 0.27, y0 + 2.15, cw - 0.5, 1.3,
-             [[{"text": "SO  ", "bold": True, "color": "accent", "size": 10}, so]],
-             size=13, color="ink")
-        q = box(sh, x + 0.22, y0 + ch - 0.85, cw - 0.44, 0.6, "white", "line",
-                MSO_SHAPE.ROUNDED_RECTANGLE, name=f"Example {name}", radius=0.2)
-        fill_text(q.text_frame, quote, size=12, italic=True, color="ink2", align="center")
-        q.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        q.text_frame.word_wrap = True
-    text(sh, 0.6, 6.0, 12, 0.3, "Norms from Shaping a Digital World (Schuurman, 2013)",
-         size=11, color="muted", italic=True, name="Source")
-    page_number(s, 7)
+        text(sh, x + 0.3, y0 + 1.2, cw - 0.6, 0.3, "WHAT I DID", size=10, bold=True,
+             color="muted")
+        text(sh, x + 0.3, y0 + 1.5, cw - 0.6, 1.5, did, size=15, color="ink")
+        seg(sh, x + 0.3, y0 + 3.05, x + cw - 0.3, y0 + 3.05, "line", 1)
+        text(sh, x + 0.3, y0 + 3.2, cw - 0.6, 0.3, "WITHOUT IT", size=10, bold=True,
+             color="accent")
+        text(sh, x + 0.3, y0 + 3.5, cw - 0.6, 0.95, without, size=14, italic=True,
+             color="ink2")
+    text(sh, 0.6, 6.3, 12, 0.3,
+         "Norms from Schuurman and VanderLeest, in Creation Regained (Dordt Press, 2026); "
+         "Shaping a Digital World, ch. 4", size=11, color="muted", italic=True, name="Source")
+    page_number(s, 5)
 
 
-def slide_8_problems(prs):
+def slide_6_problems(prs):
     s = new_slide(prs)
     sh = s.shapes
-    title(s, "What went wrong, and what is still open")
-    text(sh, 0.6, 1.45, 6, 0.4, "Solved by measuring all the data", size=18, bold=True,
-         font="head", color="place")
-    probs = [
-        ("Famous names crowded out the rest", "Moses ranked above Rahab at Jericho",
-         "A rule for each kind of node: a place scores people by together × share"),
-        ("Faults in the base data", "273 places never linked to their verses; every death place a copy of the birth place",
-         "Ask one question of every node (check_all.py); 5 repair scripts with backups"),
-        ("The site was down for 9 days", "The billing account closed and the free database paused",
-         "Found the cause, restored it; a daily keep-alive request"),
-    ]
-    for i, (head, seen, fix) in enumerate(probs):
-        y = 2.0 + i * 1.6
-        n = dot(sh, 0.85, y + 0.22, 0.42, "place", name=f"Problem {i + 1}")
-        fill_text(n.text_frame, str(i + 1), size=15, bold=True, color="white", align="center")
+    title(s, "Problems, and how I overcame them")
+    pw, gap, x0, y0, ph = 5.9, 0.33, 0.6, 1.5, 5.0
+    heads = [("Famous names win everywhere",
+              "God is named in 8,587 verses, Jesus in over 1,800. At Jericho, Moses came above Rahab."),
+             ("Faults in the base data",
+              "Every death place a copy of the birth place; 273 places with no verses.")]
+    for i, (head, seen) in enumerate(heads):
+        x = x0 + i * (pw + gap)
+        box(sh, x, y0, pw, ph, "panel", "line", MSO_SHAPE.ROUNDED_RECTANGLE,
+            name=f"Problem {i + 1}", radius=0.04)
+        n = dot(sh, x + 0.5, y0 + 0.5, 0.46, "accent", name=f"Number {i + 1}")
+        fill_text(n.text_frame, str(i + 1), size=16, bold=True, color="white",
+                  align="center", font="head")
         n.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        text(sh, 1.3, y, 5.3, 1.5,
-             [[{"text": head, "bold": True, "size": 15}],
-              [{"text": seen, "color": "ink2"}],
-              [{"text": "→ ", "bold": True, "color": "place"}, {"text": fix}]],
-             size=13, spacing=2)
-    # right: open
-    px, py, pw, ph = 7.0, 1.45, 5.75, 5.4
-    box(sh, px, py, pw, ph, "verse_tint", shape=MSO_SHAPE.ROUNDED_RECTANGLE,
-        name="Open question panel", radius=0.04)
-    text(sh, px + 0.35, py + 0.25, pw - 0.7, 0.4, "Still open", size=18, bold=True,
-         font="head", color="verse")
-    text(sh, px + 0.35, py + 0.7, pw - 0.7, 0.55, "Is the picture better than the list?",
-         size=22, italic=True, font="head")
-    text(sh, px + 0.35, py + 1.35, pw - 0.7, 0.35,
-         "Give each kind of node an axis, so a line’s length means something:",
-         size=13, color="ink2")
-    axes = [("verse", "Verse", "order of the Bible"), ("event", "Event", "time"),
-            ("place", "Place", "map"), ("person", "Person", "generations")]
-    for i, (kind, name, axis) in enumerate(axes):
-        y = py + 1.95 + i * 0.5
-        dot(sh, px + 0.55, y + 0.15, 0.24, kind)
-        text(sh, px + 0.8, y, 1.0, 0.3, name, size=14, bold=True, color=kind)
-        seg(sh, px + 1.85, y + 0.15, px + 3.0, y + 0.15, kind, 1.5)
-        for t in range(4):
-            seg(sh, px + 1.85 + t * 0.38, y + 0.08, px + 1.85 + t * 0.38, y + 0.22, kind, 1)
-        text(sh, px + 3.15, y, 2.3, 0.3, axis, size=14)
-    text(sh, px + 0.35, py + 4.1, pw - 0.7, 1.2,
-         [[{"text": "Next: ", "bold": True}, "a test with 5–8 readers, list against picture"],
-          [{"text": "Also: ", "bold": True},
-           "the missing events (the passion, the resurrection); a Chinese translation beside the English"]],
-         size=13, spacing=6)
-    page_number(s, 8)
+        text(sh, x + 0.9, y0 + 0.25, pw - 1.1, 0.5, head, size=19, bold=True, font="head",
+             anchor="middle")
+        text(sh, x + 0.3, y0 + 0.95, pw - 0.6, 0.75, seen, size=14, color="ink2")
+        text(sh, x + 0.3, y0 + 1.8, pw - 0.6, 0.35, "→  " + ("A rule for each kind of node"
+             if i == 0 else "Ask one question of every node"), size=16, bold=True,
+             color="accent")
+    # 1: the nine slots of a verse, and the place score
+    x = x0
+    text(sh, x + 0.3, y0 + 2.4, pw - 0.6, 0.3, "A verse fills nine slots by quota",
+         size=12, color="muted")
+    slots = [("verse", 4, "cross-references"), ("event", 2, "events"),
+             ("person", 2, "people"), ("place", 1, "place")]
+    sx, sy, sz, sg = x + 0.3, y0 + 2.8, 0.5, 0.08
+    k = 0
+    for kind, count, label in slots:
+        start = sx + k * (sz + sg)
+        for _ in range(count):
+            box(sh, sx + k * (sz + sg), sy, sz, sz, kind, shape=MSO_SHAPE.ROUNDED_RECTANGLE,
+                name=f"Slot {label}", radius=0.15)
+            k += 1
+        end = sx + k * (sz + sg) - sg
+        text(sh, start - 0.15, sy + sz + 0.06, end - start + 0.3, 0.45,
+             [str(count), label], size=10, color=kind, align="center", bold=True)
+    text(sh, x + 0.3, y0 + 3.95, pw - 0.6, 0.9,
+         [[{"text": "At a place: ", "bold": True},
+           "a person scores by how much of their own story happens there. Rahab comes first."]],
+         size=13, color="ink")
+    # 2: the loop that found and fixed the faults
+    x = x0 + pw + gap
+    steps = ["A check asks every node", "A repair script: preview, backup, safe to run twice",
+             "The full check runs again"]
+    for k, step in enumerate(steps):
+        y = y0 + 2.4 + k * 0.72
+        b = box(sh, x + 0.3, y, pw - 0.6, 0.55, "white", "line",
+                MSO_SHAPE.ROUNDED_RECTANGLE, name=f"Step {k + 1}", radius=0.2)
+        b.text_frame.margin_left = E(0.2)
+        fill_text(b.text_frame, step, size=13.5, color="ink")
+        b.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+    text(sh, x + 0.3, y0 + 4.6 - 0.05, pw - 0.6, 0.35,
+         "AI helped write the checks; the answers are counted, not guessed",
+         size=12, italic=True, color="muted")
+    page_number(s, 6)
 
 
-def slide_9_thanks(prs):
+def slide_7_thanks(prs):
     s = new_slide(prs, dark=True)
     sh = s.shapes
-    text(sh, 0.8, 1.4, 7, 1.1, "Thank you", size=58, bold=True, font="head",
+    text(sh, 0.8, 0.9, 7.5, 0.3, "FUTURE WORK", size=12, bold=True, color="muted")
+    text(sh, 0.8, 1.25, 7.8, 0.6, "Is the picture better than the list?", size=28,
+         italic=True, font="head", color="white", name="Question")
+    text(sh, 0.8, 1.95, 7.8, 0.4,
+         "Give each kind of node an axis, and test it with real readers", size=16,
+         color="dark_text")
+    seg(sh, 0.8, 2.85, 7.6, 2.85, "dark_panel", 1.25)
+    text(sh, 0.8, 3.3, 7, 1.1, "Thank you", size=58, bold=True, font="head",
          color="white", name="Title")
-    text(sh, 0.8, 2.55, 7, 0.6, "Questions?", size=28, color="dark_text")
-    text(sh, 0.8, 3.75, 7.2, 1.6,
-         [[{"text": "Try it  ", "bold": True, "color": "white"}, SITE_SHORT],
-          [{"text": "Code  ", "bold": True, "color": "white"}, REPO],
-          [{"text": "Feedback  ", "bold": True, "color": "white"},
-           "the “Send feedback” button on the site"]],
-         size=15, color="dark_text", spacing=8, name="Links")
-    text(sh, 0.8, 5.6, 7.2, 0.7,
-         f"Thanks to {ADVISOR}, for the data and the direction",
-         size=13, color="muted", italic=True, name="Thanks")
+    text(sh, 0.8, 4.45, 7, 0.6, "Questions?", size=28, color="dark_text")
+    text(sh, 0.8, 5.65, 7.4, 0.7,
+         [f"Thanks to {ADVISOR}", SITE_SHORT], size=13, color="muted", spacing=4,
+         name="Thanks")
     draw_qr(sh, SITE, 9.15, 1.75, 3.1)
-    text(sh, 9.15, 4.95, 3.1, 0.3, "Open VerseNet", size=12, color="muted",
+    text(sh, 9.15, 4.95, 3.1, 0.3, "Scan to try it", size=12, color="muted",
          align="center")
-    page_number(s, 9, dark=True)
+    page_number(s, 7, dark=True)
 
 
 # ---------------------------------------------------------------- what to say
 
-NOTES = [
-    # 1
-    "0:00–0:10. Hi, I'm Martin. My project is VerseNet: a reader for the Bible that "
-    "shows, beside the verse you read, the few connections that matter.",
-    # 2
-    f"0:10–1:00. Take John 3:16. On the site it has {TOTAL} connections: {CAND['cross_ref']} verses "
-    f"that readers linked to it, {CAND['person']} people, {CAND['event']} event. On the left is all of them. Showing all of them "
-    "shows nothing. On the right is what VerseNet shows: nine, chosen by rules, and each one "
-    "says why it is there. That is the vision: choose, and say why.",
-    # 3
-    "1:00–1:30. What exists today: whole-Bible pictures like Harrison's famous arc poster "
-    "show everything at once. Verse lists like Bible Gateway tell you which verses are "
-    "related, not why. Logos is deep but costs ten to twenty dollars a month. Nothing I "
-    "found chooses a few and explains each one, for free.",
-    # 4
-    "1:30–4:00. LIVE DEMO (switch to the browser).\n"
-    "1) John 3:16 (about 60 s): Romans 5:8, 956 votes, and the two verses cite each other. "
-    "Nicodemus: he is not named in this verse, but he is the one Jesus is talking to; the "
-    "graph finds him through the event.\n"
-    "2) Click Matthew 27:35 (about 50 s): Psalm 22:18. The shared words are marked: garments, "
-    "lots, cast, vesture. That is the 'why'.\n"
-    "3) Connect to, from Ruth to David (about 40 s): Ruth, mother of Obed, father of Jesse, "
-    "father of David.\n"
-    "If the network fails, play the backup video.",
-    # 5
-    "4:00–4:50. How it chooses. Neo4j holds 43,912 nodes and 343,555 cross-references. "
-    "The database only fetches candidates; Python chooses. Every rule is a plain function "
-    "with its numbers at the top and unit tests. And each kind of node has its own rule. "
-    "For a place, a name found everywhere, like Moses, must not crowd out Rahab at Jericho.",
-    # 6
-    "4:50–5:40. All four success criteria reached the stretch level: 343,555 cross-references "
-    "with votes, a 7-second import, the arc diagram, and a search across every node type that "
-    "tolerates typos. Beyond the criteria: I opened every person, place and event, 4,686 of "
-    "them, through the API. None shows an empty graph.",
-    # 7
-    f"5:40–6:20. The norms shaped decisions. Transparency: picking nine of {TOTAL} is a judgment, "
-    f"so every node says why, and the page says 'showing 9 of {TOTAL}'. Accuracy: links are ranked "
-    "by readers' votes, not by me, and writers are called 'traditionally attributed'. "
-    "Stewardship: every link opens the whole chapter. Privacy: no accounts, no cookies.",
-    # 8
-    "6:20–7:10. What went wrong. Famous names won everywhere, so each kind of node got its "
-    "own rule. The base data had faults, 273 places never linked to their verses, found by "
-    "checking every node, not examples. And the site went down for nine days when billing "
-    "closed. What is still open: is the picture better than the list? My next step would be "
-    "an axis for each kind of node, and a test with real readers.",
-    # 9
-    "7:10–7:20. Thank you. The site and the code are open; scan the code to try it, and "
-    "use Send feedback. Questions?",
-]
+def notes_from_script():
+    """The speaker notes are the talk itself, read from script.md (one source):
+    for each of its seven parts, the spoken lines and the demo's steps."""
+    parts, paras = [], None          # each part: its heading, then paragraphs (lists of lines)
+    for line in (HERE / "script.md").read_text(encoding="utf-8").splitlines():
+        m = re.match(r"## (\d) · (.+)", line)
+        if m:
+            paras = [[m.group(2)]]
+            parts.append(paras)
+        elif line.startswith("## "):
+            paras = None
+        elif paras is None:
+            continue
+        elif line.startswith("**Step"):
+            paras.append([line.replace("**", "")])
+        elif line.startswith("> "):
+            if len(paras) == 1:          # the first spoken line: a paragraph of its own
+                paras.append([])
+            paras[-1].append(line[2:])
+        elif line.strip() == ">":
+            paras.append([])
+    return ["\n\n".join(" ".join(p) for p in paras if p) for paras in parts]
 
 
 def render_png(pptx_path, out_dir):
@@ -872,9 +705,11 @@ def main():
     args = ap.parse_args()
     prs = Presentation()
     prs.slide_width, prs.slide_height = E(W), E(H)
-    builders = [slide_1_title, slide_2_problem, slide_3_gap, slide_4_demo, slide_5_how,
-                slide_6_results, slide_7_norms, slide_8_problems, slide_9_thanks]
-    for build, note in zip(builders, NOTES):
+    builders = [slide_1_title, slide_2_vision, slide_3_demo, slide_4_accomplished,
+                slide_5_norms, slide_6_problems, slide_7_thanks]
+    notes = notes_from_script()
+    assert len(notes) == len(builders), f"script.md has {len(notes)} parts"
+    for build, note in zip(builders, notes):
         build(prs)
         prs.slides[-1].notes_slide.notes_text_frame.text = note
     prs.core_properties.title = "VerseNet: final presentation"
