@@ -6,6 +6,26 @@ I write these notes in Chinese mixed with English, the way I actually think. Thi
 
 ---
 
+## 2026-12-08 · The final presentation: the talk first, then seven slides
+
+The 9-slide deck was too busy. I asked Claude to **write the talk first, no slides yet**, in the seven parts the course asks for: title, vision, demo, what I accomplished, design norms, problems, future work, about 7 minutes. The talk is in `slides/script.md`, and at the end there is a section of **how things work, for the questions**: how `check_all.py` opens every node, how the nine are chosen, what AI did and did not do.
+
+I changed a few things:
+- **The vision**: the heart of the project is the Bible turned into a **graph database**; the reader is one way of looking at it
+- **68** is said only about John 3:16. Other verses don't have 68
+- **Trust**: a name is easy to judge, a cross-reference is a judgment, so it needs trust. The data comes from **OpenBible.info**, where readers vote on each pair of verses; the ones voted wrong are left out, the rest ranked by votes
+- **Problems**: how the nine are chosen, and how God, Jesus and Moses are kept from being everywhere; and how AI helped me write checks that ask the same question of **every node**
+
+Then the slides were rebuilt from the talk as **seven**, same style, fewer words. The demo slide is just a link that opens John 3:16 on the live site. **The speaker notes are now read straight from `script.md`**, so there is one copy of the talk. The design norms use the names on Calvin's sheet, and the citation is now the one the sheet gives, Schuurman and VanderLeest.
+
+On the demo slide I added a sentence and a picture: **every verse is linked to the people and places it names and the event it describes, people to their family and their events, and verses to each other by cross-references**. Each line carries its count from the database. The talk gained about 20 seconds; it now runs about 7:25. Then I took the typo-forgiving search out of the talk and slide 4: I don't need to talk about it. Now about 7:10.
+
+I scanned the QR code with my phone: it works. No backup video.
+
+**Not done yet:** the report's norms (Accuracy, Privacy) are not on Calvin's sheet and need bringing in line; `check_all.py --online` still hasn't been run after the deploy.
+
+---
+
 ## 2026-12-07 · The final presentation, made with code; no Chinese on the search box
 
 Tuesday is the 8-minute final presentation. I asked that **everything in the slides come from code**, no AI-generated pictures, so they are easy to change later. Claude explained the difference between a PowerPoint file and web slides: both can be made by code, but PowerPoint can be changed either in the code and rebuilt, or directly with the mouse, so we chose PowerPoint.

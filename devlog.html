@@ -403,6 +403,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-seven-slides-from-a-written-talk">2026-12-08 · The final presentation: seven slides, from a written talk</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-built-from-code-no-chinese-on-the-search-box">2026-12-07 · The final presentation, built from code; no Chinese on the search box</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback-the-first-real-email-through-resend">2026-12-06 · Send feedback: the first real email, through Resend</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>
@@ -441,6 +442,28 @@ document.write(`
 <p class="admonition-title">Note</p>
 <p>Entries before October 2026 were reconstructed from project notes and file history, so their dates are approximate.</p>
 </div>
+<hr class="docutils" />
+<section id="the-final-presentation-seven-slides-from-a-written-talk">
+<h2>2026-12-08 · The final presentation: seven slides, from a written talk<a class="headerlink" href="#the-final-presentation-seven-slides-from-a-written-talk" title="Permalink to this heading">#</a></h2>
+<p><strong>What was done</strong></p>
+<ul class="simple">
+<li><p><strong>The talk was written first</strong>, at Martin’s request (the 9-slide deck was too busy): <code class="docutils literal notranslate"><span class="pre">slides/script.md</span></code>, seven parts in the order the course asks for (title, vision, demo, what I accomplished, design norms, problems, future work), about 7 minutes at 130 words a minute, with a section of answers for the questions afterwards (how <code class="docutils literal notranslate"><span class="pre">check_all.py</span></code> works, how the nine are chosen, what AI did and did not do)</p></li>
+<li><p>Martin’s changes to the talk: the vision says the project is <strong>the Bible turned into a graph database</strong>, and the reader is one way of looking at it; 68 is said only about John 3:16 (other verses have other counts); Trust is about where the cross-references come from (OpenBible.info’s reader votes, pairs voted wrong left out); the problems are how the nine are chosen against famous names and how the base data was checked node by node</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">slides/build_slides.py</span></code> rewritten to seven slides</strong>, same look, fewer words. The demo slide is a single link that opens John 3:16 on the live site (<code class="docutils literal notranslate"><span class="pre">/#John.3/verse/John.3.16</span></code>). <strong>The speaker notes are now read from <code class="docutils literal notranslate"><span class="pre">script.md</span></code></strong>, so the talk has one source. The unused chart and the 68-dot pictures were removed</p></li>
+<li><p><strong>The demo slide shows what the graph holds</strong>, at Martin’s request: one sentence and a picture of how the four kinds of node are joined (Verse names Person and Place, describes Event, cites other verses; Person has family, took part in Event, was born and died in Place), each line with its count from the local database (asked once with Cypher: 28,283 / 7,286 / 14,615 / 343,555 / 1,993 / 814 / 122). The talk gains about 20 seconds before the first click, so it now runs about 7:25</p></li>
+<li><p><strong>The typo-forgiving search was taken out of the talk and slide 4</strong>, at Martin’s request; slide 4 now explains the two checks only. The talk runs about 7:10</p></li>
+<li><p><strong>The design norms now come from the Calvin sheet</strong> (Transparency, Trust, Stewardship), cited as Schuurman and VanderLeest in <em>Creation Regained</em> (2026) and <em>Shaping a Digital World</em>, ch. 4, which replaces the unconfirmed “Schuurman (2013)” on the slide</p></li>
+</ul>
+<p><strong>Checked</strong></p>
+<ul class="simple">
+<li><p>Every slide exported through PowerPoint and looked at; fixed: the subtitle broke over two lines, the linked words took the theme’s blue (the link is now on the shapes), the typo example wrapped</p></li>
+<li><p>The demo link opened John 3:16 on the live site. 164 tests pass. Martin scanned the QR code with his phone: it works</p></li>
+</ul>
+<p><strong>Not done</strong></p>
+<ul class="simple">
+<li><p>The report still names Accuracy and Privacy as norms, which are not on the Calvin sheet, and its Stewardship means something else: to be brought in line. No backup video of the demo (Martin’s choice). <code class="docutils literal notranslate"><span class="pre">check_all.py</span> <span class="pre">--online</span></code> was still not run after the deploy of 2026-12-07</p></li>
+</ul>
+</section>
 <hr class="docutils" />
 <section id="the-final-presentation-built-from-code-no-chinese-on-the-search-box">
 <h2>2026-12-07 · The final presentation, built from code; no Chinese on the search box<a class="headerlink" href="#the-final-presentation-built-from-code-no-chinese-on-the-search-box" title="Permalink to this heading">#</a></h2>
@@ -1954,6 +1977,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-seven-slides-from-a-written-talk">2026-12-08 · The final presentation: seven slides, from a written talk</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-built-from-code-no-chinese-on-the-search-box">2026-12-07 · The final presentation, built from code; no Chinese on the search box</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback-the-first-real-email-through-resend">2026-12-06 · Send feedback: the first real email, through Resend</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>

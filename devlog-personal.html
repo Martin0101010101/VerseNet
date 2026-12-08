@@ -401,6 +401,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-the-talk-first-then-seven-slides">2026-12-08 · The final presentation: the talk first, then seven slides</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-made-with-code-no-chinese-on-the-search-box">2026-12-07 · The final presentation, made with code; no Chinese on the search box</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback-sends-a-real-email-for-the-first-time">2026-12-06 · Feedback sends a real email for the first time</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>
@@ -464,6 +465,22 @@ document.write(`
 <h1>Personal log<a class="headerlink" href="#personal-log" title="Permalink to this heading">#</a></h1>
 <p>My own notes on the project: what was hard, what I got wrong first, and how the project got from one idea to the next. The <a class="reference internal" href="devlog.html"><span class="doc std std-doc">dev log</span></a> is the formal record, with the numbers.</p>
 <p>I write these notes in Chinese mixed with English, the way I actually think. This page is an English translation; the original is the <a class="reference internal" href="devlog-personal-zh.html"><span class="doc std std-doc">Chinese version</span></a>. Newest first.</p>
+<hr class="docutils" />
+<section id="the-final-presentation-the-talk-first-then-seven-slides">
+<h2>2026-12-08 · The final presentation: the talk first, then seven slides<a class="headerlink" href="#the-final-presentation-the-talk-first-then-seven-slides" title="Permalink to this heading">#</a></h2>
+<p>The 9-slide deck was too busy. I asked Claude to <strong>write the talk first, no slides yet</strong>, in the seven parts the course asks for: title, vision, demo, what I accomplished, design norms, problems, future work, about 7 minutes. The talk is in <code class="docutils literal notranslate"><span class="pre">slides/script.md</span></code>, and at the end there is a section of <strong>how things work, for the questions</strong>: how <code class="docutils literal notranslate"><span class="pre">check_all.py</span></code> opens every node, how the nine are chosen, what AI did and did not do.</p>
+<p>I changed a few things:</p>
+<ul class="simple">
+<li><p><strong>The vision</strong>: the heart of the project is the Bible turned into a <strong>graph database</strong>; the reader is one way of looking at it</p></li>
+<li><p><strong>68</strong> is said only about John 3:16. Other verses don’t have 68</p></li>
+<li><p><strong>Trust</strong>: a name is easy to judge, a cross-reference is a judgment, so it needs trust. The data comes from <strong>OpenBible.info</strong>, where readers vote on each pair of verses; the ones voted wrong are left out, the rest ranked by votes</p></li>
+<li><p><strong>Problems</strong>: how the nine are chosen, and how God, Jesus and Moses are kept from being everywhere; and how AI helped me write checks that ask the same question of <strong>every node</strong></p></li>
+</ul>
+<p>Then the slides were rebuilt from the talk as <strong>seven</strong>, same style, fewer words. The demo slide is just a link that opens John 3:16 on the live site. <strong>The speaker notes are now read straight from <code class="docutils literal notranslate"><span class="pre">script.md</span></code></strong>, so there is one copy of the talk. The design norms use the names on Calvin’s sheet, and the citation is now the one the sheet gives, Schuurman and VanderLeest.</p>
+<p>On the demo slide I added a sentence and a picture: <strong>every verse is linked to the people and places it names and the event it describes, people to their family and their events, and verses to each other by cross-references</strong>. Each line carries its count from the database. The talk gained about 20 seconds; it now runs about 7:25. Then I took the typo-forgiving search out of the talk and slide 4: I don’t need to talk about it. Now about 7:10.</p>
+<p>I scanned the QR code with my phone: it works. No backup video.</p>
+<p><strong>Not done yet:</strong> the report’s norms (Accuracy, Privacy) are not on Calvin’s sheet and need bringing in line; <code class="docutils literal notranslate"><span class="pre">check_all.py</span> <span class="pre">--online</span></code> still hasn’t been run after the deploy.</p>
+</section>
 <hr class="docutils" />
 <section id="the-final-presentation-made-with-code-no-chinese-on-the-search-box">
 <h2>2026-12-07 · The final presentation, made with code; no Chinese on the search box<a class="headerlink" href="#the-final-presentation-made-with-code-no-chinese-on-the-search-box" title="Permalink to this heading">#</a></h2>
@@ -1153,6 +1170,7 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-the-talk-first-then-seven-slides">2026-12-08 · The final presentation: the talk first, then seven slides</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-final-presentation-made-with-code-no-chinese-on-the-search-box">2026-12-07 · The final presentation, made with code; no Chinese on the search box</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feedback-sends-a-real-email-for-the-first-time">2026-12-06 · Feedback sends a real email for the first time</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send-feedback">2026-12-04 · Send feedback</a></li>

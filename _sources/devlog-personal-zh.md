@@ -4,6 +4,26 @@
 
 ---
 
+## 2026-12-08 · 期末 presentation：先写讲稿，再做 7 页
+
+9 页的 PPT 太复杂了。我让 Claude **先写讲稿，不做 PPT**，按课程要求的 7 项来：title、vision、demo、what I accomplished、design norms、problems、future work，大约 7 分钟。讲稿在 `slides/script.md`，最后还有一节**答问用的原理**：`check_all.py` 怎么打开每一个节点，9 个是怎么挑的，AI 做了什么、没做什么。
+
+我改了几处：
+- **Vision** 的重点是：这个 project 的核心是把圣经变成一个 **graph database**，reader 只是看它的一种方式
+- **68** 只在讲 John 3:16 时说。别的经文不是 68
+- **Trust**：名字好判断，cross-reference 是判断，所以要靠信任。数据来自 **OpenBible.info**，读者给每一对经文投票，被投成错的去掉，其余按票数排
+- **Problems**：怎么挑出 9 个、怎么不让 God、Jesus、Moses 到处都是；还有怎么让 AI 帮我写检查，**对每一个节点**问同一个问题
+
+然后按讲稿重做成 **7 页**，风格不变，字更少。Demo 那页只有一个链接，直接打开线上的 John 3:16。**Speaker notes 现在直接从 `script.md` 读**，讲稿只有一份。Design norms 用 Calvin 那张表上的名字，引用也换成表上写的 Schuurman and VanderLeest。
+
+Demo 那页我又加了一句话和一张图：**每个 verse 连着它提到的人、地点和它描述的事件，人连着家人和他参加的事件，verse 之间是 cross-references**。每条线上都有数据库里数出来的数量。讲稿多了 20 秒左右，现在约 7:25。后来我把 search forgive typo 那部分从讲稿和第 4 页拿掉了，不需要讲它，现在约 7:10。
+
+QR code 我用手机扫过，能用。备用视频不录了。
+
+**还没做：** report 里的 norms（Accuracy、Privacy）不在 Calvin 的表上，要改成一致；部署后还没跑 `check_all.py --online`。
+
+---
+
 ## 2026-12-07 · 用代码做期末 presentation；搜索框不再有中文
 
 周二是 8 分钟的期末 presentation。我要求 PPT **每样东西都来自代码**，不要 AI 生成的图片，这样以后好改。Claude 解释了 PowerPoint 和网页幻灯片的区别：两种都能用代码生成，但 PowerPoint 既能改代码重新生成，也能直接用鼠标改，所以选了 PowerPoint。
